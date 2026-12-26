@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface Overview &amp; Quick Start · FarisMC User Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Home</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="overview.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/overview.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/overview.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/overview.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/overview.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/overview.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a class="active" href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="projects.html">Project Management</a>
+      <p class="group">Editing &amp; Creation</p>
+      <a href="tracks.html">Track Management</a>
+      <a href="piano-roll.html">Piano Roll (Melody Tracks)</a>
+      <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
+      <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
+      <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <p class="group">Sound &amp; Output</p>
+      <a href="transport.html">Playback, Loop &amp; Metronome</a>
+      <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
+      <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
+      <a href="automation.html">Automation Curves</a>
+      <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
+      <a href="export.html">Export WAV</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Docs Home</a> / Interface Overview &amp; Quick Start</p>
+    <h1>Interface Overview &amp; Quick Start</h1>
+    <p class="lead">This chapter starts by introducing FarisMC's main interface: what each of the 9 areas does, what is inside the 7 menus, and how to complete the full flow of "write notes → add drum hits → play → export" in just a few minutes. The following chapters then go through each feature one by one.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>The screenshots in this chapter and throughout the site use FarisMC's <b>English interface</b>, and the text uses the English interface names. The sample song used in the examples is an English-named copy of the sample project "Lemon Flavor (Original Piano Piece)". Click a screenshot to enlarge it.</span>
+    </div>
+
+    <h2 id="launch">1. Launching and Opening Projects</h2>
+    <p>When FarisMC starts, it prepares an empty project for you by default. Depending on your habits, you can open an existing project in any of the following ways:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>How</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Open from the interface</td><td>File → Open…, or press <kbd>⌘O</kbd></td><td>Choose a <code>.fmc</code> project file in the dialog; you can also select a <code>.mid</code> file directly, which is treated the same as "Import MIDI".</td></tr>
+          <tr><td>Specify a project at launch</td><td>In Terminal, run <code>uv run farismc path/to/song.fmc</code></td><td>Opens the specified project directly on launch; if you pass a <code>.mid</code> path, it is imported as MIDI.</td></tr>
+          <tr><td>Launch from the app icon</td><td><code>open FarisMC.app --args path/to/song.fmc</code></td><td>The Dock and menu bar show the FarisMC app icon; you can also drag a <code>.mid</code> file onto the app icon to open it.</td></tr>
+          <tr><td>Use recent files</td><td>File → Recent Files</td><td>Lists the 8 most recently opened projects; click one to open it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="layout">2. Main Interface at a Glance</h2>
+    <p>The overview image below marks FarisMC's main areas with 9 blue numbers (the sample song has 7 tracks open, with the 2nd track, "Vocal", currently selected).</p>
+
+    <figure class="shot">
+      <img src="../images/interface-overview.png" alt="FarisMC main interface overview with 9 numbered callouts">
+      <figcaption><b>Figure 1-1</b>　Main interface overview: numbers 1–9 correspond to the 9 areas in the table below (English UI, dark theme)</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>No.</th><th>Area</th><th>English UI name</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Menu bar</td><td>File / Edit / Play / Tracks / View / MIDI / Help</td><td>The entry point for all features: new, open and save, undo and redo, playback settings, track operations, view, theme and language, MIDI input, and help.</td></tr>
+          <tr><td>2</td><td>Main toolbar</td><td>Play / Stop / Record / Loop, BPM, time signature, metronome, quantize, Mixer, Automation, position, Master volume, Export WAV, Settings</td><td>One-click access to frequent actions; see the table below for details.</td></tr>
+          <tr><td>3</td><td>Track list</td><td>Tracks</td><td>Shows all track cards: number, name, type, M / S, instrument, volume, pan and effect; at the bottom is "+ Add Track".</td></tr>
+          <tr><td>4</td><td>Editor title bar</td><td>Melody Track · Vocal / Drum Track · … / Mixer · 7 tracks / Automation · Vocal</td><td>Shows the name of the current editor and operation hints; in Piano Roll and Step Sequencer modes it also shows the selected note's velocity (Velocity), the snap grid (Snap) and the timeline zoom buttons (these are greyed out and disabled in Mixer and Automation modes).</td></tr>
+          <tr><td>5</td><td>Edit workspace</td><td>Piano Roll / Step Sequencer / Mixer / Automation</td><td>Switches with the current track and view: melody tracks show the piano roll (piano keyboard on the left, bar ruler at the top, blue notes in the grid), and drum tracks show the step sequencer; when you click "Mixer" or "Automation" in the toolbar, this area switches to the mixer or the automation curve editor respectively.</td></tr>
+          <tr><td>6</td><td>Velocity lane</td><td>Velocity</td><td>The velocity editing area at the bottom of the piano roll; drag the vertical bars to adjust the velocity of the corresponding notes (show or hide it via View → Show Velocity Lane).</td></tr>
+          <tr><td>7</td><td>Lyrics card</td><td>Lyrics</td><td>The lyrics panel that is always visible below the editor: it shows bar progress, the previous / current / next line, backing harmonies, per-bar translation and composite vocals, and has "Edit Lyrics…" in its top-right corner. Hidden when a drum track is selected.</td></tr>
+          <tr><td>8</td><td>Virtual piano / drum pads</td><td>Virtual Piano / Drum Pads</td><td>Shows the virtual piano (C3–C5, playable with the computer keyboard) when a melody track is selected; shows 24 drum pads when a drum track is selected.</td></tr>
+          <tr><td>9</td><td>Status bar &amp; output level</td><td>Status bar &amp; Output Level</td><td>The left side shows the result hint of the most recent action; the right side is the output level meter (Level Meter).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Main toolbar buttons (left to right)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Button (English tooltip)</th><th>Shortcut</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>Play / Pause</td><td><kbd>Space</kbd></td><td>Toggles between play and pause; the playhead continues from the current position.</td></tr>
+          <tr><td>Stop</td><td>—</td><td>Stops playback and returns to the start.</td></tr>
+          <tr><td>Record / Stop Recording</td><td><kbd>R</kbd></td><td>Starts playback and records what you play on the virtual keyboard; the button is highlighted while recording.</td></tr>
+          <tr><td>Loop</td><td><kbd>L</kbd></td><td>Loops playback over the current loop region (change the region in Settings).</td></tr>
+          <tr><td>BPM</td><td>—</td><td>Tempo, 40–240 beats per minute.</td></tr>
+          <tr><td>Time Signature</td><td>—</td><td>Choose 4/4 or 3/4.</td></tr>
+          <tr><td>Metronome</td><td><kbd>M</kbd></td><td>Plays a click during playback; it is not recorded into the exported file.</td></tr>
+          <tr><td>Quantize 1/16</td><td>—</td><td>While recording, aligns the notes you play to the 1/16 grid (can be toggled on or off).</td></tr>
+          <tr><td>Mixer</td><td>—</td><td>Switches the edit area to the mixer view: channel strips, buses, return tracks and the master output strip (can be checked; click again to return to note editing).</td></tr>
+          <tr><td>Automation</td><td>—</td><td>Switches the edit area to the automation curve editor, so volume, pan, EQ gain, compression threshold, effect dry/wet and master volume can change over time (mutually exclusive with the mixer view; click again to return to note editing).</td></tr>
+          <tr><td>Position</td><td>—</td><td>Shows the playhead position in real time (bar:beat:sixteenth).</td></tr>
+          <tr><td>Master slider</td><td>—</td><td>Master volume 0–100%, synchronized with the master output fader in the Mixer.</td></tr>
+          <tr><td>Export WAV</td><td><kbd>⌘E</kbd></td><td>Exports the song as a WAV audio file.</td></tr>
+          <tr><td>Settings…</td><td>—</td><td>Opens project settings: project name, total bars and loop region.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="empty">3. What an Empty Project Looks Like</h2>
+    <p>Right after launch (or after "File → New"), FarisMC creates an empty project: <strong>8 bars</strong>, tempo <strong>120 BPM</strong>, time signature <strong>4/4</strong>, with two empty tracks — track 1 "Piano" is a melody track and track 2 "Drums" is a drum track.</p>
+
+    <figure class="shot">
+      <img src="../images/main-empty.png" alt="FarisMC main interface with an empty project">
+      <figcaption><b>Figure 1-2</b>　Empty project: with track 1 "Piano" selected, the piano roll is empty and the center shows "Click or drag in empty space to add notes"; the lyrics card shows "No lyrics yet"</figcaption>
+    </figure>
+
+    <ul class="checks">
+      <li><strong>Piano roll</strong>: on the left is the C3–C6 piano keyboard, at the top is the bar ruler (1, 2, 3…), and each cell in the grid is one snap step; click an empty cell to create a note.</li>
+      <li><strong>Lyrics card</strong>: when the current instrument is not a vocal, the top-right corner shows "Switch to Vocal to hear them" — you can enter lyrics, but they are only sung with a Vocal instrument.</li>
+      <li><strong>Virtual piano</strong>: at the bottom are two octaves of keys, C3–C5, with computer keyboard letters; when the selected track has no notes, playing only previews the sound.</li>
+    </ul>
+
+    <h2 id="first-song">4. Finish Your First Piece of Music in Five Minutes</h2>
+    <p>Below, the sample project demonstrates a complete flow that you can listen to, edit and export (Figure 1-3 shows the state of the sample project when opened after finishing):</p>
+
+    <ol class="steps">
+      <li><strong>Set the basic song information</strong>: click the gear button "Settings…" in the toolbar, fill in the project name and total bars (1–64), choose the loop start and end, then click "OK". You can also change the BPM and time signature directly in the toolbar.</li>
+      <li><strong>Write notes on the melody track</strong>: click track 1 "Piano" on the left, then <strong>click</strong> an empty spot in the piano roll to add a note; <strong>hold and drag</strong> to draw a longer note in one go; <strong>drag an existing blue note</strong> to change its pitch and position, or <strong>drag the right edge of a note</strong> to adjust its length.</li>
+      <li><strong>Add drum hits to the drum track</strong>: click track 2 "Drums" and the edit area switches to the step sequencer; <strong>click</strong> cells in each drum row (Kick, Snare, Closed Hat…) to add or remove hits, and <strong>hold and drag</strong> to paint continuously. Right-click any bar to copy that bar's rhythm to other bars.</li>
+      <li><strong>Listen and loop</strong>: press <kbd>Space</kbd> to play / pause; press <kbd>L</kbd> to turn on looping so that only the loop region repeats; press <kbd>Return</kbd> to go back to the start; press <kbd>M</kbd> to toggle the metronome.</li>
+      <li><strong>Adjust instruments and mixing</strong>: on a track card, choose an instrument, drag "Volume" and "Pan", and choose an "Effect"; for finer adjustments, click "Mixer" in the toolbar to set EQ, Compressor (with presets and sidechain), Send and Bus for the track, then adjust the master volume and limiter switch. If you want a parameter to change automatically over the bars, switch to "Automation" in the toolbar and draw a curve.</li>
+      <li><strong>Add vocals and lyrics (optional)</strong>: set a melody track's instrument to "Vocal" or "Male Vocal", then click "Edit Lyrics…" on the lyrics card to enter lyrics and translations bar by bar.</li>
+      <li><strong>Export</strong>: press <kbd>⌘E</kbd> or click the export icon in the toolbar to export WAV; you can also export a <code>.mid</code> file from the "File" menu.</li>
+      <li><strong>Save the project</strong>: press <kbd>⌘S</kbd> to save as a <code>.fmc</code> file. As you keep editing, FarisMC saves automatically and prompts you to recover your work if the app exits unexpectedly.</li>
+    </ol>
+
+    <figure class="shot">
+      <img src="../images/main-window.png" alt="FarisMC main interface after opening the sample project">
+      <figcaption><b>Figure 1-3</b>　The finished sample project: 7 tracks, 24 bars; the piano roll shows the lyrics of the vocal track, and the lyrics card shows the current line, translation and backing harmonies in sync</figcaption>
+    </figure>
+
+    <h2 id="menus">5. Menu Bar at a Glance</h2>
+    <p>FarisMC's top menu bar has 7 menus in total, and almost every action can be found here. The table below lists all items by menu:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Menu</th><th>Items</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr>
+            <td rowspan="3"><strong>File</strong></td>
+            <td>New <kbd>⌘N</kbd>, Open… <kbd>⌘O</kbd>, Import Project (Merge Tracks)… <kbd>⇧⌘I</kbd>, Save <kbd>⌘S</kbd>, Save As… <kbd>⇧⌘S</kbd>, Recent Files, Quit <kbd>⌘Q</kbd></td>
+            <td>Open, save and merge project files; see <a href="projects.html">Project Management</a>.</td>
+          </tr>
+          <tr>
+            <td>Export WAV <kbd>⌘E</kbd>, Export MIDI…, Import MIDI…</td>
+            <td>Export audio / MIDI and import MIDI; see <a href="export.html">Export WAV</a> and <a href="midi.html">MIDI</a>.</td>
+          </tr>
+          <tr>
+            <td>Settings…</td>
+            <td>Project name, total bars and loop region; see <a href="projects.html#settings">Project Settings</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>Edit</strong></td>
+            <td>Undo <kbd>⌘Z</kbd>, Redo <kbd>⇧⌘Z</kbd>; Select All Notes <kbd>⌘A</kbd>, Copy <kbd>⌘C</kbd>, Cut <kbd>⌘X</kbd>, Paste at Playhead <kbd>⌘V</kbd>, Duplicate <kbd>⌘D</kbd>; Delete Selected Notes</td>
+            <td>Acts on notes in the piano roll; see <a href="piano-roll.html#clipboard">Clipboard and Undo</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>Play</strong></td>
+            <td>Play / Pause <kbd>Space</kbd>, Stop, Record <kbd>R</kbd>, Return to Start <kbd>Return</kbd>; Loop <kbd>L</kbd>, Metronome <kbd>M</kbd>, Quantize 1/16</td>
+            <td>Transport, loop, metronome and recording quantize; see <a href="transport.html">Playback, Loop &amp; Metronome</a> and <a href="recording.html">Recording &amp; Quantize</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>Tracks</strong></td>
+            <td>Add Melody Track, Add Drum Track, Add Bus Track; Rename Current Track…, Edit Lyrics…, Mixer Channel (EQ / Compressor)…, Reset Track Mix Settings; Duplicate Current Track, Move Current Track Up, Move Current Track Down, Delete Current Track</td>
+            <td>All track list operations; see <a href="tracks.html">Track Management</a>, <a href="lyrics.html">Vocals &amp; Lyrics</a> and <a href="mixer.html">Mixer</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>View</strong></td>
+            <td>Zoom In Timeline <kbd>⌘=</kbd>, Zoom Out Timeline <kbd>⌘−</kbd>; Show Velocity Lane; Mixer; Automation; Theme ▸ (Follow System / Light / Dark); Language ▸ (简体中文 / English)</td>
+            <td>Zoom, velocity lane, Mixer and Automation views, theme and language; see <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>, <a href="mixer.html">Mixer</a> and <a href="automation.html">Automation Curves</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>MIDI</strong></td>
+            <td>Enable External MIDI Input, Refresh MIDI Devices, device list (shows "No MIDI input devices detected" when none are found)</td>
+            <td>Toggling the external MIDI keyboard and refreshing devices; see <a href="midi.html#device">External MIDI Keyboard</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>Help</strong></td>
+            <td>Keyboard Shortcuts Reference, About FarisMC</td>
+            <td>Opens the shortcuts dialog and the About dialog; see <a href="appearance.html#shortcuts">Keyboard Shortcuts Reference</a>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="conventions">6. Mouse and Keyboard Conventions</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>Effect</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>Click</td><td>Select a track, select a note, toggle a drum hit, position the playhead (click the ruler)</td><td>Global / Piano Roll / Step Sequencer</td></tr>
+          <tr><td>Double-click</td><td>Tracks: rename; Mixer channel strip: open EQ and compressor settings; Automation curve: delete a node; Piano Roll: none</td><td>Track list / Mixer / Automation</td></tr>
+          <tr><td>Drag</td><td>Move notes, resize notes, paint drum hits, drag the velocity bars, drag faders and sliders</td><td>Piano Roll / Step Sequencer / Mixer</td></tr>
+          <tr><td>Right-click</td><td>Open the context menu (notes, drum hits / drum bars, track cards); Automation curve: delete a node</td><td>Piano Roll / Step Sequencer / Track list / Automation</td></tr>
+          <tr><td><kbd>Shift</kbd> + click / drag</td><td>Add to / remove from the note selection; drag on empty space to box-select multiple notes</td><td>Piano Roll</td></tr>
+          <tr><td><kbd>⌘</kbd> (macOS Command)</td><td>The ⌘ shown in menus is the Command key; <kbd>⌘</kbd> + scroll wheel / trackpad zooms the timeline</td><td>Piano Roll</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Delete selected notes</td><td>Piano Roll</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Cancel the current drag / paint, or clear the selection</td><td>Piano Roll / Step Sequencer</td></tr>
+          <tr><td>Computer keyboard letters</td><td>Play the virtual piano or trigger drum pads (when a melody track / drum track is selected)</td><td>Global (when no input field has focus)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">7. Next Steps</h2>
+    <ul class="checks">
+      <li>Want to know how project files are managed and how to recover after an unexpected exit? See <a href="projects.html">Project Management</a>.</li>
+      <li>Want to start writing melodies or drum patterns right away? See <a href="piano-roll.html">Piano Roll</a> and <a href="drum-machine.html">Step Sequencer</a>.</li>
+      <li>Want a vocal to sing your lyrics? See <a href="lyrics.html">Vocals &amp; Lyrics</a>.</li>
+      <li>Want to make your song fuller and more balanced? See <a href="mixer.html">Mixer</a> and <a href="automation.html">Automation Curves</a>.</li>
+      <li>Want to export your work as audio or MIDI? See <a href="export.html">Export WAV</a> and <a href="midi.html">MIDI</a>.</li>
+    </ul>
+
+    <nav class="pager">
+      <a class="prev" href="../index.html"><span class="lbl">← Back</span><span class="ttl">Docs Home</span></a>
+      <a class="next" href="projects.html"><span class="lbl">Next →</span><span class="ttl">Project Management</span></a>
+    </nav>
+    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

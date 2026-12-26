@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curvas de automatización · Guía de FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Mostrar u ocultar navegación">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guía de usuario</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Inicio</a>
+    <details class="lang-menu">
+      <summary lang="es">Español</summary>
+      <div class="lang-list">
+        <a href="../../guide/automation.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/automation.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/automation.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/automation.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/automation.html" hreflang="fr" lang="fr">Français</a>
+        <a class="on" href="automation.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Primeros pasos</p>
+      <a href="overview.html">Descripción de la interfaz e inicio rápido</a>
+      <a href="projects.html">Gestión de proyectos</a>
+      <p class="group">Edición y creación</p>
+      <a href="tracks.html">Gestión de pistas</a>
+      <a href="piano-roll.html">Piano roll (pistas melódicas)</a>
+      <a href="drum-machine.html">Secuenciador por pasos (pistas de batería)</a>
+      <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>
+      <a href="recording.html">Grabación y cuantización</a>
+      <a href="lyrics.html">Voces y letras</a>
+      <p class="group">Sonido y salida</p>
+      <a href="transport.html">Reproducción, bucle y metrónomo</a>
+      <a href="instruments.html">Instrumentos, efectos y extensiones</a>
+      <a href="mixer.html">Mezclador: EQ, compresión, buses y envíos</a>
+      <a class="active" href="automation.html">Curvas de automatización</a>
+      <a href="midi.html">Importación, exportación MIDI y teclado externo</a>
+      <a href="export.html">Exportar WAV</a>
+      <p class="group">Ajustes y referencia</p>
+      <a href="appearance.html">Apariencia, idioma y atajos</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Documentación</a> / Curvas de automatización</p>
+    <h1>Curvas de automatización</h1>
+    <p class="lead">Las curvas de automatización (Automation curve) hacen que los parámetros cambien solos con el tiempo de reproducción: fundidos de volumen, movimiento del panorama de izquierda a derecha, barridos de ganancia del ecualizador, cambios del umbral del compresor, transiciones de la mezcla del efecto y fundidos de entrada / salida del volumen principal de toda la canción. Las curvas guardan sus nodos en «tiempos» y se aplican punto por punto durante la <strong>reproducción</strong> y la <strong>exportación WAV</strong>.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Las capturas de este capítulo usan la interfaz en inglés; los nombres de la interfaz en el texto coinciden con las capturas. Haz clic en cualquier captura para ampliarla.</span>
+    </div>
+
+    <h2 id="open">1. Abrir la vista de automatización</h2>
+    <ol class="steps">
+      <li>Primero <strong>selecciona la pista que quieras tratar</strong> en la lista de pistas de la izquierda o en el mezclador (las curvas de automatización pertenecen a la pista; solo el «volumen principal (proyecto)» pertenece a todo el proyecto).</li>
+      <li>Haz clic en el botón <strong>Automation (Automatización)</strong> de la barra de herramientas (icono de onda de electrocardiograma; la ayuda contextual dice «Automation curves: let volume, pan, EQ gains, compressor threshold, effect mix and master volume change over time» [curvas de automatización: permiten que el volumen, el panorama, las ganancias del EQ, el umbral del compresor, la mezcla del efecto y el volumen principal cambien con el tiempo]), o elige el menú <strong>View (Ver) → Automation (Automatización)</strong>.</li>
+      <li>El área de edición central cambia a la vista de automatización y la barra de título muestra «Automation · {name}» (Automatización · nombre de la pista), por ejemplo «Automation · Vocal».</li>
+      <li>La vista de automatización y el <a href="mixer.html">Mezclador</a> son excluyentes: al abrir uno se cierra automáticamente el otro. Si vuelves a pulsar el botón de automatización de la barra de herramientas, regresas al piano roll / secuenciador por pasos de la pista actual.</li>
+    </ol>
+
+    <figure class="shot w-820">
+      <img src="../../images/automation-view.png" alt="Vista de automatización: el área de edición muestra la curva de automatización de volumen de la pista Vocal, con tres nodos en 35%, 90% y 50%, y el cabezal de reproducción rojo en el compás 4">
+      <figcaption><b>Figura 12-1</b>　Vista de automatización (Automation · Vocal): los botones de ajuste y zoom del lado derecho de la barra de título aparecen en gris, desactivados (solo se usan en el piano roll / secuenciador por pasos); arriba en el área de edición está la barra de selección «Automation curve / Parameter / Interpolation / Snap» y el lienzo de debajo muestra la curva de volumen (Volume) de la pista Vocal; la línea vertical roja es la posición actual del cabezal de reproducción (compás 4), y la tarjeta de letra inferior y el piano virtual no cambian</figcaption>
+    </figure>
+
+    <h2 id="ui">2. Composición de la interfaz</h2>
+    <figure class="shot w-720">
+      <img src="../../images/automation-editor.png" alt="Editor de curvas de automatización: arriba Automation curve / Parameter Volume / Interpolation Linear / Snap 1/16; el eje vertical del lienzo va de 0% a 100% y el horizontal del compás 1 al 25">
+      <figcaption><b>Figura 12-2</b>　Editor de curvas de automatización (ampliado): arriba están, en orden, la etiqueta «Automation curve» (curva de automatización), el desplegable de parámetro (Parameter, actualmente Volume), el desplegable de interpolación (Interpolation, actualmente Linear) y el desplegable de ajuste a la cuadrícula (Snap, actualmente 1/16); la segunda fila son las indicaciones de manejo; el eje vertical de la izquierda del lienzo muestra 5 marcas de valor (0%, 25%, 50%, 75%, 100%) y el eje horizontal de abajo muestra los números de compás; la línea azul es la curva, los puntos son los nodos y la línea vertical roja es el cabezal de reproducción (en la imagen está en el compás 4; la curva sube en línea recta del 35% en el compás 1 al 90% en el compás 5, baja al 50% en el compás 9 y se mantiene hasta el final)</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Control (interfaz en inglés)</th><th>Nombre</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td>Automation curve</td><td>Curva de automatización</td><td>Etiqueta del lado izquierdo de la barra de selección.</td></tr>
+          <tr><td>Parameter</td><td>Parámetro</td><td>Selecciona el parámetro que quieres automatizar; consulta la sección 3. La ayuda contextual es la misma que la del botón Automatización de la barra de herramientas.</td></tr>
+          <tr><td>Interpolation</td><td>Interpolación</td><td>Linear (lineal) / Hold (mantener); decide cómo se pasa de un nodo a otro; consulta la sección 5.</td></tr>
+          <tr><td>Snap</td><td>Ajuste a la cuadrícula</td><td>No snap (sin ajuste) / 1/4 / 1/8 / 1/16 / 1/32; decide a qué cuadrícula se alinean los nodos; consulta la sección 6.</td></tr>
+          <tr><td>Fila de indicaciones</td><td>—</td><td>«Parameter automation: click empty space to add a point · drag to move · right-click / double-click to delete · Delete removes selection · snaps to grid» (automatización del parámetro: haz clic en un espacio vacío para añadir un punto · arrastra para moverlo · clic derecho / doble clic para borrar · Delete borra la selección · se ajusta a la cuadrícula).</td></tr>
+          <tr><td>Eje vertical del lienzo</td><td>Valor del parámetro</td><td>5 marcas equidistantes que cambian según el parámetro y el rango elegidos (porcentaje / panorama / dB).</td></tr>
+          <tr><td>Eje horizontal del lienzo</td><td>Número de compás</td><td>El eje horizontal cubre toda la canción (de 0 al total de tiempos; total de tiempos = número de compases × tiempos por compás); las líneas verticales más gruesas son de compás, las más finas de tiempo y las más delgadas son las subdivisiones de los ajustes a la cuadrícula.</td></tr>
+          <tr><td>Línea azul / puntos</td><td>Curva y nodos</td><td>Cada nodo guarda «posición en tiempos + valor del parámetro»; el punto del nodo seleccionado es más grande.</td></tr>
+          <tr><td>Línea discontinua gris</td><td>Línea de referencia del valor predeterminado</td><td>Se muestra cuando el parámetro actual no tiene ningún nodo e indica que ese parámetro aún no está automatizado (consulta la sección 7).</td></tr>
+          <tr><td>Línea vertical roja</td><td>Cabezal de reproducción</td><td>Sincronizado con el cabezal de reproducción de la ventana principal; se mueve con el sonido durante la reproducción.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="params">3. Parámetros automatizables</h2>
+    <p>Haz clic en el desplegable <strong>Parameter</strong> (parámetro) para cambiar de parámetro; cada parámetro guarda su propia curva independiente (una curva por parámetro) y, al cambiar, el lienzo muestra de inmediato la curva que ya tenga ese parámetro o una curva vacía.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Parámetro (interfaz en inglés)</th><th>Nombre</th><th>Rango</th><th>Valor predeterminado</th><th>Ejemplo de lectura del eje vertical</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td>Volume</td><td>Volumen</td><td>0 ～ 100%</td><td>80%</td><td><code>0%</code>, <code>50%</code>, <code>100%</code></td><td>Sustituye al fader de volumen de esta pista: una vez dibujada la curva, el volumen lo decide por completo la curva (el volumen estático del fader deja de intervenir).</td></tr>
+          <tr><td>Pan</td><td>Panorama</td><td>−1.00 ～ +1.00</td><td>0.00 (centro)</td><td><code>+0.00</code>, <code>+0.50</code>, <code>-1.00</code></td><td>Sustituye al deslizador de panorama de esta pista: los valores negativos van a la izquierda y los positivos a la derecha.</td></tr>
+          <tr><td>Low shelf gain</td><td>Ganancia del estante grave</td><td>−18.0 ～ +18.0 dB</td><td>+0.0 dB</td><td><code>+0.0 dB</code>, <code>-6.0 dB</code></td><td>La ganancia de la banda grave del ecualizador de tres bandas cambia con el tiempo; la frecuencia y el valor Q se siguen tomando de los ajustes estáticos del canal de mezcla.</td></tr>
+          <tr><td>Mid gain</td><td>Ganancia de medios</td><td>−18.0 ～ +18.0 dB</td><td>+0.0 dB</td><td><code>+0.0 dB</code></td><td>Ganancia de la banda de campana de medios. En cuanto se dibuja una curva para cualquier ganancia del ecualizador de tres bandas, al renderizar se calcula la ganancia de esa banda según la curva (sin necesidad de activar antes el interruptor EQ).</td></tr>
+          <tr><td>High shelf gain</td><td>Ganancia del estante agudo</td><td>−18.0 ～ +18.0 dB</td><td>+0.0 dB</td><td><code>+0.0 dB</code></td><td>Ganancia de la banda aguda.</td></tr>
+          <tr><td>Compressor threshold</td><td>Umbral del compresor</td><td>−48.0 ～ 0.0 dB</td><td>−18.0 dB</td><td><code>-18.0 dB</code>, <code>-6.0 dB</code></td><td>Sustituye al umbral estático del compresor; solo surte efecto con el compresor activado y una relación mayor que 1 : 1 (consulta el mezclador).</td></tr>
+          <tr><td>Effect mix</td><td>Mezcla del efecto</td><td>0 ～ 100%</td><td>100%</td><td><code>100%</code>, <code>40%</code></td><td>Sustituye al deslizador Effect mix de la tira de canal; solo tiene sentido si el Effect de la pista es Delay o Reverb, y no hace nada si Effect es None.</td></tr>
+          <tr><td>Master volume (project)</td><td>Volumen principal (proyecto)</td><td>0 ～ 100%</td><td>80%</td><td><code>80%</code>, <code>0%</code></td><td>Pertenece a todo el proyecto y lo comparten todas las pistas (consulta la sección 8).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">Nota</span>Los 7 primeros parámetros se guardan en cada pista (cada pista puede tener curvas distintas); el «volumen principal (proyecto)» solo existe una vez y es la misma curva la que se ve al cambiar de pista.
+    </div>
+
+    <h2 id="edit">4. Añadir, mover y borrar nodos</h2>
+    <h3>4.1 Añadir nodos</h3>
+    <ol class="steps">
+      <li>Haz <strong>un clic en un espacio vacío</strong> del lienzo (dentro del área de dibujo): se añade un nodo en ese punto y queda seleccionado; si mantienes pulsado, puedes arrastrarlo directamente para afinarlo.</li>
+      <li>La posición horizontal del nodo se redondea a la cuadrícula de <strong>ajuste</strong> actual (sección 6), y el valor vertical se limita entre el mínimo ～ máximo del rango del parámetro.</li>
+      <li>Si ya existe un nodo en esa posición de tiempo, al hacer clic de nuevo se <strong>modifica el valor de ese nodo</strong> en lugar de añadir un segundo nodo (nunca hay dos nodos en el mismo tiempo).</li>
+      <li>La curva <strong>mantiene el valor del extremo</strong> (se prolonga horizontalmente) antes del primer nodo y después del último: por ejemplo, si el primer nodo está al 35% en el compás 1, en posiciones anteriores también se usa el 35%.</li>
+    </ol>
+
+    <h3>4.2 Seleccionar y mover</h3>
+    <ol class="steps">
+      <li>Haz clic en un nodo para seleccionarlo (el punto se hace más grande).</li>
+      <li>Mantén pulsado y arrastra el nodo: hacia izquierda y derecha se cambia la posición en tiempos (se ajusta automáticamente a la cuadrícula y se limita entre 0 y el total de tiempos); hacia arriba y abajo se cambia el valor (limitado al rango del parámetro). La curva se redibuja en tiempo real.</li>
+      <li>Durante el arrastre, cuando el nodo llega a la posición en tiempos de otro nodo, se ordena por tiempo y sustituye al nodo de esa posición.</li>
+    </ol>
+
+    <h3>4.3 Borrar nodos</h3>
+    <ul class="checks">
+      <li><strong>Clic derecho</strong> en un nodo: se borra directamente.</li>
+      <li><strong>Doble clic</strong> en un nodo: se borra directamente.</li>
+      <li>Haz primero un clic para seleccionar el nodo y pulsa <kbd>Delete</kbd> o <kbd>Backspace</kbd>: se borra el nodo seleccionado.</li>
+      <li>Al borrar el último nodo, el parámetro vuelve a «no automatizado» y reaparece la línea discontinua gris del valor predeterminado (sección 7); al borrar todos los nodos también se elimina el registro de automatización correspondiente a la curva.</li>
+    </ul>
+
+    <h2 id="interp">5. Formas de interpolación: lineal y mantener</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Interpolation (interpolación)</th><th>Nombre</th><th>Cambio entre nodos vecinos</th><th>Uso típico</th></tr></thead>
+        <tbody>
+          <tr><td>Linear</td><td>Lineal</td><td>Entre dos nodos se pasa en línea recta de forma uniforme (predeterminado).</td><td>Fundidos de volumen, movimiento suave del panorama, barridos.</td></tr>
+          <tr><td>Hold</td><td>Mantener</td><td>Se mantiene el valor del nodo anterior hasta el tiempo del siguiente nodo, donde salta de golpe al nuevo valor (forma de escalera).</td><td>Pasar de golpe a más volumen / menos volumen a mitad de camino, cambio repentino del panorama en un tiempo concreto.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Haz clic en el desplegable <strong>Interpolation</strong> para cambiarla; la curva del lienzo se deforma al instante (línea inclinada ↔ línea escalonada).</li>
+      <li>La forma de interpolación se <strong>guarda por separado para cada parámetro</strong>: elegir Hold para Volume no afecta al Pan de la misma pista (que sigue en Linear).</li>
+      <li>Solo si el parámetro actual <strong>ya tiene nodos</strong>, el cambio de interpolación se escribe de inmediato en el proyecto y crea un registro de deshacer; en una curva vacía el cambio no se guarda de momento, pero se guarda con la forma elegida en ese momento al añadir el primer nodo.</li>
+    </ul>
+
+    <h2 id="snap">6. Cuadrícula y ajuste</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Opción de Snap (ajuste)</th><th>Longitud de cada celda</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td>No snap (sin ajuste)</td><td>—</td><td>El nodo cae en la posición exacta en que haces clic con el ratón, sin redondeo.</td></tr>
+          <tr><td>1/4</td><td>1 tiempo</td><td>Los nodos se alinean a cada tiempo.</td></tr>
+          <tr><td>1/8</td><td>medio tiempo</td><td>Los nodos se alinean a la corchea.</td></tr>
+          <tr><td>1/16</td><td>un cuarto de tiempo</td><td><strong>Predeterminado</strong>; los nodos se alinean a la semicorchea.</td></tr>
+          <tr><td>1/32</td><td>un octavo de tiempo</td><td>Cuadrícula más fina.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>El ajuste actúa en la posición horizontal tanto al <strong>añadir nodos</strong> como al <strong>arrastrarlos</strong>; el valor vertical no se ve afectado por el ajuste.</li>
+      <li>La opción de ajuste solo es válida durante esta sesión y no se escribe en el archivo del proyecto; al reiniciar FarisMC vuelve al <code>1/16</code> predeterminado. Los nodos ya existentes no se redondean de nuevo.</li>
+      <li>Las líneas de cuadrícula verticales del lienzo cambian con el ajuste: líneas de compás (cada 4 tiempos, más gruesas), líneas de tiempo y, cuando hay espacio suficiente, líneas finas de subdivisión del ajuste.</li>
+    </ul>
+
+    <h2 id="empty">7. Curva vacía y valores predeterminados</h2>
+    <p>Cuando el parámetro elegido todavía no tiene ningún nodo, en el lienzo solo hay una <strong>línea horizontal discontinua gris</strong>, que indica que ese parámetro no está automatizado y que en la reproducción y la exportación se usan los ajustes estáticos (el valor del fader / deslizador / diálogo).</p>
+    <figure class="shot w-720">
+      <img src="../../images/automation-empty.png" alt="Curva vacía tras cambiar el parámetro a Pan: el eje vertical va de +1.00 a -1.00 y en el centro, en 0.00, hay una línea horizontal discontinua gris">
+      <figcaption><b>Figura 12-3</b>　Curva vacía tras cambiar Parameter a Pan (panorama): las marcas del eje vertical pasan a +1.00 / +0.50 / +0.00 / −0.50 / −1.00 y la línea discontinua gris en <code>+0.00</code> es el valor predeterminado de Pan; el cabezal de reproducción rojo sigue parado en el compás 4. En este momento Pan no está automatizado y se sigue usando el deslizador de panorama de la tira de canal</figcaption>
+    </figure>
+    <ul class="checks">
+      <li>La línea discontinua se dibuja en el <strong>valor predeterminado</strong> del parámetro (por ejemplo, el 80% predeterminado de Volume, el 0.00 de Pan o el 100% de Effect mix) para indicar «la posición aproximada cuando no hay automatización»; no representa la posición actual de tu fader.</li>
+      <li>La primera vez que haces clic en un espacio vacío, el nodo aparece directamente en el punto del clic, la línea discontinua desaparece y aparece la curva azul.</li>
+      <li>Al borrar todos los nodos, la línea discontinua vuelve a aparecer y el parámetro regresa de inmediato al valor estático (por ejemplo, el volumen vuelve al del fader de la tira de canal).</li>
+    </ul>
+
+    <h2 id="master-volume">8. Automatización del volumen principal (proyecto)</h2>
+    <ul class="checks">
+      <li>Elige <strong>Master volume (project)</strong> (volumen principal del proyecto) al final del desplegable Parameter para dibujar una curva de volumen principal para toda la canción (se usa mucho para el fundido final).</li>
+      <li>Se guarda en el <strong>proyecto</strong> y no en una pista concreta: no importa qué pista esté seleccionada, siempre se ve la misma curva de volumen principal; cambiar de pista no la modifica.</li>
+      <li><strong>En cuanto existe la curva (al menos un nodo), la reproducción y la exportación WAV calculan el volumen principal según la curva, en lugar de usar los valores estáticos del deslizador de volumen general de la barra de herramientas y del fader Master del mezclador.</strong> Si en ese momento arrastras el Master de la barra de herramientas o el fader principal del mezclador, el número cambia, pero el volumen real deja de seguirlo.</li>
+      <li>Para volver a controlar el volumen principal con el fader: en «Master volume (project)» borra todos los nodos (clic derecho / doble clic / Delete); cuando desaparece la curva, el volumen principal estático vuelve a aplicarse de inmediato.</li>
+      <li>La curva de volumen principal está en el último eslabón de la cadena de señal (después del limitador): solo escala la salida total y no cambia el grado de distorsión / saturación.</li>
+    </ul>
+    <div class="warn">
+      <span class="tag">Atención</span>La curva de volumen principal y el deslizador Master de la barra de herramientas son una <b>relación de sustitución</b>, no de multiplicación. Si dibujas una curva de volumen principal y además bajas el deslizador Master a 0 y exportas, el volumen real seguirá la curva; a la inversa, si crees que «he movido el Master y no pasa nada», comprueba primero si existe una curva de automatización del volumen principal.
+    </div>
+
+    <h2 id="save">9. Deshacer, guardar y restablecer</h2>
+    <ul class="checks">
+      <li><strong>Deshacer / rehacer</strong>: cada vez que añades, mueves o borras un nodo o cambias la interpolación / el valor se registra en la pila de deshacer (<kbd>⌘Z</kbd> para deshacer, <kbd>⇧⌘Z</kbd> para rehacer). Arrastrar el mismo nodo de forma continua durante 1.5 segundos se agrupa en un solo paso, sin tener que retroceder poco a poco.</li>
+      <li><strong>Se guarda con el proyecto</strong>: las curvas de automatización se escriben en el archivo de proyecto <code>.fmc</code> (se guarda con <kbd>⌘S</kbd>). Al volver a abrir el proyecto se conservan las curvas, la interpolación y la posición de los nodos.</li>
+      <li><strong>Duplicar pista</strong>: al duplicar una pista (<a href="tracks.html#manage">Gestión de pistas · Copiar, mover y eliminar</a>), las curvas de automatización de la pista se copian también a la copia; el «volumen principal (proyecto)» no se duplica con la pista.</li>
+      <li><strong>Restablecer los parámetros de mezcla de la pista</strong>: restablecer una pista (botón ↺ de arriba a la izquierda de la tira de canal o «Tracks → Reset Track Mix Settings») <strong>borra todas las curvas de automatización de esa pista</strong> (la curva de volumen principal no se ve afectada); el restablecimiento se puede deshacer. Consulta <a href="mixer.html#reset">Mezclador · Restablecer los parámetros de mezcla de una pista</a>.</li>
+      <li><strong>Reproducción y exportación</strong>: la automatización surte efecto tanto en la reproducción como en la exportación WAV; al exportar se toma el fragmento de curva correspondiente al rango de exportación (toda la canción o la región de bucle).</li>
+    </ul>
+
+    <h2 id="example">10. Ejemplo completo: hacer que la voz empiece suave, suba y vuelva a bajar</h2>
+    <p>A continuación, siguiendo el resultado de la Figura 12-1 / Figura 12-2, dibuja una curva de volumen para la pista Vocal: del 35% en el compás 1 sube poco a poco hasta el 90% en el compás 5 y luego baja hasta el 50% en el compás 9, manteniéndose hasta el final.</p>
+    <ol class="steps">
+      <li>Selecciona la pista <strong>Vocal</strong>, haz clic en el botón de automatización de la barra de herramientas para entrar en la vista de automatización; la barra de título muestra «Automation · Vocal».</li>
+      <li>Comprueba que <strong>Parameter</strong> es <code>Volume</code>, <strong>Interpolation</strong> es <code>Linear</code> y <strong>Snap</strong> es <code>1/16</code>.</li>
+      <li>Cerca del tiempo 1 del compás 1, a la altura aproximada del 35% en el eje vertical, haz clic en un espacio vacío para añadir el primer nodo; si la posición queda algo desviada, mantén pulsado y arrástralo hasta el punto exacto.</li>
+      <li>Haz clic en el tiempo 1 del compás 5 (marca <code>5</code> del eje horizontal), cerca de la parte superior, a la altura del 90%, para añadir el segundo nodo.</li>
+      <li>Haz clic en el tiempo 1 del compás 9 (marca <code>9</code> del eje horizontal), a la altura del 50%, para añadir el tercer nodo. En ese momento la curva es: línea inclinada ascendente → línea inclinada descendente → línea horizontal hasta el final (igual que en la Figura 12-2).</li>
+      <li>Pulsa <kbd>Espacio</kbd> para reproducir: el cabezal de reproducción rojo avanza por la línea, la voz se va haciendo más fuerte durante los 4 primeros compases, baja poco a poco entre los compases 5 y 9 y después se mantiene en el 50%. Fíjate en que ahora el fader de volumen de la tira de canal ya no afecta a esta pista (la curva sustituye al volumen estático).</li>
+      <li>Si prefieres que «cambie de golpe al llegar al punto», cambia <strong>Interpolation</strong> a <code>Hold</code> y la curva se vuelve escalonada; si quieres quitar la automatización, borra los tres nodos uno a uno con clic derecho y el volumen vuelve a estar controlado por el fader.</li>
+      <li>Pulsa <kbd>⌘S</kbd> para guardar; al pulsar <kbd>⌘E</kbd> para exportar WAV, esa misma variación de volumen se escribirá en el audio.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Consejo</span>También puedes pasar a «Master volume (project)» y dibujar en los últimos 4 compases una línea recta que baje del 80% al 0% para hacer el fundido final de toda la canción; no afecta a la curva de volumen de Vocal y, al exportar, ambas se suman.
+    </div>
+
+    <h2 id="faq">11. Preguntas frecuentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Síntoma / problema</th><th>Causa y solución</th></tr></thead>
+        <tbody>
+          <tr><td>Después de dibujar la curva de volumen, el fader de volumen de la tira de canal ya no responde</td><td>Es normal: en cuanto un parámetro tiene curva, la curva <strong>sustituye</strong> al valor estático de ese parámetro. Borra todos los nodos de esa curva para volver a controlarlo con el fader.</td></tr>
+          <tr><td>He cambiado Parameter y ha desaparecido la curva que acababa de dibujar</td><td>Cada parámetro tiene su propia curva; vuelve al parámetro anterior (por ejemplo, Volume) y la verás. Las curvas de pistas distintas también son independientes.</td></tr>
+          <tr><td>Al dibujar una curva en un parámetro vacío, la línea azul ya empieza a cierta altura</td><td>La curva mantiene el valor del primer nodo antes de él. Si quieres que empiece en 0%, añade primero un nodo de 0% en el tiempo 1.</td></tr>
+          <tr><td>Con un solo clic ya se añade un nodo y la posición no es precisa</td><td>Controla la precisión con Snap (1/16 es lo predeterminado; puedes elegir 1/4 / 1/8 / 1/32 o No snap); después de añadirlo, mantén pulsado el nodo y arrástralo para afinar, o bórralo y vuelve a añadirlo. Un nuevo clic en el mismo tiempo solo modifica el valor.</td></tr>
+          <tr><td>He dibujado una curva de umbral del compresor pero no se nota el cambio</td><td>El compresor debe tener primero marcado «Enable compressor» en el canal de mezcla y una relación mayor que 1 : 1; la curva solo sustituye el umbral, no los demás parámetros del compresor.</td></tr>
+          <tr><td>He dibujado una curva de Effect mix y no hace nada</td><td>El Effect de la pista debe ser Delay o Reverb; con Effect en None no se procesa el sonido.</td></tr>
+          <tr><td>He dibujado una curva de ganancia del EQ y noto cambios aunque el interruptor EQ esté desactivado</td><td>Es así por diseño: cuando existe una curva para un parámetro de ganancia del ecualizador, al renderizar se calcula la ganancia de esa banda por tramos según la curva, sin depender del interruptor EQ; la frecuencia y el valor Q siguen siendo los ajustes estáticos del canal de mezcla.</td></tr>
+          <tr><td>Al arrastrar el volumen general de la barra de herramientas / el fader principal del mezclador no cambia nada</td><td>En el proyecto existe una curva de «volumen principal (proyecto)» que sustituye al volumen principal estático. Basta con borrar todos los nodos de esa curva para recuperarlo (consulta la sección 8).</td></tr>
+          <tr><td>Después de reiniciar, el ajuste (Snap) ya no está en 1/16</td><td>Es al revés: el ajuste no se guarda y cada vez que se inicia está en 1/16; la posición de los nodos existentes no se ve afectada.</td></tr>
+          <tr><td>Después de arrastrar un nodo quiero volver a su posición anterior</td><td>Pulsa <kbd>⌘Z</kbd> para deshacer (los arrastres continuos dentro de 1.5 segundos cuentan como un solo paso); también puedes arrastrar el nodo de vuelta.</td></tr>
+          <tr><td>Después de restablecer la pista han desaparecido todas las curvas</td><td>Restablecer los parámetros de mezcla de la pista borra la automatización de esa pista; pulsa <kbd>⌘Z</kbd> para recuperarla.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="mixer.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Mezclador: EQ, compresión, buses y envíos</span></a>
+      <a class="next" href="midi.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Importación, exportación MIDI y teclado externo</span></a>
+    </nav>
+    <div class="site-foot">Guía de FarisMC · Válido para FarisMC v0.6.0 · Capturas con la interfaz en inglés</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

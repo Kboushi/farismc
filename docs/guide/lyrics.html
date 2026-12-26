@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocals &amp; Lyrics · FarisMC User Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Home</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="lyrics.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/lyrics.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/lyrics.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/lyrics.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/lyrics.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/lyrics.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="projects.html">Project Management</a>
+      <p class="group">Editing &amp; Creation</p>
+      <a href="tracks.html">Track Management</a>
+      <a href="piano-roll.html">Piano Roll (Melody Tracks)</a>
+      <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
+      <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
+      <a href="recording.html">Recording &amp; Quantize</a>
+      <a class="active" href="lyrics.html">Vocals &amp; Lyrics</a>
+      <p class="group">Sound &amp; Output</p>
+      <a href="transport.html">Playback, Loop &amp; Metronome</a>
+      <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
+      <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
+      <a href="automation.html">Automation Curves</a>
+      <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
+      <a href="export.html">Export WAV</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Docs Home</a> / Vocals &amp; Lyrics</p>
+    <h1>Vocals &amp; Lyrics</h1>
+    <p class="lead">In FarisMC, vocals are sung by the “vocal instruments” on melody tracks, note by note: <strong>one note sings one syllable</strong>. Lyrics are entered in the time order of the notes, and support backing vocals (parentheses), compound vocals (stacked notes in the same bar or other melody tracks), per-bar translations, and importing and exporting of standard / Enhanced LRC synchronized lyrics. This chapter explains the lyrics panel, the edit dialog, the filling rules, the validation messages, and every LRC feature.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Screenshots in this chapter use the English UI; interface names in the text match the screenshots. Click any screenshot to enlarge.</span>
+    </div>
+
+    <h2 id="how">1. How Lyrics Work</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Rule</th><th>Explanation</th></tr></thead>
+        <tbody>
+          <tr><td>Who sings the lyrics</td><td>Only <strong>vocal instruments</strong> sing the lyrics: the built-in “Vocal” (female choir) and “Male Vocal”, as well as any installed vocal instruments from extensions (such as system voices, real voice recordings, neural voices, etc.). Other instruments ignore lyrics and only play notes.</td></tr>
+          <tr><td>One syllable per note</td><td>One note sings one syllable, assigned in the time order of the notes (and by pitch when notes occur at the same time). In English, split words into syllables, e.g. <code>Sum mer</code>, <code>yes ter day</code>; in Japanese, write one kana per beat and per note, e.g. <code>き み を お も う</code>.</td></tr>
+          <tr><td>Too few and too many</td><td>When there are fewer syllables than notes, notes that do not get a syllable only hum “ah”; when there are more syllables than notes, the extra words are ignored, and you are asked to confirm before saving.</td></tr>
+          <tr><td>Backing vocals</td><td>Syllables enclosed in parentheses are backing vocals, such as <code>(ooh)</code>, <code>(ah)</code>, <code>（啊）</code>, <code>[ah]</code>; the parentheses are removed and they are sung at about half volume.</td></tr>
+          <tr><td>Legato phrases</td><td>Lyric-bearing notes on the same track that touch end to end and are both foreground (or both backing) are automatically joined into one phrase and sung legato, with smooth transitions between syllables.</td></tr>
+          <tr><td>Where it is saved</td><td>Each note's lyric is stored on the note, and per-bar translations are stored on the track. Both are saved with the <code>.fmc</code> project and can be undone / redone directly with <kbd>⌘Z</kbd>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>After choosing a vocal instrument and writing the lyrics, remember to play back and listen, or go straight to <a href="export.html">Export WAV</a> to produce audio with vocals.</p>
+
+    <h2 id="panel">2. Lyrics Panel</h2>
+    <p>When any <strong>melody track</strong> is selected, a persistent lyrics panel appears below the editing area and to the left of the virtual keyboard (it is hidden when a drum track is selected). During playback or when you drag the playhead, the panel refreshes in real time to follow the current bar.</p>
+
+    <figure class="shot w-520">
+      <img src="../images/lyrics-panel.png" alt="Lyrics panel">
+      <figcaption><b>Figure 8-1</b>　Lyrics panel: at the top the “Lyrics” label and the status line “Bar 4 · 78/78 words · 18 backing”, with the “Edit Lyrics…” button on the right; below, in order, the previous line, the current lead line (highlighted in blue), backing vocals (light blue italic), the translation, and the next line; the accent bar on the left and the bar progress line at the bottom advance with playback</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Panel element</th><th>English UI</th><th>Explanation</th></tr></thead>
+        <tbody>
+          <tr><td>Label</td><td>Lyrics</td><td>The small blue label in the top-left corner of the panel.</td></tr>
+          <tr><td>Status line</td><td>Bar 4 · 78/78 words · 18 backing</td><td>Format: “bar N · filled/total syllables”; when there are backing vocals, “· N backing” is appended. Special cases:
+            <ul>
+              <li>When the current lyrics come from another track, it shows “Lyrics from “track name” · …”.</li>
+              <li>When the current track is not a vocal instrument, it shows “Switch to Vocal to hear them · …”.</li>
+            </ul>
+          </td></tr>
+          <tr><td>Edit button</td><td>Edit Lyrics…</td><td>Pencil-icon button; clicking it opens the edit dialog for the track that owns the current lyrics. The button is disabled when the track has no notes yet. The hover tooltip reads “Fill in lyrics in note order (space-separated syllables); wrap backing vocals in parentheses, e.g. (ooh); you can also right-click notes in the piano roll to open this dialog”.</td></tr>
+          <tr><td>Previous line</td><td><i>a laugh like sun light</i> (small gray text)</td><td>The nearest lead lyric line before the current bar.</td></tr>
+          <tr><td>Current lead line</td><td><b>that cold night</b> (bold blue)</td><td>The lead lyrics of the bar at the current playback position (excluding backing vocals). If the bar contains only backing vocals, a music-note symbol “♪” is shown.</td></tr>
+          <tr><td>Backing vocals</td><td><i>(ooh)</i> (light blue italic)</td><td>The backing vocals of the current bar (parenthesized lyrics); hidden if there are none.</td></tr>
+          <tr><td>Translation</td><td>On that cold night.</td><td>The translation of the current bar; hidden if there is none (see section 9 for details).</td></tr>
+          <tr><td>Layered voices</td><td>Layered “Rap · Male Vocal”: ぼくの…</td><td>Lyrics sung at the same time by other melody tracks in the same bar (compound vocal layers); shown when present (see section 8).</td></tr>
+          <tr><td>Next line</td><td><i>Sum mer nights we</i> (small gray text)</td><td>The nearest lead lyric line after the current bar.</td></tr>
+          <tr><td>Progress bar</td><td>—</td><td>The thin line at the bottom shows playback progress within the current bar; the left bar and the panel border follow the theme colors.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2.1 When There Are No Lyrics Yet</h3>
+    <p>If the track does not have any lyrics yet, the middle of the panel shows the message: “No lyrics yet — click “Edit Lyrics…” above to fill them in note order”.</p>
+
+    <h3>2.2 Which Track's Lyrics the Panel Shows</h3>
+    <ol class="steps">
+      <li>The currently selected track is a melody track and it <strong>is a vocal instrument or already has lyrics</strong> → the panel shows and edits this track's own lyrics.</li>
+      <li>The current melody track is neither a vocal instrument nor has any lyrics → if <strong>another melody track in the project has lyrics</strong>, the panel automatically switches to showing that track's lyrics (the status line shows “Lyrics from “track name””), and clicking “Edit Lyrics…” also edits that track.</li>
+      <li>If neither applies → the panel still shows the current track's state (for example “Bar 1 · Switch to Vocal to hear them · 0/78 words”); fill in lyrics or switch the instrument to Vocal / Male Vocal, and it will sing.</li>
+    </ol>
+
+    <h2 id="open">3. Opening the Lyrics Edit Dialog</h2>
+    <p>There are three ways to open the lyrics edit dialog, all with the same result:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Method</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>Lyrics panel</td><td>Click the <strong>Edit Lyrics…</strong> button in the top-right corner of the panel.</td></tr>
+          <tr><td>Track menu</td><td>Menu <strong>Tracks → Edit Lyrics…</strong>.</td></tr>
+          <tr><td>Piano roll right-click</td><td>Right-click a note → <strong>Edit Lyrics…</strong>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warn">
+      <span class="tag">Caution</span>If the dialog does not open, check the status bar message:
+      <ul>
+        <li>The currently selected track is not a melody track (for example a drum track) → “Select a melody track before editing lyrics”.</li>
+        <li>The track has no notes yet → “This track has no notes yet: write a melody in the piano roll first”. Write the melody in the piano roll first.</li>
+      </ul>
+    </div>
+
+    <h2 id="dialog">4. Lyrics Edit Dialog Overview</h2>
+    <p>The dialog organizes lyrics <strong>by bar</strong>: each row corresponds to a bar that contains notes, with the bar number, timecode, and syllable count on the left, the lyrics and translation for that bar in the middle, and a button on the far right to audition just that bar.</p>
+
+    <figure class="shot w-820">
+      <img src="../images/lyrics-dialog.png" alt="Edit Lyrics dialog (all aligned)">
+      <figcaption><b>Figure 8-2</b>　The “Edit Lyrics — Vocal” dialog (example project, all aligned): at the top the stats ““Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05” and the “Import LRC…” and “Export LRC…” buttons; the table columns are Bar / Time / Notes / Lyrics / Translation / Play; at the bottom the status “✓ All aligned: 78 / 78 syllables filled”</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Area / column</th><th>English UI</th><th>Explanation</th></tr></thead>
+        <tbody>
+          <tr><td>Title</td><td>Edit Lyrics — Vocal</td><td>“Edit Lyrics — track name”.</td></tr>
+          <tr><td>Stats line</td><td>“Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05</td><td>Track name, note count, project total bars, tempo (BPM), and total length (calculated from the number of bars and the tempo).</td></tr>
+          <tr><td>Import LRC… / Export LRC…</td><td>Import LRC… / Export LRC…</td><td>Import per-bar lyrics and translations from an LRC file; export Enhanced LRC synchronized lyrics (see section 10).</td></tr>
+          <tr><td>Instructions</td><td>One row per bar: fill in syllables…</td><td>The three instruction paragraphs at the top of the dialog: how to fill in the lyrics; that only vocal instruments sing and the parentheses / layering rules; and what the Notes column colors mean plus the preview / LRC notes.</td></tr>
+          <tr><td>Bar</td><td>1, 2, 3…</td><td>Bar number (starting at 1). Only <strong>bars containing notes</strong> are listed.</td></tr>
+          <tr><td>Time</td><td>00:00.00, 00:02.73…</td><td>The timecode of the bar start (converted from tempo, accurate to 0.01 seconds).</td></tr>
+          <tr><td>Notes</td><td>4/4, 5/5, 3/4…</td><td>Filled syllables / notes in that bar. Green = exactly filled; amber (yellow) = too few; red = too many (see section 6).</td></tr>
+          <tr><td>Lyrics</td><td>Rain on your coat</td><td>The lyrics input for that bar, filled in note order with syllables separated by spaces. Placeholder: “One syllable per note, space-separated”; the ⓧ on the right clears the field in one click.</td></tr>
+          <tr><td>Translation</td><td>Rain fell on your coat,</td><td>The translation input for that bar (optional; hidden when empty). Placeholder: “Bar translation (optional)”; the ⓧ on the right clears the field in one click.</td></tr>
+          <tr><td>Play</td><td>▶</td><td>“Play from this bar / pause”. Clicking the same ▶ again pauses.</td></tr>
+          <tr><td>Bottom status</td><td>✓ All aligned… / ⚠ …</td><td>Validation summary for all bars (see section 6).</td></tr>
+          <tr><td>OK / Cancel</td><td>OK / Cancel</td><td>“OK” applies the lyrics and translations to the track and closes the dialog; “Cancel” discards all changes made in this session.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="fill">5. Filling In Lyrics and Translations (Steps)</h2>
+    <ol class="steps">
+      <li>Find the row of the bar you want to fill in the dialog table and click the input field in the <strong>Lyrics</strong> column. Clicking the input field or the row also moves the playhead in the main window to the start of that bar.</li>
+      <li>Type the syllables in the time order of the notes, separating syllables with <strong>spaces</strong>:
+        <ul>
+          <li>English: split words into syllables by pronunciation, for example <code>Rain on your coat</code>, <code>Sum mer nights we</code> (<code>Summer</code> splits into <code>Sum mer</code>, <code>yesterday</code> into <code>yes ter day</code>).</li>
+          <li>Japanese: one kana per beat and per note, for example <code>き み を お も う</code>.</li>
+          <li>Backing vocals: wrap them in parentheses so they count as one syllable, for example <code>(ooh)</code>, <code>(ah)</code>, <code>（啊）</code>; write them in the same line as the lead lyrics in note order, such as <code>(ooh) that cold night</code>.</li>
+        </ul>
+      </li>
+      <li>Watch the count in the row's <strong>Notes</strong> column (such as <code>4/4</code>) and the input border color to confirm that the syllable count matches the note count.</li>
+      <li>(Optional) Click the <strong>Translation</strong> column of the same row to enter a translation for that bar (in English or another language); leave it empty if the bar should show no translation.</li>
+      <li>Pressing <kbd>Enter</kbd> jumps to the <strong>Lyrics</strong> input of the next bar that contains notes and selects its existing content, which makes continuous entry easier; you can also use the mouse or scroll wheel to select the next row.</li>
+      <li>To hear the result, click the <strong>▶</strong> at the far right of the row to play from the start of that bar; you can also click any row or input field and the playhead jumps to that bar. Clicking ▶ on the same row again during playback pauses if you are still near the start; otherwise playback restarts from the start of the bar.</li>
+      <li>When everything is filled in, click <strong>OK</strong>. The status bar shows “Lyrics updated: 78 / 78 notes have lyrics”; the lyrics appear immediately on the notes in the piano roll, the lyrics panel updates, and the audio is resynthesized.</li>
+      <li>If you made a mistake, press <kbd>⌘Z</kbd> to undo the whole edit; to discard changes while in the dialog, click <strong>Cancel</strong>.</li>
+    </ol>
+
+    <div class="tip">
+      <span class="tag">Tip</span>After the lyrics are saved, every note in the <strong>piano roll</strong> shows its own syllable inside: lead lyrics in regular type, backing vocals in light italic. Bars you have not filled in yet hum “ah” for now, so you can fill them in while listening.
+    </div>
+
+    <figure class="shot">
+      <img src="../images/lyrics-notes.png" alt="Lyrics shown on notes">
+      <figcaption><b>Figure 8-3</b>　The piano roll after lyrics are filled in: each note shows its own syllable (such as Rain / on / your / coat), and <code>(ooh)</code> is shown in light italic as a backing vocal</figcaption>
+    </figure>
+
+    <h2 id="validation">6. Syllable Validation and Messages</h2>
+    <p>Every time you enter or delete a word, FarisMC validates that bar in real time: the Lyrics input border, the color of the number in the Notes column with its hover tooltip, and the bottom summary all give feedback at the same time.</p>
+
+    <figure class="shot w-820">
+      <img src="../images/lyrics-dialog-validation.png" alt="Lyrics edit dialog (validation messages for syllable mismatch)">
+      <figcaption><b>Figure 8-4</b>　Validation example: Bar 4 is 1 syllable short (amber border, count 3/4, tooltip “1 syllable(s) short: unfilled notes hum “ah””); Bar 5 has 1 extra syllable (red border, count 5/4, tooltip “1 extra syllable(s): extras are ignored when saving”); the bottom summary reads “⚠ bar 4: 1 syllable(s) short; bar 5: 1 extra syllable(s) (unfilled notes hum “ah”; extras are ignored)”</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>State</th><th>Color</th><th>Notes count</th><th>Hover tooltip / meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Exactly aligned</td><td>Green</td><td>e.g. 4/4</td><td>Filled: 4 / 4 syllables.</td></tr>
+          <tr><td>Too few syllables</td><td>Amber (yellow)</td><td>e.g. 3/4</td><td>1 syllable(s) short: unfilled notes hum “ah”. The notes without words just hum “ah”; you can still save.</td></tr>
+          <tr><td>Too many syllables</td><td>Red</td><td>e.g. 5/4</td><td>1 extra syllable(s): extras are ignored when saving. The extra words are ignored when saving.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="checks">
+      <li>Bottom summary: when everything is aligned it shows the green “✓ All aligned: 78 / 78 syllables filled”; when there are problems it shows “⚠ … (unfilled notes hum “ah”; extras are ignored)”, listing at most the first 3 problems, and when there are more than 3 it appends “ (and N more)”; entries have the form “bar 4: 1 syllable(s) short” or “bar 5: 1 extra syllable(s)”. The summary is red when both extras and shortages are present, otherwise amber.</li>
+      <li>Too few syllables does not prevent saving; for bars with extra syllables, a confirmation box appears first when you click <strong>OK</strong>: title “Extra syllables”, text “bar 5 contain more syllables than notes; extras are ignored when saving. Save anyway?” — choose <strong>Yes</strong> to continue saving (extra syllables are truncated), or <strong>No</strong> to return to the dialog and keep editing.</li>
+      <li>After saving, each bar's syllables are written to its notes in order: the 1st word of a bar goes to the 1st note of that bar, and so on; each syllable keeps at most 24 characters.</li>
+    </ul>
+
+    <h2 id="backing">7. Backing Vocals (Parentheses)</h2>
+    <p>Simply write backing vocals as parenthesized syllables, and FarisMC automatically recognizes them as backing vocals:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>How you write it</th><th>Recognized as backing?</th><th>How it is sung</th></tr></thead>
+        <tbody>
+          <tr><td><code>(ooh)</code>, <code>(ah)</code>, <code>（啊）</code>, <code>[ah]</code>, <code>【哦】</code></td><td>Yes (matching opening and closing parentheses)</td><td>The parentheses are removed and the syllable is sung at about <strong>half</strong> the volume of the foreground lead vocal.</td></tr>
+          <tr><td><code>ooh</code>, <code>ah</code></td><td>No</td><td>Sung as ordinary lead lyrics at normal volume.</td></tr>
+          <tr><td>Only one parenthesis character (e.g. <code>(ooh</code>)</td><td>No</td><td>Treated as ordinary lyrics; please add the matching parenthesis.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol class="steps">
+      <li>First, just like ordinary lyrics, write the lead lyrics in the Lyrics input in note order.</li>
+      <li>At the note positions where you want backing vocals, wrap the corresponding syllable in parentheses in the same line, for example <code>(ooh) that cold night</code>: the 1st note sings “ooh” at low volume, and the next 3 notes sing the lead lyrics.</li>
+      <li>After saving: the lyrics panel shows the current bar's backing vocals on a separate light blue italic line; in the piano roll, lyric syllables on notes are shown in light italic; and the status line appends the “· N backing” count.</li>
+      <li>Adjacent long backing vocal notes (such as several consecutive <code>(ooh)</code>) are automatically joined into a phrase just like adjacent lead lyrics; backing and lead each form their own phrases without interfering with each other.</li>
+    </ol>
+
+    <h2 id="compound">8. Harmony and Compound Vocals</h2>
+    <p>The FarisMC lyrics panel supports “compound vocals” of two or more layers:</p>
+    <ul class="checks">
+      <li><strong>Stacked notes within one track</strong>: stack several notes vertically in the same bar (or on the same beat), such as a triad, and write multiple parenthesized backing syllables for that bar (e.g. several <code>(ooh)</code> or syllables on the chord); those notes sing at the same time, forming a choir bed or harmony.</li>
+      <li><strong>Layering across tracks</strong>: if another melody track also has lyrics in the same bar (for example a female Vocal sings the lead while a male Vocal raps, or an extra choir track is added), the lyrics panel shows a layer below the lead line: “Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる”; when several tracks are layered, “ +N more” is appended.</li>
+    </ul>
+
+    <figure class="shot w-520">
+      <img src="../images/lyrics-panel-compound.png" alt="Lyrics panel for compound vocals">
+      <figcaption><b>Figure 8-5</b>　Compound vocal example (bar 17 of the example project): the current bar has the backing vocal “(ooh)”, the translation “Goodbye.”, and below it “Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる”, showing the rap layer stacked in the same bar</figcaption>
+    </figure>
+
+    <p>Steps for creating a compound vocal passage:</p>
+    <ol class="steps">
+      <li>Write the lead lyrics for the lead vocal track (for example Vocal).</li>
+      <li>When you need harmony within the same track, stack extra notes above or below the notes of that bar, and add parenthesized syllables for those notes in that bar's lyrics, keeping the total syllable count equal to the total note count.</li>
+      <li>When you need another vocal track layered in, add a melody track, choose a vocal instrument (such as Male Vocal), fill in its lyrics the same way, and adjust the note positions so that it appears in the same bar as the lead vocal.</li>
+      <li>Play back and check the lyrics panel: a “Layered “…”” line means layering is working; each voice is still mixed with its own instrument and track volume.</li>
+    </ol>
+
+    <h2 id="translation">9. Per-Bar Translations</h2>
+    <ol class="steps">
+      <li>In the lyrics edit dialog, click the <strong>Translation</strong> input of a bar and enter the translation for that bar (for example “Rain fell on your coat,”).</li>
+      <li>One translation line per bar, corresponding row by row with the lyrics above; leave translations you do not need empty, and bars left empty show no translation.</li>
+      <li>After you click <strong>OK</strong> to save: the lyrics panel shows that bar's translation below the current lead line; if a bar has no translation filled in, it carries over the most recent previous translation (the previous line continues into this bar) until the next bar with lead lyrics is reached.</li>
+      <li>Translations are saved with the project (at most 120 characters each), and they are written out as bilingual translation lines when exporting Enhanced LRC.</li>
+    </ol>
+
+    <h2 id="lrc">10. Importing and Exporting LRC Synchronized Lyrics</h2>
+    <h3>10.1 Importing LRC (Import LRC…)</h3>
+    <ol class="steps">
+      <li>Click <strong>Import LRC…</strong> in the top-right corner of the lyrics edit dialog.</li>
+      <li>Choose a <code>.lrc</code> file in the file dialog (standard LRC and Enhanced LRC word-level timestamps are supported; the file encoding may be UTF-8 / UTF-16 / GB18030).</li>
+      <li>Using each lyric line's timecode and the current project tempo, FarisMC maps the line to the nearest bar; when two plain-text lines with the same timecode are adjacent, the later line is recognized as the translation.</li>
+      <li>The imported lyrics and translations are filled into the inputs of the corresponding bars, and a message appears at the bottom right: “Imported N lyric line(s) from LRC; check alignment, then click OK to save”. Nothing has been saved to the project yet, so check the alignment and syllable count of each bar.</li>
+      <li>When everything is correct, click <strong>OK</strong> to save; if you do not want it, click <strong>Cancel</strong> to discard it.</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Note</span>Messages during import:
+      <ul>
+        <li>The file has no lyric lines with timecodes → a warning appears: “No timed lyric lines were found in the file”, and the dialog contents stay unchanged.</li>
+        <li>The file cannot be read → a warning appears: “Could not read file: …”.</li>
+        <li>If a timecode falls between two bars, it prefers the nearest bar after it, or the nearest bar before it if there is none; each bar receives only one line.</li>
+      </ul>
+    </div>
+
+    <h3>10.2 Exporting LRC (Export LRC…)</h3>
+    <ol class="steps">
+      <li>Click <strong>Export LRC…</strong> in the lyrics edit dialog.</li>
+      <li>Choose a location and file name in the save dialog (the default file name is “project name - track name.lrc”, or “track name.lrc” if the project has no name).</li>
+      <li>The exported content is <strong>Enhanced LRC</strong>: one line for each bar that has lyrics, starting with a line-level timecode <code>[mm:ss.xx]</code>, with each syllable carrying a word-level timestamp <code>&lt;mm:ss.xx&gt;syllable</code>, and the end time of the line marked at the end; bars with a translation are followed by a translation line with the same timecode.</li>
+      <li>The export uses <strong>the content currently being edited in the dialog</strong> (including changes not yet applied with OK). On success, the bottom right shows “Exported LRC: file name”.</li>
+      <li>If the file cannot be written, a warning appears: “Could not write file: …”.</li>
+    </ol>
+    <p>The exported LRC header includes tags such as <code>[ti:]</code> (project name or track name), <code>[ar:FarisMC]</code>, <code>[length:mm:ss]</code>, and <code>[offset:0]</code>. The file format looks like this (timestamps are illustrative):</p>
+    <pre><code>[ti:Rain on Your Coat / まだここにいるよ]
+[ar:FarisMC]
+[length:01:06]
+[offset:0]
+[00:00.00]&lt;00:00.00&gt;Rain &lt;00:00.45&gt;on &lt;00:00.90&gt;your &lt;00:01.35&gt;coat &lt;00:02.73&gt;
+[00:00.00]Rain fell on your coat,</code></pre>
+
+    <h2 id="example">11. Example: A Vocal Piece in Chinese, English &amp; Japanese</h2>
+    <p>The repository's <code>examples/</code> directory includes a complete example, <code>柠檬风味_原创钢琴曲.fmc</code> (24 bars), which you can open directly for reference:</p>
+    <ul class="checks">
+      <li>The first 16 bars: the female <strong>Vocal</strong> sings the English verse, including 18 long <code>(ooh)</code> / <code>(ah)</code> backing vocal notes.</li>
+      <li>The last 8 bars: the male <strong>Male Vocal</strong> raps in Japanese kana (such as <code>ぼくのきおくにきみがすんでる</code>), layered with the female choir's long <code>(ooh)</code> / <code>(ah)</code> pads to form compound vocals.</li>
+      <li>All 24 bars have per-bar translations; next to it is a bilingual <code>.lrc</code> synchronized lyric file with the same name and a <code>_歌词.md</code> word-by-word alignment note, so you can try “Import LRC…” right away.</li>
+    </ul>
+
+    <h2 id="faq">12. FAQ</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>I filled in lyrics, but they are not sung during playback?</td><td>Make sure the melody track's instrument is a vocal instrument (Vocal, Male Vocal, or an installed vocal instrument from an extension). Other instruments ignore lyrics, and the lyrics panel's status line shows “Switch to Vocal to hear them”.</td></tr>
+          <tr><td>Why do some notes not sing lyrics and only hum “ah”?</td><td>That bar has fewer syllables than notes, so the high notes that did not get a word only hum “ah”. In the edit dialog, the corresponding row shows an amber “N syllable(s) short” message.</td></tr>
+          <tr><td>Why are the extra words I wrote not sung?</td><td>That bar has more syllables than notes, so the extra words are ignored. The dialog shows a red “N extra syllable(s)” message and asks you to confirm before saving.</td></tr>
+          <tr><td>Why are the backing vocals not quiet?</td><td>Check that the parentheses are paired and of a supported type: <code>()</code>, <code>（）</code>, <code>[]</code>, <code>【】</code>, and that there is no space between the parentheses and the text, for example <code>(ooh)</code>.</td></tr>
+          <tr><td>Why does the dialog list only some bars?</td><td>The lyrics dialog lists only <strong>bars that contain notes</strong>. Empty bars do not need lyrics; if the whole track has no notes, the dialog cannot be opened.</td></tr>
+          <tr><td>Why does a translation show under a different bar after saving?</td><td>When the current bar has no translation filled in, it keeps showing the most recent previous translation until the next lead lyric line appears. To show a translation for that bar on its own, enter it directly for that bar.</td></tr>
+          <tr><td>The lyrics panel changed after I switched tracks?</td><td>When you select a melody track that has neither vocals nor lyrics, the panel automatically switches to showing the lyrics of another track in the project that has lyrics (the status line marks “Lyrics from …”); when you select a drum track, the panel is hidden.</td></tr>
+          <tr><td>The timing is slightly off after importing an LRC?</td><td>LRC line timecodes are converted to bars using the current project tempo; if the tempo or meter differs from the original LRC song, check and adjust each bar's lyrics manually.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="recording.html"><span class="lbl">← Previous</span><span class="ttl">Recording &amp; Quantize</span></a>
+      <a class="next" href="transport.html"><span class="lbl">Next →</span><span class="ttl">Playback, Loop &amp; Metronome</span></a>
+    </nav>
+    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

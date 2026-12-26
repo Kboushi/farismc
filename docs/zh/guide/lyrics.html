@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人声与歌词编排 · FarisMC 操作文档</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="../index.html">首页</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/lyrics.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="lyrics.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/lyrics.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/lyrics.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/lyrics.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/lyrics.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="projects.html">工程管理</a>
+      <p class="group">编辑与创作</p>
+      <a href="tracks.html">轨道管理</a>
+      <a href="piano-roll.html">钢琴卷帘（旋律轨）</a>
+      <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
+      <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
+      <a href="recording.html">录音与量化</a>
+      <a class="active" href="lyrics.html">人声与歌词编排</a>
+      <p class="group">声音与输出</p>
+      <a href="transport.html">播放、循环与节拍器</a>
+      <a href="instruments.html">音色、效果与扩展</a>
+      <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
+      <a href="automation.html">自动化曲线</a>
+      <a href="midi.html">MIDI 导入、导出与外接键盘</a>
+      <a href="export.html">导出 WAV</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">文档首页</a> / 人声与歌词编排</p>
+    <h1>人声与歌词编排</h1>
+    <p class="lead">FarisMC 的人声由旋律轨上的「人声类音色」按音符演唱：<strong>一个音符唱一个音节</strong>。歌词按音符的时间顺序填写，支持背景和声（括号）、复合人声（同一小节叠放的音符或其他旋律轨）、逐小节翻译，以及标准 / Enhanced LRC 同步歌词的导入与导出。本章说明歌词卡片、编辑对话框、填写规则、校验提示与 LRC 的全部用法。</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>本章截图为英文界面，正文以「中文（English）」对照说明。点击截图可放大。</span>
+    </div>
+
+    <h2 id="how">1. 歌词如何工作</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>规则</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>谁演唱歌词</td><td>只有<strong>人声类音色</strong>会按歌词演唱：内置的「人声 Vocal（女声合唱）」和「男声 Vocal（Male Vocal）」，以及已安装的扩展人声音色（如系统人声、真人语音、神经人声等）。其他音色忽略歌词，只按音符发声。</td></tr>
+          <tr><td>一音一节</td><td>一个音符唱一个音节，按音符的时间顺序（同一时间按音高）依次分配。英文按音节拆开填写，如 <code>Sum mer</code>、<code>yes ter day</code>；日文按假名一拍一音填写，如 <code>き み を お も う</code>。</td></tr>
+          <tr><td>不足与多余</td><td>歌词少于音符时，没分到歌词的音符只哼「啊（ah）」；歌词多于音符时，多出来的词会被忽略，保存前会提示确认。</td></tr>
+          <tr><td>背景和声</td><td>用括号包起来的音节是背景和声，如 <code>(ooh)</code>、<code>(ah)</code>、<code>（啊）</code>、<code>[ah]</code>，会去掉括号并以约一半的音量演唱。</td></tr>
+          <tr><td>连音乐句</td><td>同一条轨道上首尾相接、且同为前景（或同为背景）的带歌词音符会自动串成一个乐句连续演唱（legato），音节之间平滑衔接。</td></tr>
+          <tr><td>保存位置</td><td>每个音符的歌词保存在音符上，逐小节翻译保存在轨道上，随 <code>.fmc</code> 工程一起保存，可直接随 <kbd>⌘Z</kbd> 撤销 / 重做。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>选好人声音色并写好歌词后，记得播放试听，或直接 <a href="export.html">导出 WAV</a> 生成带人声的音频。</p>
+
+    <h2 id="panel">2. 歌词卡片（Lyrics Panel）</h2>
+    <p>选中任意<strong>旋律轨</strong>时，编辑区下方、虚拟键盘左侧会出现一张常驻的歌词卡片（选中鼓组轨时隐藏）。播放或拖动播放头时，卡片会跟随当前小节实时刷新。</p>
+
+    <figure class="shot w-520">
+      <img src="../../images/lyrics-panel.png" alt="歌词卡片">
+      <figcaption><b>图 8-1</b>　歌词卡片：顶部「Lyrics」标签与状态行「Bar 4 · 78/78 words · 18 backing」、右侧「Edit Lyrics…」按钮；中间依次是上一句、当前主唱句（蓝色高亮）、背景和声（浅蓝斜体）、翻译、下一句；左侧强调竖条与底部小节进度线随播放推进</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>卡片元素</th><th>英文界面</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>标签</td><td>Lyrics</td><td>卡片左上角的蓝色小标签。</td></tr>
+          <tr><td>状态行</td><td>Bar 4 · 78/78 words · 18 backing</td><td>格式为「第 N 小节 · 已填/全部 音节数」，有背景和声时追加「· N backing（和声 N）」。特殊情况：
+            <ul>
+              <li>当前歌词来自其他轨道时显示「Lyrics from “轨道名” · …」。</li>
+              <li>当前轨道不是人声音色时显示「Switch to Vocal to hear them · …」（中文界面为「换成 Vocal 音色才会唱」）。</li>
+            </ul>
+          </td></tr>
+          <tr><td>编辑按钮</td><td>Edit Lyrics…</td><td>铅笔图标按钮，点击打开当前歌词所属轨道的编辑对话框。轨道还没有音符时按钮不可用。鼠标悬停提示「按音符顺序填写歌词（空格分隔音节），背景和声用括号括起来，如 (ooh)；也可以在钢琴卷帘里右键音符打开」。</td></tr>
+          <tr><td>上一句</td><td><i>a laugh like sun light</i>（灰色小字）</td><td>当前小节之前最近一句主唱歌词。</td></tr>
+          <tr><td>当前主唱句</td><td><b>that cold night</b>（蓝色粗体）</td><td>当前播放位置所在小节的主唱歌词（不含背景和声）。该小节只有背景和声时会显示一个音符符号「♪」。</td></tr>
+          <tr><td>背景和声</td><td><i>(ooh)</i>（浅蓝斜体）</td><td>当前小节的背景和声（括号歌词）；没有则隐藏。</td></tr>
+          <tr><td>翻译</td><td>在那个寒冷的夜里。</td><td>当前小节的翻译；没有则隐藏（细节见第 9 节）。</td></tr>
+          <tr><td>叠加声部</td><td>Layered “Rap · Male Vocal”: ぼくの…</td><td>同一小节里其他旋律轨同时演唱的歌词（复合人声层）；存在时显示（见第 8 节）。</td></tr>
+          <tr><td>下一句</td><td><i>Sum mer nights we</i>（灰色小字）</td><td>当前小节之后最近一句主唱歌词。</td></tr>
+          <tr><td>进度条</td><td>—</td><td>底部细线表示当前小节内的播放进度；左侧竖条与卡片边框随主题配色。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2.1 还没有歌词时</h3>
+    <p>如果轨道上还没有任何歌词，卡片中央显示提示：「还没有歌词 — 点上方「编辑歌词…」按音符顺序填词（No lyrics yet — click “Edit Lyrics…” above to fill them in note order）」。</p>
+
+    <h3>2.2 卡片显示的是哪条轨道的歌词</h3>
+    <ol class="steps">
+      <li>当前选中的是旋律轨，且它<strong>是人声音色或已经有歌词</strong> → 卡片显示并编辑这条轨道自己的歌词。</li>
+      <li>当前旋律轨既不是人声音色、也没有任何歌词 → 如果工程里<strong>另一条旋律轨有歌词</strong>，卡片自动改为显示那条轨道的歌词（状态行显示「Lyrics from “轨道名”」），点「Edit Lyrics…」编辑的也是那条轨道。</li>
+      <li>都不满足时 → 卡片仍显示当前轨道的状态（例如「Bar 1 · Switch to Vocal to hear them · 0/78 words」），填入歌词或把音色换成 Vocal / Male Vocal 后即可演唱。</li>
+    </ol>
+
+    <h2 id="open">3. 打开歌词编辑对话框</h2>
+    <p>有三种方式可以打开歌词编辑对话框，效果相同：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方式</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr><td>歌词卡片</td><td>点击卡片右上角的 <strong>Edit Lyrics…</strong> 按钮。</td></tr>
+          <tr><td>轨道菜单</td><td>菜单 <strong>轨道（Tracks）→ 编辑歌词…（Edit Lyrics…）</strong>。</td></tr>
+          <tr><td>钢琴卷帘右键</td><td>在音符上右键 → <strong>编辑歌词…（Edit Lyrics…）</strong>。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warn">
+      <span class="tag">注意</span>如果打不开对话框，请看状态栏提示：
+      <ul>
+        <li>当前选中的不是旋律轨（例如鼓组轨）→「请先选中一条旋律轨，再编辑歌词（Select a melody track before editing lyrics）」。</li>
+        <li>轨道还没有音符 →「当前轨道还没有音符：先在钢琴卷帘里写好旋律，再来填歌词（This track has no notes yet: write a melody in the piano roll first）」。请先在钢琴卷帘里写好旋律。</li>
+      </ul>
+    </div>
+
+    <h2 id="dialog">4. 歌词编辑对话框总览</h2>
+    <p>对话框按<strong>小节</strong>组织歌词：每一行对应一个有音符的小节，左侧显示小节号、时间码与音节计数，中间填写该小节的歌词和翻译，最右侧可以单独试听这一小节。</p>
+
+    <figure class="shot w-820">
+      <img src="../../images/lyrics-dialog.png" alt="编辑歌词对话框（全部对齐）">
+      <figcaption><b>图 8-2</b>　「Edit Lyrics — Vocal」对话框（示例工程，全部对齐）：顶部统计「“Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05」与「Import LRC…」「Export LRC…」按钮；表格列为 Bar / Time / Notes / Lyrics / Translation / Play；底部状态「✓ All aligned: 78 / 78 syllables filled」</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>区域 / 列</th><th>英文界面</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>标题</td><td>Edit Lyrics — Vocal</td><td>「编辑歌词 — 轨道名」。</td></tr>
+          <tr><td>统计行</td><td>“Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05</td><td>轨道名、音符数、工程小节总数、速度（BPM）与全长（按小节数和速度计算）。</td></tr>
+          <tr><td>Import LRC… / Export LRC…</td><td>Import LRC… / Export LRC…</td><td>从 LRC 文件导入逐小节歌词与翻译；导出 Enhanced LRC 同步歌词（见第 10 节）。</td></tr>
+          <tr><td>说明文字</td><td>One row per bar: fill in syllables…</td><td>对话框顶部的 3 段使用说明：填写方式、只有人声类音色演唱与括号 / 叠放规则、Notes 列颜色含义与试听 / LRC 说明。</td></tr>
+          <tr><td>Bar</td><td>1、2、3…</td><td>小节号（1 起始）。只列出<strong>含音符的小节</strong>。</td></tr>
+          <tr><td>Time</td><td>00:00.00、00:02.73…</td><td>该小节起点的时间码（由速度换算，精确到 0.01 秒）。</td></tr>
+          <tr><td>Notes</td><td>4/4、5/5、3/4…</td><td>该小节已填音节数 / 音符数。绿色 = 刚好填满；琥珀色（黄）= 不足；红色 = 超出（见第 6 节）。</td></tr>
+          <tr><td>Lyrics</td><td>Rain on your coat</td><td>该小节歌词输入框，按音符顺序填写、用空格分隔音节。占位提示「One syllable per note, space-separated」；右侧 ⓧ 可一键清空。</td></tr>
+          <tr><td>Translation</td><td>雨落在你的外套上，</td><td>该小节翻译输入框（可留空，留空不显示）。占位提示「Bar translation (optional)」；右侧 ⓧ 可一键清空。</td></tr>
+          <tr><td>Play</td><td>▶</td><td>「从本小节起点播放 / 暂停试听（Play from this bar / pause）」。再次点击同一个 ▶ 会暂停。</td></tr>
+          <tr><td>底部状态</td><td>✓ All aligned… / ⚠ …</td><td>全部小节的校验汇总（见第 6 节）。</td></tr>
+          <tr><td>OK / Cancel</td><td>OK / Cancel</td><td>「确定」应用歌词与翻译到轨道并关闭；「取消」放弃本次所有修改。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="fill">5. 填写歌词与翻译（步骤）</h2>
+    <ol class="steps">
+      <li>在对话框表格中找到要填写的小节行，点击 <strong>Lyrics</strong> 列的输入框。点击输入框或行时，主窗口的播放头会同步移动到该小节起点。</li>
+      <li>按音符的时间顺序输入音节，音节之间用<strong>空格</strong>分隔：
+        <ul>
+          <li>英文：按发音拆成音节，例如 <code>Rain on your coat</code>、<code>Sum mer nights we</code>（<code>Summer</code> 拆成 <code>Sum mer</code>，<code>yesterday</code> 拆成 <code>yes ter day</code>）。</li>
+          <li>日文：按假名一拍一音，例如 <code>き み を お も う</code>。</li>
+          <li>背景和声用括号括起来当作一个音节，例如 <code>(ooh)</code>、<code>(ah)</code>、<code>（啊）</code>，与主歌词一起按音符顺序写在同一行，如 <code>(ooh) that cold night</code>。</li>
+        </ul>
+      </li>
+      <li>观察该行 <strong>Notes</strong> 列的计数（如 <code>4/4</code>）和输入框边框颜色，确认音节数与音符数对齐。</li>
+      <li>（可选）点击同一行 <strong>Translation</strong> 列输入该小节的中文（或其他语言）翻译；留空表示该小节不显示翻译。</li>
+      <li>按 <kbd>Enter</kbd> 会跳到下一个含音符小节的 <strong>Lyrics</strong> 输入框并全选原有内容，方便连续录入；也可以用鼠标或滚轮选择下一行。</li>
+      <li>想听效果：点击该行最右侧的 <strong>▶</strong> 从该小节起点播放；也可以直接点选任意一行或输入框，播放头会跳到该小节。播放中再次点击同一行的 ▶：若还在起点附近则暂停，否则回到该小节起点重新播放。</li>
+      <li>全部填完后点击 <strong>OK（确定）</strong>。状态栏提示「歌词已更新：78 / 78 个音符有歌词（Lyrics updated: 78 / 78 notes have lyrics）」，歌词立即显示在钢琴卷帘的音符上、更新歌词卡片并重新合成音频。</li>
+      <li>填错了可以按 <kbd>⌘Z</kbd> 撤销整次编辑；在对话框里想放弃则点 <strong>Cancel</strong>。</li>
+    </ol>
+
+    <div class="tip">
+      <span class="tag">小技巧</span>歌词保存后，在<strong>钢琴卷帘</strong>里每个音符内部都会显示对应的音节：主歌词正体，背景和声为斜体淡色。没来得及填的小节会先哼「啊」，可以边听边补。
+    </div>
+
+    <figure class="shot">
+      <img src="../../images/lyrics-notes.png" alt="音符上的歌词显示">
+      <figcaption><b>图 8-3</b>　填写歌词后的钢琴卷帘：每个音符显示自己的音节（如 Rain / on / your / coat），<code>(ooh)</code> 以斜体淡色显示为背景和声</figcaption>
+    </figure>
+
+    <h2 id="validation">6. 音节校验与提示</h2>
+    <p>每输入或删除一个词，FarisMC 都会实时校验该小节：Lyrics 输入框边框、Notes 列数字颜色与鼠标悬停提示、底部汇总状态三处同时给出反馈。</p>
+
+    <figure class="shot w-820">
+      <img src="../../images/lyrics-dialog-validation.png" alt="歌词编辑对话框（音节不匹配的校验提示）">
+      <figcaption><b>图 8-4</b>　校验示例：Bar 4 少 1 个音节（琥珀色边框，计数 3/4，提示「1 syllable(s) short: unfilled notes hum “ah”」）；Bar 5 多 1 个音节（红色边框，计数 5/4，提示「1 extra syllable(s): extras are ignored when saving」）；底部汇总「⚠ bar 4: 1 syllable(s) short; bar 5: 1 extra syllable(s) (unfilled notes hum “ah”; extras are ignored)」</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>状态</th><th>颜色</th><th>Notes 计数</th><th>悬停提示 / 含义</th></tr></thead>
+        <tbody>
+          <tr><td>刚好对齐</td><td>绿色</td><td>如 4/4</td><td>Filled: 4 / 4 syllables（已填满）。</td></tr>
+          <tr><td>音节不足</td><td>琥珀色（黄）</td><td>如 3/4</td><td>1 syllable(s) short: unfilled notes hum “ah”（少 1 个音节）。缺少的音符只会哼「啊」，可以保存。</td></tr>
+          <tr><td>音节超出</td><td>红色</td><td>如 5/4</td><td>1 extra syllable(s): extras are ignored when saving（多 1 个音节）。保存时多余的词会被忽略。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="checks">
+      <li>底部汇总状态：全部对齐时显示绿色的「✓ All aligned: 78 / 78 syllables filled（✓ 全部对齐：78 / 78 个音节已填词）」；有问题时显示「⚠ …（unfilled notes hum “ah”; extras are ignored）」，最多列出前 3 处问题，超过 3 处时追加「 等 N 处（(and N more)）」，格式为「bar 4: 1 syllable(s) short」「bar 5: 1 extra syllable(s)」。同时存在超出和不足时显示红色，否则显示琥珀色。</li>
+      <li>音节不足不会阻止保存；音节超出的小节在点击 <strong>OK</strong> 时会先弹出确认框：标题「Extra syllables（有多余的音节）」，内容「bar 5 contain more syllables than notes; extras are ignored when saving. Save anyway?（第 5 小节 填写的音节多于音符，保存时多余的会被忽略。仍要保存吗？）」——选 <strong>Yes</strong> 继续保存（多余音节被截掉），选 <strong>No</strong> 返回对话框继续修改。</li>
+      <li>保存后，各小节的音节按顺序写入音符：第 1 个小节第 1 个词给该小节第一个音符，以此类推；每个音节最多保留 24 个字符。</li>
+    </ul>
+
+    <h2 id="backing">7. 背景和声（括号写法）</h2>
+    <p>把背景和声写成带括号的音节即可，FarisMC 会自动识别为背景和声：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>写法</th><th>是否识别为背景</th><th>演唱效果</th></tr></thead>
+        <tbody>
+          <tr><td><code>(ooh)</code>、<code>(ah)</code>、<code>（啊）</code>、<code>[ah]</code>、<code>【哦】</code></td><td>是（首尾括号成对出现）</td><td>去掉括号唱「ooh / ah / 啊」，音量约为前景主唱的<strong>一半</strong>。</td></tr>
+          <tr><td><code>ooh</code>、<code>ah</code></td><td>否</td><td>作为普通主唱歌词，按正常音量演唱。</td></tr>
+          <tr><td>只有一个括号字符（如 <code>(ooh</code>）</td><td>否</td><td>按普通歌词处理，请补齐括号。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol class="steps">
+      <li>先像普通歌词一样，按音符顺序在 Lyrics 输入框里写主歌词。</li>
+      <li>在需要背景和声的音符位置，把对应音节用括号括起来写进同一行，例如 <code>(ooh) that cold night</code>：第 1 个音符唱轻音量的「ooh」，后面 3 个音符唱主歌词。</li>
+      <li>保存后：歌词卡片会把当前小节的背景和声单独显示在浅蓝斜体一行；钢琴卷帘里的音符歌词以斜体淡色显示；状态行追加「· N backing」统计。</li>
+      <li>相接的背景和声长音（如连续多个 <code>(ooh)</code>）与相接的主唱歌词一样会自动连成乐句，背景与主唱各自成句、互不干扰。</li>
+    </ol>
+
+    <h2 id="compound">8. 和声与复合人声</h2>
+    <p>FarisMC 的歌词卡片支持两层以上的「复合人声」：</p>
+    <ul class="checks">
+      <li><strong>同一轨道内叠放音符</strong>：在同一小节（或同一拍）竖直叠放多个音符（例如三和弦），并在该小节写入多个带括号的背景和声音节（如 <code>(ooh)</code> 多个或和弦上的音节），这些音符会同时演唱，形成合唱垫底或和声。</li>
+      <li><strong>跨轨道叠加</strong>：另一条旋律轨在同一小节也写了歌词（例如女声 Vocal 唱主歌、男声 Vocal 说唱，或再加一条合唱轨道），歌词卡片会在主唱句下方显示叠加层：「Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる（叠加「Rap · Male Vocal」：…）」；有多条叠加轨道时追加「 +N more（+N 层）」。</li>
+    </ul>
+
+    <figure class="shot w-520">
+      <img src="../../images/lyrics-panel-compound.png" alt="复合人声的歌词卡片">
+      <figcaption><b>图 8-5</b>　复合人声示例（示例工程第 17 小节）：当前小节为背景和声「(ooh)」，翻译「再见。」，下方「Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる」表示同小节叠加的说唱声部</figcaption>
+    </figure>
+
+    <p>做一段复合人声的步骤：</p>
+    <ol class="steps">
+      <li>给主唱轨道（例如 Vocal）写好主歌词。</li>
+      <li>需要同轨和声时，在该小节的音符上方或下方再叠放音符，并在该小节歌词里为这些音符补上括号音节，保持音节总数与音符总数一致。</li>
+      <li>需要另一条人声轨叠加时，添加一条旋律轨、选择人声类音色（如 Male Vocal），用同样方式填写歌词并调整音符位置，使其与主唱在同一小节同时出现。</li>
+      <li>播放并查看歌词卡片：出现「Layered “…”」行即表示叠加成功；每个声部仍按各自的音色与轨道音量混音。</li>
+    </ol>
+
+    <h2 id="translation">9. 逐小节翻译</h2>
+    <ol class="steps">
+      <li>在歌词编辑对话框里，点击某个小节的 <strong>Translation</strong> 输入框，输入该小节的翻译（例如「雨落在你的外套上，」）。</li>
+      <li>每个小节一行翻译，与上方歌词逐行对应；不需要的翻译留空即可，留空的小节不显示翻译。</li>
+      <li>点击 <strong>OK</strong> 保存后：歌词卡片在当前主唱句下方显示该小节的翻译；该小节没有填写翻译时，会沿用之前最近一条翻译（即上一句延续到本小节），直到遇到下一个有主唱歌词的小节为止。</li>
+      <li>翻译随工程保存（每条最多 120 个字符），导出 Enhanced LRC 时会作为双语翻译行一并写出。</li>
+    </ol>
+
+    <h2 id="lrc">10. LRC 同步歌词的导入与导出</h2>
+    <h3>10.1 导入 LRC（Import LRC…）</h3>
+    <ol class="steps">
+      <li>在歌词编辑对话框右上角点击 <strong>Import LRC…</strong>（中文界面为「导入 LRC…」）。</li>
+      <li>在文件对话框中选择一个 <code>.lrc</code> 文件（支持标准 LRC 与 Enhanced LRC 逐字时间戳；文件编码可为 UTF-8 / UTF-16 / GB18030）。</li>
+      <li>FarisMC 根据每行歌词的时间码与当前工程速度，把它对应到最近的小节；同一时间码相邻的两行纯文本，后一行会识别为翻译。</li>
+      <li>导入的歌词和翻译会填入对应小节的输入框，右下角显示提示「Imported N lyric line(s) from LRC; check alignment, then click OK to save（已从 LRC 导入 N 行歌词，请检查对齐后点「确定」保存）」。此时尚未保存到工程，请检查各小节的对齐与音节计数。</li>
+      <li>确认无误后点击 <strong>OK</strong> 保存；不想要时点 <strong>Cancel</strong> 放弃。</li>
+    </ol>
+    <div class="note">
+      <span class="tag">说明</span>导入时的提示：
+      <ul>
+        <li>文件中没有带时间码的歌词行 → 弹出警告「No timed lyric lines were found in the file（没有在文件中找到带时间码的歌词行）」，对话框内容不变。</li>
+        <li>文件无法读取 → 弹出警告「Could not read file: …（无法读取文件：…）」。</li>
+        <li>时间码落在两个小节之间时，优先匹配之后最近的小节，没有则匹配之前最近的小节；每个小节只接收一次。</li>
+      </ul>
+    </div>
+
+    <h3>10.2 导出 LRC（Export LRC…）</h3>
+    <ol class="steps">
+      <li>在歌词编辑对话框中点击 <strong>Export LRC…</strong>。</li>
+      <li>在保存对话框中选择位置与文件名（默认文件名为「工程名 - 轨道名.lrc」，没有工程名时为「轨道名.lrc」）。</li>
+      <li>导出内容为 <strong>Enhanced LRC</strong>：每个有歌词的小节一行，行首是行级时间码 <code>[mm:ss.xx]</code>，每个音节带逐字时间戳 <code>&lt;mm:ss.xx&gt;音节</code>，行末再标记本行结束时间；有翻译的小节紧跟一行同时间码的翻译文本。</li>
+      <li>导出的是<strong>对话框中当前正在编辑的内容</strong>（包括尚未点击 OK 的修改）。导出成功后右下角显示「Exported LRC: 文件名（已导出 LRC：…）」。</li>
+      <li>无法写入文件时弹出警告「Could not write file: …（无法写入文件：…）」。</li>
+    </ol>
+    <p>导出的 LRC 头部包含 <code>[ti:]</code>（工程名或轨道名）、<code>[ar:FarisMC]</code>、<code>[length:mm:ss]</code>、<code>[offset:0]</code> 等标签，文件格式如下（时间戳为示意）：</p>
+    <pre><code>[ti:Rain on Your Coat / まだここにいるよ]
+[ar:FarisMC]
+[length:01:06]
+[offset:0]
+[00:00.00]&lt;00:00.00&gt;Rain &lt;00:00.45&gt;on &lt;00:00.90&gt;your &lt;00:01.35&gt;coat &lt;00:02.73&gt;
+[00:00.00]雨落在你的外套上，</code></pre>
+
+    <h2 id="example">11. 示例：一首中英日三语的人声作品</h2>
+    <p>仓库的 <code>examples/</code> 目录自带完整示例 <code>柠檬风味_原创钢琴曲.fmc</code>（24 小节），可直接打开参考：</p>
+    <ul class="checks">
+      <li>前 16 小节：女声 <strong>Vocal</strong> 演唱英文主歌，含 18 个 <code>(ooh)</code> / <code>(ah)</code> 背景和声长音。</li>
+      <li>后 8 小节：男声 <strong>Male Vocal</strong> 用日文假名写说唱（如 <code>ぼくのきおくにきみがすんでる</code>），与女声合唱的 <code>(ooh)</code> / <code>(ah)</code> 长垫叠成复合人声。</li>
+      <li>24 个小节都有中文逐小节翻译；旁附同名双语 <code>.lrc</code> 同步歌词与 <code>_歌词.md</code> 逐字对齐说明，可直接用「Import LRC…」体验。</li>
+    </ul>
+
+    <h2 id="faq">12. 常见问题</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>问题</th><th>解答</th></tr></thead>
+        <tbody>
+          <tr><td>填了歌词但播放时没有唱出来？</td><td>请确认该旋律轨的音色是人声类（Vocal、Male Vocal 或已安装的扩展人声音色）。其他音色会忽略歌词，歌词卡片的状态行会提示「Switch to Vocal to hear them」。</td></tr>
+          <tr><td>为什么有的音符不唱歌词，只哼「啊」？</td><td>该小节歌词少于音符，没分到词的高音只哼「啊」。编辑对话框里对应行会以琥珀色提示「N syllable(s) short」。</td></tr>
+          <tr><td>为什么多写的词没有唱出来？</td><td>该小节歌词多于音符，多出的词被忽略。对话框会以红色提示「N extra syllable(s)」，并在保存前请你确认。</td></tr>
+          <tr><td>背景和声为什么不轻？</td><td>请检查括号是否成对且为支持的类型：<code>()</code>、<code>（）</code>、<code>[]</code>、<code>【】</code>，并且括号与文字之间没有空格，例如 <code>(ooh)</code>。</td></tr>
+          <tr><td>对话框里只列出部分小节？</td><td>歌词对话框只列<strong>含音符的小节</strong>。空白小节不需要填词；如果整个轨道没有音符，将无法打开对话框。</td></tr>
+          <tr><td>翻译保存后为什么显示在别的小节下？</td><td>当前小节没有填写翻译时，会继续显示前面最近一条翻译，直到下一句主唱歌词出现。需要在该小节单独显示翻译时，直接给该小节填写即可。</td></tr>
+          <tr><td>切换轨道后歌词卡片变了？</td><td>选中没有人声也没有歌词的旋律轨时，卡片会自动改为显示工程里另一条带歌词轨道的歌词（状态行标注「Lyrics from …」）；选中鼓组轨时卡片隐藏。</td></tr>
+          <tr><td>导入 LRC 后时间的对齐略有偏差？</td><td>LRC 行时间码会按当前工程速度换算到小节；如果速度或拍子与 LRC 原曲不同，请手动检查并调整每个小节的歌词。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="recording.html"><span class="lbl">← 上一章</span><span class="ttl">录音与量化</span></a>
+      <a class="next" href="transport.html"><span class="lbl">下一章 →</span><span class="ttl">播放、循环与节拍器</span></a>
+    </nav>
+    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

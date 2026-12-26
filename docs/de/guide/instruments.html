@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klänge, Effekte &amp; Erweiterungen · FarisMC Benutzerhandbuch</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Navigation umschalten">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Benutzerhandbuch</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Startseite</a>
+    <details class="lang-menu">
+      <summary lang="de">Deutsch</summary>
+      <div class="lang-list">
+        <a href="../../guide/instruments.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/instruments.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/instruments.html" hreflang="ar" lang="ar">العربية</a>
+        <a class="on" href="instruments.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/instruments.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/instruments.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Erste Schritte</p>
+      <a href="overview.html">Oberfläche &amp; Schnellstart</a>
+      <a href="projects.html">Projektverwaltung</a>
+      <p class="group">Bearbeiten &amp; Erstellen</p>
+      <a href="tracks.html">Spurverwaltung</a>
+      <a href="piano-roll.html">Klavierrollen-Editor (Melodiespuren)</a>
+      <a href="drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
+      <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
+      <a href="recording.html">Aufnahme &amp; Quantisierung</a>
+      <a href="lyrics.html">Gesang &amp; Songtext</a>
+      <p class="group">Klang &amp; Ausgabe</p>
+      <a href="transport.html">Wiedergabe, Loop &amp; Metronom</a>
+      <a class="active" href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
+      <a href="mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
+      <a href="automation.html">Automationskurven</a>
+      <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
+      <a href="export.html">WAV-Export</a>
+      <p class="group">Einstellungen &amp; Referenz</p>
+      <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Dokumentation</a> / Klänge, Effekte &amp; Erweiterungen</p>
+    <h1>Klänge, Effekte &amp; Erweiterungen</h1>
+    <p class="lead">Jede Melodiespur hat ihren eigenen <strong>Klang (Instrument)</strong> und <strong>integrierten Effekt (Effect)</strong>: Wählen Sie aus 34 eingebauten Klängen (E-Piano, Orchesterinstrumente, Synth-Klänge und zwei Gesangsstimmen) und fügen Sie bei Bedarf Delay oder Reverb hinzu. Darüber hinaus können Sie externe Erweiterungspakete im Benutzerverzeichnis ablegen und die Dropdown-Liste so um Klänge wie „echte Stimmwiedergabe“ oder „neuronale Stimme“ erweitern.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Die Screenshots in diesem Kapitel zeigen die englische Oberfläche; die Bezeichnungen im Text entsprechen den Screenshots. Klicken Sie auf ein Bild, um es zu vergrößern.</span>
+    </div>
+
+    <h2 id="where">1. Wo Sie Klang und Effekt einstellen</h2>
+    <p>Wenn Sie eine Spur ausgewählt haben, finden Sie direkt auf der Karte jeder Spur im linken Bereich „Tracks“ (Spuren) zwei Dropdown-Felder für Klang und Effekt; dieselben zwei Dropdown-Felder gibt es auch im Kanalstreifen des Mixers (siehe <a href="mixer.html">Mixer</a>), und Änderungen an einer Stelle werden an der anderen synchron übernommen.</p>
+
+    <figure class="shot w-360">
+      <img src="../../images/track-panel.png" alt="Spurenliste und Spurenkarten">
+      <figcaption><b>Abbildung 10-1</b>　Spurenliste links: Die Karte jeder Melodiespur zeigt nacheinander die M / S-Schaltflächen, das Klang-Dropdown (Instrument), die Lautstärke (Volume), das Panorama (Pan) und das Effekt-Dropdown (Effect)</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bedienelement</th><th>Englische Oberfläche</th><th>Tooltip</th><th>Beschreibung</th></tr></thead>
+        <tbody>
+          <tr><td>Klang (Instrument)</td><td>Electric Piano, Vocal…</td><td>Instrument</td><td>Nur für Melodiespuren wählbar; insgesamt 34 eingebaute Klänge (zuzüglich installierter Erweiterungsklänge).</td></tr>
+          <tr><td>Lautstärke (Volume)</td><td>Volume</td><td>Track volume 0–100%</td><td>Spurlautstärke 0–100 %.</td></tr>
+          <tr><td>Panorama (Pan)</td><td>Pan</td><td>Pan: Left -100 to Center 0 to Right +100</td><td>Links -100 bis Mitte 0 bis Rechts +100.</td></tr>
+          <tr><td>Effekt (Effect)</td><td>None / Delay / Reverb</td><td>Track effect: None / Delay / Reverb</td><td>Integrierter Spureffekt: keiner / Delay / Reverb.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Bei Drum-Spuren ist der Klang fest auf „Drums“ (Schlagzeug) eingestellt; das Klang-Dropdown ist grau und nicht änderbar. Lautstärke, Panorama und Effekt lassen sich weiterhin anpassen.</p>
+
+    <h2 id="change">2. Klang wechseln</h2>
+    <ol class="steps">
+      <li>Klicken Sie in der Spurenliste auf die <strong>Melodiespur</strong>, die Sie ändern möchten (die Karte wird hervorgehoben und ist ausgewählt).</li>
+      <li>Klicken Sie auf der Karte auf das Klang-Dropdown (Tooltip „Instrument“, Klang), um die Klangliste aufzuklappen.</li>
+      <li>Klicken Sie in der Liste auf den gewünschten Klang, zum Beispiel <strong>String Ensemble</strong> oder <strong>Vocal</strong>. Die Änderung wirkt sofort: Die Statusleiste meldet nichts zusätzlich, aber die Spur wird mit dem neuen Klang neu synthetisiert – beim nächsten Abspielen hören Sie das Ergebnis.</li>
+      <li>Sind Sie unsicher, machen Sie die Änderung mit <kbd>⌘Z</kbd> rückgängig; Sie können jederzeit wieder zum ursprünglichen Klang zurückwechseln.</li>
+    </ol>
+
+    <figure class="shot w-300">
+      <img src="../../images/instrument-list.png" alt="Klang-Dropdown-Liste">
+      <figcaption><b>Abbildung 10-2</b>　Die Klang-Dropdown-Liste (durch Herunterscrollen sehen Sie alle 34 eingebauten Klänge; im Bild von Electric Piano bis Harp)</figcaption>
+    </figure>
+
+    <ul class="checks">
+      <li>Ein Klangwechsel betrifft nur diese Spur; Noten, Songtext oder andere Spuren bleiben unverändert.</li>
+      <li>Der Klangname in der Hinweiszeile des virtuellen Klaviers unten wird mit dem Dropdown synchron aktualisiert; nach dem Wechsel können Sie den neuen Klang direkt anhören.</li>
+      <li>Gesangsklänge (Vocal, Male Vocal sowie installierte Erweiterungs-Gesangsklänge) singen nach den Songtextsilben; Einzelheiten unter <a href="lyrics.html">Gesang &amp; Songtext</a>.</li>
+    </ul>
+
+    <h2 id="builtin">3. Die 34 eingebauten Melodieklänge</h2>
+    <p>Die Reihenfolge im Dropdown entspricht der folgenden Tabelle (von oben nach unten). Der englische Name ist die Bezeichnung in der englischen Oberfläche und lässt sich direkt mit den Screenshots vergleichen:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Gruppe</th><th>Deutscher Name</th><th>Englische Oberfläche (English)</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="10">Basis- und Synth-Klänge</td><td>E-Piano</td><td>Electric Piano</td></tr>
+          <tr><td>Synth-Lead</td><td>Synth Lead</td></tr>
+          <tr><td>Bass</td><td>Bass</td></tr>
+          <tr><td>Flächen-Pad</td><td>Warm Pad</td></tr>
+          <tr><td>Zupfklang (Pluck)</td><td>Pluck</td></tr>
+          <tr><td>Glocke (Bell)</td><td>Bell</td></tr>
+          <tr><td>Orgel</td><td>Organ</td></tr>
+          <tr><td>Verzerrtes Lead</td><td>Distortion Lead</td></tr>
+          <tr><td>Gesangsstimme</td><td>Vocal</td></tr>
+          <tr><td>Männliche Gesangsstimme</td><td>Male Vocal</td></tr>
+          <tr><td rowspan="7">Orchester · Streicher</td><td>Violine</td><td>Violin</td></tr>
+          <tr><td>Bratsche</td><td>Viola</td></tr>
+          <tr><td>Cello</td><td>Cello</td></tr>
+          <tr><td>Kontrabass</td><td>Double Bass</td></tr>
+          <tr><td>Streicherensemble</td><td>String Ensemble</td></tr>
+          <tr><td>Pizzicato-Streicher</td><td>Pizzicato Strings</td></tr>
+          <tr><td>Harfe</td><td>Harp</td></tr>
+          <tr><td rowspan="6">Orchester · Holzbläser</td><td>Querflöte</td><td>Flute</td></tr>
+          <tr><td>Piccoloflöte</td><td>Piccolo</td></tr>
+          <tr><td>Oboe</td><td>Oboe</td></tr>
+          <tr><td>Klarinette</td><td>Clarinet</td></tr>
+          <tr><td>Fagott</td><td>Bassoon</td></tr>
+          <tr><td>Saxophon</td><td>Saxophone</td></tr>
+          <tr><td rowspan="4">Orchester · Blechbläser</td><td>Trompete</td><td>Trumpet</td></tr>
+          <tr><td>Waldhorn</td><td>French Horn</td></tr>
+          <tr><td>Posaune</td><td>Trombone</td></tr>
+          <tr><td>Tuba</td><td>Tuba</td></tr>
+          <tr><td rowspan="2">Tasteninstrumente</td><td>Akustisches Klavier</td><td>Acoustic Piano</td></tr>
+          <tr><td>Cembalo</td><td>Harpsichord</td></tr>
+          <tr><td rowspan="5">Percussion mit Tonhöhe</td><td>Pauken</td><td>Timpani</td></tr>
+          <tr><td>Marimba</td><td>Marimba</td></tr>
+          <tr><td>Xylophon</td><td>Xylophone</td></tr>
+          <tr><td>Glockenspiel</td><td>Glockenspiel</td></tr>
+          <tr><td>Röhrenglocken</td><td>Tubular Bells</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <span class="tag">Tipp</span>Neue Melodiespuren verwenden standardmäßig „Electric Piano“ (E-Piano), und die erste Melodiespur eines neuen Projekts heißt „Piano“ (Klavier). Drum-Spuren verwenden 24 andere Drum-Klänge; siehe <a href="drum-machine.html#lanes">24 Drum-Parts</a>.
+    </div>
+
+    <h2 id="vocal">4. Die zwei eingebauten Gesangsklänge</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Klang</th><th>Syntheseweise</th><th>Eigenschaften und Einsatzbereich</th></tr></thead>
+        <tbody>
+          <tr><td>Gesangsstimme Vocal<br>(Vocal)</td><td>Eingebaute echte Chor-Vokalsamples (ah / eh / ee / oh / oo aus dem Datensatz VocalSet, CC BY 4.0); außerhalb des Sample-Bereichs wird auf Formantsynthese zurückgegriffen</td><td>Klingt wie ein Chor; direkt aneinander anschließende Noten derselben Spur werden automatisch als Phrase <strong>legato</strong> (gebunden) gesungen, sodass die ganze Phrase weich und zusammenhängend klingt – ideal für Strophenmelodien und lange Liegetöne. Eignet sich auch gut zum Schichten von „kombinierten Gesangsstimmen“ als Hintergrundharmonien.</td></tr>
+          <tr><td>Männliche Gesangsstimme<br>(Male Vocal)</td><td>Formantsynthese (kürzerer Vokaltrakt, nach unten verschobene Formanten)</td><td>Klang eines männlichen Solisten mit deutlicher Artikulation; geeignet für männlichen Gesang und Rap.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Beide Gesangsstimmen <strong>singen nach dem Songtext</strong>: Tragen Sie im Dialog <strong>Edit Lyrics…</strong> des Klavierrollen-Editors für jede Note eine Silbe ein (englische Silben oder japanische Kana, ein Schlag pro Note).</li>
+      <li>Noten ohne Songtext werden mit „ah“ gesummt; überzählige Silben werden ignoriert.</li>
+      <li>Erst nach dem Wechsel auf einen Gesangsklang erscheint die Songtext-Karte unterhalb des Editors; wie Sie sie ausfüllen, lesen Sie unter <a href="lyrics.html">Gesang &amp; Songtext</a>.</li>
+    </ul>
+
+    <h2 id="effect">5. Integrierte Spureffekte: Delay und Reverb</h2>
+    <ol class="steps">
+      <li>Wählen Sie im Dropdown „Effect“ (Effekt) auf der Spurenkarte:
+        <ul>
+          <li><strong>None</strong> (keiner): kein Effekt (Standard).</li>
+          <li><strong>Delay</strong> (Echo / Verzögerung): Ping-Pong-Delay – der Echoabstand entspricht einer punktierten Achtelnote (tempoabhängig, begrenzt auf 60–600 Millisekunden), gerade und ungerade Echos wechseln zwischen linkem und rechtem Kanal und werden schrittweise leiser.</li>
+          <li><strong>Reverb</strong> (Hall): Faltungshall – eine eher warme, exponentiell abklingende Rausch-Impulsantwort verleiht der Spur einen räumlichen Nachhall.</li>
+        </ul>
+      </li>
+      <li>Die Auswahl wirkt sofort (das Neurendern im Hintergrund dauert einen Moment) und lässt sich mit <kbd>⌘Z</kbd> rückgängig machen.</li>
+      <li>Das <strong>Verhältnis von Trocken- und Effektsignal</strong> stellen Sie im Kanalstreifen des Mixers mit dem Regler „Effect mix“ (Effektanteil) ein: 0 steht für reines Trockensignal, 100 für den Standardanteil (Standard ist 100). Einzelheiten im <a href="mixer.html">Mixer</a>.</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Hinweis</span>Der integrierte Spureffekt wirkt auf die gesamte Spur (zuerst Lautstärke und Panorama, danach der Effekt); die Ergebnisse von Delay und Reverb werden in die exportierte WAV-Datei geschrieben und sind auch bei Wiedergabe und Anhören zu hören. Für eine feinere Kontrolle (EQ, Kompression, Sends an Return-Spuren) verwenden Sie den <a href="mixer.html">Mixer</a>.
+    </div>
+
+    <h2 id="ext">6. Externe Erweiterungen: installieren, deinstallieren und Beispielerweiterungen</h2>
+    <p>Der FarisMC-Kern enthält nur einen allgemeinen Erweiterungsmechanismus; externe Gesangs- bzw. Klang-Erweiterungen werden nicht mit dem Installationspaket ausgeliefert, sondern im Benutzerverzeichnis abgelegt – installieren Sie sie bei Bedarf, und mit dem Löschen sind sie deinstalliert.</p>
+
+    <h3>6.1 Erweiterung installieren</h3>
+    <ol class="steps">
+      <li>Kopieren Sie die Erweiterungsdatei (<code>*.py</code>) oder das Verzeichnis des Erweiterungspakets (mit <code>__init__.py</code>) in das Erweiterungsverzeichnis:
+        <pre><code>mkdir -p "$HOME/Library/Application Support/FarisMC/extensions"
+cp extensions/macos_voice.py extensions/sing_voice.py extensions/neural_voice.py \
+  "$HOME/Library/Application Support/FarisMC/extensions/"</code></pre>
+        Die obigen Befehle führen Sie im Stammverzeichnis des FarisMC-Quell-Repositorys aus; im Ordner <code>extensions/</code> des Repositorys liegen drei Beispielerweiterungen bereit – Sie können bei Bedarf nur ein oder zwei davon kopieren.
+      </li>
+      <li>Beenden Sie FarisMC vollständig und starten Sie es neu.</li>
+      <li>Am <strong>Ende</strong> des Klang-Dropdowns einer Melodiespur (nach den 34 eingebauten Klängen) sehen Sie nun die neuen Erweiterungsklänge. Erweiterungsklänge singen genau wie die eingebauten Gesangsstimmen nach dem Songtext und erscheinen in der Songtext-Karte bzw. im Songtext-Dialog.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Tipp</span>Wenn Sie Erweiterungen aus einem anderen Verzeichnis kurz testen möchten, setzen Sie vor dem Start die Umgebungsvariable <code>FARISMC_EXTENSIONS_DIR</code> auf einen selbst angelegten Ordner – das Benutzerverzeichnis müssen Sie dafür nicht ändern.
+    </div>
+    <div class="warn">
+      <span class="tag">Achtung</span>Im Erweiterungsverzeichnis werden <strong>alle</strong> <code>*.py</code> automatisch importiert (außer Einträgen, die mit <code>.</code> oder <code>_</code> beginnen); legen Sie dort bitte keine Testskripte oder temporären Dateien ab. Schlägt das Laden einer Erweiterung fehl, wird nur ein Protokolleintrag geschrieben; andere Erweiterungen und das Hauptprogramm sind nicht betroffen.
+    </div>
+
+    <h3>6.2 Erweiterung deinstallieren</h3>
+    <ol class="steps">
+      <li>Löschen Sie die entsprechende <code>*.py</code>-Datei oder das Verzeichnis des Erweiterungspakets aus dem Erweiterungsverzeichnis.</li>
+      <li>Starten Sie FarisMC neu. Die Klänge dieser Erweiterung erscheinen nicht mehr im Dropdown.</li>
+      <li>Beim Öffnen eines Projekts, das den Klang dieser Erweiterung verwendet, fallen die betroffenen Spuren automatisch auf das eingebaute „Electric Piano“ (E-Piano) zurück; das Projekt lässt sich weiterhin normal öffnen und abspielen.</li>
+    </ol>
+
+    <h3>6.3 Die drei Beispielerweiterungen</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Datei</th><th>Neue Klänge (deutscher Name)</th><th>Funktionsweise</th><th>Abhängigkeiten und Hinweise</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>macos_voice.py</code></td>
+            <td>System-Stimme weiblich Vocal, System-Stimme männlich Vocal</td>
+            <td>Synthetisiert den Songtext mit dem macOS-eigenen <code>say</code> und stimmt die Tonhöhe anschließend über eine „Sing“-Resynthese auf die Noten ab (lange Töne mit leichtem Vibrato)</td>
+            <td>Nur macOS; wählt automatisch anhand der auf dem Rechner installierten Stimmen eine englische / japanische Systemstimme (z. B. Samantha, Daniel, Kyoko) und fällt auf die eingebaute Gesangsstimme zurück, wenn keine gefunden wird. Das erste Rendern eines Rap-Songs mit 100+ Noten dauert etwa 20–40 Sekunden, danach greift der Cache. Geeignet für Rap mit japanischen Kana und englischem Songtext.</td>
+          </tr>
+          <tr>
+            <td><code>sing_voice.py</code></td>
+            <td>Echte Stimme weiblich Vocal, Echte Stimme männlich Vocal, Echte Stimme weiblich + Chor</td>
+            <td>Ruft für jede Note mit Songtext <code>say</code> auf, um die Silbe zu synthetisieren, und ersetzt dann mit dem WORLD-Vocoder die gesamte Grundfrequenz durch die Notenhöhe – echte Stimmfarbe und Konsonanten bleiben erhalten</td>
+            <td>macOS <code>say</code> + <code>pyworld</code> (bereits unter den Abhängigkeiten aufgeführt). Das erste Rendern eines neuen Worts dauert etwa 0,4–0,6 Sekunden, danach greift der Cache. Die Version „+ Chor“ legt über die echte Hauptstimme eine eingebaute weibliche Chorfläche.</td>
+          </tr>
+          <tr>
+            <td><code>neural_voice.py</code></td>
+            <td>Neuronale Stimme weiblich Vocal, Neuronale Stimme männlich Vocal, Neuronale Stimme weiblich + Chor</td>
+            <td>Synthetisiert natürliche Silben mit dem quelloffenen neuronalen Sprachmodell Kokoro-82M und durchläuft danach denselben WORLD-Tonhöhenanpassungsablauf pro Note wie oben</td>
+            <td>Benötigt <code>kokoro</code> (inkl. PyTorch), <code>pyworld</code> u. a.; beim Start aus dem Quellcode (<code>uv run farismc</code>) werden sie automatisch installiert. Bei der ersten Nutzung muss das Modell heruntergeladen werden (Laden ca. 5 Sekunden), danach etwa 0,2–0,3 Sekunden pro neuem Wort. Das DMG-Installationspaket enthält kein PyTorch; diese Erweiterung wird dann automatisch übersprungen und fällt auf die eingebaute Gesangsstimme zurück.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Die Renderergebnisse und die Original-Sprachaufnahmen der Beispielerweiterungen werden unter <code>~/Library/Caches/FarisMC/</code> in jeweils eigenen Unterverzeichnissen zwischengespeichert (überschreibbar mit <code>FARISMC_VOICE_CACHE_DIR</code>); das Löschen der Cache-Dateien beeinträchtigt das Projekt nicht. Spuren mit Erweiterungs-Gesangsstimmen werden in einem Hintergrund-Thread gerendert; währenddessen zeigt die Statusleiste rechts „Gesang wird im Hintergrund gerendert: …“ an, und Sie können weiter bearbeiten.</p>
+
+    <h3>6.4 Rendering und Fehlersuche bei Erweiterungsklängen</h3>
+    <ul class="checks">
+      <li>Erweiterungen rendern langsamer (einige hundert Millisekunden pro Ton): Beim Wechseln des Klangs oder Öffnen eines Projekts rendert FarisMC im Hintergrund; drücken Sie währenddessen die Leertaste für die Wiedergabe, wartet FarisMC das Rendern ab und startet dann automatisch – bei mehrfachem Wechsel wird nur der letzte gerendert.</li>
+      <li>Wenn Sie im Klavierrollen-Editor auf eine Note mit Songtext klicken, um sie anzuhören, wird auch die Erweiterungs-Gesangsstimme im Hintergrund gerendert; die Oberfläche friert dabei nicht ein.</li>
+      <li>Die Entwickler-API für Erweiterungen (<code>Extension</code> / <code>ExtensionInstrument</code>-API, Anforderungen an Parameter und Rückgabewerte) finden Sie in <code>extensions/README.md</code> im Repository.</li>
+    </ul>
+
+    <h2 id="faq">7. Häufige Fragen</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symptom / Problem</th><th>Ursache und Lösung</th></tr></thead>
+        <tbody>
+          <tr><td>Erweiterungsklänge erscheinen nicht im Dropdown</td><td>Prüfen Sie, ob die Datei nach <code>~/Library/Application Support/FarisMC/extensions/</code> (oder in das mit <code>FARISMC_EXTENSIONS_DIR</code> angegebene Verzeichnis) kopiert und FarisMC neu gestartet wurde; prüfen Sie außerdem, ob die Erweiterungsdatei auf <code>.py</code> endet und nicht mit <code>_</code> beginnt. Ein Fehler in einer einzelnen Erweiterung wird nur protokolliert, es erscheint kein Dialogfenster.</td></tr>
+          <tr><td>Neuronale Stimme gewählt, aber kein Ton</td><td>Das DMG-Installationspaket enthält kein PyTorch; die Erweiterung für die neuronale Stimme wird automatisch übersprungen und fällt auf die eingebaute Gesangsstimme zurück. Starten Sie FarisMC stattdessen mit <code>uv run farismc</code> aus dem Quellcode oder verwenden Sie eine andere Erweiterung wie „Echte Stimme weiblich Vocal“.</td></tr>
+          <tr><td>Ein Projekt, das früher Erweiterungsklänge verwendete, klingt jetzt wie E-Piano</td><td>Die entsprechende Erweiterung wurde gelöscht oder konnte nicht geladen werden; FarisMC fällt automatisch auf das eingebaute E-Piano zurück. Legen Sie die Erweiterungsdatei zurück und starten Sie neu, dann ist alles wieder da (Noten und Songtext sind noch vorhanden).</td></tr>
+          <tr><td>Nach dem Klangwechsel dauert es einen Moment, bis sich der Klang ändert</td><td>Ein Klangwechsel synthetisiert und rendert neu; bei Erweiterungs-Gesangsstimmen oder Gesangsspuren läuft das Rendern im Hintergrund, die Statusleiste zeigt rechts „Gesang wird im Hintergrund gerendert: …“ an, und nach Abschluss des Renderns wird der Wiedergabepuffer automatisch aktualisiert.</td></tr>
+          <tr><td>Effekt Delay / Reverb gewählt, aber kaum Unterschied zu hören</td><td>Die Effektstärke hängt vom Regler „Effect mix“ (Effektanteil) im Kanalstreifen des Mixers ab (Standard 100); außerdem ist der Effekt bei sehr leiser Spurlautstärke oder sehr kurzen Noten weniger deutlich. Erhöhen Sie Effect mix oder testen Sie mit langen Tönen.</td></tr>
+          <tr><td>Kann man bei Drum-Spuren den Klang wechseln?</td><td>Nein. Drum-Spuren verwenden fest die 24 Drum-Klänge; melodische Klänge gelten nur für Melodiespuren.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="transport.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Wiedergabe, Loop &amp; Metronom</span></a>
+      <a class="next" href="mixer.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Mixer: EQ, Kompression, Busse &amp; Sends</span></a>
+    </nav>
+    <div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v0.6.0 · Screenshots in englischer Oberfläche</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

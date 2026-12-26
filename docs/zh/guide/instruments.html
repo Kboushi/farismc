@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音色、效果与扩展 · FarisMC 操作文档</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="../index.html">首页</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/instruments.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="instruments.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/instruments.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/instruments.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/instruments.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/instruments.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="projects.html">工程管理</a>
+      <p class="group">编辑与创作</p>
+      <a href="tracks.html">轨道管理</a>
+      <a href="piano-roll.html">钢琴卷帘（旋律轨）</a>
+      <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
+      <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
+      <a href="recording.html">录音与量化</a>
+      <a href="lyrics.html">人声与歌词编排</a>
+      <p class="group">声音与输出</p>
+      <a href="transport.html">播放、循环与节拍器</a>
+      <a class="active" href="instruments.html">音色、效果与扩展</a>
+      <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
+      <a href="automation.html">自动化曲线</a>
+      <a href="midi.html">MIDI 导入、导出与外接键盘</a>
+      <a href="export.html">导出 WAV</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">文档首页</a> / 音色、效果与扩展</p>
+    <h1>音色、效果与扩展</h1>
+    <p class="lead">每条旋律轨都有自己的<strong>音色（Instrument）</strong>与<strong>内置效果（Effect）</strong>：从 34 种内置音色（电钢琴、管弦乐器、合成音色与两种人声）里挑选，再按需加上延迟或混响。除此之外，还可以把外接扩展包放到用户目录，为下拉框增加「真人语音演唱」「神经人声」等音色。</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>本章截图为英文界面，正文以「中文（English）」对照说明。点击截图可放大。</span>
+    </div>
+
+    <h2 id="where">1. 音色与效果在哪里设置</h2>
+    <p>选中轨道后，左侧「轨道（Tracks）」面板中每条轨道的卡片上直接就有音色与效果两个下拉框；混音台的通道条里也有同样的两个下拉框（见 <a href="mixer.html">混音台</a>），两处修改保持同步。</p>
+
+    <figure class="shot w-360">
+      <img src="../../images/track-panel.png" alt="轨道列表与轨道卡片">
+      <figcaption><b>图 10-1</b>　左侧轨道列表：每条旋律轨的卡片依次显示 M / S 按钮、音色下拉框（Instrument）、音量（Volume）、声像（Pan）与效果下拉框（Effect）</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>控件</th><th>英文界面</th><th>工具提示</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>音色（Instrument）</td><td>Electric Piano、Vocal…</td><td>Instrument</td><td>仅旋律轨可选，共 34 种内置音色（加上已安装的扩展音色）。</td></tr>
+          <tr><td>音量（Volume）</td><td>Volume</td><td>Track volume 0–100%</td><td>轨道音量 0–100%。</td></tr>
+          <tr><td>声像（Pan）</td><td>Pan</td><td>Pan: Left -100 to Center 0 to Right +100</td><td>左 -100 ～ 居中 0 ～ 右 +100。</td></tr>
+          <tr><td>效果（Effect）</td><td>None / Delay / Reverb</td><td>Track effect: None / Delay / Reverb</td><td>轨道内置效果：无 / 延迟 / 混响。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>鼓组轨的音色固定为「鼓组（Drums）」，音色下拉框为灰色不可改；音量、声像与效果仍可调整。</p>
+
+    <h2 id="change">2. 切换音色</h2>
+    <ol class="steps">
+      <li>在轨道列表中点击要修改的<strong>旋律轨</strong>（卡片变为高亮选中状态）。</li>
+      <li>点击卡片上的音色下拉框（工具提示「音色（Instrument）」），展开音色列表。</li>
+      <li>在列表中点击想要的音色，例如 <strong>String Ensemble</strong> 或 <strong>Vocal</strong>。修改立即生效：状态栏不额外提示，但该轨道会按新音色重新合成，再次播放即可听到。</li>
+      <li>不确定就按 <kbd>⌘Z</kbd> 撤销；也可以随时再换回原来的音色。</li>
+    </ol>
+
+    <figure class="shot w-300">
+      <img src="../../images/instrument-list.png" alt="音色下拉列表">
+      <figcaption><b>图 10-2</b>　音色下拉列表（向下滚动可看到全部 34 种内置音色；图中依次为 Electric Piano 到 Harp）</figcaption>
+    </figure>
+
+    <ul class="checks">
+      <li>切换音色只影响该轨道，不会改动音符、歌词或其他轨道。</li>
+      <li>底部虚拟钢琴提示行中的音色名与下拉框同步更新，切换后可直接试听新音色。</li>
+      <li>人声音色（Vocal、Male Vocal 以及已安装的扩展人声音色）会按歌词音节演唱，详见 <a href="lyrics.html">人声与歌词编排</a>。</li>
+    </ul>
+
+    <h2 id="builtin">3. 34 种内置旋律音色</h2>
+    <p>下拉框中的顺序与下表一致（从上到下）。英文名即英文界面中显示的名称，可直接对照截图：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>分组</th><th>中文名</th><th>英文界面（English）</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="10">基础与合成音色</td><td>电钢琴</td><td>Electric Piano</td></tr>
+          <tr><td>合成主音</td><td>Synth Lead</td></tr>
+          <tr><td>贝斯</td><td>Bass</td></tr>
+          <tr><td>铺底 Pad</td><td>Warm Pad</td></tr>
+          <tr><td>拨弦 Pluck</td><td>Pluck</td></tr>
+          <tr><td>钟声 Bell</td><td>Bell</td></tr>
+          <tr><td>风琴</td><td>Organ</td></tr>
+          <tr><td>失真主音</td><td>Distortion Lead</td></tr>
+          <tr><td>人声 Vocal</td><td>Vocal</td></tr>
+          <tr><td>男声 Vocal</td><td>Male Vocal</td></tr>
+          <tr><td rowspan="7">管弦乐 · 弦乐</td><td>小提琴</td><td>Violin</td></tr>
+          <tr><td>中提琴</td><td>Viola</td></tr>
+          <tr><td>大提琴</td><td>Cello</td></tr>
+          <tr><td>低音提琴</td><td>Double Bass</td></tr>
+          <tr><td>弦乐合奏</td><td>String Ensemble</td></tr>
+          <tr><td>弦乐拨奏</td><td>Pizzicato Strings</td></tr>
+          <tr><td>竖琴</td><td>Harp</td></tr>
+          <tr><td rowspan="6">管弦乐 · 木管</td><td>长笛</td><td>Flute</td></tr>
+          <tr><td>短笛</td><td>Piccolo</td></tr>
+          <tr><td>双簧管</td><td>Oboe</td></tr>
+          <tr><td>单簧管</td><td>Clarinet</td></tr>
+          <tr><td>大管</td><td>Bassoon</td></tr>
+          <tr><td>萨克斯</td><td>Saxophone</td></tr>
+          <tr><td rowspan="4">管弦乐 · 铜管</td><td>小号</td><td>Trumpet</td></tr>
+          <tr><td>圆号</td><td>French Horn</td></tr>
+          <tr><td>长号</td><td>Trombone</td></tr>
+          <tr><td>大号</td><td>Tuba</td></tr>
+          <tr><td rowspan="2">键盘</td><td>原声钢琴</td><td>Acoustic Piano</td></tr>
+          <tr><td>羽管键琴</td><td>Harpsichord</td></tr>
+          <tr><td rowspan="5">有音高的打击乐</td><td>定音鼓</td><td>Timpani</td></tr>
+          <tr><td>马林巴</td><td>Marimba</td></tr>
+          <tr><td>木琴</td><td>Xylophone</td></tr>
+          <tr><td>钟琴</td><td>Glockenspiel</td></tr>
+          <tr><td>管钟</td><td>Tubular Bells</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <span class="tag">小技巧</span>新建的旋律轨默认使用「电钢琴（Electric Piano）」，新建工程的第一条旋律轨名为「钢琴（Piano）」。鼓组轨使用另外 24 种鼓件音色，见 <a href="drum-machine.html#lanes">24 种鼓件</a>。
+    </div>
+
+    <h2 id="vocal">4. 两种内置人声音色</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>音色</th><th>合成方式</th><th>特点与适用场景</th></tr></thead>
+        <tbody>
+          <tr><td>人声 Vocal<br>（Vocal）</td><td>内置真人合唱元音采样（ah / eh / ee / oh / oo，来自 VocalSet 数据集，CC BY 4.0），超出采样音域时回退共振峰合成</td><td>声音像合唱团；同轨相接的音符自动按乐句<strong>连音（legato）</strong>演唱，整句平滑连贯，适合主歌旋律与长音铺底。也适合叠出「复合人声」背景和声。</td></tr>
+          <tr><td>男声 Vocal<br>（Male Vocal）</td><td>共振峰合成（声道更短、共振峰下移）</td><td>男声独唱质感，咬字清晰，适合男声演唱与说唱（rap）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>两种人声都<strong>按歌词演唱</strong>：在钢琴卷帘的 <strong>Edit Lyrics…</strong> 对话框中为每个音符填写音节（英文音节或日文假名，一拍一音）。</li>
+      <li>没有填写歌词的音符会以「ah」哼唱；多填的音节会被忽略。</li>
+      <li>切换为人声音色后，编辑器下方才会显示歌词卡片；填写方法见 <a href="lyrics.html">人声与歌词编排</a>。</li>
+    </ul>
+
+    <h2 id="effect">5. 轨道内置效果：延迟与混响</h2>
+    <ol class="steps">
+      <li>在轨道卡片的「效果（Effect）」下拉框中点击选择：
+        <ul>
+          <li><strong>无（None）</strong>：不加效果（默认）。</li>
+          <li><strong>延迟（Delay）</strong>：乒乓延迟——回声间隔为附点八分音符（随 BPM 变化，限制在 60–600 毫秒），奇偶次回声在左右声道交替，并逐次衰减。</li>
+          <li><strong>混响（Reverb）</strong>：卷积混响——用偏暖的指数衰减噪声脉冲响应为轨道加上空间尾音。</li>
+        </ul>
+      </li>
+      <li>选择后立即生效（需等待后台重新渲染），可 <kbd>⌘Z</kbd> 撤销。</li>
+      <li>效果的<strong>干湿比例</strong>在混音台通道条的「效果干湿（Effect mix）」滑块中调整：0 为纯干声，100 为默认湿度（默认即 100）。详见 <a href="mixer.html">混音台</a>。</li>
+    </ol>
+    <div class="note">
+      <span class="tag">说明</span>轨道内置效果作用于整条轨道（先经过音量和声像，再加效果）；延迟与混响的渲染结果会写入导出的 WAV，也会出现在播放与试听中。想要更细的控制（均衡、压缩、发送到返回轨），请使用 <a href="mixer.html">混音台</a>。
+    </div>
+
+    <h2 id="ext">6. 外接扩展：安装、卸载与示例扩展</h2>
+    <p>FarisMC 核心只内置通用扩展机制，外接人声 / 音色扩展不随安装包分发，而是放在用户目录中，按需安装、删除即卸载。</p>
+
+    <h3>6.1 安装扩展</h3>
+    <ol class="steps">
+      <li>把扩展文件（<code>*.py</code>）或扩展包目录（含 <code>__init__.py</code>）复制到扩展目录：
+        <pre><code>mkdir -p "$HOME/Library/Application Support/FarisMC/extensions"
+cp extensions/macos_voice.py extensions/sing_voice.py extensions/neural_voice.py \
+  "$HOME/Library/Application Support/FarisMC/extensions/"</code></pre>
+        以上命令在 FarisMC 源码仓库根目录执行；仓库的 <code>extensions/</code> 文件夹中提供三个示例扩展，可按需只复制其中一两个。
+      </li>
+      <li>完全退出并重新启动 FarisMC。</li>
+      <li>在旋律轨的音色下拉框<strong>末尾</strong>（34 种内置音色之后）即可看到新增的扩展音色。扩展音色与内置人声一样会按歌词演唱，并出现在歌词卡片 / 歌词对话框中。</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">小技巧</span>想临时测试其它目录的扩展，可在启动前设置环境变量 <code>FARISMC_EXTENSIONS_DIR</code> 指向自建文件夹，无需改动用户目录。
+    </div>
+    <div class="warn">
+      <span class="tag">注意</span>扩展目录下的<strong>所有</strong> <code>*.py</code> 都会被自动导入（以 <code>.</code> 或 <code>_</code> 开头的条目除外），请不要把测试脚本或临时文件放进该目录。某个扩展加载失败只会记录日志，不影响其它扩展与主程序。
+    </div>
+
+    <h3>6.2 卸载扩展</h3>
+    <ol class="steps">
+      <li>从扩展目录中删除对应的 <code>*.py</code> 文件或扩展包目录。</li>
+      <li>重启 FarisMC。下拉框中不再出现该扩展的音色。</li>
+      <li>打开引用了该扩展音色的工程时，相关轨道会自动回退为内置「电钢琴（Electric Piano）」，工程仍可正常打开与播放。</li>
+    </ol>
+
+    <h3>6.3 三个示例扩展</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>文件</th><th>新增音色（中文名）</th><th>原理</th><th>依赖与说明</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>macos_voice.py</code></td>
+            <td>系统女声 Vocal、系统男声 Vocal</td>
+            <td>用 macOS 自带的 <code>say</code> 合成歌词，再经「唱」重合成把音高对到音符上（长音带轻微颤音）</td>
+            <td>仅 macOS；按本机已安装的语音自动选择英 / 日语系统语音（如 Samantha、Daniel、Kyoko），找不到时回退内置人声。首次渲染一首 100+ 音符的说唱约 20–40 秒，之后命中缓存。适合日文假名说唱与英文歌词。</td>
+          </tr>
+          <tr>
+            <td><code>sing_voice.py</code></td>
+            <td>真人女声 Vocal、真人男声 Vocal、真人女声 + 合唱</td>
+            <td>对每个带歌词音符调用 <code>say</code> 合成音节，再用 WORLD 声码器把基频整条替换成音符音高，保留真人音色与辅音</td>
+            <td>macOS <code>say</code> + <code>pyworld</code>（已列入依赖）。首次渲染每个新词约 0.4–0.6 秒，之后命中缓存。「+ 合唱」版本在真人主唱上叠加内置女声合唱铺底。</td>
+          </tr>
+          <tr>
+            <td><code>neural_voice.py</code></td>
+            <td>神经女声 Vocal、神经男声 Vocal、神经女声 + 合唱</td>
+            <td>用开源神经语音模型 Kokoro-82M 合成自然音节，再走与上者相同的 WORLD 逐音高调音流程</td>
+            <td>需要 <code>kokoro</code>（含 PyTorch）、<code>pyworld</code> 等，源码运行（<code>uv run farismc</code>）会自动安装。首次使用需下载模型（约 5 秒加载），之后每个新词约 0.2–0.3 秒。DMG 安装包不含 PyTorch，此扩展会自动跳过并回退内置人声。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>示例扩展的渲染结果与原始语音会缓存在 <code>~/Library/Caches/FarisMC/</code> 下各自子目录中（可用 <code>FARISMC_VOICE_CACHE_DIR</code> 覆盖），删除缓存文件不会影响工程。使用扩展人声的轨道在后台线程渲染，渲染期间状态栏右侧显示「后台渲染人声：…」，可继续编辑。</p>
+
+    <h3>6.4 扩展音色的渲染与调试</h3>
+    <ul class="checks">
+      <li>扩展渲染较慢（每个音数百毫秒）：切换音色或打开工程时 FarisMC 会在后台渲染，期间按空格播放会等渲染完成后再自动开始，连续切换只渲染最后一次。</li>
+      <li>在钢琴卷帘中点击带歌词的音符试听时，扩展人声同样在后台渲染，不会卡住界面。</li>
+      <li>扩展开发生态（<code>Extension</code> / <code>ExtensionInstrument</code> API、参数与返回值要求）见仓库中的 <code>extensions/README.md</code>。</li>
+    </ul>
+
+    <h2 id="faq">7. 常见问题</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>现象 / 问题</th><th>原因与处理</th></tr></thead>
+        <tbody>
+          <tr><td>扩展音色没有出现在下拉框里</td><td>确认文件已复制到 <code>~/Library/Application Support/FarisMC/extensions/</code>（或 <code>FARISMC_EXTENSIONS_DIR</code> 指定的目录）并已重启 FarisMC；确认扩展文件以 <code>.py</code> 结尾、未以 <code>_</code> 开头。单个扩展出错只记日志，不会弹窗。</td></tr>
+          <tr><td>神经人声选了却没声音</td><td>DMG 安装包不含 PyTorch，神经人声扩展会自动跳过并回退内置人声。请改用 <code>uv run farismc</code> 从源码运行，或换用「真人女声 Vocal」等其它扩展。</td></tr>
+          <tr><td>打开以前用了扩展音色的工程变成了电钢琴</td><td>对应扩展已被删除或加载失败，FarisMC 自动回退为内置电钢琴。把扩展文件放回并重启即可恢复（音符与歌词都还在）。</td></tr>
+          <tr><td>轨道切换音色后声音要等一会儿才变</td><td>切换音色会重新合成并渲染；包含扩展人声或人声轨时渲染在后台进行，状态栏右侧会显示「后台渲染人声：…」，渲染完成后播放缓冲自动更新。</td></tr>
+          <tr><td>效果选了 Delay / Reverb 但听起来变化不大</td><td>效果强度取决于混音台通道条的「效果干湿（Effect mix）」滑块（默认 100）；另外该轨道音量太低或音符过短时效果也不明显。可调高 Effect mix 或换长音试听。</td></tr>
+          <tr><td>鼓组轨可以换音色吗？</td><td>不能。鼓组轨固定使用 24 个鼓件音色；旋律性音色只适用于旋律轨。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="transport.html"><span class="lbl">← 上一章</span><span class="ttl">播放、循环与节拍器</span></a>
+      <a class="next" href="mixer.html"><span class="lbl">下一章 →</span><span class="ttl">混音台：均衡、压缩、总线与发送</span></a>
+    </nav>
+    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

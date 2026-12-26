@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano roll (pistas melódicas) · Guía de FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Mostrar u ocultar navegación">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guía de usuario</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Inicio</a>
+    <details class="lang-menu">
+      <summary lang="es">Español</summary>
+      <div class="lang-list">
+        <a href="../../guide/piano-roll.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/piano-roll.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/piano-roll.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/piano-roll.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/piano-roll.html" hreflang="fr" lang="fr">Français</a>
+        <a class="on" href="piano-roll.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Primeros pasos</p>
+      <a href="overview.html">Descripción de la interfaz e inicio rápido</a>
+      <a href="projects.html">Gestión de proyectos</a>
+      <p class="group">Edición y creación</p>
+      <a href="tracks.html">Gestión de pistas</a>
+      <a class="active" href="piano-roll.html">Piano roll (pistas melódicas)</a>
+      <a href="drum-machine.html">Secuenciador por pasos (pistas de batería)</a>
+      <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>
+      <a href="recording.html">Grabación y cuantización</a>
+      <a href="lyrics.html">Voces y letras</a>
+      <p class="group">Sonido y salida</p>
+      <a href="transport.html">Reproducción, bucle y metrónomo</a>
+      <a href="instruments.html">Instrumentos, efectos y extensiones</a>
+      <a href="mixer.html">Mezclador: EQ, compresión, buses y envíos</a>
+      <a href="automation.html">Curvas de automatización</a>
+      <a href="midi.html">Importación, exportación MIDI y teclado externo</a>
+      <a href="export.html">Exportar WAV</a>
+      <p class="group">Ajustes y referencia</p>
+      <a href="appearance.html">Apariencia, idioma y atajos</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Documentación</a> / Piano roll (pistas melódicas)</p>
+    <h1>Piano roll (pistas melódicas)</h1>
+    <p class="lead">El piano roll (Piano Roll) es el lugar donde editas las pistas melódicas: el eje vertical es la altura (el tono) y el horizontal, el tiempo. Puedes crear, arrastrar y alargar notas con el ratón sobre la cuadrícula, controlar la fuerza de cada nota con el carril de velocidad, copiar y pegar frases con el portapapeles y escribir las letras directamente sobre las notas. Este capítulo lo explica paso a paso siguiendo el flujo de trabajo.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Las capturas de este capítulo usan la interfaz en inglés; los nombres de la interfaz en el texto coinciden con las capturas. Haz clic en cualquier captura para ampliarla.</span>
+    </div>
+
+    <h2 id="open">1. Abrir el piano roll</h2>
+    <ol class="steps">
+      <li>En la lista de pistas de la izquierda, haz clic en una <strong>pista melódica</strong> (con la etiqueta de tipo «Melody», como «Piano Lead» en el proyecto de ejemplo).</li>
+      <li>El área de edición de la derecha cambia automáticamente al piano roll: a la izquierda hay un teclado de piano vertical, arriba la regla de compases, en el centro la cuadrícula de notas y abajo el carril de velocidad.</li>
+      <li>Si la pista aún no tiene notas, en el centro de la cuadrícula aparece una indicación: «Click or drag on empty space to add a note» (haz clic o arrastra en un espacio vacío para añadir una nota).</li>
+    </ol>
+
+    <h2 id="header">2. Barra de título del editor y cuadrícula</h2>
+    <p>En la parte superior del piano roll hay una barra de título del editor; de izquierda a derecha contiene el título de la pista, la casilla de velocidad, el desplegable de ajuste a la cuadrícula y dos botones de zoom. Debajo está la zona principal: la cuadrícula del piano roll.</p>
+
+    <figure class="shot">
+      <img src="../../images/pianoroll-editing.png" alt="Interfaz de edición del piano roll">
+      <figcaption><b>Figura 4-1</b>　Piano roll (con una nota seleccionada): barra de título «Melody Track · Piano Lead» y consejos de uso, casilla de velocidad «Velocity 108», a la derecha el ajuste «Snap 1/16» y los botones de zoom; abajo, el carril de velocidad</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Zona / control</th><th>Interfaz en inglés</th><th>Función</th></tr></thead>
+        <tbody>
+          <tr><td>Título de la pista</td><td>Melody Track · Piano Lead</td><td>Muestra el nombre de la pista melódica que se está editando, seguido de los consejos de uso «Click empty space to add a note, drag to move, Shift+drag to marquee, Delete to remove» (haz clic en un espacio vacío para añadir una nota, arrastra para mover, Mayús + arrastra para seleccionar en rectángulo, Supr para eliminar).</td></tr>
+          <tr><td>Casilla de velocidad</td><td>Velocity</td><td>Muestra y modifica la velocidad de las <strong>notas seleccionadas</strong>, de 1 a 127 (en la imagen, 108); no está disponible si no hay ninguna nota seleccionada. El aviso al pasar el ratón dice «Velocity of selected notes (1–127): higher is louder» (velocidad de las notas seleccionadas, de 1 a 127: cuanto mayor, más fuerte).</td></tr>
+          <tr><td>Ajuste (Snap)</td><td>Snap 1/16 / 1/8 / 1/4</td><td>Paso de ajuste a la cuadrícula: el intervalo mínimo al crear notas, moverlas y cambiar su longitud. Por defecto es <strong>1/16</strong> (es decir, 0,25 tiempos).</td></tr>
+          <tr><td>Reducir / ampliar</td><td>(lupa − / +)</td><td>Reduce o amplía la línea de tiempo; el aviso al pasar el ratón dice «Zoom out timeline (⌘-)» y «Zoom in timeline (⌘=)» (reducir / ampliar la línea de tiempo).</td></tr>
+          <tr><td>Regla de compases</td><td>1, 2, 3…</td><td>La regla superior muestra los números de compás. Haz clic o arrastra sobre la regla para mover el cursor de reproducción (consulta la sección 9).</td></tr>
+          <tr><td>Teclado de piano izquierdo</td><td>C5, C4…</td><td>Muestra las alturas; haz clic en cualquier tecla para escuchar ese tono (velocidad 100).</td></tr>
+          <tr><td>Cuadrícula de notas</td><td>—</td><td>En horizontal, el tiempo (líneas verticales de distinto grosor para los compases, los tiempos y los 1/16); en vertical, la altura (las filas de teclas negras tienen fondo oscuro).</td></tr>
+          <tr><td>Carril de velocidad</td><td>Velocity lane</td><td>Situado al pie de la cuadrícula: cada barra vertical corresponde a la velocidad de una nota y se puede arrastrar directamente. Se muestra u oculta con «View → Show Velocity Lane» (ver → mostrar carril de velocidad).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="create">3. Crear notas</h2>
+    <ol class="steps">
+      <li>Lleva el ratón a un espacio vacío de la cuadrícula de notas; el cursor se convierte en una cruz.</li>
+      <li><strong>Haz clic</strong> en la fila de la altura que quieras: se añade una nota al instante. El inicio de la nota se ajusta automáticamente a la cuadrícula (1/16 por defecto), su longitud es un paso de ajuste y la velocidad es <strong>100</strong> por defecto; la nota queda seleccionada y se escucha.</li>
+      <li>Si quieres una nota más larga, al añadirla <strong>mantén pulsado y arrastra hacia la derecha</strong>: la nota se alarga paso a paso según la cuadrícula; suelta cuando tenga la longitud deseada.</li>
+      <li>Las notas no pueden sobrepasar el final de la pieza: si el punto de inicio queda más allá del último tiempo, el clic no crea ninguna nota; al crear arrastrando, la longitud máxima llega hasta el final de la pieza.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Truco</span>En un espacio vacío, el <strong>doble clic</strong> tiene el mismo efecto que un clic (crea una nota); hacer doble clic sobre una nota existente no crea ni modifica nada.
+    </div>
+
+    <h2 id="move">4. Seleccionar, mover y cambiar la longitud</h2>
+    <h3>4.1 Seleccionar notas</h3>
+    <ul class="checks">
+      <li><strong>Haz clic</strong> en una nota: se selecciona y se escucha, y las notas seleccionadas antes dejan de estarlo.</li>
+      <li><strong>Shift + clic</strong> en una nota (Mayús + clic): añade esa nota a la selección actual o la quita de ella (selección múltiple).</li>
+      <li><strong>Shift + arrastrar en un espacio vacío</strong>: dibuja un rectángulo de selección azul y selecciona todas las notas que quedan dentro (las que ya estaban seleccionadas siguen estándolo).</li>
+      <li><kbd>⌘A</kbd> (Edit → Select All Notes, editar → seleccionar todas las notas): selecciona todas las notas de la pista actual.</li>
+      <li><kbd>Esc</kbd>: cancela el arrastre en curso o borra la selección.</li>
+    </ul>
+
+    <h3>4.2 Mover notas</h3>
+    <ol class="steps">
+      <li><strong>Mantén pulsado y arrastra</strong> sobre una nota (el cursor toma forma de mano).</li>
+      <li>Arrastrar arriba y abajo cambia la altura; arrastrar a izquierda y derecha cambia la posición en el tiempo, que se ajusta a la cuadrícula.</li>
+      <li>Si hay varias notas seleccionadas, al arrastrar cualquiera de ellas <strong>todas las notas seleccionadas se mueven a la vez</strong> y conservan sus posiciones relativas.</li>
+      <li>Las notas no se pueden sacar del rango de la pieza ni del rango MIDI (de C-1 como mínimo a G8 como máximo, es decir, 0–127).</li>
+    </ol>
+
+    <h3>4.3 Cambiar la longitud de las notas</h3>
+    <ol class="steps">
+      <li>Con una sola nota seleccionada, lleva el ratón al <strong>borde derecho</strong> de la nota; el cursor se convierte en una flecha doble horizontal.</li>
+      <li>Mantén pulsado el borde derecho y arrastra a izquierda o derecha: la longitud cambia según la cuadrícula (como mínimo, un paso de ajuste) y nunca supera la duración de la pieza.</li>
+      <li>Suelta el ratón para terminar; todo el arrastre cuenta como una sola operación y se puede deshacer con <kbd>⌘Z</kbd>.</li>
+    </ol>
+
+    <h2 id="velocity">5. Velocidad (Velocity)</h2>
+    <p>La velocidad determina el volumen de cada nota y va <strong>de 1 a 127</strong>: cuanto mayor es el valor, más fuerte suena. FarisMC ofrece tres formas de ajustarla: el carril de velocidad de abajo, la casilla de velocidad de la barra de título y los valores predefinidos del menú contextual.</p>
+
+    <h3>5.1 Arrastrar en el carril de velocidad</h3>
+    <ol class="steps">
+      <li>Al pie del piano roll está el carril de velocidad; cada barra corresponde a la nota que está justo encima, en la misma posición temporal. Si no ves el carril de velocidad, actívalo en el menú <strong>View → Show Velocity Lane</strong> (ver → mostrar carril de velocidad).</li>
+      <li>En la barra correspondiente a una nota, <strong>mantén pulsado y arrastra arriba o abajo</strong>: la velocidad cambia en tiempo real según la posición vertical del ratón (cuanto más arriba, mayor).</li>
+      <li>Si hay varias notas en la misma posición temporal (un acorde), cambian todas a la vez; si solo algunas de ellas están seleccionadas, solo se ajustan las seleccionadas.</li>
+    </ol>
+    <figure class="shot">
+      <img src="../../images/velocity-lane.png" alt="Detalle del carril de velocidad">
+      <figcaption><b>Figura 4-2</b>　Detalle del carril de velocidad: la altura de cada barra representa la velocidad de su nota y se puede arrastrar directamente sobre la barra</figcaption>
+    </figure>
+
+    <h3>5.2 Ajustar con precisión desde la casilla de velocidad</h3>
+    <ol class="steps">
+      <li>Selecciona una o varias notas en la cuadrícula.</li>
+      <li>La casilla «Velocity» de la barra de título se habilita y muestra la velocidad de las notas seleccionadas (con varias notas, la de la primera nota seleccionada).</li>
+      <li>Haz clic en las flechas arriba / abajo o escribe directamente un valor entre 1 y 127 y pulsa Intro: todas las notas seleccionadas adoptarán esa velocidad.</li>
+    </ol>
+
+    <h3>5.3 Usar los valores predefinidos de velocidad</h3>
+    <ol class="steps">
+      <li>Haz <strong>clic derecho</strong> en una nota.</li>
+      <li>Lleva el ratón al submenú <strong>Velocity</strong> (velocidad).</li>
+      <li>Elige un valor predefinido: <code>pp · 40</code>, <code>p · 60</code>, <code>mp · 80</code>, <code>mf · 100</code>, <code>f · 115</code>, <code>ff · 127</code>. Si hay varias notas seleccionadas, todas adoptan esa velocidad.</li>
+    </ol>
+
+    <h2 id="snap-zoom">6. Ajuste a la cuadrícula y zoom de la línea de tiempo</h2>
+    <h3>6.1 Cambiar el paso de ajuste</h3>
+    <ol class="steps">
+      <li>Haz clic en el desplegable <strong>Snap</strong> de la derecha de la barra de título.</li>
+      <li>Elige <code>1/16</code> (por defecto, semicorchea; adecuado para batería y melodías rápidas), <code>1/8</code> (corchea) o <code>1/4</code> (negra; adecuado para pasajes de notas largas).</li>
+      <li>La barra de estado muestra «Snap grid: 1/16» (cuadrícula de ajuste: 1/16). A partir de ese momento, crear notas, moverlas y cambiar su longitud se alinea al nuevo paso.</li>
+    </ol>
+
+    <h3>6.2 Zoom y desplazamiento</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Acción</th><th>Método</th></tr></thead>
+        <tbody>
+          <tr><td>Ampliar la línea de tiempo</td><td>Haz clic en el botón de ampliar de la barra de título, o usa el menú View → Zoom In Timeline (ver → ampliar la línea de tiempo), o <kbd>⌘=</kbd>, o mantén <kbd>Control</kbd> y gira la rueda hacia arriba.</td></tr>
+          <tr><td>Reducir la línea de tiempo</td><td>Haz clic en el botón de reducir de la barra de título, o usa el menú View → Zoom Out Timeline (ver → reducir la línea de tiempo), o <kbd>⌘-</kbd>, o mantén <kbd>Control</kbd> y gira la rueda hacia abajo.</td></tr>
+          <tr><td>Desplazamiento horizontal</td><td>Arrastra la barra de desplazamiento horizontal, o mantén <kbd>Shift</kbd> y gira la rueda.</td></tr>
+          <tr><td>Desplazamiento vertical (alturas)</td><td>Arrastra la barra de desplazamiento vertical, o gira la rueda directamente sobre la cuadrícula.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="delete">7. Eliminar notas</h2>
+    <ul class="checks">
+      <li>Con notas seleccionadas, pulsa <kbd>Delete</kbd> o <kbd>Backspace</kbd>: se eliminan todas las notas seleccionadas (se puede deshacer).</li>
+      <li>Haz clic derecho en una nota y elige <strong>Delete Note</strong> (eliminar nota); si hay varias notas seleccionadas, el menú muestra «Delete Selected (N)» (eliminar las seleccionadas) y las borra todas de una vez.</li>
+      <li>Menú <strong>Edit → Delete Selected Notes</strong> (editar → eliminar notas seleccionadas): equivale a pulsar Supr.</li>
+    </ul>
+
+    <h2 id="clipboard">8. Copiar, cortar, pegar y duplicar</h2>
+    <p>Con el menú <strong>Edit</strong> (editar) de la barra de menús o con sus atajos puedes llevar una frase a la posición del cursor de reproducción o duplicarla justo detrás.</p>
+
+    <figure class="shot w-360">
+      <img src="../../images/menu-edit.png" alt="Menú Edit">
+      <figcaption><b>Figura 4-3</b>　Menú «Edit» (editar): deshacer, rehacer, seleccionar todas las notas, cortar, copiar, pegar en el cursor de reproducción, duplicar y eliminar las notas seleccionadas</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Acción</th><th>Atajo</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td>Seleccionar todas las notas (Select All Notes)</td><td><kbd>⌘A</kbd></td><td>Selecciona todas las notas de la pista melódica actual; la barra de estado muestra «N notes selected» (N notas seleccionadas).</td></tr>
+          <tr><td>Copiar (Copy)</td><td><kbd>⌘C</kbd></td><td>Copia las notas seleccionadas al portapapeles; la barra de estado muestra «N notes copied» (N notas copiadas).</td></tr>
+          <tr><td>Cortar (Cut)</td><td><kbd>⌘X</kbd></td><td>Copia las notas al portapapeles y elimina las seleccionadas; la barra de estado muestra «N notes cut» (N notas cortadas).</td></tr>
+          <tr><td>Pegar en el cursor de reproducción (Paste at Playhead)</td><td><kbd>⌘V</kbd></td><td>Pega las notas del portapapeles en la posición actual del cursor de reproducción (mantiene los tiempos relativos y las alturas entre notas).</td></tr>
+          <tr><td>Duplicar (Duplicate)</td><td><kbd>⌘D</kbd></td><td>Copia las notas seleccionadas justo después de su propio final y selecciona la nueva copia; muy útil para repetir compases.</td></tr>
+          <tr><td>Eliminar las notas seleccionadas (Delete Selected Notes)</td><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Elimina las notas seleccionadas.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>8.1 Pasos para pegar en el cursor de reproducción</h3>
+    <ol class="steps">
+      <li>Selecciona las notas que quieres copiar y pulsa <kbd>⌘C</kbd>.</li>
+      <li>Lleva el cursor de reproducción a la posición de destino: haz clic en la regla superior o pulsa <kbd>Return</kbd> para volver al principio y luego mueve el cursor (consulta la sección 9).</li>
+      <li>Pulsa <kbd>⌘V</kbd>. Si se pega correctamente, la barra de estado muestra «N notes pasted (bar x beat y)» (N notas pegadas en el compás x, tiempo y).</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Nota</span>El pegado se aplica a la pista melódica seleccionada actualmente. Mensajes habituales:
+      <ul>
+        <li>Portapapeles vacío → «Clipboard is empty: select notes and copy first (⌘C)» (el portapapeles está vacío: selecciona notas y cópialas primero).</li>
+        <li>Cursor de reproducción más allá del final de la pieza → «Paste position is beyond the end of the song, cannot paste» (la posición de pegado está fuera de la pieza, no se puede pegar).</li>
+        <li>Al duplicar no hay espacio suficiente detrás → «Not enough space after the selected notes to duplicate» (no hay espacio suficiente después de las notas seleccionadas para crear una copia).</li>
+      </ul>
+    </div>
+
+    <h3>8.2 Pasos para duplicar (⌘D)</h3>
+    <ol class="steps">
+      <li>Selecciona un fragmento de notas (por ejemplo, los acordes y la melodía de todo el compás 1).</li>
+      <li>Pulsa <kbd>⌘D</kbd> (o ve al menú Edit → Duplicate, editar → duplicar).</li>
+      <li>FarisMC coloca una copia justo en el punto donde terminan las notas seleccionadas, sin mover las originales; la nueva copia queda seleccionada y la barra de estado muestra «Duplicated (N notes)» (copia creada con N notas). Pulsa <kbd>⌘D</kbd> varias veces para cubrir rápidamente varios compases.</li>
+    </ol>
+
+    <h2 id="playhead">9. Cursor de reproducción, audición y menú contextual</h2>
+    <h3>9.1 Situar el cursor de reproducción</h3>
+    <ul class="checks">
+      <li>Haz clic o arrastra en la regla de compases superior: el cursor de reproducción sigue al ratón (se ajusta a la cuadrícula y permanece dentro de la pieza) y también puedes saltar en tiempo real durante la reproducción.</li>
+      <li>Pulsa <kbd>Return</kbd>: el cursor de reproducción vuelve al principio de la pieza (compás 1, tiempo 1).</li>
+      <li>Haz clic en una tecla del teclado de piano vertical de la izquierda: escucharás la altura correspondiente.</li>
+    </ul>
+
+    <h3>9.2 Menú contextual</h3>
+    <p>Haz clic derecho en cualquier nota (si no estaba seleccionada, se selecciona antes) y aparece el menú:</p>
+
+    <figure class="shot w-440">
+      <img src="../../images/pianoroll-note-menu.png" alt="Menú contextual de una nota">
+      <figcaption><b>Figura 4-4</b>　Menú contextual de la nota: Edit Lyrics… (editar letras…), Delete Selected (N) (eliminar las seleccionadas), Velocity ▸ pp · 40 / p · 60 / mp · 80 / mf · 100 / f · 115 / ff · 127</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Opción del menú</th><th>Función</th></tr></thead>
+        <tbody>
+          <tr><td>Edit Lyrics… (editar letras…)</td><td>Abre el diálogo «Edit Lyrics» de la pista actual (consulta <a href="lyrics.html">Voces y letras</a>).</td></tr>
+          <tr><td>Delete Note / Delete Selected (N) (eliminar nota / eliminar las seleccionadas)</td><td>Elimina las notas seleccionadas.</td></tr>
+          <tr><td>Velocity ▸ (velocidad)</td><td>Aplica a las notas seleccionadas el valor predefinido que elijas (40 / 60 / 80 / 100 / 115 / 127).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="lyrics">10. Mostrar las letras sobre las notas</h2>
+    <p>Cuando rellenas las letras de una pista melódica, cada nota muestra directamente su sílaba correspondiente, lo que te facilita ajustar la melodía mientras ves la letra.</p>
+    <ul class="checks">
+      <li>La letra normal se muestra en <strong>redonda</strong> a la izquierda de la nota.</li>
+      <li>Los coros de fondo escritos entre paréntesis (por ejemplo <code>(ooh)</code>) se muestran en <strong>cursiva y con un color más claro</strong>, para distinguirlos de la voz principal.</li>
+      <li>Las letras se reparten por orden temporal de las notas, con una sílaba por nota; para ver las reglas detalladas y cómo editarlas, consulta <a href="lyrics.html">Voces y letras</a>.</li>
+    </ul>
+
+    <figure class="shot">
+      <img src="../../images/lyrics-notes.png" alt="Letras mostradas sobre las notas">
+      <figcaption><b>Figura 4-5</b>　Piano roll con letras: la letra principal aparece en redonda y los coros de fondo entre paréntesis, en cursiva y con un color más claro</figcaption>
+    </figure>
+
+    <h2 id="undo">11. Deshacer y rehacer</h2>
+    <ul class="checks">
+      <li><kbd>⌘Z</kbd> (Edit → Undo): deshace la última operación, por ejemplo crear una nota, moverla, cambiar su longitud, eliminarla, modificar la velocidad, pegar o duplicar. Un arrastre completo cuenta como un paso.</li>
+      <li><kbd>⇧⌘Z</kbd> (Edit → Redo): recupera la operación que acabas de deshacer.</li>
+      <li>Deshacer / rehacer afecta a la vez a todas las pistas del proyecto; cuando no hay pasos que deshacer, la opción del menú aparece en gris.</li>
+    </ul>
+
+    <h2 id="faq">12. Preguntas frecuentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pregunta</th><th>Respuesta</th></tr></thead>
+        <tbody>
+          <tr><td>¿Por qué no aparece ninguna nota al hacer clic en un espacio vacío?</td><td>Comprueba que no estás haciendo clic en la regla, en el teclado de piano de la izquierda ni en el carril de velocidad. Además, no se pueden crear notas nuevas después del último tiempo de la pieza; puedes aumentar el número total de compases en File → Settings… (archivo → ajustes…).</td></tr>
+          <tr><td>¿Por qué no puedo arrastrar el borde derecho de una nota?</td><td>Cambiar la longitud solo funciona con una única nota seleccionada y si la nota es lo bastante ancha en pantalla. Haz primero clic en la nota (para deseleccionar las demás) y luego arrastra el borde derecho.</td></tr>
+          <tr><td>¿Por qué la casilla de velocidad está en gris?</td><td>La casilla de velocidad se habilita en cuanto seleccionas al menos una nota; sin ninguna nota seleccionada se ve, pero no se puede editar.</td></tr>
+          <tr><td>¿No pasa nada al pulsar Delete?</td><td>Comprueba que el foco está dentro del piano roll (haz primero clic en la cuadrícula) y que hay notas seleccionadas; también puedes hacer clic derecho en una nota y elegir «Delete Note» (eliminar nota).</td></tr>
+          <tr><td>¿Por qué las teclas de letras del teclado no introducen notas?</td><td>Las teclas de letras sirven para tocar el piano virtual; si mantienes pulsadas ⌘ / Control / Option no se toca ninguna nota. Más detalles en <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>.</td></tr>
+          <tr><td>¿No ves el carril de velocidad?</td><td>Actívalo en el menú View → Show Velocity Lane (ver → mostrar carril de velocidad); el estado del interruptor se recuerda y se mantiene al volver a iniciar la aplicación.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="tracks.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Gestión de pistas</span></a>
+      <a class="next" href="drum-machine.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Secuenciador por pasos (pistas de batería)</span></a>
+    </nav>
+    <div class="site-foot">Guía de FarisMC · Válido para FarisMC v0.6.0 · Capturas con la interfaz en inglés</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIDI 导入、导出与外接键盘 · FarisMC 操作文档</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="../index.html">首页</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/midi.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="midi.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/midi.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/midi.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/midi.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/midi.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="projects.html">工程管理</a>
+      <p class="group">编辑与创作</p>
+      <a href="tracks.html">轨道管理</a>
+      <a href="piano-roll.html">钢琴卷帘（旋律轨）</a>
+      <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
+      <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
+      <a href="recording.html">录音与量化</a>
+      <a href="lyrics.html">人声与歌词编排</a>
+      <p class="group">声音与输出</p>
+      <a href="transport.html">播放、循环与节拍器</a>
+      <a href="instruments.html">音色、效果与扩展</a>
+      <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
+      <a href="automation.html">自动化曲线</a>
+      <a class="active" href="midi.html">MIDI 导入、导出与外接键盘</a>
+      <a href="export.html">导出 WAV</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">文档首页</a> / MIDI 导入、导出与外接键盘</p>
+    <h1>MIDI 导入、导出与外接键盘</h1>
+    <p class="lead">MIDI 是音乐软件之间通用的「乐谱」：它记录每个音符的音高、位置、长度和力度，以及速度、拍号和音色编号，但不记录声音本身。FarisMC 可以把整个工程<strong>导出为 <code>.mid</code> 文件</strong>，也可以把 <code>.mid</code> / <code>.midi</code> 文件<strong>导入为轨道</strong>；连接 USB MIDI 键盘后，还能用真实琴键直接<strong>弹奏、录音并触发鼓垫</strong>。本章按「导出 → 导入 → 外接键盘」三部分说明。</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>本章截图为英文界面，正文以「中文（English）」对照说明。点击截图可放大。</span>
+    </div>
+
+    <h2 id="export">1. 导出 MIDI</h2>
+    <p>导出 MIDI 会生成一个标准 MIDI 文件（<strong>SMF Type 1</strong>），可以用 Logic Pro、GarageBand、FL Studio、Cubase 等任何支持 MIDI 的软件打开，继续换音色、编曲或记谱。FarisMC 中的 MIDI 导出命令位于 <strong>文件（File）→ 导出 MIDI…（Export MIDI…）</strong>，菜单项的工具提示是「导出为 MIDI 文件（每轨一个通道，可在其他音乐软件打开）/ Export as a MIDI file (one channel per track, opens in other music software)」。</p>
+
+    <h3>1.1 导出步骤</h3>
+    <ol class="steps">
+      <li>确认当前工程已经保存好想要导出的内容（导出的是<strong>当前工程的全部轨道</strong>，不是只导出选中轨道）。</li>
+      <li>打开菜单 <strong>文件（File）→ 导出 MIDI…（Export MIDI…）</strong>。</li>
+      <li>在保存对话框中确认位置和文件名。对话框标题为「导出 MIDI（Export MIDI）」，默认文件名是「<em>工程标题</em>.mid」（例如 <code>Lemon Flavor (Original).mid</code>），文件类型为「MIDI File (*.mid *.midi)」。如果文件名没有写扩展名，FarisMC 会自动补上 <code>.mid</code>。</li>
+      <li>点击<strong>存储 / Save</strong>。成功后状态栏显示「已导出 MIDI：<em>文件名</em>（<em>N</em> 条轨道） / Exported MIDI: <em>name</em> (<em>N</em> tracks)」，并弹出标题为「MIDI 导出完成（MIDI Export Complete）」的提示框，内容包含导出路径、格式、轨道数与分辨率，例如：</li>
+    </ol>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>提示框内容（英文界面）</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td><code>Exported to:<br>/Users/…/Lemon Flavor (Original).mid</code></td><td>导出的完整路径。</td></tr>
+          <tr><td><code>Format: SMF Type 1 · 7 tracks · one channel per track · 480 PPQ</code></td><td>标准 MIDI 文件 Type 1；工程共 7 条轨道，每条轨道占用一个 MIDI 通道；时间分辨率 480 PPQ（每拍 480 tick）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>如果写入失败（例如目标文件夹没有写权限），会弹出「导出 MIDI 失败（MIDI Export Failed）」错误框，内容为「无法导出 MIDI：<em>错误信息</em> / Cannot export MIDI: <em>error</em>」。</p>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/menu-file.png" alt="英文界面 File 菜单：New、Open…、Import Project (Merge Tracks)…、Save、Save As…、Recent Files，分隔线后为 Export WAV（⌘E）、Export MIDI…、Import MIDI…、Settings…、Quit">
+      <figcaption><b>图 13-1</b>　文件（File）菜单：分隔线下方依次是「导出 WAV（Export WAV，⌘E）」「导出 MIDI…（Export MIDI…）」「导入 MIDI…（Import MIDI…）」；本章第 1 节使用 Export MIDI…，第 2 节使用 Import MIDI…</figcaption>
+    </figure>
+
+    <h3>1.2 导出内容一览</h3>
+    <p>导出的 <code>.mid</code> 文件由「1 条速度轨 + 每轨 1 条轨道块」组成。速度轨固定排在文件最前面，只存拍号和速度；因此用其他软件打开时看到的轨道总数是「工程轨道数 + 1」，而提示框里的 <code>tracks</code> 仍然是工程自己的轨道数。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项目</th><th>写入规则</th></tr></thead>
+        <tbody>
+          <tr><td>文件格式</td><td>SMF Type 1（多轨格式），分辨率 480 PPQ，每个事件用可变长度数值（VLQ）表示时间间隔。</td></tr>
+          <tr><td>速度（BPM）</td><td>写入速度轨的 Set Tempo 元事件（每拍微秒数 = 60,000,000 ÷ BPM），保留当前的 BPM 数值。</td></tr>
+          <tr><td>拍号</td><td>写入速度轨的 Time Signature 元事件，取当前工程的拍号（FarisMC 支持 4/4、3/4、2/4、5/4、6/4）。</td></tr>
+          <tr><td>轨道</td><td>工程的每条轨道（旋律轨与鼓组轨）各生成一个 MIDI 轨道块。总线（Bus）和返回轨（Return）是混音用的，不会导出。</td></tr>
+          <tr><td>轨道名</td><td>轨道名称写入 Track Name 元事件（UTF-8，最多 127 字节），例如 <code>Vocal</code>、<code>Drums · Rap Beat</code>。</td></tr>
+          <tr><td>通道分配</td><td>每轨一个通道：旋律轨按列表顺序依次使用第 1–9、11–16 通道（跳过第 10 通道，旋律轨超过 15 条时从头循环）；鼓组轨固定使用<strong>第 10 通道</strong>（GM 打击乐通道）。</td></tr>
+          <tr><td>音色</td><td>旋律轨在轨道开头写入一条 Program Change，数值为轨道当前音色对应的 GM 音色编号（如 Electric Piano 对应 4）；鼓组轨不写 Program Change。</td></tr>
+          <tr><td>音符</td><td>每个音符写为 Note On（力度保留 1–127）与对应 Note Off；起点、终点按「拍 × 480」换算为 tick，极短的音符至少持续 1 tick。</td></tr>
+          <tr><td>不写入的内容</td><td>音量、声像、静音 / 独奏、EQ、压缩器、侧链、效果与发送、总线路由、自动化曲线、歌词与歌词翻译、节拍器开关、循环区间。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="tag">说明</span>MIDI 只记录「音符事件」。音量推子、均衡、压缩、效果、发送、总线和<a href="automation.html">自动化曲线</a>都不会写入 <code>.mid</code>，歌词也不写入；所以把导出的 MIDI 放到别的软件里播放，听起来会和 FarisMC 中不同。要保留完整的混音听感，请导出 <a href="export.html">WAV 音频</a>。此外，工程中没有任何轨道时无法导出，会提示「工程中没有轨道，无法导出 MIDI（No tracks in the project — cannot export MIDI）」——默认工程至少有 1 条轨道，一般不会遇到。
+    </div>
+
+    <h2 id="import">2. 导入 MIDI</h2>
+    <p>导入 MIDI 会读取 <code>.mid</code> / <code>.midi</code> 文件，把其中有音符的通道转换为 FarisMC 的旋律轨或鼓组轨。FarisMC 支持标准 MIDI 文件 <strong>格式 0 和格式 1</strong>，能识别运行状态（running status），并把力度为 0 的 Note On 当作 Note Off 处理。弯音、控制变化（CC）、触后等其它事件会被忽略。</p>
+
+    <h3>2.1 导入步骤</h3>
+    <ol class="steps">
+      <li>打开菜单 <strong>文件（File）→ 导入 MIDI…（Import MIDI…）</strong>。</li>
+      <li>在「导入 MIDI（Import MIDI）」对话框中选择一个 <code>.mid</code> 或 <code>.midi</code> 文件（文件类型为「MIDI File (*.mid *.midi)」），点击<strong>打开 / Open</strong>。</li>
+      <li>FarisMC 解析文件并决定导入方式：如果当前是<strong>空白默认工程</strong>，直接以文件内容生成工程；否则把文件中的轨道<strong>追加</strong>到当前工程（详见 2.2 与 2.3）。</li>
+      <li>查看状态栏提示，确认导入的轨道数和是否有被忽略的音符。</li>
+    </ol>
+
+    <div class="tip">
+      <span class="tag">提示</span>也可以走 <strong>文件（File）→ 打开…（Open…，⌘O）</strong>：打开对话框的文件类型选「所有文件（All Files）」，选中 <code>.mid</code> / <code>.midi</code> 后回车，FarisMC 会自动把它当作 MIDI 文件导入（与「导入 MIDI…」完全相同的流程）。而「导入工程（Import Project (Merge Tracks)…，⇧⌘I）」只用于 <code>.fmc</code> 工程文件，不会打开 MIDI 文件。
+    </div>
+
+    <h3>2.2 空白工程：整体替换</h3>
+    <ul class="checks">
+      <li>当当前工程还是<strong>未改动过的空白默认工程</strong>（没有改过任何音符、轨道或设置）时，导入 MIDI 会<strong>整体替换</strong>当前工程：速度、拍号、小节数、轨道和音符全部取自 MIDI 文件，工程标题取文件名（不含扩展名）。</li>
+      <li>播放会在导入前停止，播放头回到第 1 小节；撤销 / 重做历史被清空，所以不能用 <kbd>⌘Z</kbd> 退回导入前。</li>
+      <li>循环区间被设为「关闭」，范围为第 1 小节到最后一小节（可在「设置…」中重新开启，见 <a href="transport.html#loop">循环区间</a>）。</li>
+      <li>状态栏显示「已导入 MIDI：<em>文件名</em>（<em>N</em> 条轨道） / Imported MIDI: <em>name</em> (<em>N</em> tracks)」；如果有被忽略的音符，末尾会附上「（超出音域或未识别的音符已忽略：<em>K</em> 个） / (<em>K</em> out-of-range or unknown notes ignored)」。</li>
+    </ul>
+
+    <h3>2.3 已有内容的工程：追加轨道</h3>
+    <ul class="checks">
+      <li>当前工程只要有任何改动（哪怕是改过标题或拖过推子），导入 MIDI 就只<strong>追加轨道</strong>：文件中的轨道依次添加到轨道列表末尾，原有的轨道、速度、拍号和拍号保持不变。</li>
+      <li><strong>轨道上限 16 条</strong>：如果当前工程已有 16 条轨道，会弹出「导入 MIDI 失败（MIDI Import Failed）」错误框——「当前工程已有 16 条轨道（上限），无法继续导入。 / The current project already has 16 tracks (the maximum), cannot import more.」。如果剩下的空位不够，只导入前面的若干条，状态栏会写明「已导入 <em>N</em> 条轨道（上限 16 条，其余 <em>K</em> 条未导入）… / Imported <em>N</em> tracks (16 is the maximum; <em>K</em> skipped)…」。</li>
+      <li><strong>速度与拍号沿用当前工程</strong>：如果 MIDI 文件自带的速度或拍号与当前工程不同，状态栏会附加「（速度/拍号沿用当前工程） / (tempo/time signature kept from the current project)」。想让文件自带的速度 / 拍号生效，请先新建空白工程再导入。</li>
+      <li><strong>小节数自动扩展</strong>：如果导入的音符超出了当前工程的末尾，工程小节数会自动增加以容纳它们（最多 64 小节，至少 1 小节）；循环区间随之收紧。不会自动缩短小节数。</li>
+      <li>导入完成后，编辑区会切换到新追加的第一条轨道；整个导入可以用 <kbd>⌘Z</kbd> 一步撤销。</li>
+      <li>状态栏显示「已将「<em>文件名</em>」的 <em>N</em> 条轨道导入当前工程 / Imported <em>N</em> tracks from “<em>name</em>” into the current project」，后面同样可能跟着速度拍号提示和被忽略音符提示。</li>
+    </ul>
+
+    <h3>2.4 文件如何被转成轨道</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>转换项</th><th>规则</th></tr></thead>
+        <tbody>
+          <tr><td>格式支持</td><td>SMF 格式 0（单轨）和格式 1（多轨）。格式 2、SMPTE 时间码格式不支持，会报错（见第 4 节）。</td></tr>
+          <tr><td>通道 → 轨道</td><td>按 MIDI 通道归并：<strong>第 10 通道</strong>（GM 打击乐通道）上有音符 → 生成 1 条鼓组轨；其它每个有音符的通道 → 各生成 1 条旋律轨；没有音符的通道被忽略。多个 MIDI 轨道如果共用同一个通道，在 FarisMC 中会合并为同一条轨道。</td></tr>
+          <tr><td>轨道名</td><td>优先使用 MIDI 文件里该通道所在轨道的 Track Name；没有名称时用「音色名 + 序号」（如 <code>Electric Piano 1</code>）或鼓组的 <code>Drums 2</code>。</td></tr>
+          <tr><td>旋律轨音色</td><td>读取该通道上第一次出现的 Program Change 编号，按内置的 GM 音色区间映射到最接近的内置音色（例如 0–3 → Piano、4–5 → Electric Piano、32–39 → Bass）；没有对应时用默认音色 Electric Piano。导入后可以随时在轨道卡片上换成任意内置音色。</td></tr>
+          <tr><td>鼓组轨</td><td>第 10 通道的音符按其 MIDI 音高（GM 鼓件键位）匹配 FarisMC 的 24 个鼓垫；匹配不到的音符被忽略并计入「已忽略」数量。</td></tr>
+          <tr><td>旋律音域</td><td>旋律音符的音高必须在 <strong>C1–C7（MIDI 编号 24–96）</strong> 之间，超出范围的音符被忽略并计入忽略数量。</td></tr>
+          <tr><td>力度</td><td>保留原始力度（1–127），可在钢琴卷帘的力度条中继续修改（见 <a href="piano-roll.html">钢琴卷帘</a>）。</td></tr>
+          <tr><td>时长与位置</td><td>按文件的分辨率（PPQ）把 tick 换算成「拍」，音符长度至少 0.05 拍。</td></tr>
+          <tr><td>速度与拍号</td><td>取文件中第一个 Set Tempo 和受支持的拍号（4/4、3/4、2/4、5/4、6/4 之一，否则按 4/4）。只采用第一个速度值，文件中后续的速度变化不会导入。仅在整体替换空白工程时生效。</td></tr>
+          <tr><td>小节数</td><td>整体替换时按「最后一个音符结束位置 ÷ 每小节拍数」向上取整，限制在 1–64 小节；追加时只会扩展当前工程的小节数（最多 64 小节）。</td></tr>
+          <tr><td>原样保留的轨道设置</td><td>新导入的轨道使用默认混音参数（旋律轨音量 80%、鼓组轨音量 90%，声像居中，无效果、无均衡、无自动化），不会携带任何 MIDI 文件里的音量 / 声像 / 效果信息。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="tag">说明</span>导入不会修改当前工程的原有轨道，也不会改动已有的歌词、混音和自动化。如果某个文件导入后轨道数量或音符数量和预期不符，先看状态栏里的「已忽略 <em>K</em> 个音符」和「上限 16 条」提示，再对照上表的转换规则排查。
+    </div>
+
+    <h2 id="ext"><span id="device"></span>3. 外接 MIDI 键盘</h2>
+    <p>macOS 自带 CoreMIDI 框架，FarisMC 通过它读取外接 MIDI 键盘的按键事件，<strong>不需要安装额外驱动或依赖</strong>。外接键盘的弹奏方式和虚拟钢琴一致：选中旋律轨时用来弹奏和录音（带真实力度），选中鼓组轨时用来触发鼓垫。相关设置的入口在菜单栏的 <strong>MIDI 输入（MIDI Input）</strong> 菜单。</p>
+
+    <h3>3.1 连接与启用</h3>
+    <ol class="steps">
+      <li>把 USB MIDI 键盘接入 Mac（蓝牙 MIDI 键盘需先在 macOS 的「音频 MIDI 设置」中完成配对连接）。</li>
+      <li>打开 FarisMC。外接 MIDI 输入<strong>默认开启</strong>；上次的开关状态会被记住，下次启动自动恢复。</li>
+      <li>点击菜单栏 <strong>MIDI</strong>（MIDI 输入），确认「启用外接 MIDI 输入（Enable External MIDI Input）」处于<strong>勾选</strong>状态。菜单最下方的灰色一行显示已检测到的设备名：「外接 MIDI 设备：<em>名称</em> / External MIDI devices: <em>names</em>」；没有设备时显示「未检测到 MIDI 输入设备 / No MIDI input devices detected」。</li>
+      <li>如果设备是刚插上的，FarisMC 会自动检测并在状态栏提示「已连接 MIDI 输入：<em>名称</em> / MIDI input connected: <em>names</em>」。如果菜单里没有出现设备名，点击「刷新 MIDI 设备（Refresh MIDI Devices）」重新扫描；刷新成功时状态栏显示「已刷新 MIDI 设备：<em>名称</em> / MIDI devices refreshed: <em>names</em>」，没有找到设备时显示「未检测到 MIDI 输入设备 / No MIDI input devices detected」。</li>
+      <li>在轨道列表中点击选中一条<strong>旋律轨</strong>（如 Piano Lead 或 Vocal），按下外接键盘上的琴键即可听到当前音色的声音，虚拟钢琴上对应的琴键会同步点亮（见图 13-3）。</li>
+    </ol>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/menu-midi.png" alt="英文界面 MIDI 输入菜单：Enable External MIDI Input（已勾选）、Refresh MIDI Devices，分隔线下方是灰色的 No MIDI input devices detected">
+      <figcaption><b>图 13-2</b>　MIDI 输入（MIDI Input）菜单：第一项「启用外接 MIDI 输入（Enable External MIDI Input）」带勾选框；第二项「刷新 MIDI 设备（Refresh MIDI Devices）」只在输入已启用时可点；分隔线下方的「No MIDI input devices detected（未检测到 MIDI 输入设备）」是灰色只读状态行（截图环境未连接设备）</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>菜单项（英文界面）</th><th>中文名称</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>Enable External MIDI Input</td><td>启用外接 MIDI 输入</td><td>勾选后开始监听外接 MIDI 键盘，并记住该偏好；取消勾选后停止监听，状态栏提示「MIDI 输入：关（MIDI input: off）」。勾选时状态栏提示「MIDI 输入：开（外接 MIDI 键盘可弹奏与录音） / MIDI input: on (external MIDI keyboards can play and record)」；如果系统不支持或启动失败，显示「MIDI 输入不可用（MIDI input unavailable）」。在不支持 MIDI 的环境中该项为灰色不可用。</td></tr>
+          <tr><td>Refresh MIDI Devices</td><td>刷新 MIDI 设备</td><td>重新扫描当前连接的 MIDI 输入设备；仅在输入已启用（正在监听）时可点。热插拔后菜单里没出现设备名时使用。</td></tr>
+          <tr><td>No MIDI input devices detected / External MIDI devices: …</td><td>未检测到 MIDI 输入设备 / 外接 MIDI 设备：…</td><td>灰色只读的状态行，实时显示当前已连接的设备名列表（多个设备用逗号分隔）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3.2 用外接键盘弹奏、录音与触发鼓垫</h3>
+    <ul class="checks">
+      <li><strong>选中旋律轨时</strong>：外接键盘每按下一个键（Note On），虚拟钢琴上对应的琴键就会被按下并发声，力度取键盘发来的真实力度（1–127）；松开按键（Note Off）时琴键抬起。按 <kbd>R</kbd> 开始录音后，外接键盘的弹奏会按真实力度录入当前旋律轨（与电脑键盘、鼠标弹奏走同一套录音流程，见 <a href="recording.html#ext">录音与量化</a>）。</li>
+      <li><strong>选中鼓组轨时</strong>：外接键盘上音高落在 24 个鼓垫键位内的按键会触发对应的鼓垫（例如底鼓 Kick 对应 MIDI 36 / C2，军鼓 Snare 对应 38 / D2）；不在鼓垫键位上的音高被忽略。鼓垫是一次性触发的，松开按键不会产生额外动作。</li>
+      <li>外接键盘只解析 <strong>Note On / Note Off</strong> 两种消息：弯音轮、调制轮、控制变化（CC）、触后、Program Change、SysEx 等都会被忽略。</li>
+      <li>输入处于开启状态时，外接键盘的按键会作用于<strong>当前选中的轨道</strong>：切换轨道就切换了弹奏对象，不需要重新连接或刷新设备。</li>
+    </ul>
+
+    <figure class="shot w-720">
+      <img src="../../images/keyboard-piano.png" alt="虚拟钢琴（Virtual Piano）截图：标题栏显示 Instrument: Electric Piano · C3 – C5 · Keys A W S E D F T G Y H U J K · Z / X to change octave，C3、D3、G3 三个琴键呈蓝色按下状态">
+      <figcaption><b>图 13-3</b>　虚拟钢琴（Virtual Piano）：外接 MIDI 键盘按下琴键时，与电脑键盘 / 鼠标弹奏一样，对应琴键会点亮为蓝色（图中 C3、D3、G3 被按下）。标题栏的 <code>Instrument: Electric Piano</code> 显示当前旋律轨的音色，<code>C3 – C5</code> 与 <code>Keys A W S E D F T G Y H U J K</code> 是电脑键盘弹奏的范围与键位提示，外接 MIDI 键盘不受此范围限制</figcaption>
+    </figure>
+
+    <div class="tip">
+      <span class="tag">提示</span>环境变量 <code>FARISMC_DISABLE_MIDI=1</code> 可以在启动时完全关闭 MIDI 输入功能（用于排查问题或自动化测试）；正常使用不需要设置。不接外接键盘也可以用电脑键盘弹奏虚拟钢琴（A W S E D F T G Y H U J K，Z / X 切换八度），详见 <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>。
+    </div>
+
+    <h2 id="faq">4. 常见问题</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>现象 / 问题</th><th>原因与处理</th></tr></thead>
+        <tbody>
+          <tr><td>导出的 MIDI 在别的软件里听起来和 FarisMC 不一样</td><td>正常：<code>.mid</code> 只包含音符、音色编号、速度和拍号，不包含音量、均衡、压缩、效果、发送、总线和自动化。要保留听感请导出 <a href="export.html">WAV</a>。</td></tr>
+          <tr><td>提示「工程中没有轨道，无法导出 MIDI」</td><td>工程里没有任何轨道。添加至少一条轨道后再导出。</td></tr>
+          <tr><td>用别的软件打开，轨道数比提示框里的多 1 条</td><td>文件第一块是只存速度与拍号的「速度轨」，属于 SMF Type 1 的标准结构；提示框里的轨道数是工程自己的轨道数。</td></tr>
+          <tr><td>导出的旋律轨为什么没有用第 10 通道</td><td>第 10 通道是 GM 打击乐通道，固定留给鼓组轨；旋律轨依次使用其余 15 个通道（超过 15 条时循环使用）。</td></tr>
+          <tr><td>导入后音色和原文件不同</td><td>FarisMC 把 GM 音色编号映射到最接近的内置音色（34 种内置音色见 <a href="instruments.html">音色、效果与扩展</a>），无法一一对应。导入后在轨道卡片的音色下拉框里重新选择即可。</td></tr>
+          <tr><td>导入后速度 / 拍号没有跟着变</td><td>只有导入到<strong>空白默认工程</strong>时才会采用文件里的速度和拍号；追加导入时沿用当前工程（状态栏会有提示）。想用文件自带的速度 / 拍号，请先新建工程再导入。</td></tr>
+          <tr><td>导入后轨道比文件里少</td><td>多个 MIDI 轨道共用同一通道时会合并为一条；没有音符的通道会被忽略；当前工程剩余空位不足 16 条时只导入前面的轨道（状态栏会说明跳过了几条）。</td></tr>
+          <tr><td>状态栏提示「超出音域或未识别的音符已忽略：N 个」</td><td>旋律音符超出了 C1–C7（MIDI 24–96），或第 10 通道上有音高不属于 FarisMC 的 24 个鼓垫键位。这些音符不会被导入，其余音符正常。</td></tr>
+          <tr><td>导入失败：不是有效的 MIDI 文件（缺少 MThd 文件头）</td><td>文件不是标准 MIDI（或已损坏）。FarisMC 还可能出现「MIDI 文件中没有可导入的音符」「不支持 SMPTE 时间码格式的 MIDI 文件」「不支持的 MIDI 格式（format 2）」「MIDI 文件中没有轨道」「MIDI 分辨率无效」等提示，分别对应文件内容不符合要求的情况。</td></tr>
+          <tr><td>MIDI 菜单里一直显示 No MIDI input devices detected</td><td>确认键盘已连接并在 macOS 中识别（蓝牙 MIDI 键盘需先在「音频 MIDI 设置」中连接）；然后在 MIDI 菜单中选择「刷新 MIDI 设备（Refresh MIDI Devices）」。另外确认「启用外接 MIDI 输入」处于勾选状态——未启用时不会监听设备。</td></tr>
+          <tr><td>外接键盘按了没反应</td><td>依次检查：①「启用外接 MIDI 输入」是否勾选、菜单里是否列出了设备名；② 当前选中的是不是旋律轨（选中鼓组轨时只有 24 个鼓垫键位内的音高才会触发鼓垫）；③ 当前音轨音量是否为 0、是否被静音（M）或总音量是否拉到最低。</td></tr>
+          <tr><td>外接键盘弹鼓组轨时部分琴键没反应</td><td>只有落在 24 个鼓垫键位上的音高才会触发鼓垫，其余音高会被忽略。可用虚拟鼓垫的提示或在步进鼓机中对照各鼓件的键位。</td></tr>
+          <tr><td>外接键盘弹奏的力度和电脑键盘不一样</td><td>外接 MIDI 键盘使用琴键发来的真实力度（1–127），电脑键盘与鼠标使用固定力度；录音时两者都会把力度写入音符，可在力度条中调整。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="automation.html"><span class="lbl">← 上一章</span><span class="ttl">自动化曲线</span></a>
+      <a class="next" href="export.html"><span class="lbl">下一章 →</span><span class="ttl">导出 WAV</span></a>
+    </nav>
+    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

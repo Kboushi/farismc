@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klavierrollen-Editor (Melodiespuren) · FarisMC Benutzerhandbuch</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Navigation umschalten">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Benutzerhandbuch</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Startseite</a>
+    <details class="lang-menu">
+      <summary lang="de">Deutsch</summary>
+      <div class="lang-list">
+        <a href="../../guide/piano-roll.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/piano-roll.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/piano-roll.html" hreflang="ar" lang="ar">العربية</a>
+        <a class="on" href="piano-roll.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/piano-roll.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/piano-roll.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Erste Schritte</p>
+      <a href="overview.html">Oberfläche &amp; Schnellstart</a>
+      <a href="projects.html">Projektverwaltung</a>
+      <p class="group">Bearbeiten &amp; Erstellen</p>
+      <a href="tracks.html">Spurverwaltung</a>
+      <a class="active" href="piano-roll.html">Klavierrollen-Editor (Melodiespuren)</a>
+      <a href="drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
+      <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
+      <a href="recording.html">Aufnahme &amp; Quantisierung</a>
+      <a href="lyrics.html">Gesang &amp; Songtext</a>
+      <p class="group">Klang &amp; Ausgabe</p>
+      <a href="transport.html">Wiedergabe, Loop &amp; Metronom</a>
+      <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
+      <a href="mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
+      <a href="automation.html">Automationskurven</a>
+      <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
+      <a href="export.html">WAV-Export</a>
+      <p class="group">Einstellungen &amp; Referenz</p>
+      <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Dokumentation</a> / Klavierrollen-Editor (Melodiespuren)</p>
+    <h1>Klavierrollen-Editor (Melodiespuren)</h1>
+    <p class="lead">Der Klavierrollen-Editor (Piano Roll) ist der Arbeitsbereich für Melodiespuren: Die vertikale Achse zeigt die Tonhöhe, die horizontale die Zeit. Sie können Noten im Raster mit der Maus erstellen, verschieben und verlängern, mit der Velocity-Leiste die Anschlagstärke jeder Note steuern, Phrasen über die Zwischenablage kopieren bzw. einfügen und den Songtext direkt auf die Noten schreiben. Dieses Kapitel beschreibt die Arbeitsschritte der Reihe nach.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Die Screenshots in diesem Kapitel zeigen die englische Oberfläche; die Bezeichnungen im Text entsprechen den Screenshots. Klicken Sie auf ein Bild, um es zu vergrößern.</span>
+    </div>
+
+    <h2 id="open">1. Klavierrollen-Editor öffnen</h2>
+    <ol class="steps">
+      <li>Klicken Sie in der Spurenliste links auf eine <strong>Melodiespur</strong> (mit dem Typ-Etikett „Melody“, z. B. „Piano Lead“ im Beispielprojekt).</li>
+      <li>Der rechte Bearbeitungsbereich wechselt automatisch zum Klavierrollen-Editor: Links liegt die vertikale Klaviertastatur, oben das Takt-Lineal, in der Mitte das Notenraster, unten die Velocity-Leiste.</li>
+      <li>Hat die Spur noch keine Noten, erscheint in der Mitte des Rasters der Hinweis „Click or drag on empty space to add a note“ (Klicken oder ziehen Sie auf eine leere Stelle, um eine Note hinzuzufügen).</li>
+    </ol>
+
+    <h2 id="header">2. Editor-Kopfzeile und Raster</h2>
+    <p>Oben im Klavierrollen-Editor verläuft eine Kopfzeile mit – von links nach rechts – Spurtitel, Velocity-Zahlenfeld, Snap-Auswahlfeld und zwei Zoom-Schaltflächen. Der große Bereich darunter ist das Rollenraster.</p>
+
+    <figure class="shot">
+      <img src="../../images/pianoroll-editing.png" alt="Klavierrollen-Editor">
+      <figcaption><b>Abbildung 4-1</b>　Klavierrollen-Editor (eine Note ist ausgewählt): Kopfzeile „Melody Track · Piano Lead“ mit Bedienhinweis, Velocity-Feld „Velocity 108“, rechts „Snap 1/16“ und Zoom-Schaltflächen; unten die Velocity-Leiste</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bereich / Bedienelement</th><th>Englische Oberfläche</th><th>Funktion</th></tr></thead>
+        <tbody>
+          <tr><td>Spurtitel</td><td>Melody Track · Piano Lead</td><td>Zeigt den Namen der aktuell bearbeiteten Melodiespur, gefolgt vom Bedienhinweis „Click empty space to add a note, drag to move, Shift+drag to marquee, Delete to remove“ (Leere Stelle anklicken, um eine Note hinzuzufügen; ziehen zum Verschieben; Shift+Ziehen für den Auswahlrahmen; Delete zum Löschen).</td></tr>
+          <tr><td>Velocity-Feld</td><td>Velocity</td><td>Zeigt und ändert die Anschlagstärke der <strong>ausgewählten Noten</strong>, Bereich 1–127 (im Bild 108); ohne ausgewählte Note nicht verfügbar. Tooltip: „Velocity of selected notes (1–127): higher is louder“ (Anschlagstärke der ausgewählten Noten (1–127): je höher, desto lauter).</td></tr>
+          <tr><td>Einrasten (Snap)</td><td>Snap 1/16 / 1/8 / 1/4</td><td>Rasterschritt zum Einrasten: kleinster Schritt beim Erstellen, Verschieben und Ändern der Länge. Standard ist <strong>1/16</strong> (also 0,25 Schläge).</td></tr>
+          <tr><td>Verkleinern / Vergrößern</td><td>(Lupe − / +)</td><td>Verkleinert oder vergrößert die Zeitachse; Tooltips „Zoom out timeline (⌘-)“ und „Zoom in timeline (⌘=)“ (Zeitachse verkleinern (⌘-) / Zeitachse vergrößern (⌘=)).</td></tr>
+          <tr><td>Takt-Lineal</td><td>1, 2, 3 …</td><td>Das Lineal oben zeigt die Taktnummern. Durch Klicken oder Ziehen auf dem Lineal bewegen Sie den Abspielkopf (siehe Abschnitt 9).</td></tr>
+          <tr><td>Klaviatur links</td><td>C5, C4 …</td><td>Zeigt die Tonhöhen; klicken Sie auf eine beliebige Taste, um die Tonhöhe anzuhören (Anschlagstärke 100).</td></tr>
+          <tr><td>Notenraster</td><td>—</td><td>Horizontal verläuft die Zeit (Takt-, Schlag- und 1/16-Linien mit unterschiedlicher Strichstärke), vertikal die Tonhöhe (Zeilen der schwarzen Tasten haben einen dunkleren Hintergrund).</td></tr>
+          <tr><td>Velocity-Leiste</td><td>Velocity lane</td><td>Liegt am unteren Rand des Rasters; jeder senkrechte Balken entspricht der Anschlagstärke einer Note und lässt sich direkt per Ziehen ändern. Ein- und ausblendbar über „View → Show Velocity Lane“.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="create">3. Noten erstellen</h2>
+    <ol class="steps">
+      <li>Bewegen Sie die Maus auf eine freie Stelle im Notenraster; der Cursor wird zum Kreuz.</li>
+      <li><strong>Klicken</strong> Sie auf die gewünschte Tonhöhenzeile: Sofort wird eine Note hinzugefügt. Ihr Anfang rastet automatisch auf dem Snap-Raster ein (Standard 1/16), ihre Länge entspricht einem Rasterschritt, ihre Anschlagstärke ist standardmäßig <strong>100</strong>; die Note wird automatisch ausgewählt und angespielt.</li>
+      <li>Für eine längere Note: <strong>Gedrückt halten und nach rechts ziehen</strong>, während Sie die Note anlegen. Die Note verlängert sich fortlaufend entlang des Snap-Rasters; lassen Sie bei der gewünschten Länge los.</li>
+      <li>Noten dürfen nicht über das Ende des Stücks hinausgehen: Liegt der Anfang bereits hinter dem letzten Schlag, erstellt ein Klick keine Note; beim Erstellen per Ziehen reicht die Länge höchstens bis zum Stückende.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Tipp</span>Ein <strong>Doppelklick</strong> auf eine leere Stelle wirkt wie ein Einzelklick (erstellt eine Note); ein Doppelklick auf eine vorhandene Note löst weder Erstellen noch Ändern aus.
+    </div>
+
+    <h2 id="move">4. Auswählen, Verschieben und Länge ändern</h2>
+    <h3>4.1 Noten auswählen</h3>
+    <ul class="checks">
+      <li><strong>Klicken</strong> Sie auf eine Note: Sie wird ausgewählt und angespielt, die zuvor ausgewählte Note wird abgewählt.</li>
+      <li><strong>Shift + Klick</strong> auf eine Note: Fügt die Note zur aktuellen Auswahl hinzu oder entfernt sie wieder (Mehrfachauswahl).</li>
+      <li><strong>Shift + Ziehen auf leerer Fläche</strong>: Zieht ein blaues Auswahlrechteck; alle erfassten Noten werden ausgewählt (bereits ausgewählte bleiben ausgewählt).</li>
+      <li><kbd>⌘A</kbd> (Edit → Select All Notes): Wählt alle Noten der aktuellen Spur aus.</li>
+      <li><kbd>Esc</kbd>: Bricht das aktuelle Ziehen ab oder hebt die Auswahl auf.</li>
+    </ul>
+
+    <h3>4.2 Noten verschieben</h3>
+    <ol class="steps">
+      <li><strong>Gedrückt halten und ziehen</strong> Sie auf einer Note (der Cursor zeigt eine Hand).</li>
+      <li>Ziehen nach oben/unten ändert die Tonhöhe, Ziehen nach links/rechts die Zeitposition; die Zeit rastet auf dem Snap-Raster ein.</li>
+      <li>Sind mehrere Noten ausgewählt, bewegen sich beim Ziehen an einer beliebigen von ihnen <strong>alle ausgewählten Noten gemeinsam</strong>; ihre relativen Positionen bleiben erhalten.</li>
+      <li>Noten lassen sich weder aus dem Stück herausziehen noch über den MIDI-Tonumfang hinaus verschieben (tiefster Ton C-1, höchster G8, also 0–127).</li>
+    </ol>
+
+    <h3>4.3 Notenlänge ändern</h3>
+    <ol class="steps">
+      <li>Wenn nur eine Note ausgewählt ist, bewegen Sie die Maus an ihre <strong>rechte Kante</strong>; der Cursor wird zum Links-rechts-Pfeil.</li>
+      <li>Ziehen Sie die rechte Kante nach links oder rechts: Die Länge ändert sich schrittweise entlang des Snap-Rasters (mindestens ein Rasterschritt) und überschreitet nicht die Länge des Stücks.</li>
+      <li>Lassen Sie die Maustaste los, um die Änderung abzuschließen. Der gesamte Ziehvorgang zählt als ein Schritt und lässt sich mit <kbd>⌘Z</kbd> rückgängig machen.</li>
+    </ol>
+
+    <h2 id="velocity">5. Anschlagstärke (Velocity)</h2>
+    <p>Die Velocity bestimmt die Lautstärke einer Note, Bereich <strong>1–127</strong>: Je höher der Wert, desto lauter. FarisMC bietet drei Wege zum Anpassen: die Velocity-Leiste unten, das Velocity-Feld in der Kopfzeile und Voreinstellungen im Rechtsklick-Menü.</p>
+
+    <h3>5.1 In der Velocity-Leiste ziehen</h3>
+    <ol class="steps">
+      <li>Am unteren Rand des Klavierrollen-Editors liegt die Velocity-Leiste; jeder Balken gehört zur Note an derselben Zeitposition darüber. Wenn Sie die Leiste nicht sehen, öffnen Sie sie über das Menü <strong>View → Show Velocity Lane</strong> (Velocity-Leiste anzeigen).</li>
+      <li><strong>Gedrückt halten und nach oben/unten ziehen</strong> Sie auf dem Balken einer Note: Die Anschlagstärke folgt der vertikalen Mausposition in Echtzeit (weiter oben = lauter).</li>
+      <li>Liegen an derselben Zeitposition mehrere Noten (ein Akkord), ändern sie sich gemeinsam; ist ein Teil davon ausgewählt, werden nur die ausgewählten Noten angepasst.</li>
+    </ol>
+    <figure class="shot">
+      <img src="../../images/velocity-lane.png" alt="Nahaufnahme der Velocity-Leiste">
+      <figcaption><b>Abbildung 4-2</b>　Nahaufnahme der Velocity-Leiste: Die Höhe jedes Balkens zeigt die Anschlagstärke der zugehörigen Note; per Ziehen am Balken direkt anpassbar</figcaption>
+    </figure>
+
+    <h3>5.2 Mit dem Velocity-Feld in der Kopfzeile genau einstellen</h3>
+    <ol class="steps">
+      <li>Wählen Sie eine oder mehrere Noten im Raster aus.</li>
+      <li>Das Zahlenfeld „Velocity“ in der Kopfzeile wird aktiv und zeigt die Anschlagstärke der ausgewählten Noten (bei Mehrfachauswahl die der zuerst ausgewählten Note).</li>
+      <li>Klicken Sie auf die Pfeile auf/ab oder geben Sie direkt einen Wert zwischen 1 und 127 ein und drücken Sie die Eingabetaste: Alle ausgewählten Noten erhalten diese Anschlagstärke.</li>
+    </ol>
+
+    <h3>5.3 Voreinstellungen für die Velocity verwenden</h3>
+    <ol class="steps">
+      <li>Klicken Sie mit der rechten Maustaste auf eine Note.</li>
+      <li>Fahren Sie mit der Maus über das Untermenü <strong>Velocity</strong> (Anschlagstärke).</li>
+      <li>Wählen Sie eine Voreinstellung: <code>pp · 40</code>, <code>p · 60</code>, <code>mp · 80</code>, <code>mf · 100</code>, <code>f · 115</code>, <code>ff · 127</code>. Sind mehrere Noten ausgewählt, erhalten sie alle diesen Wert.</li>
+    </ol>
+
+    <h2 id="snap-zoom">6. Snap-Raster und Zeitleisten-Zoom</h2>
+    <h3>6.1 Rasterschritt ändern</h3>
+    <ol class="steps">
+      <li>Klicken Sie auf das <strong>Snap</strong>-Auswahlfeld rechts in der Kopfzeile.</li>
+      <li>Wählen Sie <code>1/16</code> (Standard, Sechzehntelnote, gut für Drum-Patterns und schnelle Melodien), <code>1/8</code> (Achtelnote) oder <code>1/4</code> (Viertelnote, gut für lange Töne).</li>
+      <li>Die Statusleiste meldet „Snap grid: 1/16“ (Einrastraster: 1/16). Danach richten sich Erstellen, Verschieben und Längenänderung nach dem neuen Schritt.</li>
+    </ol>
+
+    <h3>6.2 Zoomen und Scrollen</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Aktion</th><th>Methode</th></tr></thead>
+        <tbody>
+          <tr><td>Zeitachse vergrößern</td><td>Zoom-Schaltfläche „+“ in der Kopfzeile anklicken; oder Menü View → Zoom In Timeline; oder <kbd>⌘=</kbd>; oder <kbd>Control</kbd> gedrückt halten und Mausrad nach oben scrollen.</td></tr>
+          <tr><td>Zeitachse verkleinern</td><td>Zoom-Schaltfläche „−“ in der Kopfzeile anklicken; oder Menü View → Zoom Out Timeline; oder <kbd>⌘-</kbd>; oder <kbd>Control</kbd> gedrückt halten und Mausrad nach unten scrollen.</td></tr>
+          <tr><td>Horizontal scrollen</td><td>Die horizontale Bildlaufleiste direkt ziehen; oder <kbd>Shift</kbd> gedrückt halten und das Mausrad scrollen.</td></tr>
+          <tr><td>Vertikal scrollen (Tonhöhe)</td><td>Die vertikale Bildlaufleiste ziehen oder im Raster direkt mit dem Mausrad scrollen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="delete">7. Noten löschen</h2>
+    <ul class="checks">
+      <li>Noten auswählen und <kbd>Delete</kbd> oder <kbd>Backspace</kbd> drücken: Alle ausgewählten Noten werden gelöscht (rückgängig machbar).</li>
+      <li>Mit der rechten Maustaste auf eine Note klicken und <strong>Delete Note</strong> (Note löschen) wählen; sind mehrere Noten ausgewählt, zeigt das Menü „Delete Selected (N)“ (Ausgewählte löschen (N)) und löscht alle ausgewählten auf einmal.</li>
+      <li>Menü <strong>Edit → Delete Selected Notes</strong> (Ausgewählte Noten löschen): entspricht dem Drücken von Delete.</li>
+    </ul>
+
+    <h2 id="clipboard">8. Kopieren, Ausschneiden, Einfügen und Duplizieren</h2>
+    <p>Mit dem Menü <strong>Edit</strong> (Bearbeiten) in der Menüleiste oder seinen Tastenkürzeln verschieben Sie Phrasen an die Position des Abspielkopfs oder duplizieren sie direkt dahinter.</p>
+
+    <figure class="shot w-360">
+      <img src="../../images/menu-edit.png" alt="Bearbeiten-Menü">
+      <figcaption><b>Abbildung 4-3</b>　Menü „Edit“: Undo, Redo, Select All Notes, Cut, Copy, Paste at Playhead, Duplicate, Delete Selected Notes (Rückgängig, Wiederholen, alle Noten auswählen, Ausschneiden, Kopieren, am Abspielkopf einfügen, Duplizieren, ausgewählte Noten löschen)</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Aktion</th><th>Tastenkürzel</th><th>Beschreibung</th></tr></thead>
+        <tbody>
+          <tr><td>Select All Notes (alle Noten auswählen)</td><td><kbd>⌘A</kbd></td><td>Wählt alle Noten der aktuellen Melodiespur aus; die Statusleiste meldet „Selected N notes“ (N Noten ausgewählt).</td></tr>
+          <tr><td>Copy (Kopieren)</td><td><kbd>⌘C</kbd></td><td>Kopiert die ausgewählten Noten in die Zwischenablage; die Statusleiste meldet „Copied N notes“ (N Noten kopiert).</td></tr>
+          <tr><td>Cut (Ausschneiden)</td><td><kbd>⌘X</kbd></td><td>Kopiert in die Zwischenablage und löscht die ausgewählten Noten; die Statusleiste meldet „Cut N notes“ (N Noten ausgeschnitten).</td></tr>
+          <tr><td>Paste at Playhead (am Abspielkopf einfügen)</td><td><kbd>⌘V</kbd></td><td>Fügt die Noten aus der Zwischenablage an der aktuellen Position des Abspielkopfs ein (relative Zeit- und Tonhöhenabstände bleiben erhalten).</td></tr>
+          <tr><td>Duplicate (Duplizieren)</td><td><kbd>⌘D</kbd></td><td>Kopiert die ausgewählten Noten direkt hinter deren eigenem Ende und wählt die neuen Noten aus – praktisch zum Wiederholen von Takten.</td></tr>
+          <tr><td>Delete Selected Notes (ausgewählte Noten löschen)</td><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Löscht die ausgewählten Noten.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>8.1 Schritte: am Abspielkopf einfügen</h3>
+    <ol class="steps">
+      <li>Wählen Sie die zu kopierenden Noten aus und drücken Sie <kbd>⌘C</kbd>.</li>
+      <li>Setzen Sie den Abspielkopf an die Zielposition: auf das Lineal oben klicken oder mit <kbd>Return</kbd> an den Anfang springen und den Abspielkopf dann verschieben (siehe Abschnitt 9).</li>
+      <li>Drücken Sie <kbd>⌘V</kbd>. Nach erfolgreichem Einfügen meldet die Statusleiste „Pasted N notes (bar x, beat y)“ (N Noten eingefügt (Takt x, Schlag y)).</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Hinweis</span>Eingefügt wird immer in die aktuell ausgewählte Melodiespur. Häufige Meldungen:
+      <ul>
+        <li>Zwischenablage leer → „Clipboard is empty: select notes and copy first (⌘C)“ (Zwischenablage leer: zuerst Noten auswählen und mit ⌘C kopieren).</li>
+        <li>Abspielkopf hinter dem Stückende → „Paste position is beyond the end of the song“ (Einfügeposition liegt hinter dem Ende des Stücks; Einfügen nicht möglich).</li>
+        <li>Beim Duplizieren reicht der Platz dahinter nicht → „Not enough space after the selected notes to duplicate“ (Hinter den ausgewählten Noten ist nicht genügend Platz für eine Kopie).</li>
+      </ul>
+    </div>
+
+    <h3>8.2 Schritte: duplizieren (⌘D)</h3>
+    <ol class="steps">
+      <li>Wählen Sie einen Abschnitt von Noten aus (z. B. die Akkorde und die Melodie eines kompletten ersten Takts).</li>
+      <li>Drücken Sie <kbd>⌘D</kbd> (oder wählen Sie das Menü Edit → Duplicate).</li>
+      <li>FarisMC platziert direkt am Ende der ausgewählten Noten eine Kopie; die Originalnoten bleiben unverändert, die Kopie wird ausgewählt, und die Statusleiste meldet „Duplicated (N notes)“ (Kopie erstellt (N Noten)). Mit wiederholtem <kbd>⌘D</kbd> füllen Sie schnell mehrere Takte.</li>
+    </ol>
+
+    <h2 id="playhead">9. Abspielkopf, Anspielen und Rechtsklick-Menü</h2>
+    <h3>9.1 Abspielkopf positionieren</h3>
+    <ul class="checks">
+      <li>Auf das Takt-Lineal oben klicken oder ziehen: Der Abspielkopf folgt der Maus (rastet auf dem Raster ein und bleibt im Stückbereich); auch während der Wiedergabe können Sie live springen.</li>
+      <li><kbd>Return</kbd> drücken: Setzt den Abspielkopf an den Stückanfang zurück (Takt 1, Schlag 1).</li>
+      <li>Auf eine Taste der vertikalen Klaviatur links klicken: Spielt die entsprechende Tonhöhe an.</li>
+    </ul>
+
+    <h3>9.2 Rechtsklick-Menü</h3>
+    <p>Ein Rechtsklick auf eine beliebige Note (ist sie nicht ausgewählt, wird sie zuerst ausgewählt) öffnet folgendes Menü:</p>
+
+    <figure class="shot w-440">
+      <img src="../../images/pianoroll-note-menu.png" alt="Rechtsklick-Menü einer Note">
+      <figcaption><b>Abbildung 4-4</b>　Rechtsklick-Menü der Note: Edit Lyrics…, Delete Selected (N), Velocity ▸ pp · 40 / p · 60 / mp · 80 / mf · 100 / f · 115 / ff · 127 (Songtext bearbeiten…, Ausgewählte löschen (N), Anschlagstärke)</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Menüpunkt</th><th>Funktion</th></tr></thead>
+        <tbody>
+          <tr><td>Edit Lyrics… (Songtext bearbeiten…)</td><td>Öffnet den Dialog „Edit Lyrics“ der aktuellen Spur (siehe <a href="lyrics.html">Gesang &amp; Songtext</a>).</td></tr>
+          <tr><td>Delete Note (Note löschen) / Delete Selected (N) (Ausgewählte löschen (N))</td><td>Löscht die ausgewählten Noten.</td></tr>
+          <tr><td>Velocity ▸ (Anschlagstärke ▸)</td><td>Setzt die Anschlagstärke der ausgewählten Noten auf den gewählten Vorgabewert (40 / 60 / 80 / 100 / 115 / 127).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="lyrics">10. Songtext auf den Noten anzeigen</h2>
+    <p>Wenn Sie für eine Melodiespur einen Songtext eingegeben haben, zeigt jede Note direkt die passende Silbe an – so sehen Sie den Songtext beim Bearbeiten der Melodie stets im Blick.</p>
+    <ul class="checks">
+      <li>Normaler Songtext erscheint in <strong>aufrechter Schrift</strong> links in der Note.</li>
+      <li>In runde Klammern gesetzter Begleitgesang (z. B. <code>(ooh)</code>) erscheint <strong>kursiv und in blasserer Farbe</strong>, damit er sich vom Hauptgesang unterscheidet.</li>
+      <li>Der Songtext wird in zeitlicher Reihenfolge der Noten verteilt; eine Note singt eine Silbe. Ausführliche Regeln und Bearbeitungshinweise finden Sie unter <a href="lyrics.html">Gesang &amp; Songtext</a>.</li>
+    </ul>
+
+    <figure class="shot">
+      <img src="../../images/lyrics-notes.png" alt="Songtext auf den Noten">
+      <figcaption><b>Abbildung 4-5</b>　Klavierrollen-Editor mit eingegebenem Songtext: Haupttext in aufrechter Schrift, Begleitgesang in Klammern kursiv und blass</figcaption>
+    </figure>
+
+    <h2 id="undo">11. Rückgängig und Wiederholen</h2>
+    <ul class="checks">
+      <li><kbd>⌘Z</kbd> (Edit → Undo): Macht den letzten Schritt rückgängig, z. B. Erstellen, Verschieben, Längenänderung, Löschen, Ändern der Anschlagstärke, Einfügen oder Duplizieren. Ein Ziehvorgang zählt als ein Schritt.</li>
+      <li><kbd>⇧⌘Z</kbd> (Edit → Redo): Stellt den zuletzt rückgängig gemachten Schritt wieder her.</li>
+      <li>Rückgängig/Wiederholen wirkt gleichzeitig auf alle Spuren des Projekts; gibt es nichts rückgängig zu machen, sind die Menüpunkte ausgegraut.</li>
+    </ul>
+
+    <h2 id="faq">12. Häufige Fragen</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Frage</th><th>Antwort</th></tr></thead>
+        <tbody>
+          <tr><td>Warum erscheint beim Klicken auf eine leere Stelle keine Note?</td><td>Prüfen Sie, ob Sie auf das Lineal, die Klaviatur links oder die Velocity-Leiste unten geklickt haben. Außerdem können Sie nach dem letzten Schlag des Stücks keine neuen Noten mehr erstellen; erhöhen Sie unter File → Settings… die Gesamtzahl der Takte.</td></tr>
+          <tr><td>Warum lässt sich die rechte Kante einer Note nicht ziehen?</td><td>Die Längenänderung ist nur möglich, wenn genau eine Note ausgewählt ist und die Note auf dem Bildschirm breit genug dargestellt wird. Klicken Sie zuerst einmal auf die Note (damit wird die übrige Auswahl aufgehoben) und ziehen Sie dann die rechte Kante.</td></tr>
+          <tr><td>Warum ist das Velocity-Feld ausgegraut?</td><td>Das Velocity-Feld ist erst verfügbar, wenn mindestens eine Note ausgewählt ist; ohne Auswahl wird es angezeigt, ist aber nicht bearbeitbar.</td></tr>
+          <tr><td>Delete reagiert nicht?</td><td>Vergewissern Sie sich, dass der Fokus im Klavierrollen-Editor liegt (klicken Sie zuerst einmal ins Raster) und Noten ausgewählt sind; alternativ per Rechtsklick auf eine Note „Delete Note“ wählen.</td></tr>
+          <tr><td>Warum fügen die Buchstabentasten der Tastatur keine Noten ein?</td><td>Buchstabentasten spielen das virtuelle Klavier; bei gedrückter ⌘-, Control- oder Option-Taste wird kein Anschlag ausgelöst. Details unter <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>.</td></tr>
+          <tr><td>Velocity-Leiste nicht sichtbar?</td><td>Aktivieren Sie im Menü View → Show Velocity Lane das Häkchen; der Zustand wird gespeichert und bleibt beim nächsten Start erhalten.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="tracks.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Spurverwaltung</span></a>
+      <a class="next" href="drum-machine.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Step-Sequenzer (Drum-Spuren)</span></a>
+    </nav>
+    <div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v0.6.0 · Screenshots in englischer Oberfläche</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

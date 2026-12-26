@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>混音台：均衡、压缩、总线与发送 · FarisMC 操作文档</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="../index.html">首页</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/mixer.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="mixer.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/mixer.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/mixer.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/mixer.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/mixer.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="projects.html">工程管理</a>
+      <p class="group">编辑与创作</p>
+      <a href="tracks.html">轨道管理</a>
+      <a href="piano-roll.html">钢琴卷帘（旋律轨）</a>
+      <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
+      <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
+      <a href="recording.html">录音与量化</a>
+      <a href="lyrics.html">人声与歌词编排</a>
+      <p class="group">声音与输出</p>
+      <a href="transport.html">播放、循环与节拍器</a>
+      <a href="instruments.html">音色、效果与扩展</a>
+      <a class="active" href="mixer.html">混音台：均衡、压缩、总线与发送</a>
+      <a href="automation.html">自动化曲线</a>
+      <a href="midi.html">MIDI 导入、导出与外接键盘</a>
+      <a href="export.html">导出 WAV</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">文档首页</a> / 混音台：均衡、压缩、总线与发送</p>
+    <h1>混音台：均衡、压缩、总线与发送</h1>
+    <p class="lead">混音台（Mixer）把每条轨道展开成一根<strong>通道条（Channel Strip）</strong>：在这里开关三段均衡与压缩器、调节声像与推子、选择内置效果及其干湿、把声音发送到混响 / 延迟返回轨，还可以把多条轨道编进一条<strong>总线（Bus）</strong>统一控制；最右侧固定的<strong>主输出（Master）</strong>条负责总音量与限幅器。</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>本章截图为英文界面，正文以「中文（English）」对照说明。点击截图可放大。</span>
+    </div>
+
+    <h2 id="open">1. 打开混音台与界面总览</h2>
+    <ol class="steps">
+      <li>点击工具栏上的<strong>混音台（Mixer）</strong>按钮（滑杆图标，工具提示「混音台：均衡、压缩、声像与推子 / Mixer: EQ, compressor, pan and faders」），或选择菜单 <strong>视图（View）→ 混音台（Mixer）</strong>。</li>
+      <li>中央编辑区切换为混音台视图，标题栏显示「混音台 · 7 条轨道（Mixer · 7 tracks）」，其中的数字是当前工程的轨道数。</li>
+      <li>混音台与<a href="automation.html">自动化曲线</a>视图<strong>互斥</strong>：打开其中一个会自动关闭另一个。再点一次工具栏的混音台按钮，就回到当前轨道的钢琴卷帘或步进鼓机。</li>
+    </ol>
+
+    <figure class="shot w-820">
+      <img src="../../images/mixer-view.png" alt="混音台视图：工具栏混音台按钮处于选中状态，编辑区显示 7 根轨道通道条、Bus 1、两条返回轨与右侧固定的 Master 条">
+      <figcaption><b>图 11-1</b>　混音台视图（Mixer · 7 tracks）：顶部提示条与「＋ Bus」按钮；左侧可横向滚动的通道条区依次为各轨道（1 Piano Lead … 7 Rap · Male Vocal）、总线 Bus 1、返回轨 Return · Reverb 与 Return · Delay；最右侧固定显示 Master 主输出条。当前选中的 Vocal 通道条带蓝色边框，状态栏显示上一步操作的结果</figcaption>
+    </figure>
+
+    <p>混音台由四个区域组成：</p>
+    <ul class="checks">
+      <li><strong>顶部提示条</strong>：左侧提示「点击通道条选中轨道 · 双击打开均衡与压缩设置（Click a strip to select its track · Double-click to edit EQ and compressor）」，右侧是「＋ 总线（＋ Bus）」按钮（见第 6 节）。</li>
+      <li><strong>通道条区</strong>：按轨道列表的顺序排列每一条轨道的通道条，轨道之后是总线条（Bus 1、Bus 2…）和两条固定返回轨（Return · Reverb、Return · Delay）。条数较多时可用鼠标滚轮或底部滚动条横向滚动。</li>
+      <li><strong>主输出条（Master）</strong>：固定在混音台最右侧，不随通道条区滚动，始终可见（见第 7 节）。</li>
+      <li><strong>左侧轨道列表与底部歌词 / 键盘</strong>：与混音台视图同时保留。点击任意通道条会选中对应轨道，左侧轨道卡片同步高亮。</li>
+    </ul>
+
+    <figure class="shot w-140 center">
+      <img src="../../images/mixer-strip.png" alt="Vocal 轨道的通道条：EQ 与 COMP 开启，效果 None，总线路由 Master，混响发送 -8.0 dB Post，延迟发送 -12.0 dB Pre">
+      <figcaption><b>图 11-2</b>　Vocal 轨道的通道条：左上角为复位按钮，EQ 与 COMP 均处于开启状态，效果（Effect）为 None，总线路由为 Master；下方两个发送旋钮分别是混响（−8.0 dB，Post）与延迟（−12.0 dB，Pre）</figcaption>
+    </figure>
+
+    <p>一根轨道通道条从上到下包含以下控件：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>控件（英文界面）</th><th>工具提示 / 中文名称</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>左上角 ↺ 按钮（Reset）</td><td>复位该轨道的全部混音参数（Reset all mix settings for this track）</td><td>把本轨道的音量、声像、静音 / 独奏、效果、发送、均衡、压缩与自动化一键恢复默认，可撤销。见第 9 节。</td></tr>
+          <tr><td>编号 + 轨道名</td><td>—</td><td>如「2 Vocal」。选中时整根通道条出现蓝色边框。</td></tr>
+          <tr><td>音色标签</td><td>Vocal / Electric Piano / Drums…</td><td>只读显示当前音色；鼓组轨显示「鼓组（Drums）」。</td></tr>
+          <tr><td><code>EQ</code> 开关</td><td>三段均衡：低架 / 中频峰值 / 高架（开关）<br>Three-band EQ: low shelf / mid peak / high shelf (toggle)</td><td>点击直接开 / 关本轨道的均衡（蓝色为开），无需打开对话框。</td></tr>
+          <tr><td><code>COMP</code> 开关</td><td>压缩器开关（阈值 / 压缩比 / 启动 / 释放）<br>Compressor toggle (threshold / ratio / attack / release)</td><td>点击直接开 / 关本轨道的压缩器。</td></tr>
+          <tr><td><code>M</code> / <code>S</code></td><td>静音（Mute） / 独奏（Solo）：只听独奏的轨道</td><td>与左侧轨道卡片上的 M / S 同步。</td></tr>
+          <tr><td>铅笔按钮</td><td>双击或点击此处打开均衡与压缩设置<br>Double-click or click here to edit EQ and compressor</td><td>打开「混音通道」对话框（见第 3、4 节）。</td></tr>
+          <tr><td>声像滑块（Pan）</td><td>通道声像：左 -100 ～ 居中 0 ～ 右 +100</td><td>0 为居中；拖到最左 / 最右为完全偏左 / 偏右。</td></tr>
+          <tr><td>音量推子 + 电平表</td><td>通道音量推子 0–100% / 通道电平表：峰值 / RMS，削波保持 3 秒</td><td>推子控制轨道音量；右侧竖直条为电平表（见第 8 节）。</td></tr>
+          <tr><td>分贝读数</td><td>—</td><td>推子下方显示当前音量对应的 dB，如 <code>0.0 dB</code>、<code>-1.9 dB</code>（80%）；音量为 0 时显示 <code>-∞ dB</code>。</td></tr>
+          <tr><td>效果下拉框（Effect）</td><td>轨道内置效果：无 / 延迟 / 混响（None / Delay / Reverb）</td><td>与左侧轨道卡片上的效果下拉框同步。</td></tr>
+          <tr><td>效果干湿滑块（Effect mix）</td><td>效果干湿（0 = 纯干声，100 = 默认湿度）</td><td>只在 Effect 选了 Delay 或 Reverb 时起作用，见第 5 节。</td></tr>
+          <tr><td>总线路由下拉框（Bus）</td><td>路由到总线（Bus）：主输出或某条总线</td><td>默认「主输出（Master）」；选了某条总线后，轨道输出先经过总线再进主输出，见第 6 节。</td></tr>
+          <tr><td>发送行（两行）</td><td>发送到返回轨「混响 / 延迟」：−∞–0 dB（100 = 0 dB）／发送取自推子前（Pre）还是推子后（Post）</td><td>第一行为混响返回、第二行为延迟返回：旋钮 + dB 读数 + Post / Pre 按钮，见第 5 节。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="strip">2. 通道条基本操作</h2>
+    <h3>2.1 选中轨道与打开设置</h3>
+    <ol class="steps">
+      <li>在混音台中<strong>单击</strong>某根通道条（名称或空白处），该轨道即被选中：通道条边框变蓝，左侧轨道列表、底部歌词卡片与键盘面板都切换到这条轨道。</li>
+      <li><strong>双击</strong>通道条（或点击铅笔按钮）打开「混音通道 — 轨道名（Channel — {name}）」对话框，编辑均衡与压缩参数。</li>
+      <li>也可以先在左侧轨道列表中选中轨道，再选择菜单 <strong>轨道（Tracks）→ 混音通道（均衡 / 压缩）…（Channel (EQ / Compressor)…）</strong> 打开同一个对话框。</li>
+    </ol>
+
+    <h3>2.2 音量、声像、效果</h3>
+    <ul class="checks">
+      <li><strong>音量推子</strong>：上下（或左右，取决于通道条朝向）拖动推子，范围 0–100%，下方 dB 读数实时更新。默认旋律轨 80%（−1.9 dB）、鼓组轨 90%（−0.9 dB）。</li>
+      <li><strong>声像滑块</strong>：水平拖动，范围 -100（最左）到 +100（最右），居中为 0。</li>
+      <li><strong>效果下拉框</strong>：在 None / Delay / Reverb 中选择轨道内置效果。它与左侧轨道卡片上的 Effect 下拉框是同一个参数，两处任改一处都同步。</li>
+      <li>以上修改立即生效：正在播放时会按新参数重新渲染缓冲；停止时按 <kbd>空格</kbd> 试听。</li>
+      <li>左侧轨道卡片上同样有音量、声像与效果三个控件，在轨道卡片上拖动也会立刻反映到混音台通道条。</li>
+    </ul>
+
+    <h3>2.3 静音与独奏（M / S）</h3>
+    <ul class="checks">
+      <li>点击 <code>M</code> 静音该轨道，点击 <code>S</code> 独奏该轨道；按钮变蓝表示开启。</li>
+      <li>只要有任意一条轨道处于独奏，就<strong>只听独奏的轨道</strong>；取消所有独奏后恢复全部可听轨道的正常混音。</li>
+      <li>静音 / 独奏同时作用于播放与 WAV 导出：被静音的轨道（以及非独奏轨道）不参与混音，它们的发送也不会送入返回轨。</li>
+    </ul>
+
+    <h3>2.4 撤销</h3>
+    <ul class="checks">
+      <li>混音台里的每一次调整都会记入撤销栈：按 <kbd>⌘Z</kbd> 撤销、<kbd>⇧⌘Z</kbd> 重做。</li>
+      <li>连续拖动同一个滑块（例如音量推子）在 1.5 秒内只合并为一步撤销，不必反复按 <kbd>⌘Z</kbd>。</li>
+    </ul>
+
+    <h2 id="eq">3. 三段均衡（EQ）</h2>
+    <p>每条轨道（以及每条总线）各有一个三段均衡：<strong>低架（Low shelf）</strong>处理低频、<strong>中频峰值（Mid peak）</strong>处理中频、<strong>高架（High shelf）</strong>处理高频。均衡位于信号链最前端，在压缩器之前。</p>
+
+    <figure class="shot w-440 center">
+      <img src="../../images/dialog-channel.png" alt="混音通道对话框：Equalizer (EQ) 与 Compressor 两组参数、预设下拉框、侧链源与侧链高通、底部 Reset / OK / Cancel 按钮">
+      <figcaption><b>图 11-3</b>　「混音通道 — Vocal（Channel — Vocal）」对话框：上半部分为均衡（已启用：低架 +2.0 dB @ 120 Hz、中频 −1.5 dB @ 1200 Hz Q 1.20、高架 +2.0 dB @ 8000 Hz）；下半部分为压缩器（已启用：阈值 −18.0 dB、压缩比 3.0 : 1、启动 15 ms、释放 120 ms、补偿 2.0 dB，侧链源为 Drums · Rap Beat、侧链高通 120 Hz）</figcaption>
+    </figure>
+
+    <h3>3.1 均衡参数一览（Equalizer (EQ)）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>控件（英文界面）</th><th>中文</th><th>范围</th><th>步进</th><th>默认</th></tr></thead>
+        <tbody>
+          <tr><td>Enable EQ</td><td>启用均衡（EQ）</td><td>勾选 / 不勾选</td><td>—</td><td>不勾选</td></tr>
+          <tr><td>Preset</td><td>预设</td><td>Choose preset… / Flat / Vocal / Drums / Bass / Piano</td><td>—</td><td>Choose preset…</td></tr>
+          <tr><td>Low shelf gain (dB)</td><td>低架增益</td><td>−18.0 ～ +18.0 dB</td><td>0.5 dB</td><td>0.0 dB</td></tr>
+          <tr><td>Low shelf frequency (Hz)</td><td>低架频率</td><td>40 ～ 500 Hz</td><td>5 Hz</td><td>120 Hz</td></tr>
+          <tr><td>Mid gain (dB)</td><td>中频增益</td><td>−18.0 ～ +18.0 dB</td><td>0.5 dB</td><td>0.0 dB</td></tr>
+          <tr><td>Mid frequency (Hz)</td><td>中频频率</td><td>200 ～ 8000 Hz</td><td>10 Hz</td><td>1000 Hz</td></tr>
+          <tr><td>Mid Q</td><td>中频 Q 值（带宽）</td><td>0.30 ～ 4.00</td><td>0.05</td><td>1.00</td></tr>
+          <tr><td>High shelf gain (dB)</td><td>高架增益</td><td>−18.0 ～ +18.0 dB</td><td>0.5 dB</td><td>0.0 dB</td></tr>
+          <tr><td>High shelf frequency (Hz)</td><td>高架频率</td><td>2000 ～ 12000 Hz</td><td>50 Hz</td><td>6000 Hz</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>每一行都由「滑块 + 数值框」组成，两者联动；也可以直接在数值框里输入或点上下箭头微调。Q 值越大，中频衰减 / 提升影响的频段越窄；Q 值越小越宽。</p>
+
+    <h3>3.2 均衡预设</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>预设（英文界面）</th><th>启用均衡</th><th>低架</th><th>中频</th><th>高架</th></tr></thead>
+        <tbody>
+          <tr><td>Flat（平直）</td><td>关闭</td><td>0.0 dB @ 120 Hz</td><td>0.0 dB @ 1000 Hz，Q 1.00</td><td>0.0 dB @ 6000 Hz</td></tr>
+          <tr><td>Vocal（人声）</td><td>开启</td><td>−2.0 dB @ 120 Hz</td><td>+2.0 dB @ 3000 Hz，Q 1.20</td><td>+3.0 dB @ 8000 Hz</td></tr>
+          <tr><td>Drums（鼓组）</td><td>开启</td><td>+3.0 dB @ 80 Hz</td><td>−2.0 dB @ 400 Hz，Q 1.00</td><td>+3.0 dB @ 6000 Hz</td></tr>
+          <tr><td>Bass（贝斯）</td><td>开启</td><td>+4.0 dB @ 100 Hz</td><td>−1.0 dB @ 800 Hz，Q 1.00</td><td>−2.0 dB @ 4000 Hz</td></tr>
+          <tr><td>Piano（钢琴）</td><td>开启</td><td>+2.0 dB @ 150 Hz</td><td>0.0 dB @ 1000 Hz，Q 1.00</td><td>+2.0 dB @ 7000 Hz</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3.3 调整均衡的步骤</h3>
+    <ol class="steps">
+      <li>在混音台中双击目标轨道的通道条（或点铅笔按钮），打开「混音通道」对话框。</li>
+      <li>勾选上半部分的 <strong>Enable EQ（启用均衡）</strong>；或者从 <strong>Preset（预设）</strong> 下拉框选一个预设（如 Vocal）。选预设会同时勾选 Enable EQ 并把 7 个参数一次填好。</li>
+      <li>需要微调时拖动对应的滑块或在数值框输入，例如把 Mid gain 设为 −1.5 dB、Mid frequency 设为 1200 Hz、Mid Q 设为 1.20。手动改动任意滑块或数值后，预设下拉框会回到「Choose preset…（Choose preset…）」，表示当前是自定义参数。</li>
+      <li>点击 <strong>OK（确定）</strong> 保存：对话框关闭，通道条上的 EQ 开关变为开启，状态栏提示「已更新「Vocal」的均衡 / 压缩设置（Updated EQ / compressor settings for “Vocal”）」。参数没有变化时不会产生撤销记录，也没有提示。</li>
+      <li>点击 <strong>Cancel（取消）</strong> 放弃本次修改；点击左下角 <strong>Reset（重置）</strong> 则把对话框里的均衡与压缩全部恢复默认值（需再点 OK 才会生效）。</li>
+      <li>平时想快速对比开 / 关均衡的效果，不必打开对话框：直接点通道条上的 <code>EQ</code> 开关即可。</li>
+    </ol>
+    <div class="note">
+      <span class="tag">说明</span>只有勾选「启用均衡（EQ）」且至少有一个频段增益不为 0 时，均衡才会改变声音；增益为 0 的频段不参与滤波。每个频段的频率与 Q 值即使增益为 0 也会被保存，下次调回增益时沿用。
+    </div>
+
+    <h2 id="comp">4. 压缩器与侧链</h2>
+    <p>压缩器在均衡之后工作：当信号超过<strong>阈值（Threshold）</strong>时，按<strong>压缩比（Ratio）</strong>把超出部分压低，再以<strong>启动（Attack）</strong>与<strong>释放（Release）</strong>时间平滑变化，最后用<strong>补偿增益（Makeup gain）</strong>把整体电平补回来。压缩器使用 6 dB 软拐点（接近阈值时渐变进入压缩），听感更自然。</p>
+
+    <h3>4.1 压缩器参数一览（Compressor）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>控件（英文界面）</th><th>中文</th><th>范围</th><th>步进</th><th>默认</th></tr></thead>
+        <tbody>
+          <tr><td>Enable compressor</td><td>启用压缩器</td><td>勾选 / 不勾选</td><td>—</td><td>不勾选</td></tr>
+          <tr><td>Preset</td><td>预设</td><td>Choose preset… / Flat / Vocal / Drums / Bass / Piano</td><td>—</td><td>Choose preset…</td></tr>
+          <tr><td>Threshold (dB)</td><td>阈值</td><td>−48.0 ～ 0.0 dB</td><td>0.5 dB</td><td>−18.0 dB</td></tr>
+          <tr><td>Ratio</td><td>压缩比</td><td>1.0 ～ 20.0（显示为 <code>4.0 : 1</code>）</td><td>0.1</td><td>4.0 : 1</td></tr>
+          <tr><td>Attack (ms)</td><td>启动时间</td><td>1 ～ 200 ms</td><td>1 ms</td><td>10 ms</td></tr>
+          <tr><td>Release (ms)</td><td>释放时间</td><td>20 ～ 1000 ms</td><td>5 ms</td><td>150 ms</td></tr>
+          <tr><td>Makeup gain (dB)</td><td>补偿增益</td><td>0.0 ～ 24.0 dB</td><td>0.5 dB</td><td>0.0 dB</td></tr>
+          <tr><td>Sidechain source</td><td>侧链源</td><td>None (self)（无（自身））或其它任意一条轨道</td><td>—</td><td>None (self)</td></tr>
+          <tr><td>Sidechain HPF (Hz, 0 = off)</td><td>侧链高通</td><td>0（关闭）或 80 ～ 300 Hz</td><td>10 Hz</td><td>0（关闭）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>压缩器只有在<strong>勾选「启用压缩器」且压缩比大于 1.0 : 1</strong> 时才会处理声音（通道条上的 <code>COMP</code> 开关同样控制启用状态）。</p>
+
+    <h3>4.2 压缩预设</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>预设（英文界面）</th><th>启用压缩器</th><th>阈值</th><th>压缩比</th><th>启动</th><th>释放</th><th>补偿</th></tr></thead>
+        <tbody>
+          <tr><td>Flat（平直）</td><td>关闭</td><td>−18.0 dB</td><td>4.0 : 1</td><td>10 ms</td><td>150 ms</td><td>0.0 dB</td></tr>
+          <tr><td>Vocal（人声）</td><td>开启</td><td>−18.0 dB</td><td>3.0 : 1</td><td>10 ms</td><td>150 ms</td><td>+2.0 dB</td></tr>
+          <tr><td>Drums（鼓组）</td><td>开启</td><td>−14.0 dB</td><td>4.0 : 1</td><td>5 ms</td><td>80 ms</td><td>+3.0 dB</td></tr>
+          <tr><td>Bass（贝斯）</td><td>开启</td><td>−16.0 dB</td><td>3.5 : 1</td><td>15 ms</td><td>120 ms</td><td>+2.0 dB</td></tr>
+          <tr><td>Piano（钢琴）</td><td>开启</td><td>−20.0 dB</td><td>2.0 : 1</td><td>20 ms</td><td>200 ms</td><td>+1.0 dB</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.3 侧链压缩（Sidechain）</h3>
+    <ul class="checks">
+      <li><strong>Sidechain source（侧链源）</strong>：默认「无（自身）（None (self)）」——用本轨道自己的信号驱动压缩器。在下拉框里选择另一条轨道（如 <code>Drums · Rap Beat</code>）后，改为用那条轨道的信号驱动压缩器。工具提示：「侧链压缩：用所选轨道的信号驱动压缩器，侧链信号本身不进入输出（Sidechain compression: the selected track drives the compressor; its signal is not added to the output）」。</li>
+      <li><strong>Sidechain HPF（侧链高通）</strong>：0 表示关闭；输入 1–79 之间的值会自动按 80 Hz 保存，有效范围为 80–300 Hz。开启后只对「检测信号」做高通滤波，压低底鼓等低频对检测的影响，不会改变本轨道的输出音色。工具提示：「侧链高通滤波：0 = 关闭，开启后 80–300 Hz；只影响检测，不改变输出」。</li>
+      <li>侧链的典型用法是<strong>「让鼓点给人声让位」</strong>：鼓组每敲一下，人声就被轻微压低，鼓点更清晰、整体更紧凑。图 11-3 中 Vocal 的压缩器正是这种配置：侧链源 Drums · Rap Beat，侧链高通 120 Hz。</li>
+      <li>总线（Bus）的混音通道对话框<strong>没有</strong>侧链设置（侧链只存在于轨道上）。</li>
+    </ul>
+
+    <h3>4.4 步骤示例：用侧链压缩让人声避让鼓点</h3>
+    <ol class="steps">
+      <li>双击 Vocal 轨道的通道条，打开「混音通道 — Vocal」对话框。</li>
+      <li>在 Compressor 区域勾选 <strong>Enable compressor</strong>，Preset 选择 <strong>Vocal</strong>（阈值 −18.0 dB、压缩比 3.0 : 1、启动 10 ms、释放 150 ms、补偿 +2.0 dB）。</li>
+      <li>在 <strong>Sidechain source</strong> 下拉框选择鼓组轨道（例如 <code>Drums · Rap Beat</code>），把 <strong>Sidechain HPF</strong> 设为 <code>120 Hz</code>。</li>
+      <li>点击 <strong>OK</strong> 保存并播放试听：鼓点响起时人声音量会有轻微起伏；如果压得太明显，可把阈值调高（如 −12 dB）、压缩比调小（如 2.0 : 1），或把 Sidechain HPF 调高。</li>
+      <li>只想临时关掉压缩器对比效果，直接点通道条上的 <code>COMP</code> 开关即可。</li>
+    </ol>
+
+    <h2 id="sends">5. 效果干湿、发送与返回轨</h2>
+    <h3>5.1 轨道内置效果与干湿（Effect / Effect mix）</h3>
+    <ul class="checks">
+      <li>通道条上的 <strong>Effect</strong> 下拉框可选 None / Delay / Reverb，对应的中文为 无 / 延迟 / 混响。</li>
+      <li>下方的 <strong>Effect mix</strong> 滑块控制效果干湿：<strong>0 = 纯干声</strong>（听不到效果），<strong>100 = 默认湿度</strong>（效果最完整的常规用量）。Effect 为 None 时该滑块不起作用。</li>
+      <li>内置效果只处理<strong>本轨道</strong>，位置在音量推子之后；若轨道被路由到总线，内置效果的结果会一并进入总线。</li>
+      <li>延迟（Delay）是乒乓延迟，间隔为附点八分音符；混响（Reverb）为温暖的人造混响尾音。两者的具体音色说明见 <a href="instruments.html#effect">音色、效果与扩展</a>。</li>
+    </ul>
+
+    <h3>5.2 发送到返回轨（Send）</h3>
+    <p>每条轨道通道条底部有两行发送：<strong>第一行发往混响返回轨，第二行发往延迟返回轨</strong>。每行由「圆形旋钮 + dB 读数 + Post / Pre 按钮」组成：</p>
+    <ul class="checks">
+      <li><strong>发送旋钮</strong>：范围 0–100，对应 −∞ ～ 0 dB（100 = 0 dB）。读数如 <code>-8.0 dB</code> 表示把发送量设为约 40%；<code>-∞ dB</code> 表示不发送。工具提示：「发送到返回轨「混响」：−∞–0 dB（100 = 0 dB）（Send to return “Reverb”: −∞–0 dB (100 = 0 dB)）」。</li>
+      <li><strong>Post（推子后，默认）</strong> <code>推子后</code>：发送取自音量推子与轨道效果<strong>之后</strong>的信号。把推子拉低，发送量也随之变小；推子到 0 时发送完全消失。</li>
+      <li><strong>Pre（推子前）</strong> <code>推子前</code>：发送取自均衡、压缩与声像<strong>之后</strong>、音量推子与轨道效果<strong>之前</strong>的信号。推子拉低甚至为 0 时，发送量保持不变（适合「压低干声、保留混响 / 延迟尾音」）。按钮工具提示：「发送取自推子前（Pre）还是推子后（Post）（Send taken before (Pre) or after (Post) the fader）」。</li>
+      <li>发送来自当前可听（未静音、或处于独奏）的轨道；被静音或非独奏轨道的发送不进入返回轨。</li>
+    </ul>
+
+    <h3>5.3 返回轨（Return · Reverb / Return · Delay）</h3>
+    <p>返回轨有两条且固定存在，分别显示在通道条区末尾（总线之后、主输出之前）：<code>Return · Reverb</code> 与 <code>Return · Delay</code>。</p>
+    <figure class="shot w-140 center">
+      <img src="../../images/mixer-return.png" alt="Return · Reverb 返回轨通道条：标题、Return 标签、推子、电平表与 -1.9 dB 读数">
+      <figcaption><b>图 11-4</b>　Return · Reverb 返回轨：只有电平推子、电平表与 dB 读数，默认 80%（−1.9 dB）；所有轨道的混响发送在这里汇总后统一控制</figcaption>
+    </figure>
+    <ul class="checks">
+      <li>返回轨把所有轨道发来的信号相加，经过自身的混响或延迟处理，<strong>只输出湿声</strong>，再乘以返回电平（推子 0–100%，默认 80% 即 −1.9 dB），最后直接汇入主输出。工具提示：「返回轨电平：只输出发送信号经混响 / 延迟处理后的湿声（Return level: outputs only the wet signal of sends through reverb / delay）」。</li>
+      <li>返回轨没有 EQ、压缩、声像、效果与总线设置，也不能删除；它<strong>不经过总线</strong>，直接进入主输出（因此主音量与限幅器对返回轨的湿声同样有效）。</li>
+      <li>返回轨推子拖到 0（−∞ dB）等于关闭该返回；它的调整同样可撤销。</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>对比项</th><th>轨道内置效果（Effect + Effect mix）</th><th>发送到返回轨（Send → Return）</th></tr></thead>
+        <tbody>
+          <tr><td>作用范围</td><td>只处理本轨道</td><td>多条轨道共用同一条返回效果</td></tr>
+          <tr><td>选择方式</td><td>每条轨道各自在 Effect 下拉框选 Delay / Reverb</td><td>每个发送旋钮固定对应混响或延迟返回</td></tr>
+          <tr><td>强度控制</td><td>Effect mix 滑块（0–100）</td><td>每条轨道的发送旋钮（−∞～0 dB，可 Pre / Post）+ 返回轨推子统一控制</td></tr>
+          <tr><td>是否包含干声</td><td>处理后的信号整体留在轨道里，随轨道走总线</td><td>返回轨只输出湿声，直接进主输出</td></tr>
+          <tr><td>典型用途</td><td>给单条轨道加一点空间感或回声</td><td>给多条轨道统一加混响 / 延迟，并集中调节总量</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.4 步骤示例：给 Vocal 加混响并保留推子独立性</h3>
+    <ol class="steps">
+      <li>在混音台找到 Vocal 的通道条。</li>
+      <li>把第一行发送（混响）的旋钮拖到约 40%，读数显示 <code>-8.0 dB</code>；保持右侧按钮为 <strong>Post（推子后）</strong>，即随推子变化。</li>
+      <li>播放试听，觉得混响太湿 / 太干时，拖动 <code>Return · Reverb</code> 返回轨上的推子统一调整混响总量（图 11-4）。</li>
+      <li>若希望「把 Vocal 推子拉低时混响尾音仍在」，把该发送行右侧按钮点成 <strong>Pre（推子前）</strong>（按钮文字变为「推子前」，蓝色高亮）。图 11-2 中 Vocal 的延迟发送就是 Pre。</li>
+      <li>想彻底关掉某一路发送，把对应旋钮拖到最左（<code>-∞ dB</code>）。</li>
+    </ol>
+
+    <h2 id="bus">6. 总线与分组（Bus）</h2>
+    <p>总线（Bus）是一条不占轨道列表的「汇总通道」：把几条轨道路由到同一条总线后，它们的输出先相加，再统一经过总线的 EQ、压缩器、音量 / 声像与效果，最后送入主输出。适合给一组乐器（如几轨钢琴）整体调平衡或加效果。</p>
+
+    <h3>6.1 新建总线</h3>
+    <ol class="steps">
+      <li>在混音台视图顶部提示条的右侧点击 <strong>＋ 总线（＋ Bus）</strong>（工具提示「新建一条总线（Bus）轨，最多 8 条；把轨道路由到总线上统一控制音量、声像、EQ、压缩与效果」）；或选择菜单 <strong>轨道（Tracks）→ 添加总线轨（Bus）（Add Bus Track）</strong>。</li>
+      <li>新总线自动命名为「Bus 1」「Bus 2」…，通道条区末尾（返回轨之前）出现对应的总线条，状态栏提示「已添加总线「Bus 1」（Added bus “Bus 1”）」。</li>
+      <li>一个工程最多 8 条总线；达到上限后再点「＋ Bus」，状态栏提示「最多只能有 8 条总线（At most 8 buses allowed）」，不会新增。</li>
+    </ol>
+
+    <figure class="shot w-140 center">
+      <img src="../../images/mixer-bus.png" alt="Bus 1 总线通道条：名称、删除按钮 X、Bus 标签、EQ/COMP 开关、铅笔按钮、声像、推子与电平表、dB 读数与效果下拉框">
+      <figcaption><b>图 11-5</b>　Bus 1 总线通道条：右上角 <code>×</code> 为删除按钮；与轨道通道条相比，没有发送旋钮、没有总线路由下拉框、也没有效果干湿滑块，其余控件（EQ / COMP、铅笔、声像、推子、电平表、Effect）与轨道条相同</figcaption>
+    </figure>
+
+    <h3>6.2 把轨道路由到总线</h3>
+    <ol class="steps">
+      <li>在要编组的轨道通道条下方找到 <strong>总线（Bus）下拉框</strong>（默认显示 <code>Master</code>，工具提示「路由到总线（Bus）：主输出或某条总线」）。</li>
+      <li>打开下拉框，选择 <code>Bus 1</code> 等总线名称。图 11-1 中 Piano Lead 与 Piano · Arpeggio 的下拉框都显示为 <code>Bus 1</code>。</li>
+      <li>重复以上步骤，把其它轨道也路由到同一条总线；想移出总线时把下拉框改回 <code>Master</code>（主输出）即可。</li>
+    </ol>
+    <p>路由到总线后，轨道的声音去向为：</p>
+    <ol class="steps">
+      <li>轨道自身处理：合成 → EQ → 压缩（含侧链）→ 音量 / 声像 → 轨道内置效果（Effect mix）。轨道自己的推子、声像、EQ、压缩与效果<strong>仍然有效</strong>，且之后不再直接进入主输出。</li>
+      <li>发送分支不受总线影响：Pre / Post 发送仍直接送往混响 / 延迟返回轨。</li>
+      <li>进入总线：各路由轨道的输出相加，依次经过 <strong>总线 EQ（左右声道分别处理）→ 总线压缩器（立体声联动）→ 总线音量 / 声像 → 总线效果（Delay / Reverb，按默认湿度整体处理）</strong>。</li>
+      <li>总线输出汇入主输出，再经过限幅器与主音量（第 7 节）。总线之间不能互相嵌套（总线没有总线路由下拉框）。</li>
+    </ol>
+
+    <h3>6.3 总线的均衡与压缩</h3>
+    <ol class="steps">
+      <li>点击总线条上的铅笔按钮，或双击总线条，打开「混音通道 — Bus 1（Channel — Bus 1）」对话框。</li>
+      <li>对话框内容与轨道相同（Equalizer (EQ) 与 Compressor 两组、预设、参数滑块、Reset / OK / Cancel），但<strong>没有侧链设置</strong>。</li>
+      <li>调整后点 <strong>OK</strong>：状态栏提示「已更新总线「Bus 1」的均衡 / 压缩设置（Updated EQ / compressor settings for bus “Bus 1”）」。总线条上的 <code>EQ</code> / <code>COMP</code> 开关也可以直接开 / 关。</li>
+    </ol>
+
+    <h3>6.4 删除总线</h3>
+    <ol class="steps">
+      <li>点击总线条右上角的 <code>×</code> 按钮（工具提示「删除总线（其下轨道回到主输出）」）。</li>
+      <li>总线条消失，原来路由到它的所有轨道自动改回 <code>Master</code>；状态栏提示「已删除总线「Bus 1」，其下 2 条轨道已回到主输出（可撤销）（Deleted bus “Bus 1”; 2 tracks returned to master (undoable)）」。</li>
+      <li>误删时按 <kbd>⌘Z</kbd> 即可恢复总线及其设置。</li>
+    </ol>
+    <div class="note">
+      <span class="tag">说明</span>总线不是独立声部，不会出现在左侧轨道列表中，也不能添加音符、音色、歌词或自动化曲线；它只在混音台里出现为一根总线条。轨道列表与总线相关的问题见 <a href="tracks.html#faq">轨道管理 · 常见问题</a>。
+    </div>
+
+    <h3>6.5 步骤示例：把两轨钢琴编进 Bus 1</h3>
+    <ol class="steps">
+      <li>点击「＋ 总线」新建 Bus 1。</li>
+      <li>把 Piano Lead 与 Piano · Arpeggio 两根通道条的 Bus 下拉框都改为 <code>Bus 1</code>。</li>
+      <li>双击 Bus 1 的通道条，在对话框里为 Bus 1 选择一个预设（如 Piano），或手动设一点高架增益，点 OK。</li>
+      <li>拖动 Bus 1 的推子与声像，两轨钢琴会一起变大 / 变小、一起左右移动；它们各自的推子相对比例不变。</li>
+      <li>需要单独调整其中一轨时，回到它自己的通道条即可；点 Bus 1 右上角的 <code>×</code> 可随时解散分组。</li>
+    </ol>
+
+    <h2 id="master">7. 主输出（Master）与限幅器</h2>
+    <p>主输出条固定在混音台最右侧，是所有声音汇合后的最后一站：主音量推子决定整体响度，限幅器负责防止削波。</p>
+    <figure class="shot w-140 center">
+      <img src="../../images/mixer-master.png" alt="Master 主输出条：标题 Master、Limit 按钮（开启）、推子、电平表与 -1.9 dB 读数">
+      <figcaption><b>图 11-6</b>　Master 主输出条：顶部 <code>Master</code> 标题，下方 <code>Limit</code> 限幅按钮（默认开启，蓝色高亮），再往下是主音量推子与主输出电平表，底部 dB 读数显示当前主音量（默认 80% 即 −1.9 dB）</figcaption>
+    </figure>
+
+    <h3>7.1 主音量推子</h3>
+    <ul class="checks">
+      <li>拖动 Master 条上的推子，范围 0–100%（工具提示「主音量推子 0–100%（与工具栏总音量同步）（Master fader 0–100% (synced with the toolbar master volume)）」），默认 80%。</li>
+      <li>它与工具栏右侧的 <strong>总音量（Master）</strong> 滑块<strong>双向同步</strong>：拖动任意一处，另一处立即跟随，状态栏不额外提示。</li>
+      <li>主音量在限幅器<strong>之后</strong>作用：最终输出 = 限幅后的混音 × 主音量。它会随工程保存，并作用于播放与 WAV 导出。</li>
+      <li>如果为<a href="automation.html#master-volume">主音量（工程）</a>绘制了自动化曲线，播放与导出将以曲线为准，此时推子与工具栏滑块不再改变实际输出（见自动化曲线章节）。</li>
+    </ul>
+
+    <h3>7.2 限幅器（Limit）</h3>
+    <ul class="checks">
+      <li><strong>限幅（Limit）</strong>按钮默认处于开启状态（蓝色高亮）。工具提示：「主输出限幅器：超出 -1.9 dBFS 的峰值平滑压缩，不超过 0 dBFS（Master limiter: smoothly compresses peaks above -1.9 dBFS so output stays below 0 dBFS）」。</li>
+      <li>开启时，超过约 −1.9 dBFS（0.8 线性幅度）的峰值会被平滑压低，保证任何情况下输出都不超过 0 dBFS，不会产生刺耳的削波失真。</li>
+      <li>点击按钮切换开 / 关：状态栏提示「主输出限幅器：开（Master limiter: on）」或「主输出限幅器：关（Master limiter: off）」。该开关随工程保存，也会记入撤销栈。</li>
+      <li>限幅器对播放与 WAV 导出一致生效。关闭限幅器后若主音量推子较高、多轨叠加导致峰值超过 0 dBFS，导出时会被强制截断（削波），听感发硬——除非确实需要原始动态，否则建议保持开启。</li>
+      <li>限幅器位于淡入 / 淡出之后、主音量之前，是信号链上最后一个处理环节。</li>
+    </ul>
+
+    <h2 id="meters">8. 电平表（Level Meter）</h2>
+    <ul class="checks">
+      <li>轨道、总线、返回轨与主输出的推子右侧各有一条竖直电平表，播放时实时跳动（工具提示分别为「通道电平表：峰值 / RMS，削波保持 3 秒（Channel meter: peak / RMS, clip held for 3 seconds）」与「主输出电平表：峰值 / RMS，削波保持 3 秒（Master meter: peak / RMS, clip held for 3 seconds）」）。</li>
+      <li><strong>细横线 = 峰值（Peak）</strong>：平时为绿色，接近满刻度（≥ 70%）变黄，达到削波（≥ 98%）变红。</li>
+      <li><strong>填充柱 = RMS（平均响度）</strong>：平时为绿色，响度很大时（≥ 70%）变琥珀色。</li>
+      <li><strong>顶部指示灯 = 削波指示（Clip）</strong>：一旦出现 ≥ 98% 的峰值，指示灯变为亮红色并<strong>保持 3 秒</strong>，方便发现一闪而过的过载。</li>
+      <li>电平表只是显示，不影响音频。各表显示的位置：轨道条 = 轨道音量、声像与内置效果之后的输出；总线条 = 总线处理后的输出；返回轨 = 湿声 × 返回电平；Master = 限幅与主音量之后的最终输出。</li>
+      <li>看到红灯时，可降低对应通道的推子、降低主音量，或确认 Master 的 <code>Limit</code> 已开启。</li>
+    </ul>
+
+    <h2 id="reset">9. 复位轨道混音参数</h2>
+    <p>对某条轨道做了一堆调整后想回到初始状态，可以一键复位：</p>
+    <ol class="steps">
+      <li>点击该轨道通道条左上角的 <strong>↺ 复位按钮</strong>（工具提示「复位该轨道的全部混音参数（Reset all mix settings for this track）」）；或先在左侧轨道列表选中该轨道，再选择菜单 <strong>轨道（Tracks）→ 复位当前轨道混音参数（Reset Track Mix Settings）</strong>。</li>
+      <li>该轨道立即恢复默认：音量（旋律轨 80%、鼓组轨 90%）、声像居中、取消静音与独奏、内置效果 None、效果干湿 100%、清空全部发送、均衡与压缩恢复默认（关闭）、清空该轨道的自动化曲线。</li>
+      <li>状态栏提示「已复位「Vocal」的混音参数（可撤销）（Reset mix settings for “Vocal” (undoable)）」。这一步不会改动音符、歌词、音色以及总线路由；复位前按 <kbd>⌘Z</kbd> 可撤销。</li>
+    </ol>
+
+    <h2 id="flow">10. 信号流：声音经过了哪些处理</h2>
+    <p>理解处理顺序有助于排查「为什么调了没变化」。一条轨道的声音从合成到输出依次经过：</p>
+    <ol class="steps">
+      <li><strong>合成</strong>：按音色把音符（及歌词）渲染成单声道信号。</li>
+      <li><strong>三段均衡（EQ）</strong>：低架、中频峰值、高架（需开启且有增益）。</li>
+      <li><strong>压缩器（Compressor）</strong>：自身或侧链信号驱动，可带侧链高通。</li>
+      <li><strong>推子前分支</strong>：Pre 发送在此取出（已含 EQ、压缩与声像，但不受音量推子与效果影响），送往返回轨。</li>
+      <li><strong>音量 / 声像</strong>：乘以推子音量并做左右声像。</li>
+      <li><strong>轨道内置效果</strong>：Delay 或 Reverb，湿度由 Effect mix 决定。</li>
+      <li><strong>推子后分支</strong>：Post 发送在此取出送往返回轨；若轨道有总线路由，主信号送入该总线，否则直接进入主输出。</li>
+      <li><strong>总线（若有）</strong>：各路输出相加 → 总线 EQ → 总线压缩器（立体声联动）→ 总线音量 / 声像 → 总线效果 → 主输出。</li>
+      <li><strong>返回轨</strong>：混响 / 延迟返回只把湿声乘以返回电平后送入主输出（不经过总线）。</li>
+      <li><strong>主输出</strong>：节拍器（仅播放时加入，不进入导出）→ 淡入 / 淡出 → 限幅器（开启时）→ 主音量 → 声卡播放或导出为 WAV。</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">提示</span>旋律轨的<b>音量、声像、三段 EQ 增益、压缩阈值、效果干湿</b>以及<b>主音量（工程）</b>都可以画<a href="automation.html">自动化曲线</a>随时间变化；画了曲线的参数以曲线为准（首尾节点之外保持端点值），与静态推子 / 滑块互相独立地保存。
+    </div>
+
+    <h2 id="example">11. 完整示例：给示例工程做一次简单混音</h2>
+    <p>以「Lemon Flavor (Original)」示例工程（7 条轨道）为例，用 5 步做出图 11-1 的状态：</p>
+    <ol class="steps">
+      <li><strong>打开混音台</strong>：点击工具栏混音台按钮，编辑区显示「Mixer · 7 tracks」。</li>
+      <li><strong>处理主唱 Vocal</strong>：双击 Vocal 通道条 → 勾选 Enable EQ，设低架 +2.0 dB @ 120 Hz、中频 −1.5 dB @ 1200 Hz Q 1.20、高架 +2.0 dB @ 8000 Hz；勾选 Enable compressor，阈值 −18.0 dB、压缩比 3.0 : 1、启动 15 ms、释放 120 ms、补偿 +2.0 dB，Sidechain source 选 <code>Drums · Rap Beat</code>、Sidechain HPF 设为 120 Hz → OK。通道条的 EQ 与 COMP 同时亮起。</li>
+      <li><strong>给 Vocal 加空间感</strong>：把混响发送旋钮拖到约 40%（<code>-8.0 dB</code>），保持 Post；把延迟发送旋钮拖到约 25%（<code>-12.0 dB</code>），点成 Pre。</li>
+      <li><strong>把两轨钢琴编组</strong>：点击「＋ Bus」新建 Bus 1；把 Piano Lead 与 Piano · Arpeggio 的 Bus 下拉框改为 <code>Bus 1</code>，按需双击 Bus 1 调整 EQ / 压缩。</li>
+      <li><strong>检查主输出</strong>：确认 Master 的 <code>Limit</code> 为开启，主音量约 80%（−1.9 dB）；按 <kbd>空格</kbd> 播放，观察各通道电平表与主输出削波灯，需要时微调推子。最后按 <kbd>⌘S</kbd> 保存工程——所有混音参数都会随工程保存。</li>
+    </ol>
+
+    <h2 id="faq">12. 常见问题</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>现象 / 问题</th><th>原因与处理</th></tr></thead>
+        <tbody>
+          <tr><td>打开混音台后钢琴卷帘不见了</td><td>正常现象：混音台占用中央编辑区。再点一次工具栏混音台按钮（或「视图 → 混音台」）即可返回。</td></tr>
+          <tr><td>调了 EQ 参数但听起来没变化</td><td>确认通道条上的 <code>EQ</code> 开关为开启（蓝色），或对话框里勾选了 Enable EQ；且至少一个增益不为 0。另外均衡在压缩器之前，若轨道被静音 / 非独奏也会听不到。</td></tr>
+          <tr><td>勾选了 Enable compressor 却没有压缩感</td><td>压缩器需要压缩比大于 1.0 : 1 才工作；阈值太高（如 −6 dB）时信号很难超过阈值，可把阈值调低（如 −20 dB）试试。</td></tr>
+          <tr><td>选了侧链源但人声没有随鼓点起伏</td><td>确认压缩器已启用、压缩比大于 1；若阈值设得很低可能一直处于压缩状态，可适当调高阈值；Sidechain HPF 过高会让鼓的低频无法触发检测。</td></tr>
+          <tr><td>发送旋钮转了但听不到混响</td><td>检查 Return · Reverb 的推子不为 0；发送旋钮读数不是 −∞ dB；返回轨只输出湿声，干声仍在轨道自身的推子上。</td></tr>
+          <tr><td>Effect mix 拖到 0 没有变化 / 拖了也没效果</td><td>Effect mix 只在 Effect 为 Delay 或 Reverb 时起作用；Effect 为 None 时滑块无效，请先选择效果。</td></tr>
+          <tr><td>把轨道静音后混响拖尾也消失了</td><td>静音轨道不参与混音，其发送也不送入返回轨；拆掉该段的静音，或用推子代替静音。静音 / 独奏同时影响 WAV 导出。</td></tr>
+          <tr><td>把轨道编进总线后整体变小声或变大声</td><td>总线默认音量 80%（−1.9 dB），会再乘一次；把总线推子拖到 100%（0.0 dB）即为原样通过。轨道路由到总线后不再直接进主输出。</td></tr>
+          <tr><td>找不到某条轨道的发送 / 总线路由控件</td><td>那是总线条或返回轨条：总线条没有发送与总线路由，返回轨条只有推子与电平表。</td></tr>
+          <tr><td>「＋ Bus」点了没有新增总线</td><td>一个工程最多 8 条总线；状态栏会提示「最多只能有 8 条总线」。可先删除不用的总线再添加。</td></tr>
+          <tr><td>工具栏 Master 滑块或混音台主推子拖了声音不变</td><td>工程里存在「主音量（工程）」自动化曲线时，以曲线为准；到自动化曲线视图把该曲线节点全部删除即可恢复推子控制（见 <a href="automation.html#master-volume">主音量（工程）自动化</a>）。</td></tr>
+          <tr><td>主输出电平表顶部红灯亮起</td><td>说明刚出现过 ≥ 98% 的峰值（保持 3 秒）。降低主音量或过载通道的推子，并保持 <code>Limit</code> 开启；削波指示只是提示，不影响音频。</td></tr>
+          <tr><td>误点了复位按钮，所有设置都没了</td><td>复位会记入撤销栈：按 <kbd>⌘Z</kbd> 即可恢复复位前的全部混音参数。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="instruments.html"><span class="lbl">← 上一章</span><span class="ttl">音色、效果与扩展</span></a>
+      <a class="next" href="automation.html"><span class="lbl">下一章 →</span><span class="ttl">自动化曲线</span></a>
+    </nav>
+    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

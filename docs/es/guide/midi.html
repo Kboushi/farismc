@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Importación, exportación MIDI y teclado externo · Guía de FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Mostrar u ocultar navegación">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guía de usuario</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Inicio</a>
+    <details class="lang-menu">
+      <summary lang="es">Español</summary>
+      <div class="lang-list">
+        <a href="../../guide/midi.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/midi.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/midi.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/midi.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/midi.html" hreflang="fr" lang="fr">Français</a>
+        <a class="on" href="midi.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Primeros pasos</p>
+      <a href="overview.html">Descripción de la interfaz e inicio rápido</a>
+      <a href="projects.html">Gestión de proyectos</a>
+      <p class="group">Edición y creación</p>
+      <a href="tracks.html">Gestión de pistas</a>
+      <a href="piano-roll.html">Piano roll (pistas melódicas)</a>
+      <a href="drum-machine.html">Secuenciador por pasos (pistas de batería)</a>
+      <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>
+      <a href="recording.html">Grabación y cuantización</a>
+      <a href="lyrics.html">Voces y letras</a>
+      <p class="group">Sonido y salida</p>
+      <a href="transport.html">Reproducción, bucle y metrónomo</a>
+      <a href="instruments.html">Instrumentos, efectos y extensiones</a>
+      <a href="mixer.html">Mezclador: EQ, compresión, buses y envíos</a>
+      <a href="automation.html">Curvas de automatización</a>
+      <a class="active" href="midi.html">Importación, exportación MIDI y teclado externo</a>
+      <a href="export.html">Exportar WAV</a>
+      <p class="group">Ajustes y referencia</p>
+      <a href="appearance.html">Apariencia, idioma y atajos</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Documentación</a> / Importación, exportación MIDI y teclado externo</p>
+    <h1>Importación, exportación MIDI y teclado externo</h1>
+    <p class="lead">El MIDI es la «partitura» común entre los programas de música: registra la altura, la posición, la duración y la velocidad de cada nota, además del tempo, el compás y el número de sonido, pero no registra el sonido en sí. FarisMC puede <strong>exportar todo el proyecto a un archivo <code>.mid</code></strong> y también <strong>importar archivos <code>.mid</code> / <code>.midi</code> como pistas</strong>; además, si conectas un teclado MIDI USB, podrás <strong>tocar, grabar y activar los pads de batería</strong> con teclas reales. Este capítulo lo explica en tres partes: «exportar → importar → teclado externo».</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Las capturas de este capítulo usan la interfaz en inglés; los nombres de la interfaz en el texto coinciden con las capturas. Haz clic en cualquier captura para ampliarla.</span>
+    </div>
+
+    <h2 id="export">1. Exportar MIDI</h2>
+    <p>Exportar MIDI genera un archivo MIDI estándar (<strong>SMF Type 1</strong>) que puedes abrir en Logic Pro, GarageBand, FL Studio, Cubase o cualquier programa compatible con MIDI para seguir cambiando los sonidos, arreglando la canción o escribiendo la partitura. El comando de exportación MIDI de FarisMC está en <strong>File (Archivo) → Export MIDI… (Exportar MIDI…)</strong>; la ayuda contextual de esa opción de menú dice «Export as a MIDI file (one channel per track, opens in other music software)» (exportar como archivo MIDI: un canal por pista, se abre en otros programas de música).</p>
+
+    <h3>1.1 Pasos para exportar</h3>
+    <ol class="steps">
+      <li>Comprueba que el proyecto actual tiene guardado lo que quieres exportar (se exportan <strong>todas las pistas del proyecto actual</strong>, no solo las pistas seleccionadas).</li>
+      <li>Abre el menú <strong>File (Archivo) → Export MIDI… (Exportar MIDI…)</strong>.</li>
+      <li>En el cuadro de guardado, confirma la ubicación y el nombre del archivo. El título del cuadro es «Export MIDI» (exportar MIDI), el nombre de archivo predeterminado es «<em>título del proyecto</em>.mid» (por ejemplo, <code>Lemon Flavor (Original).mid</code>) y el tipo de archivo es «MIDI File (*.mid *.midi)». Si el nombre no incluye extensión, FarisMC añade <code>.mid</code> automáticamente.</li>
+      <li>Haz clic en <strong>Save (Guardar)</strong>. Si todo va bien, la barra de estado muestra «Exported MIDI: <em>name</em> (<em>N</em> tracks)» (MIDI exportado: <em>nombre</em>, <em>N</em> pistas) y aparece un cuadro titulado «MIDI Export Complete» (exportación MIDI completada) con la ruta de exportación, el formato, el número de pistas y la resolución, por ejemplo:</li>
+    </ol>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Contenido del cuadro (interfaz en inglés)</th><th>Significado</th></tr></thead>
+        <tbody>
+          <tr><td><code>Exported to:<br>/Users/…/Lemon Flavor (Original).mid</code></td><td>Ruta completa del archivo exportado.</td></tr>
+          <tr><td><code>Format: SMF Type 1 · 7 tracks · one channel per track · 480 PPQ</code></td><td>Archivo MIDI estándar Type 1; el proyecto tiene 7 pistas y cada pista ocupa un canal MIDI; la resolución temporal es de 480 PPQ (480 ticks por tiempo).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Si falla la escritura (por ejemplo, porque la carpeta de destino no tiene permiso de escritura), aparece un cuadro de error titulado «MIDI Export Failed» (error al exportar MIDI) con el texto «Cannot export MIDI: <em>error</em>» (no se puede exportar el MIDI: <em>error</em>).</p>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/menu-file.png" alt="Menú File de la interfaz en inglés: New, Open…, Import Project (Merge Tracks)…, Save, Save As…, Recent Files y, tras el separador, Export WAV (⌘E), Export MIDI…, Import MIDI…, Settings…, Quit">
+      <figcaption><b>Figura 13-1</b>　Menú File (Archivo): debajo del separador aparecen, en orden, «Export WAV (exportar WAV, ⌘E)», «Export MIDI… (exportar MIDI…)» e «Import MIDI… (importar MIDI…)»; la sección 1 de este capítulo usa Export MIDI… y la sección 2, Import MIDI…</figcaption>
+    </figure>
+
+    <h3>1.2 Contenido de la exportación</h3>
+    <p>El archivo <code>.mid</code> exportado se compone de «1 pista de tempo + 1 bloque de pista por cada pista». La pista de tempo va siempre al principio del archivo y solo guarda el compás y el tempo; por eso, al abrirlo en otro programa verás un total de «número de pistas del proyecto + 1» pistas, aunque el campo <code>tracks</code> del cuadro sigue siendo el número de pistas propias del proyecto.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Elemento</th><th>Regla de escritura</th></tr></thead>
+        <tbody>
+          <tr><td>Formato de archivo</td><td>SMF Type 1 (formato multipista), resolución de 480 PPQ; cada evento usa valores de longitud variable (VLQ) para expresar el intervalo de tiempo.</td></tr>
+          <tr><td>Tempo (BPM)</td><td>Escribe un metaevento Set Tempo en la pista de tempo (microsegundos por tiempo = 60,000,000 ÷ BPM) y conserva el valor actual de BPM.</td></tr>
+          <tr><td>Compás</td><td>Escribe un metaevento Time Signature en la pista de tempo con el compás del proyecto actual (FarisMC admite 4/4, 3/4, 2/4, 5/4 y 6/4).</td></tr>
+          <tr><td>Pistas</td><td>Cada pista del proyecto (melódica o de batería) genera su propio bloque de pista MIDI. El bus (Bus) y la pista de retorno (Return) son para la mezcla y no se exportan.</td></tr>
+          <tr><td>Nombre de la pista</td><td>El nombre de la pista se escribe en un metaevento Track Name (UTF-8, hasta 127 bytes), por ejemplo <code>Vocal</code> o <code>Drums · Rap Beat</code>.</td></tr>
+          <tr><td>Asignación de canales</td><td>Un canal por pista: las pistas melódicas usan, en el orden de la lista, los canales 1–9 y 11–16 (se salta el canal 10; si hay más de 15 pistas melódicas, el ciclo vuelve a empezar); las pistas de batería usan siempre el <strong>canal 10</strong> (canal de percusión GM).</td></tr>
+          <tr><td>Sonido</td><td>Las pistas melódicas escriben un Program Change al principio de la pista con el número de sonido GM correspondiente al sonido actual (por ejemplo, Electric Piano corresponde a 4); las pistas de batería no escriben Program Change.</td></tr>
+          <tr><td>Notas</td><td>Cada nota se escribe como Note On (se conserva la velocidad de 1–127) y su Note Off correspondiente; el inicio y el final se convierten a ticks con «tiempo × 480», y las notas muy cortas duran al menos 1 tick.</td></tr>
+          <tr><td>Lo que no se escribe</td><td>Volumen, panorama, silencio / solo, EQ, compresor, sidechain, efectos y envíos, enrutamiento de buses, curvas de automatización, letras y traducciones de letras, interruptor del metrónomo y región de bucle.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="tag">Nota</span>El MIDI solo registra «eventos de nota». Los faders de volumen, el ecualizador, la compresión, los efectos, los envíos, los buses y las <a href="automation.html">curvas de automatización</a> no se escriben en el <code>.mid</code>, y las letras tampoco; por eso, si reproduces el MIDI exportado en otro programa, sonará distinto que en FarisMC. Para conservar el sonido completo de la mezcla, exporta <a href="export.html">audio WAV</a>. Además, un proyecto sin ninguna pista no se puede exportar y aparece el aviso «No tracks in the project — cannot export MIDI» (no hay pistas en el proyecto; no se puede exportar MIDI); el proyecto predeterminado tiene al menos 1 pista, así que normalmente no te encontrarás con este caso.
+    </div>
+
+    <h2 id="import">2. Importar MIDI</h2>
+    <p>Importar MIDI lee archivos <code>.mid</code> / <code>.midi</code> y convierte en pistas melódicas o de batería de FarisMC los canales que contienen notas. FarisMC admite archivos MIDI estándar de <strong>formato 0 y formato 1</strong>, reconoce el estado en ejecución (running status) y trata los Note On con velocidad 0 como Note Off. Se ignoran otros eventos como el pitch bend, los cambios de control (CC) y la aftertouch.</p>
+
+    <h3>2.1 Pasos para importar</h3>
+    <ol class="steps">
+      <li>Abre el menú <strong>File (Archivo) → Import MIDI… (Importar MIDI…)</strong>.</li>
+      <li>En el cuadro «Import MIDI» (importar MIDI), elige un archivo <code>.mid</code> o <code>.midi</code> (tipo de archivo «MIDI File (*.mid *.midi)») y haz clic en <strong>Open (Abrir)</strong>.</li>
+      <li>FarisMC analiza el archivo y decide cómo importarlo: si el proyecto actual es un <strong>proyecto predeterminado en blanco</strong>, crea el proyecto directamente con el contenido del archivo; en caso contrario, <strong>añade</strong> las pistas del archivo al proyecto actual (consulta 2.2 y 2.3).</li>
+      <li>Mira el aviso de la barra de estado para confirmar cuántas pistas se importaron y si hubo notas ignoradas.</li>
+    </ol>
+
+    <div class="tip">
+      <span class="tag">Consejo</span>También puedes usar <strong>File (Archivo) → Open… (Abrir…, ⌘O)</strong>: en el cuadro de apertura, cambia el tipo de archivo a «All Files» (todos los archivos), selecciona un <code>.mid</code> / <code>.midi</code> y pulsa Intro; FarisMC lo importará automáticamente como archivo MIDI (exactamente el mismo proceso que «Import MIDI…»). En cambio, «Import Project (Merge Tracks)…» (importar proyecto, fusionar pistas, ⇧⌘I) solo sirve para archivos de proyecto <code>.fmc</code> y no abre archivos MIDI.
+    </div>
+
+    <h3>2.2 Proyecto en blanco: reemplazo completo</h3>
+    <ul class="checks">
+      <li>Cuando el proyecto actual sigue siendo el <strong>proyecto predeterminado en blanco sin cambios</strong> (no has modificado ninguna nota, pista ni ajuste), al importar MIDI se <strong>reemplaza todo</strong> el proyecto: el tempo, el compás, el número de compases, las pistas y las notas se toman del archivo MIDI, y el título del proyecto pasa a ser el nombre del archivo (sin extensión).</li>
+      <li>La reproducción se detiene antes de importar y el cursor de reproducción vuelve al compás 1; el historial de deshacer / rehacer se borra, así que no puedes volver al estado anterior con <kbd>⌘Z</kbd>.</li>
+      <li>La región de bucle se ajusta a «desactivada» y abarca del compás 1 al último compás (puedes volver a activarla en «Settings…»; consulta <a href="transport.html#loop">región de bucle</a>).</li>
+      <li>La barra de estado muestra «Imported MIDI: <em>name</em> (<em>N</em> tracks)» (MIDI importado: <em>nombre</em>, <em>N</em> pistas); si hubo notas ignoradas, al final añade «(<em>K</em> out-of-range or unknown notes ignored)» (se ignoraron <em>K</em> notas fuera de rango o desconocidas).</li>
+    </ul>
+
+    <h3>2.3 Proyecto con contenido: añadir pistas</h3>
+    <ul class="checks">
+      <li>En cuanto el proyecto actual tenga cualquier cambio (aunque solo hayas cambiado el título o movido un fader), al importar MIDI solo se <strong>añaden pistas</strong>: las pistas del archivo se agregan al final de la lista de pistas, y las pistas, el tempo y el compás existentes se mantienen sin cambios.</li>
+      <li><strong>Límite de 16 pistas</strong>: si el proyecto actual ya tiene 16 pistas, aparece un cuadro de error «MIDI Import Failed» (error al importar MIDI) con el texto «The current project already has 16 tracks (the maximum), cannot import more.» (el proyecto actual ya tiene 16 pistas, el máximo; no se pueden importar más). Si no quedan suficientes huecos, solo se importan las primeras y la barra de estado indica «Imported <em>N</em> tracks (16 is the maximum; <em>K</em> skipped)…» (se importaron <em>N</em> pistas; el máximo es 16 y se omitieron <em>K</em>…).</li>
+      <li><strong>El tempo y el compás conservan los del proyecto actual</strong>: si el tempo o el compás del archivo MIDI son distintos de los del proyecto actual, la barra de estado añade «(tempo/time signature kept from the current project)» (se conservan el tempo y el compás del proyecto actual). Para que se apliquen el tempo y el compás del archivo, crea primero un proyecto en blanco y luego importa.</li>
+      <li><strong>El número de compases se amplía automáticamente</strong>: si las notas importadas superan el final del proyecto actual, el número de compases aumenta para darles cabida (máximo 64 compases, mínimo 1 compás) y la región de bucle se ajusta en consecuencia. El número de compases no se reduce automáticamente.</li>
+      <li>Cuando termina la importación, el área de edición cambia a la primera pista recién añadida; toda la importación se puede deshacer de una vez con <kbd>⌘Z</kbd>.</li>
+      <li>La barra de estado muestra «Imported <em>N</em> tracks from “<em>name</em>” into the current project» (se importaron <em>N</em> pistas de «<em>nombre</em>» al proyecto actual), seguido también, si procede, del aviso de tempo / compás y del aviso de notas ignoradas.</li>
+    </ul>
+
+    <h3>2.4 Cómo se convierte el archivo en pistas</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Conversión</th><th>Regla</th></tr></thead>
+        <tbody>
+          <tr><td>Formatos admitidos</td><td>SMF formato 0 (una pista) y formato 1 (varias pistas). El formato 2 y el formato con código de tiempo SMPTE no se admiten y dan error (consulta la sección 4).</td></tr>
+          <tr><td>Canal → pista</td><td>Se agrupa por canal MIDI: las notas del <strong>canal 10</strong> (canal de percusión GM) generan 1 pista de batería; cada uno de los demás canales con notas genera 1 pista melódica; los canales sin notas se ignoran. Si varias pistas MIDI comparten el mismo canal, en FarisMC se combinan en una sola pista.</td></tr>
+          <tr><td>Nombre de la pista</td><td>Se usa preferentemente el Track Name de la pista del archivo MIDI a la que pertenece el canal; si no hay nombre, se usa «nombre del sonido + número» (por ejemplo, <code>Electric Piano 1</code>) o <code>Drums 2</code> para la batería.</td></tr>
+          <tr><td>Sonido de la pista melódica</td><td>Se lee el primer número de Program Change del canal y se asigna al sonido integrado más cercano según los rangos de sonido GM integrados (por ejemplo, 0–3 → Piano, 4–5 → Electric Piano, 32–39 → Bass); si no hay correspondencia, se usa el sonido predeterminado Electric Piano. Después de importar, puedes cambiar la pista a cualquier sonido integrado desde la tarjeta de pista.</td></tr>
+          <tr><td>Pista de batería</td><td>Las notas del canal 10 se asignan a los 24 pads de batería de FarisMC según su altura MIDI (teclas de percusión GM); las notas sin correspondencia se ignoran y se suman al número de «ignoradas».</td></tr>
+          <tr><td>Rango de las notas melódicas</td><td>La altura de las notas melódicas debe estar entre <strong>C1 y C7 (números MIDI 24–96)</strong>; las notas fuera de rango se ignoran y se suman al número de ignoradas.</td></tr>
+          <tr><td>Velocidad</td><td>Se conserva la velocidad original (1–127); puedes seguir modificándola en el carril de velocidad del piano roll (consulta <a href="piano-roll.html">piano roll</a>).</td></tr>
+          <tr><td>Duración y posición</td><td>Los ticks se convierten a «tiempos» según la resolución del archivo (PPQ); la duración mínima de una nota es de 0.05 tiempos.</td></tr>
+          <tr><td>Tempo y compás</td><td>Se toman el primer Set Tempo y el primer compás admitido del archivo (uno de 4/4, 3/4, 2/4, 5/4 o 6/4; si no, 4/4). Solo se usa el primer valor de tempo; los cambios de tempo posteriores del archivo no se importan. Solo se aplican cuando se reemplaza por completo un proyecto en blanco.</td></tr>
+          <tr><td>Número de compases</td><td>Al reemplazar por completo, se redondea hacia arriba «final de la última nota ÷ tiempos por compás», limitado a 1–64 compases; al añadir, solo se amplía el número de compases del proyecto actual (máximo 64 compases).</td></tr>
+          <tr><td>Ajustes de pista que se conservan</td><td>Las pistas nuevas importadas usan los parámetros de mezcla predeterminados (volumen de pista melódica al 80 %, volumen de pista de batería al 90 %, panorama centrado, sin efectos, sin ecualización y sin automatización) y no heredan ninguna información de volumen, panorama o efectos del archivo MIDI.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="tag">Nota</span>La importación no modifica las pistas originales del proyecto actual ni cambia las letras, la mezcla o la automatización existentes. Si después de importar un archivo el número de pistas o de notas no coincide con lo esperado, revisa primero los avisos «se ignoraron <em>K</em> notas» y «el máximo es 16» de la barra de estado y compáralos con las reglas de conversión de la tabla anterior.
+    </div>
+
+    <h2 id="ext"><span id="device"></span>3. Teclado MIDI externo</h2>
+    <p>macOS incluye el framework CoreMIDI, y FarisMC lo usa para leer los eventos de las teclas de un teclado MIDI externo, <strong>sin necesidad de instalar controladores ni dependencias adicionales</strong>. Se toca igual que con el piano virtual: con una pista melódica seleccionada sirve para tocar y grabar (con velocidad real) y, con una pista de batería seleccionada, para activar los pads. El acceso a estos ajustes está en el menú <strong>MIDI Input (entrada MIDI)</strong> de la barra de menús.</p>
+
+    <h3>3.1 Conectar y activar</h3>
+    <ol class="steps">
+      <li>Conecta el teclado MIDI USB al Mac (los teclados MIDI Bluetooth deben emparejarse antes en «Configuración de Audio MIDI» de macOS).</li>
+      <li>Abre FarisMC. La entrada MIDI externa está <strong>activada de forma predeterminada</strong>; se recuerda el estado de la última vez y se restaura automáticamente al iniciar.</li>
+      <li>Haz clic en <strong>MIDI</strong> en la barra de menús (entrada MIDI) y comprueba que «Enable External MIDI Input» (activar entrada MIDI externa) está <strong>marcado</strong>. La última línea gris del menú muestra los dispositivos detectados: «External MIDI devices: <em>names</em>» (dispositivos MIDI externos: <em>nombres</em>); si no hay ninguno, muestra «No MIDI input devices detected» (no se detectaron dispositivos de entrada MIDI).</li>
+      <li>Si acabas de enchufar el dispositivo, FarisMC lo detecta automáticamente y avisa en la barra de estado: «MIDI input connected: <em>names</em>» (entrada MIDI conectada: <em>nombres</em>). Si el nombre no aparece en el menú, haz clic en «Refresh MIDI Devices» (actualizar dispositivos MIDI) para volver a buscar; si la actualización va bien, la barra de estado muestra «MIDI devices refreshed: <em>names</em>» (dispositivos MIDI actualizados: <em>nombres</em>), y si no encuentra ninguno, «No MIDI input devices detected» (no se detectaron dispositivos de entrada MIDI).</li>
+      <li>En la lista de pistas, haz clic para seleccionar una <strong>pista melódica</strong> (por ejemplo, Piano Lead o Vocal) y pulsa las teclas del teclado externo para escuchar el sonido actual; las teclas correspondientes del piano virtual se iluminan a la vez (consulta la figura 13-3).</li>
+    </ol>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/menu-midi.png" alt="Menú MIDI Input de la interfaz en inglés: Enable External MIDI Input (marcado), Refresh MIDI Devices y, debajo del separador, la línea gris No MIDI input devices detected">
+      <figcaption><b>Figura 13-2</b>　Menú MIDI Input (entrada MIDI): el primer elemento, «Enable External MIDI Input» (activar entrada MIDI externa), lleva casilla de verificación; el segundo, «Refresh MIDI Devices» (actualizar dispositivos MIDI), solo se puede pulsar cuando la entrada está activada; debajo del separador, «No MIDI input devices detected» (no se detectaron dispositivos de entrada MIDI) es una línea de estado gris de solo lectura (en la captura no hay ningún dispositivo conectado)</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Elemento de menú (interfaz en inglés)</th><th>Nombre en español</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td>Enable External MIDI Input</td><td>Activar entrada MIDI externa</td><td>Al marcarlo, empieza a escuchar el teclado MIDI externo y recuerda la preferencia; al desmarcarlo, deja de escuchar y la barra de estado avisa «MIDI input: off» (entrada MIDI: desactivada). Al marcarlo, la barra de estado avisa «MIDI input: on (external MIDI keyboards can play and record)» (entrada MIDI: activada; los teclados MIDI externos pueden tocar y grabar); si el sistema no lo admite o falla el arranque, muestra «MIDI input unavailable» (entrada MIDI no disponible). En entornos sin soporte MIDI, este elemento aparece en gris y no se puede usar.</td></tr>
+          <tr><td>Refresh MIDI Devices</td><td>Actualizar dispositivos MIDI</td><td>Vuelve a buscar los dispositivos de entrada MIDI conectados; solo se puede pulsar cuando la entrada está activada (escuchando). Úsalo si tras conectar en caliente no aparece el nombre en el menú.</td></tr>
+          <tr><td>No MIDI input devices detected / External MIDI devices: …</td><td>No se detectaron dispositivos de entrada MIDI / Dispositivos MIDI externos: …</td><td>Línea de estado gris de solo lectura que muestra en tiempo real la lista de dispositivos conectados (varios dispositivos separados por comas).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3.2 Tocar, grabar y activar pads con el teclado externo</h3>
+    <ul class="checks">
+      <li><strong>Con una pista melódica seleccionada</strong>: cada tecla que pulsas en el teclado externo (Note On) pulsa la tecla correspondiente del piano virtual y la hace sonar, con la velocidad real que envía el teclado (1–127); al soltar la tecla (Note Off), la tecla se levanta. Si pulsas <kbd>R</kbd> para empezar a grabar, lo que toques en el teclado externo se graba en la pista melódica actual con la velocidad real (sigue el mismo flujo de grabación que el teclado del ordenador y el ratón; consulta <a href="recording.html#ext">grabación y cuantización</a>).</li>
+      <li><strong>Con una pista de batería seleccionada</strong>: las teclas del teclado externo cuya altura cae dentro de las 24 teclas de los pads activan el pad correspondiente (por ejemplo, el bombo Kick corresponde a MIDI 36 / C2 y la caja Snare a 38 / D2); las alturas que no están en las teclas de los pads se ignoran. Los pads se disparan una sola vez y al soltar la tecla no ocurre nada más.</li>
+      <li>El teclado externo solo procesa los mensajes <strong>Note On / Note Off</strong>: la rueda de pitch bend, la rueda de modulación, los cambios de control (CC), la aftertouch, el Program Change, SysEx, etc. se ignoran.</li>
+      <li>Con la entrada activada, las teclas del teclado externo actúan sobre la <strong>pista seleccionada en ese momento</strong>: al cambiar de pista cambia el destino de la interpretación, sin necesidad de reconectar ni actualizar el dispositivo.</li>
+    </ul>
+
+    <figure class="shot w-720">
+      <img src="../../images/keyboard-piano.png" alt="Captura del piano virtual (Virtual Piano): la barra de título muestra Instrument: Electric Piano · C3 – C5 · Keys A W S E D F T G Y H U J K · Z / X to change octave, y las teclas C3, D3 y G3 aparecen pulsadas en azul">
+      <figcaption><b>Figura 13-3</b>　Piano virtual (Virtual Piano): cuando pulsas una tecla del teclado MIDI externo, igual que al tocar con el teclado del ordenador o el ratón, la tecla correspondiente se ilumina en azul (en la imagen están pulsadas C3, D3 y G3). El <code>Instrument: Electric Piano</code> de la barra de título muestra el sonido de la pista melódica actual, y <code>C3 – C5</code> y <code>Keys A W S E D F T G Y H U J K</code> son el rango y las teclas para tocar con el teclado del ordenador; el teclado MIDI externo no tiene esa limitación de rango</figcaption>
+    </figure>
+
+    <div class="tip">
+      <span class="tag">Consejo</span>La variable de entorno <code>FARISMC_DISABLE_MIDI=1</code> permite desactivar por completo la entrada MIDI al iniciar (útil para diagnosticar problemas o para pruebas automatizadas); en el uso normal no hace falta configurarla. Aunque no tengas teclado externo, puedes tocar el piano virtual con el teclado del ordenador (A W S E D F T G Y H U J K; Z / X cambian la octava); consulta <a href="keyboard.html">piano virtual, pads de batería y teclado del ordenador</a>.
+    </div>
+
+    <h2 id="faq">4. Preguntas frecuentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Síntoma / problema</th><th>Causa y solución</th></tr></thead>
+        <tbody>
+          <tr><td>El MIDI exportado suena distinto en otro programa que en FarisMC</td><td>Es normal: el <code>.mid</code> solo contiene notas, números de sonido, tempo y compás; no contiene volumen, ecualización, compresión, efectos, envíos, buses ni automatización. Para conservar el sonido, exporta <a href="export.html">WAV</a>.</td></tr>
+          <tr><td>Aparece el aviso «No tracks in the project — cannot export MIDI» (no hay pistas en el proyecto; no se puede exportar MIDI)</td><td>El proyecto no tiene ninguna pista. Añade al menos una pista y vuelve a exportar.</td></tr>
+          <tr><td>Al abrirlo en otro programa hay 1 pista más que en el cuadro de aviso</td><td>El primer bloque del archivo es la «pista de tempo», que solo guarda el tempo y el compás y forma parte de la estructura estándar de SMF Type 1; el número de pistas del cuadro es el de las pistas propias del proyecto.</td></tr>
+          <tr><td>¿Por qué las pistas melódicas exportadas no usan el canal 10?</td><td>El canal 10 es el canal de percusión GM y está reservado siempre para las pistas de batería; las pistas melódicas usan por turnos los otros 15 canales (si hay más de 15, se repiten).</td></tr>
+          <tr><td>El sonido es distinto del archivo original tras importar</td><td>FarisMC asigna cada número de sonido GM al sonido integrado más cercano (consulta los 34 sonidos integrados en <a href="instruments.html">instrumentos, efectos y extensiones</a>), así que no hay correspondencia uno a uno. Después de importar, vuelve a elegirlo en el desplegable de sonido de la tarjeta de pista.</td></tr>
+          <tr><td>El tempo o el compás no cambian tras importar</td><td>Solo se adoptan el tempo y el compás del archivo cuando se importa en un <strong>proyecto predeterminado en blanco</strong>; al añadir pistas se conservan los del proyecto actual (la barra de estado lo indica). Si quieres usar el tempo y el compás del archivo, crea primero un proyecto nuevo y luego importa.</td></tr>
+          <tr><td>Hay menos pistas de las que hay en el archivo</td><td>Varias pistas MIDI que comparten canal se combinan en una; los canales sin notas se ignoran; si al proyecto actual le quedan menos de 16 huecos libres, solo se importan las primeras pistas (la barra de estado indica cuántas se omitieron).</td></tr>
+          <tr><td>La barra de estado avisa «se ignoraron N notas fuera de rango o desconocidas»</td><td>Hay notas melódicas fuera de C1–C7 (MIDI 24–96), o en el canal 10 hay alturas que no pertenecen a las 24 teclas de los pads de batería de FarisMC. Esas notas no se importan; el resto sí.</td></tr>
+          <tr><td>Error de importación: no es un archivo MIDI válido (falta la cabecera MThd)</td><td>El archivo no es un MIDI estándar (o está dañado). FarisMC también puede mostrar avisos como «no hay notas importables en el archivo MIDI», «archivo MIDI con formato de código de tiempo SMPTE no compatible», «formato MIDI no compatible (format 2)», «el archivo MIDI no tiene pistas» o «resolución MIDI no válida», que corresponden a contenidos del archivo que no cumplen los requisitos.</td></tr>
+          <tr><td>El menú MIDI siempre muestra No MIDI input devices detected</td><td>Comprueba que el teclado está conectado y reconocido en macOS (los teclados MIDI Bluetooth deben conectarse antes en «Configuración de Audio MIDI»); después, en el menú MIDI, elige «Refresh MIDI Devices» (actualizar dispositivos MIDI). Comprueba también que «Enable External MIDI Input» está marcado: si no está activado, no se escucha ningún dispositivo.</td></tr>
+          <tr><td>El teclado externo no responde</td><td>Comprueba en orden: ① si «Enable External MIDI Input» está marcado y si el menú muestra nombres de dispositivos; ② si la pista seleccionada es melódica (con una pista de batería seleccionada solo se activan los pads con alturas dentro de las 24 teclas); ③ si el volumen de la pista actual es 0, si está silenciada (M) o si el volumen maestro está al mínimo.</td></tr>
+          <tr><td>Con el teclado externo, algunas teclas no responden al tocar una pista de batería</td><td>Solo las alturas dentro de las 24 teclas de los pads activan los pads; las demás se ignoran. Puedes consultar la ayuda del pad virtual o las teclas de cada pieza de batería en el secuenciador por pasos.</td></tr>
+          <tr><td>La velocidad al tocar con el teclado externo es distinta de la del teclado del ordenador</td><td>El teclado MIDI externo usa la velocidad real que envían las teclas (1–127), mientras que el teclado del ordenador y el ratón usan una velocidad fija; al grabar, ambos escriben la velocidad en las notas, que puedes ajustar en el carril de velocidad.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="automation.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Curvas de automatización</span></a>
+      <a class="next" href="export.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Exportar WAV</span></a>
+    </nav>
+    <div class="site-foot">Guía de FarisMC · Válido para FarisMC v0.6.0 · Capturas con la interfaz en inglés</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano virtuel, pads de batterie &amp; clavier d'ordinateur · Guide FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Afficher/masquer la navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guide d'utilisation</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Accueil</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../../guide/keyboard.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/keyboard.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/keyboard.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/keyboard.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="keyboard.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/keyboard.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Démarrage</p>
+      <a href="overview.html">Présentation de l'interface &amp; démarrage rapide</a>
+      <a href="projects.html">Gestion des projets</a>
+      <p class="group">Édition &amp; création</p>
+      <a href="tracks.html">Gestion des pistes</a>
+      <a href="piano-roll.html">Piano roll (pistes mélodiques)</a>
+      <a href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
+      <a class="active" href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
+      <a href="recording.html">Enregistrement &amp; quantification</a>
+      <a href="lyrics.html">Voix &amp; paroles</a>
+      <p class="group">Son &amp; sortie</p>
+      <a href="transport.html">Lecture, boucle &amp; métronome</a>
+      <a href="instruments.html">Instruments, effets &amp; extensions</a>
+      <a href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
+      <a href="automation.html">Courbes d'automatisation</a>
+      <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
+      <a href="export.html">Export WAV</a>
+      <p class="group">Paramètres &amp; référence</p>
+      <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Documentation</a> / Piano virtuel, pads de batterie &amp; clavier d'ordinateur</p>
+    <h1>Piano virtuel, pads de batterie &amp; clavier d'ordinateur</h1>
+    <p class="lead">Le panneau de jeu situé en bas de la fenêtre s'adapte automatiquement à la piste sélectionnée : quand une <strong>piste mélodique</strong> est sélectionnée, il affiche un piano virtuel de deux octaves ; quand une <strong>piste batterie</strong> est sélectionnée, il affiche 24 pads de batterie. Les deux panneaux se jouent à la souris ou directement avec le clavier de l'ordinateur : vous pouvez ainsi écouter et enregistrer immédiatement, sans appareil externe.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Les captures de ce chapitre utilisent l'interface anglaise ; les noms d'interface cités dans le texte correspondent aux captures. Cliquez sur une capture pour l'agrandir.</span>
+    </div>
+
+    <h2 id="switch">1. Ce que le panneau affiche selon la piste</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Piste actuellement sélectionnée</th><th>Panneau inférieur</th><th>Ligne d'indication en haut du panneau (interface anglaise)</th></tr></thead>
+        <tbody>
+          <tr><td>Piste mélodique (Melody)</td><td>Piano virtuel (Virtual Piano)</td><td>Virtual Piano · Instrument: Electric Piano · C3 – C5 · Keys A W S E D F T G Y H U J K · Z / X to change octave</td></tr>
+          <tr><td>Piste batterie (Drum Machine)</td><td>Pads de batterie (Drum Pads)</td><td>Drum Pads · Keys A S D F G H J K / W E T Y U I O P / 1–8 · Or click with the mouse</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Dans la ligne d'indication, le timbre (Instrument) et la tessiture (par ex. C3 – C5) se mettent à jour automatiquement en fonction du timbre et de l'octave choisis pour la piste mélodique. Lorsque vous changez de piste, les notes maintenues sont relâchées automatiquement pour éviter les « notes bloquées ».</p>
+
+    <div class="note">
+      <span class="tag">Remarque</span>Les sons de préécoute émis par le piano virtuel et les pads utilisent le timbre de la piste en cours (le timbre sélectionné pour une piste mélodique, ou les 24 éléments de batterie pour une piste batterie). Ils servent uniquement à l'écoute et à l'enregistrement immédiats et ne sont pas écrits dans le projet.
+    </div>
+
+    <h2 id="piano">2. Piano virtuel (pistes mélodiques)</h2>
+    <figure class="shot">
+      <img src="../../images/keyboard-piano.png" alt="Panneau du piano virtuel">
+      <figcaption><b>Figure 6-1</b>　Piano virtuel (timbre Electric Piano, tessiture C3 – C5) : les touches blanches portent les lettres du clavier d'ordinateur et le nom de l'octave ; lorsque A, D et G sont enfoncées en même temps, les trois touches s'illuminent en bleu (vous pouvez jouer des accords)</figcaption>
+    </figure>
+
+    <h3>2.1 Éléments de l'interface</h3>
+    <ul class="checks">
+      <li><strong>Deux octaves</strong> : le panneau affiche 25 touches, de la note de départ en cours (par défaut <strong>C3</strong>) jusqu'au C situé deux octaves plus haut (par défaut C3 – C5).</li>
+      <li><strong>Lettres du clavier d'ordinateur</strong> : les touches correspondant aux 13 lettres A W S E D F T G Y H U J K portent la lettre correspondante en dessous.</li>
+      <li><strong>Nom de l'octave</strong> : chaque touche C porte son nom de note au-dessus (C3, C4, C5), qui suit la tessiture.</li>
+      <li><strong>Surbrillance à l'appui</strong> : une touche enfoncée s'affiche en bleu ; vous pouvez enfoncer plusieurs touches à la fois pour jouer des accords.</li>
+    </ul>
+
+    <h3>2.2 Jouer avec le clavier de l'ordinateur</h3>
+    <ol class="steps">
+      <li>Dans la liste des pistes, sélectionnez une piste mélodique et vérifiez que le piano virtuel s'affiche en bas.</li>
+      <li>Avec le clavier de l'ordinateur, appuyez sur les touches ci-dessous pour jouer les 13 demi-tons à partir du C de l'octave en cours (une octave plus le C aigu) :</li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><th>Touche du clavier d'ordinateur</th><th>A</th><th>W</th><th>S</th><th>E</th><th>D</th><th>F</th><th>T</th><th>G</th><th>Y</th><th>H</th><th>U</th><th>J</th><th>K</th></tr>
+          <tr><th>Hauteur relative<br>(à partir de C)</th><td>C</td><td>C♯</td><td>D</td><td>D♯</td><td>E</td><td>F</td><td>F♯</td><td>G</td><td>G♯</td><td>A</td><td>A♯</td><td>B</td><td>C aigu</td></tr>
+          <tr><th>Hauteur par défaut (à partir de C3)</th><td>C3</td><td>C♯3</td><td>D3</td><td>D♯3</td><td>E3</td><td>F3</td><td>F♯3</td><td>G3</td><td>G♯3</td><td>A3</td><td>A♯3</td><td>B3</td><td>C4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Relâcher la touche arrête le son ; relâcher une touche qui n'était pas maintenue ne laisse aucune note qui continue de sonner.</li>
+      <li>Lorsque vous appuyez sur une touche, la vélocité est fixée à <strong>100</strong>.</li>
+      <li>Si vous maintenez <kbd>⌘</kbd>, <kbd>Control</kbd> ou <kbd>Option</kbd>, les lettres ne jouent pas de notes (elles restent réservées aux raccourcis de menu, par exemple <kbd>⌘A</kbd> pour sélectionner toutes les notes).</li>
+      <li>La répétition automatique (auto-repeat) provoquée par une touche maintenue enfoncée ne déclenche pas la note plusieurs fois.</li>
+    </ul>
+
+    <h3>2.3 Jouer à la souris</h3>
+    <ol class="steps">
+      <li>Placez le pointeur sur une touche du piano (le curseur devient une main).</li>
+      <li>Un clic gauche déclenche le son ; relâcher le bouton l'arrête.</li>
+      <li><strong>Maintenez le bouton gauche enfoncé et faites glisser horizontalement</strong> : le piano enchaîne les notes au fil des touches survolées (glissando), pratique pour écouter rapidement une gamme.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Astuce</span>Si vous sortez du panneau du clavier tout en maintenant le bouton de la souris, la note en cours est relâchée automatiquement et ne reste pas bloquée.
+    </div>
+
+    <h3>2.4 Changer d'octave (Z / X)</h3>
+    <ol class="steps">
+      <li>Lorsqu'une piste mélodique est sélectionnée, appuyez sur <kbd>Z</kbd> pour descendre d'une octave et sur <kbd>X</kbd> pour monter d'une octave.</li>
+      <li>La note de départ passe en boucle entre <strong>C1 → C2 → C3 → C4</strong> (C3 par défaut) ; une fois la valeur la plus basse ou la plus haute atteinte, elle ne change plus.</li>
+      <li>Une fois le changement effectué, la barre d'état affiche « Octave changed: starting from C4 » (octave changée : à partir de C4), et la ligne d'indication ainsi que les étiquettes des touches se mettent à jour en même temps. Toutes les notes enfoncées sont d'abord relâchées.</li>
+    </ol>
+
+    <h2 id="pads">3. Pads de batterie (pistes batterie)</h2>
+    <figure class="shot">
+      <img src="../../images/keyboard-pads.png" alt="Panneau des pads de batterie">
+      <figcaption><b>Figure 6-2</b>　Panneau des pads de batterie : 24 pads disposés en 3 rangées × 8 colonnes ; chaque pad affiche le nom de l'élément de batterie et la touche du clavier correspondante (Key A à Key 8)</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="../../images/keyboard-pads-active.png" alt="Effet de surbrillance lors de l'appui sur un pad">
+      <figcaption><b>Figure 6-3</b>　Lorsqu'un pad est déclenché (ici Kick), il s'illumine en bleu pendant environ 0.14 seconde</figcaption>
+    </figure>
+
+    <h3>3.1 Éléments de l'interface</h3>
+    <ul class="checks">
+      <li>Les 24 pads sont disposés en 3 rangées × 8 colonnes, dans le même ordre que les 24 lignes du séquenceur pas-à-pas (rangée 1 : Kick … Snare … Mid Tom ; rangée 2 : High Tom … Ride ; rangée 3 : Ride Bell … Triangle).</li>
+      <li>Chaque pad affiche en haut le nom de l'élément de batterie et en bas la touche du clavier correspondante (dans l'interface anglaise : Key A, Key S…).</li>
+      <li>Le pad déclenché s'illumine brièvement (sur l'image, c'est Kick qui est déclenché).</li>
+    </ul>
+
+    <h3>3.2 Déclencher les pads avec le clavier de l'ordinateur</h3>
+    <p>Lorsqu'une piste batterie est sélectionnée, le clavier de l'ordinateur correspond à la grille des pads <strong>de haut en bas et de gauche à droite</strong>, selon les touches suivantes, 8 par rangée :</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Rangée</th><th>Pads (de gauche à droite)</th><th>Touche du clavier d'ordinateur</th></tr></thead>
+        <tbody>
+          <tr><td>Rangée 1</td><td>Kick, Snare, Closed Hat, Open Hat, Clap, Tom, Floor Tom, Mid Tom</td><td><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd></td></tr>
+          <tr><td>Rangée 2</td><td>High Tom, Rimshot, Electronic Snare, Pedal Hat, Crash, Splash, China, Ride</td><td><kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>I</kbd> <kbd>O</kbd> <kbd>P</kbd></td></tr>
+          <tr><td>Rangée 3</td><td>Ride Bell, Tambourine, Cowbell, Claves, Woodblock, Shaker, Cabasa, Triangle</td><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Chaque appui déclenche un coup ; maintenir la touche enfoncée ne déclenche pas de répétition (la répétition automatique est ignorée).</li>
+      <li>Maintenir <kbd>⌘</kbd>, <kbd>Control</kbd> ou <kbd>Option</kbd> ne déclenche rien.</li>
+      <li>Les pads utilisent le même jeu de 24 sons de batterie que le séquenceur pas-à-pas ; ils servent uniquement à l'écoute et n'ajoutent aucune note de batterie.</li>
+    </ul>
+
+    <h3>3.3 Déclencher les pads à la souris</h3>
+    <ol class="steps">
+      <li>Placez le pointeur sur un pad (le curseur devient une main).</li>
+      <li>Un clic gauche déclenche ce pad, qui s'illumine brièvement.</li>
+      <li>Contrairement au piano virtuel, les pads ne permettent pas de glisser en maintenant le bouton de la souris ; pour enchaîner plusieurs déclenchements, cliquez plusieurs fois ou utilisez le clavier de l'ordinateur.</li>
+    </ol>
+
+    <h2 id="record">4. Enregistrer avec le piano virtuel / les pads</h2>
+    <ul class="checks">
+      <li>Après avoir appuyé sur <kbd>R</kbd> (bouton d'enregistrement rouge de la barre d'outils) pour lancer l'enregistrement, les notes jouées avec le piano virtuel (clavier de l'ordinateur ou souris) sont enregistrées dans la piste mélodique en cours, avec en option une quantification automatique au 1/16.</li>
+      <li>L'enregistrement ne peut capturer que les notes d'une <strong>piste mélodique</strong> : si une piste batterie est sélectionnée, l'enregistrement crée automatiquement une nouvelle piste mélodique nommée « Recording N » (Enregistrement N) et y enregistre les notes.</li>
+      <li>Les pads et le séquenceur pas-à-pas ne participent pas à l'enregistrement pour l'instant et servent uniquement à l'écoute ; pour programmer une rythmique de batterie, cliquez sur les cases du séquenceur pas-à-pas.</li>
+    </ul>
+    <p>Pour le déroulement complet de l'enregistrement, le commutateur de quantification et les messages affichés, voir <a href="recording.html">Enregistrement &amp; quantification</a>.</p>
+
+    <h2 id="ext">5. Utiliser un clavier MIDI externe</h2>
+    <p>Si vous disposez d'un clavier MIDI USB, vous pouvez activer l'entrée MIDI externe dans le menu <strong>MIDI</strong> : lorsqu'une piste mélodique est sélectionnée, vous jouez et enregistrez avec le clavier externe ; lorsqu'une piste batterie est sélectionnée, ses notes sont mappées sur les pads de batterie. Voir <a href="midi.html">Import, export MIDI &amp; clavier externe</a>.</p>
+
+    <h2 id="faq">6. Questions fréquentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question</th><th>Réponse</th></tr></thead>
+        <tbody>
+          <tr><td>Les lettres ne produisent aucun son ?</td><td>Vérifiez que la fenêtre est au premier plan, que le focus n'est pas dans un champ de texte et que le type de la piste sélectionnée correspond au panneau affiché (piste mélodique : A W S E… pour le piano ; piste batterie : A S D F… pour les pads). Maintenir ⌘ / Control / Option empêche de jouer.</td></tr>
+          <tr><td>Pourquoi la touche A produit-elle un son de batterie et non de piano ?</td><td>La piste sélectionnée est une piste batterie et le panneau inférieur affiche les pads. Cliquez sur une piste mélodique pour revenir au piano virtuel.</td></tr>
+          <tr><td>Pourquoi les notes jouées sont-elles trop hautes / trop basses ?</td><td>Utilisez Z / X pour changer l'octave de départ du piano virtuel ; la ligne d'indication affiche la tessiture en cours (par ex. C2 – C4).</td></tr>
+          <tr><td>Le nom du timbre dans la ligne d'indication ne correspond pas ?</td><td>La ligne d'indication suit le timbre de la piste ; si vous venez d'installer un nouveau timbre depuis une extension, sélectionnez-le à nouveau pour la rafraîchir.</td></tr>
+          <tr><td>Le son est haché pendant que je joue ?</td><td>Le piano virtuel restitue le son via le synthétiseur de la piste en cours. Si de nombreuses pistes et des effets complexes sont actifs en même temps, arrêtez d'abord la lecture avant de jouer.</td></tr>
+          <tr><td>Peut-on faire un glissando à la souris ?</td><td>Avec le piano virtuel, oui (maintenez le bouton gauche et faites glisser) ; les pads ne se déclenchent qu'au clic.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="drum-machine.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Séquenceur pas-à-pas (pistes batterie)</span></a>
+      <a class="next" href="recording.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Enregistrement &amp; quantification</span></a>
+    </nav>
+    <div class="site-foot">Guide FarisMC · Valable pour FarisMC v0.6.0 · Captures d'écran en interface anglaise</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

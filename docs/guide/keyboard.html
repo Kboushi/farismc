@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Piano, Drum Pads &amp; Computer Keyboard · FarisMC User Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Home</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="keyboard.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/keyboard.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/keyboard.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/keyboard.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/keyboard.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/keyboard.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="projects.html">Project Management</a>
+      <p class="group">Editing &amp; Creation</p>
+      <a href="tracks.html">Track Management</a>
+      <a href="piano-roll.html">Piano Roll (Melody Tracks)</a>
+      <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
+      <a class="active" href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
+      <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <p class="group">Sound &amp; Output</p>
+      <a href="transport.html">Playback, Loop &amp; Metronome</a>
+      <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
+      <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
+      <a href="automation.html">Automation Curves</a>
+      <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
+      <a href="export.html">Export WAV</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Docs Home</a> / Virtual Piano, Drum Pads &amp; Computer Keyboard</p>
+    <h1>Virtual Piano, Drum Pads &amp; Computer Keyboard</h1>
+    <p class="lead">The performance panel at the bottom of the window switches automatically with the selected track: when a <strong>melody track</strong> is selected it shows a two-octave virtual piano; when a <strong>drum track</strong> is selected it shows 24 drum pads. Both panels can be played by clicking with the mouse or directly from your computer keyboard, so you can audition and record instantly without any external device.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Screenshots in this chapter use the English UI; interface names in the text match the screenshots. Click any screenshot to enlarge.</span>
+    </div>
+
+    <h2 id="switch">1. What the Panel Shows and When</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Currently selected track</th><th>Bottom panel</th><th>Hint line at the top of the panel (English UI)</th></tr></thead>
+        <tbody>
+          <tr><td>Melody track (Melody)</td><td>Virtual piano (Virtual Piano)</td><td>Virtual Piano · Instrument: Electric Piano · C3 – C5 · Keys A W S E D F T G Y H U J K · Z / X to change octave</td></tr>
+          <tr><td>Drum track (Drum Machine)</td><td>Drum pads (Drum Pads)</td><td>Drum Pads · Keys A S D F G H J K / W E T Y U I O P / 1–8 · Or click with the mouse</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The instrument and range shown in the hint line (such as C3 – C5) are updated automatically to follow the instrument and octave currently selected on the melody track. When you switch tracks, any notes being held are released automatically to avoid “stuck notes”.</p>
+
+    <div class="note">
+      <span class="tag">Note</span>The preview sounds produced by the virtual piano and drum pads use the current track's instrument (the instrument selected on the melody track, or the 24 drum pieces for drums). They are only for instant auditioning and recording and are not written to the project.
+    </div>
+
+    <h2 id="piano">2. Virtual Piano (Melody Tracks)</h2>
+    <figure class="shot">
+      <img src="../images/keyboard-piano.png" alt="Virtual piano panel">
+      <figcaption><b>Figure 6-1</b>　Virtual piano (instrument Electric Piano, range C3 – C5): the white keys are labeled with computer keyboard letters and octave names; pressing A, D, and G together highlights the three keys in blue (you can play chords)</figcaption>
+    </figure>
+
+    <h3>2.1 Interface Elements</h3>
+    <ul class="checks">
+      <li><strong>Two octaves</strong>: the panel shows 25 keys, from the current starting note (default <strong>C3</strong>) up to the C two octaves higher (default C3 – C5).</li>
+      <li><strong>Computer keyboard letters</strong>: the piano keys for the 13 keys (A W S E D F T G Y H U J K) are labeled with their letters underneath.</li>
+      <li><strong>Octave names</strong>: each C key is labeled above with its note name (C3, C4, C5), which changes with the range.</li>
+      <li><strong>Pressed highlight</strong>: keys light up blue while held, and you can hold several keys at once to play chords.</li>
+    </ul>
+
+    <h3>2.2 Playing with the Computer Keyboard</h3>
+    <ol class="steps">
+      <li>Select a melody track in the track list and confirm that the virtual piano appears at the bottom.</li>
+      <li>Press the following keys on your computer keyboard to play 13 semitones in order starting from C in the current octave (one octave plus the high C):</li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><th>Computer key</th><th>A</th><th>W</th><th>S</th><th>E</th><th>D</th><th>F</th><th>T</th><th>G</th><th>Y</th><th>H</th><th>U</th><th>J</th><th>K</th></tr>
+          <tr><th>Relative pitch<br>(starting from C)</th><td>C</td><td>C♯</td><td>D</td><td>D♯</td><td>E</td><td>F</td><td>F♯</td><td>G</td><td>G♯</td><td>A</td><td>A♯</td><td>B</td><td>High C</td></tr>
+          <tr><th>Default pitch (from C3)</th><td>C3</td><td>C♯3</td><td>D3</td><td>D♯3</td><td>E3</td><td>F3</td><td>F♯3</td><td>G3</td><td>G♯3</td><td>A3</td><td>A♯3</td><td>B3</td><td>C4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Releasing a key stops the sound; releasing a key you are not holding does not leave a sustained note.</li>
+      <li>Velocity is fixed at <strong>100</strong> when you press a key.</li>
+      <li>While you hold <kbd>⌘</kbd>, <kbd>Control</kbd>, or <kbd>Option</kbd>, the letter keys do not play (they are reserved for menu shortcuts, such as <kbd>⌘A</kbd> to select all notes).</li>
+      <li>Auto-repeat from holding a key down does not retrigger the note.</li>
+    </ul>
+
+    <h3>2.3 Playing with the Mouse</h3>
+    <ol class="steps">
+      <li>Move the mouse over a key (the cursor turns into a hand).</li>
+      <li>Press the left mouse button to play, and release it to stop.</li>
+      <li><strong>Hold the left mouse button and slide left or right</strong>: you play each key you slide over continuously (glissando), which is handy for quickly auditioning a scale.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Tip</span>If you move the mouse outside the keyboard panel while holding the button, the current note is released automatically and cannot get stuck.
+    </div>
+
+    <h3>2.4 Changing Octaves (Z / X)</h3>
+    <ol class="steps">
+      <li>With a melody track selected, press <kbd>Z</kbd> to go down one octave or <kbd>X</kbd> to go up one octave.</li>
+      <li>The starting note cycles through <strong>C1 → C2 → C3 → C4</strong> (default C3); once you reach the lowest or highest, it no longer changes.</li>
+      <li>When the change succeeds, the status bar shows “Octave changed: starting from C4”, and the hint line and key labels update at the same time. Any held notes are released first.</li>
+    </ol>
+
+    <h2 id="pads">3. Drum Pads (Drum Tracks)</h2>
+    <figure class="shot">
+      <img src="../images/keyboard-pads.png" alt="Drum pads panel">
+      <figcaption><b>Figure 6-2</b>　Drum pads panel: 24 pads arranged in 3 rows × 8 columns; each pad shows the drum piece name and its computer key (Key A to Key 8)</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="../images/keyboard-pads-active.png" alt="Highlight effect when a drum pad is pressed">
+      <figcaption><b>Figure 6-3</b>　When a drum pad is triggered (Kick in the figure), the pad lights up blue for about 0.14 seconds</figcaption>
+    </figure>
+
+    <h3>3.1 Interface Elements</h3>
+    <ul class="checks">
+      <li>The 24 pads are arranged in 3 rows × 8 columns, in exactly the same order as the 24 drum rows in the step sequencer (row 1 Kick … Snare … Mid Tom, row 2 High Tom … Ride, row 3 Ride Bell … Triangle).</li>
+      <li>Each pad shows the drum piece name above and the corresponding computer key below (Key A, Key S… in the English UI).</li>
+      <li>A triggered pad lights up briefly (Kick is triggered in the figure).</li>
+    </ul>
+
+    <h3>3.2 Triggering Drum Pads with the Computer Keyboard</h3>
+    <p>With a drum track selected, the computer keyboard maps to the pad grid <strong>from top to bottom, left to right</strong>, 8 keys per row:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Row</th><th>Drum pads (left to right)</th><th>Computer keys</th></tr></thead>
+        <tbody>
+          <tr><td>Row 1</td><td>Kick, Snare, Closed Hat, Open Hat, Clap, Tom, Floor Tom, Mid Tom</td><td><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd></td></tr>
+          <tr><td>Row 2</td><td>High Tom, Rimshot, Electronic Snare, Pedal Hat, Crash, Splash, China, Ride</td><td><kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>I</kbd> <kbd>O</kbd> <kbd>P</kbd></td></tr>
+          <tr><td>Row 3</td><td>Ride Bell, Tambourine, Cowbell, Claves, Woodblock, Shaker, Cabasa, Triangle</td><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Each press triggers the drum sound once; holding the key does not repeat it (auto-repeat is ignored).</li>
+      <li>Holding <kbd>⌘</kbd>, <kbd>Control</kbd>, or <kbd>Option</kbd> does not trigger anything.</li>
+      <li>Pad triggers share the same 24-piece drum kit as the step sequencer; they are for auditioning only and do not add drum hits.</li>
+    </ul>
+
+    <h3>3.3 Triggering Drum Pads with the Mouse</h3>
+    <ol class="steps">
+      <li>Move the mouse over a pad (the cursor turns into a hand).</li>
+      <li>Click with the left mouse button to trigger the pad; the pad lights up briefly.</li>
+      <li>Unlike the virtual piano, drum pads do not support dragging the mouse while held for glissando; to trigger them repeatedly, click several times or use the computer keyboard.</li>
+    </ol>
+
+    <h2 id="record">4. Recording with the Virtual Piano / Drum Pads</h2>
+    <ul class="checks">
+      <li>After you press <kbd>R</kbd> (the red record button in the toolbar) to start recording, notes you play on the virtual piano (computer keyboard or mouse) are recorded into the current melody track, optionally quantized automatically to 1/16.</li>
+      <li>Recording can only capture notes for <strong>melody tracks</strong>: if the currently selected track is a drum track, starting recording automatically creates a new melody track named “Recording N” and records into it.</li>
+      <li>Drum pads and the step sequencer do not take part in recording at present; they are for auditioning only. To program drum rhythms, click the cells in the step sequencer.</li>
+    </ul>
+    <p>For the complete recording workflow, the quantize switch, and status messages, see <a href="recording.html">Recording &amp; Quantize</a>.</p>
+
+    <h2 id="ext">5. Using an External MIDI Keyboard</h2>
+    <p>If you have a USB MIDI keyboard, you can enable external MIDI input in the <strong>MIDI</strong> menu: when a melody track is selected, the external keyboard plays and records; when a drum track is selected, it is mapped to trigger drum pads. See <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a> for details.</p>
+
+    <h2 id="faq">6. FAQ</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>No sound when I press letter keys?</td><td>Make sure the window is in the foreground, the focus is not inside a text field, and the selected track type matches the panel (melody track: A W S E… plays the piano; drum track: A S D F… triggers drum pads). Holding ⌘ / Control / Option does not play.</td></tr>
+          <tr><td>Why does pressing A make a drum sound instead of a piano?</td><td>A drum track is currently selected, so the bottom shows the drum pads panel. Click a melody track to switch back to the virtual piano.</td></tr>
+          <tr><td>Why do the notes I play sound too high / too low?</td><td>Use Z / X to change the virtual piano's starting octave; the hint line shows the current range (e.g. C2 – C4).</td></tr>
+          <tr><td>The instrument name in the hint line is out of date?</td><td>The hint line refreshes with the track's instrument; if you just installed a new instrument from an extension, reselect that instrument once.</td></tr>
+          <tr><td>The sound breaks up while I play?</td><td>The virtual piano sounds through the current track's synthesizer. If many tracks and complex effects are open at once, stop playback first and then try auditioning.</td></tr>
+          <tr><td>Can I drag the mouse to play a glissando?</td><td>Yes on the virtual piano (hold the left button and slide left or right); drum pads only trigger on click.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="drum-machine.html"><span class="lbl">← Previous</span><span class="ttl">Step Sequencer (Drum Tracks)</span></a>
+      <a class="next" href="recording.html"><span class="lbl">Next →</span><span class="ttl">Recording &amp; Quantize</span></a>
+    </nav>
+    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

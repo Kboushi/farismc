@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recording &amp; Quantize · FarisMC User Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Home</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="recording.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/recording.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/recording.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/recording.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/recording.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/recording.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="projects.html">Project Management</a>
+      <p class="group">Editing &amp; Creation</p>
+      <a href="tracks.html">Track Management</a>
+      <a href="piano-roll.html">Piano Roll (Melody Tracks)</a>
+      <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
+      <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
+      <a class="active" href="recording.html">Recording &amp; Quantize</a>
+      <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <p class="group">Sound &amp; Output</p>
+      <a href="transport.html">Playback, Loop &amp; Metronome</a>
+      <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
+      <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
+      <a href="automation.html">Automation Curves</a>
+      <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
+      <a href="export.html">Export WAV</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Docs Home</a> / Recording &amp; Quantize</p>
+    <h1>Recording &amp; Quantize</h1>
+    <p class="lead">Recording in FarisMC does not capture microphone audio; instead, it <strong>records the notes you play into the melody track in real time</strong> on the virtual piano (computer keyboard or mouse) or an external MIDI keyboard: after you press <kbd>R</kbd> the song starts playing, and when you stop, the notes you just played appear in the piano roll at their correct times. Turning on “Quantize 1/16” automatically snaps notes to the grid, so even slightly imprecise playing still lands on the right beats.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Screenshots in this chapter use the English UI; interface names in the text match the screenshots. Click any screenshot to enlarge.</span>
+    </div>
+
+    <h2 id="controls">1. Recording Controls</h2>
+    <p>The recording controls are located in the main toolbar and in the Play menu.</p>
+
+    <figure class="shot">
+      <img src="../images/toolbar.png" alt="Main toolbar">
+      <figcaption><b>Figure 7-1</b>　Main toolbar (icon mode): Play ▶, Stop ■, Record ● (red dot), Loop, BPM, time signature, Metronome, Quantize 1/16 (magnet icon, highlighted when on), Mixer, Automation, Position, Master, Export, Settings</figcaption>
+    </figure>
+
+    <figure class="shot w-300">
+      <img src="../images/menu-play.png" alt="Play menu">
+      <figcaption><b>Figure 7-2</b>　The Play menu: Play (Space), Stop, Record (R), Go to Start (↵), Loop (L), Metronome (M), Quantize 1/16</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Control</th><th>Location</th><th>Shortcut</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>Record</td><td>Red dot in the toolbar / Play menu</td><td><kbd>R</kbd></td><td>Starts / stops recording. While recording, the button turns into a red highlighted “Stop Recording”, and the menu item text also changes to “Stop Recording”.</td></tr>
+          <tr><td>Quantize 1/16</td><td>Magnet icon in the toolbar (checkable) / Play menu</td><td>—</td><td><strong>On</strong> by default. When on, the start and end times of recorded notes snap to the 1/16-note grid; when off, the original timing is kept.</td></tr>
+          <tr><td>Play / Pause</td><td>▶ in the toolbar / Play menu</td><td><kbd>Space</kbd></td><td>Pressing Space during recording stops recording and pauses.</td></tr>
+          <tr><td>Stop</td><td>■ in the toolbar / Play menu</td><td>—</td><td>Pressing Stop during recording stops recording and returns to the beginning of the song.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The button tooltips read: “Record: Play and record into the current melody track with the virtual keyboard (R)” and “Record quantize: Snap recorded notes to the 1/16-note grid when on”.</p>
+
+    <h2 id="quantize">2. Choosing Whether to Quantize</h2>
+    <ol class="steps">
+      <li>Before recording (or partway through recording), click the <strong>magnet icon</strong> in the toolbar, or choose <strong>Play → Quantize 1/16</strong> from the menu, to toggle quantization on or off.</li>
+      <li>The status bar shows the current state:
+        <ul>
+          <li>On: “Record quantize: on (snap to 1/16-note grid)”</li>
+          <li>Off: “Record quantize: off (keep original timing)”</li>
+        </ul>
+      </li>
+      <li>Quantization rule: the start and end of each note are rounded separately to the nearest <strong>1/16 note (0.25 beat)</strong>; if the length becomes 0 after quantization, it is padded automatically to the length of one 1/16 note. With quantization off, a note's start is the actual beat position where you pressed the key, and the minimum length is 0.05 beat.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Tip</span>When you are just starting to play on the computer keyboard, keep quantization on so what you record comes out as a tidy 1/16 grid; turn it off when recording expressive piano playing (ritardando, syncopation, ornaments).
+    </div>
+
+    <h2 id="start">3. Starting Recording</h2>
+    <ol class="steps">
+      <li>First decide which track to record into:
+        <ul>
+          <li><strong>Select a melody track</strong> in the track list on the left: notes are recorded into that track (existing notes are kept, and new notes are appended after them).</li>
+          <li>If the currently selected track is a <strong>drum track</strong> (or no melody track is selected): after you press <kbd>R</kbd>, FarisMC automatically creates a new melody track “Recording 1” (default instrument Electric Piano, volume 80%) and selects it as the recording target. If a track with that name already exists, the names follow as “Recording 2”, “Recording 3”, and so on.</li>
+        </ul>
+      </li>
+      <li>Press <kbd>R</kbd>, click the red record dot in the toolbar, or choose <strong>Play → Record</strong> from the menu.</li>
+      <li>If the song is not playing, FarisMC starts playback from the current playhead position; if it is already playing, recording begins right at the current position.</li>
+      <li>The record button in the toolbar turns red and highlighted, and the status bar shows “Recording (name)… Play the virtual piano, then press R or Space to stop”.</li>
+    </ol>
+    <div class="warn">
+      <span class="tag">Caution</span>If pressing <kbd>R</kbd> does not start recording, check the status bar message:
+      <ul>
+        <li>“No tracks, cannot record”: the project has no tracks at all.</li>
+        <li>“At most 16 tracks are allowed, cannot create a recording track”: a drum track is selected and the project already has the maximum of 16 tracks. Select an existing melody track first, or delete some tracks.</li>
+      </ul>
+    </div>
+
+    <h2 id="play">4. Playing While Recording</h2>
+    <p>Once recording has started, the bottom panel switches to the virtual piano (or keeps the existing melody-track panel), and anything you play in any of the following ways is recorded:</p>
+
+    <figure class="shot">
+      <img src="../images/keyboard-piano.png" alt="Playing the virtual piano while recording">
+      <figcaption><b>Figure 7-3</b>　Playing the bottom virtual piano with the computer keyboard or mouse during recording (in the figure, A, D, and G are held together to play a C–E–G chord); the longer you hold a key, the longer the recorded note</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>How you play</th><th>Action</th><th>Recorded velocity</th></tr></thead>
+        <tbody>
+          <tr><td>Computer keyboard</td><td>Play with A W S E D F T G Y H U J K; Z / X change the octave</td><td>100</td></tr>
+          <tr><td>Mouse</td><td>Hold / slide on the virtual piano keys</td><td>100</td></tr>
+          <tr><td><span id="ext"></span>External MIDI keyboard</td><td>First enable external MIDI input in the MIDI menu (see <a href="midi.html#ext">External MIDI Keyboard</a>)</td><td>The actual velocity sent by the device (1–127); the recording workflow is the same as for the computer keyboard and mouse</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="checks">
+      <li><strong>Note start and end</strong>: the moment you press a key is the note start, and releasing the key is the end; if you hold a key until recording stops, the note's end is the stop time.</li>
+      <li><strong>Chords</strong>: you can press several keys at once; each pitch is recorded as a separate note.</li>
+      <li><strong>Past the end of the song</strong>: notes whose start is beyond the song length (total number of bars) are not recorded; a note whose length runs past the end of the song is truncated at the end.</li>
+      <li><strong>Quantize</strong>: when quantization is on, notes are snapped to the 1/16 grid when you release the key or when recording ends (see section 2).</li>
+      <li><strong>Auditioning and recording at the same time</strong>: you hear the current track's instrument as you play, while the other tracks in the song keep playing as usual, so it is easy to play along with the backing.</li>
+    </ul>
+    <div class="tip">
+      <span class="tag">Tip</span>Want to record just one bar? Turn on Loop (<kbd>L</kbd>) and set the loop range to that bar. After you press <kbd>R</kbd>, recording loops inside the loop range and keeps appending notes on every pass until you stop recording manually.
+    </div>
+
+    <h2 id="stop">5. Stopping Recording</h2>
+    <p>Any one of the following ends recording:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>How to stop</th><th>Playback position</th><th>Status bar message</th></tr></thead>
+        <tbody>
+          <tr><td>Press <kbd>R</kbd> again / click the red highlighted record button / menu Stop Recording</td><td>Stays at the current position (playback continues)</td><td>Recording finished: N notes recorded (quantized to 1/16)</td></tr>
+          <tr><td>Press <kbd>Space</kbd> (pause)</td><td>Stays at the current position</td><td>Same as above</td></tr>
+          <tr><td>Click Stop ■ in the toolbar (or menu Play → Stop)</td><td>Returns to the beginning of the song</td><td>Same as above</td></tr>
+          <tr><td>Loop is off and playback reaches the end of the song</td><td>Stops automatically and returns to the start</td><td>Recording finished: N notes recorded, returned to the loop start</td></tr>
+          <tr><td>Stop recording without playing a single note</td><td>Same as above</td><td>If a recording track was created for this take: “Recording finished: no notes recorded (the new recording track has been kept)”; otherwise “Recording finished”</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Notes still held when recording ends are completed automatically, with the stop time as their end.</li>
+      <li>As long as at least one note was recorded, the whole take is committed as a <strong>single action</strong>: press <kbd>⌘Z</kbd> to undo all notes from this take at once.</li>
+      <li>When recording ends, the record button returns to the red-dot “Record”, the editor returns to normal editing, and the newly recorded notes appear in the piano roll, where you can move them, adjust their velocity, or delete them.</li>
+    </ul>
+
+    <h2 id="example">6. Full Example: Recording a Melody</h2>
+    <ol class="steps">
+      <li>Create a new project and select the first melody track “Piano” in the track list (or select the drum track “Drums”, and FarisMC will automatically create “Recording 1”).</li>
+      <li>Confirm that the magnet icon (Quantize 1/16) in the toolbar is highlighted (on).</li>
+      <li>Press <kbd>Return</kbd> to move the playhead to the beginning (or click the ruler to move it to where you want to start).</li>
+      <li>Press <kbd>R</kbd> to start recording; the status bar shows “Recording…”.</li>
+      <li>Play a melody on the computer keyboard along with the beat, for example <kbd>A</kbd> <kbd>D</kbd> <kbd>G</kbd> (C–E–G), and press <kbd>Z</kbd> / <kbd>X</kbd> to change octaves when you need lower or higher notes.</li>
+      <li>When you have finished playing, press <kbd>R</kbd> or <kbd>Space</kbd> to stop; the status bar shows “Recording finished: N notes recorded (quantized to 1/16)”.</li>
+      <li>Check the recorded notes in the piano roll: move them, drag their right edge to change their length, adjust their loudness in the velocity lane, then press <kbd>⌘S</kbd> to save.</li>
+    </ol>
+
+    <h2 id="faq">7. FAQ</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symptom / question</th><th>Cause and solution</th></tr></thead>
+        <tbody>
+          <tr><td>I pressed R and did not play, but a “Recording N” track was created</td><td>A drum track was selected when you started, so FarisMC automatically created a melody track as the recording target. Recording can only go into melody tracks. Simply delete that track if you do not need it.</td></tr>
+          <tr><td>The recorded notes are tidier than what I played / their positions shifted</td><td>Quantize 1/16 was on, so the notes were snapped to the grid. Turn off the magnet icon and record again to keep the original timing.</td></tr>
+          <tr><td>The notes I played were not recorded</td><td>Check: did you start playing only after pressing R; are you playing beyond the length of the song (increase the total number of bars); did you select an external MIDI keyboard without enabling it in the MIDI menu; is the focus inside the FarisMC window.</td></tr>
+          <tr><td>I recorded something wrong and want to start over</td><td>Press <kbd>⌘Z</kbd> once to undo the whole take; or press R again and record once more (the new notes are appended to the same track, and you can delete the old ones as needed).</td></tr>
+          <tr><td>Can I record drum tracks?</td><td>Not for now. Program drum rhythms in the step sequencer; the drum pads are for auditioning only.</td></tr>
+          <tr><td>Why does the sound during recording differ from playback?</td><td>What you hear while playing is the virtual piano's preview sound (the track instrument itself, without volume / pan / effects / EQ / compression). Play back after recording ends to hear the mixed result.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="keyboard.html"><span class="lbl">← Previous</span><span class="ttl">Virtual Piano, Drum Pads &amp; Computer Keyboard</span></a>
+      <a class="next" href="lyrics.html"><span class="lbl">Next →</span><span class="ttl">Vocals &amp; Lyrics</span></a>
+    </nav>
+    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automation Curves · FarisMC User Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Home</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="automation.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/automation.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/automation.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/automation.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/automation.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/automation.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="projects.html">Project Management</a>
+      <p class="group">Editing &amp; Creation</p>
+      <a href="tracks.html">Track Management</a>
+      <a href="piano-roll.html">Piano Roll (Melody Tracks)</a>
+      <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
+      <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
+      <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <p class="group">Sound &amp; Output</p>
+      <a href="transport.html">Playback, Loop &amp; Metronome</a>
+      <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
+      <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
+      <a class="active" href="automation.html">Automation Curves</a>
+      <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
+      <a href="export.html">Export WAV</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Docs Home</a> / Automation Curves</p>
+    <h1>Automation Curves</h1>
+    <p class="lead">An automation curve lets a parameter change automatically over playback time: volume fading in and out, pan moving left and right, EQ gain sweeps, compressor threshold changes, effect mix transitions, and a master volume fade in / fade out for the whole song. Curves store points in beats and take effect point by point during <strong>playback</strong> and <strong>WAV export</strong>.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Screenshots in this chapter use the English UI; interface names in the text match the screenshots. Click any screenshot to enlarge.</span>
+    </div>
+
+    <h2 id="open">1. Opening the Automation View</h2>
+    <ol class="steps">
+      <li>First <strong>select the track you want to work on</strong> in the track list on the left or in the Mixer (automation curves belong to tracks; only “Master volume (project)” belongs to the whole project).</li>
+      <li>Click the <strong>Automation</strong> button on the toolbar (the heartbeat waveform icon; tooltip “Automation curves: let volume, pan, EQ gains, compressor threshold, effect mix and master volume change over time”), or choose <strong>View → Automation</strong> from the menu.</li>
+      <li>The central editor switches to the Automation view, and the title bar reads “Automation · {name}”, for example “Automation · Vocal”.</li>
+      <li>The Automation view and the <a href="mixer.html">Mixer</a> are mutually exclusive: opening one automatically closes the other. Click the Automation button on the toolbar again to return to the current track's Piano Roll / Step Sequencer.</li>
+    </ol>
+
+    <figure class="shot w-820">
+      <img src="../images/automation-view.png" alt="Automation view: the editor shows the Volume automation curve of the Vocal track, with three points at 35%, 90% and 50%, and the red playhead at bar 4">
+      <figcaption><b>Figure 12-1</b>　Automation view (Automation · Vocal): the snap and zoom buttons at the right of the title bar are greyed out and disabled (they are only used for the Piano Roll / Step Sequencer); at the top of the editor is the “Automation curve / Parameter / Interpolation / Snap” selection bar, and the canvas below shows the Volume curve of the Vocal track; the red vertical line is the current playhead position (bar 4), while the lyrics card and virtual piano at the bottom stay unchanged</figcaption>
+    </figure>
+
+    <h2 id="ui">2. Interface Layout</h2>
+    <figure class="shot w-720">
+      <img src="../images/automation-editor.png" alt="Automation curve editor: the top row reads Automation curve / Parameter Volume / Interpolation Linear / Snap 1/16; the canvas vertical axis runs from 0% to 100% and the horizontal axis from bar 1 to 25">
+      <figcaption><b>Figure 12-2</b>　The automation curve editor (enlarged): at the top, in order, are the “Automation curve” label, the Parameter dropdown (currently Volume), the Interpolation dropdown (currently Linear) and the Snap dropdown (currently 1/16); the second row holds the usage hint; the vertical axis on the left of the canvas shows 5 value ticks (0%, 25%, 50%, 75%, 100%), the horizontal axis at the bottom shows bar numbers, the blue polyline is the curve, the dots are points, and the red vertical line is the playhead (here at bar 4; the curve rises linearly from 35% at bar 1 to 90% at bar 5, then falls to 50% at bar 9 and stays there to the end)</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Control (English UI)</th><th>Meaning</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>Automation curve</td><td>Automation curve</td><td>The label on the left of the selection bar.</td></tr>
+          <tr><td>Parameter</td><td>Parameter</td><td>Selects the parameter to automate, see section 3. The tooltip is the same as on the toolbar Automation button.</td></tr>
+          <tr><td>Interpolation</td><td>Interpolation</td><td>Linear / Hold, which determines how adjacent points transition into one another, see section 5.</td></tr>
+          <tr><td>Snap</td><td>Snap</td><td>No snap / 1/4 / 1/8 / 1/16 / 1/32, which determines the grid that points align to, see section 6.</td></tr>
+          <tr><td>Hint row</td><td>—</td><td>“Parameter automation: click empty space to add a point · drag to move · right-click / double-click to delete · Delete removes selection · snaps to grid”.</td></tr>
+          <tr><td>Canvas vertical axis</td><td>Parameter values</td><td>5 evenly spaced ticks that change with the selected parameter and its range (percentage / pan / dB).</td></tr>
+          <tr><td>Canvas horizontal axis</td><td>Bar numbers</td><td>The horizontal axis covers the whole song (0 to total beats; total beats = number of bars × beats per bar); thicker vertical lines are barlines, thinner ones are beat lines, and the finest are snap subdivision lines.</td></tr>
+          <tr><td>Blue curve / dots</td><td>Curve and points</td><td>Each point records a “beat position + parameter value”; the selected point is drawn as a larger dot.</td></tr>
+          <tr><td>Grey dashed line</td><td>Default value reference line</td><td>Shown when the current parameter has no points, indicating that the parameter is not automated (see section 7).</td></tr>
+          <tr><td>Red vertical line</td><td>Playhead</td><td>Synced with the playhead of the main window; moves with the audio during playback.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="params">3. Parameters You Can Automate</h2>
+    <p>Click the <strong>Parameter</strong> dropdown to switch parameters; each parameter keeps its own separate curve (one curve per parameter), and switching immediately shows that parameter's existing curve or an empty curve on the canvas.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Parameter (English UI)</th><th>Meaning</th><th>Range</th><th>Default</th><th>Vertical axis readout examples</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>Volume</td><td>Volume</td><td>0 – 100%</td><td>80%</td><td><code>0%</code>, <code>50%</code>, <code>100%</code></td><td>Replaces this track's volume fader: once a curve is drawn, the loudness is determined entirely by the curve (the static volume on the fader no longer applies).</td></tr>
+          <tr><td>Pan</td><td>Pan</td><td>−1.00 – +1.00</td><td>0.00 (center)</td><td><code>+0.00</code>, <code>+0.50</code>, <code>-1.00</code></td><td>Replaces this track's pan slider: negative values pan left, positive values pan right.</td></tr>
+          <tr><td>Low shelf gain</td><td>Low shelf gain</td><td>−18.0 – +18.0 dB</td><td>+0.0 dB</td><td><code>+0.0 dB</code>, <code>-6.0 dB</code></td><td>The gain of the low band of the three-band EQ changes over time; frequency and Q still use the static settings in the Channel dialog.</td></tr>
+          <tr><td>Mid gain</td><td>Mid gain</td><td>−18.0 – +18.0 dB</td><td>+0.0 dB</td><td><code>+0.0 dB</code></td><td>Gain of the mid peak band. As soon as a curve is drawn for any of the three EQ gains, rendering computes that band's gain from the curve (no need to switch the EQ on first).</td></tr>
+          <tr><td>High shelf gain</td><td>High shelf gain</td><td>−18.0 – +18.0 dB</td><td>+0.0 dB</td><td><code>+0.0 dB</code></td><td>Gain of the high band.</td></tr>
+          <tr><td>Compressor threshold</td><td>Compressor threshold</td><td>−48.0 – 0.0 dB</td><td>−18.0 dB</td><td><code>-18.0 dB</code>, <code>-6.0 dB</code></td><td>Replaces the compressor's static threshold; only takes effect when the compressor is enabled and the ratio is greater than 1 : 1 (see the Mixer).</td></tr>
+          <tr><td>Effect mix</td><td>Effect mix</td><td>0 – 100%</td><td>100%</td><td><code>100%</code>, <code>40%</code></td><td>Replaces the Effect mix slider on the channel strip; only meaningful when the track's Effect is set to Delay or Reverb — with Effect None the curve does nothing.</td></tr>
+          <tr><td>Master volume (project)</td><td>Master volume (project)</td><td>0 – 100%</td><td>80%</td><td><code>80%</code>, <code>0%</code></td><td>Belongs to the whole project and is shared by all tracks (see section 8).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">Note</span>The first 7 parameters are stored on their own tracks (each track can have different curves); there is only one “Master volume (project)”, so it is the same curve no matter which track you have selected.
+    </div>
+
+    <h2 id="edit">4. Adding, Moving and Deleting Points</h2>
+    <h3>4.1 Adding a point</h3>
+    <ol class="steps">
+      <li><strong>Click an empty spot</strong> on the canvas (inside the drawing area): a new point is added there and selected automatically; keep the mouse button held to drag it straight away for fine-tuning.</li>
+      <li>The horizontal position of a point is rounded to the current <strong>Snap</strong> grid (section 6), and its vertical value is clamped between the parameter's minimum and maximum.</li>
+      <li>If a point already exists at that beat position, clicking again <strong>changes that point's value</strong> instead of adding a second point (there are never two points on the same beat).</li>
+      <li>Before the first point and after the last point, the curve <strong>holds the endpoint value</strong> (extending horizontally): for example, if the first point is at 35% in bar 1, earlier positions are also treated as 35%.</li>
+    </ol>
+
+    <h3>4.2 Selecting and moving</h3>
+    <ol class="steps">
+      <li>Click a point to select it (the dot gets larger).</li>
+      <li>Hold and drag a point: left / right changes the beat position (automatically snapped to the grid and limited to 0 – total beats), up / down changes the value (limited to the parameter's range), and the curve is redrawn in real time.</li>
+      <li>While dragging, when a point reaches a beat position occupied by another point, the points are sorted by beat and the dragged point takes that position.</li>
+    </ol>
+
+    <h3>4.3 Deleting points</h3>
+    <ul class="checks">
+      <li><strong>Right-click</strong> a point: it is deleted immediately.</li>
+      <li><strong>Double-click</strong> a point: it is deleted immediately.</li>
+      <li>Click a point to select it, then press <kbd>Delete</kbd> or <kbd>Backspace</kbd>: the selected point is deleted.</li>
+      <li>After you delete the last point, the parameter returns to “not automated” and shows the grey dashed default line again (section 7); once all points are deleted, the automation entry for that curve is removed as well.</li>
+    </ul>
+
+    <h2 id="interp">5. Interpolation: Linear and Hold</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Interpolation</th><th>Meaning</th><th>Change between adjacent points</th><th>Typical uses</th></tr></thead>
+        <tbody>
+          <tr><td>Linear</td><td>Linear</td><td>The two points transition evenly along a straight line (default).</td><td>Volume fade in / fade out, smooth pan movement, sweeps.</td></tr>
+          <tr><td>Hold</td><td>Hold</td><td>Holds the previous point's value until the beat of the next point, then jumps instantly to the new value (stair-step).</td><td>Sudden loudness changes in the middle of a section, pan switching abruptly on a given beat.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Click the <strong>Interpolation</strong> dropdown to switch; the curve on the canvas changes shape immediately (straight diagonal line ↔ stair-step line).</li>
+      <li>Interpolation is <strong>stored per parameter</strong>: choosing Hold for Volume does not affect Pan on the same track (which stays Linear).</li>
+      <li>Only when the current parameter <strong>already has points</strong> does switching the interpolation get written to the project immediately and create an undo entry; switching on an empty curve is not saved for now, but is saved with the first point you add using the mode selected at that time.</li>
+    </ul>
+
+    <h2 id="snap">6. Grid and Snap</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Snap option</th><th>Length per grid cell</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>No snap</td><td>—</td><td>Points land at the exact mouse-click position, with no rounding.</td></tr>
+          <tr><td>1/4</td><td>1 beat</td><td>Points align to every beat.</td></tr>
+          <tr><td>1/8</td><td>Half a beat</td><td>Points align to eighth notes.</td></tr>
+          <tr><td>1/16</td><td>A quarter of a beat</td><td><strong>Default</strong>; points align to sixteenth notes.</td></tr>
+          <tr><td>1/32</td><td>An eighth of a beat</td><td>A finer grid.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Snap applies to the horizontal position of both <strong>adding points</strong> and <strong>dragging points</strong>; vertical values are not affected by snap.</li>
+      <li>The snap option is only valid for the current session and is not written to the project file; after restarting FarisMC it returns to the default <code>1/16</code>. Existing points are not re-rounded.</li>
+      <li>The vertical grid lines on the canvas change with the snap setting: barlines (every 4 beats, thicker), beat lines, and snap subdivision lines shown when there is enough space.</li>
+    </ul>
+
+    <h2 id="empty">7. Empty Curves and Default Values</h2>
+    <p>When the selected parameter has no points yet, the canvas shows only a <strong>grey horizontal dashed line</strong>, meaning the parameter is not automated and playback and export use the static setting (the value on the fader / slider / dialog).</p>
+    <figure class="shot w-720">
+      <img src="../images/automation-empty.png" alt="Empty curve after switching the parameter to Pan: the vertical axis runs from +1.00 to -1.00, with a grey horizontal dashed line at 0.00 in the middle">
+      <figcaption><b>Figure 12-3</b>　Empty curve after switching Parameter to Pan: the vertical axis ticks become +1.00 / +0.50 / +0.00 / −0.50 / −1.00, and the grey dashed line at <code>+0.00</code> is Pan's default value; the red playhead is still at bar 4. Pan is not automated here, so the pan slider on the channel strip is still in charge</figcaption>
+    </figure>
+    <ul class="checks">
+      <li>The dashed line is drawn at the parameter's <strong>default value</strong> (for example Volume's default 80%, Pan's 0.00, Effect mix's 100%) to show “roughly where it sits when not automated”; it does not represent the current position of your fader.</li>
+      <li>The first time you click an empty spot, the point appears right where you clicked, the dashed line disappears and the blue curve appears.</li>
+      <li>After you delete all points, the dashed line returns and the parameter immediately reverts to its static value (for example, volume returns to the volume on the channel strip fader).</li>
+    </ul>
+
+    <h2 id="master-volume">8. Master Volume (Project) Automation</h2>
+    <ul class="checks">
+      <li>Choose <strong>Master volume (project)</strong> at the very bottom of the Parameter dropdown to draw a master volume curve for the whole song (commonly used for a fade-out at the end).</li>
+      <li>It is stored on the <strong>project</strong> rather than on a track: whichever track is currently selected, you see the same master volume curve, and switching tracks does not change it.</li>
+      <li><strong>Once the curve exists (at least one point), both playback and WAV export calculate the master volume from the curve, replacing the static values of the toolbar master volume slider and the Mixer's Master fader.</strong> Dragging the toolbar Master slider or the Mixer master fader then changes the number shown, but the actual loudness no longer follows it.</li>
+      <li>To go back to controlling the master volume with the fader: delete all points in “Master volume (project)” (right-click / double-click / Delete); once the curve is gone, the static master volume takes effect again immediately.</li>
+      <li>The master volume curve sits at the very end of the signal chain (after the limiter): it only scales the overall output and does not change the amount of distortion / clipping.</li>
+    </ul>
+    <div class="warn">
+      <span class="tag">Caution</span>The master volume curve and the toolbar Master slider are <b>alternatives to each other</b>, not multiplied together. If you draw a master volume curve and then drag the Master slider to 0 before exporting, the actual volume still follows the curve; conversely, if you think “dragging Master has no effect”, first check whether a master volume automation curve exists.
+    </div>
+
+    <h2 id="save">9. Undo, Saving and Resetting</h2>
+    <ul class="checks">
+      <li><strong>Undo / redo</strong>: every addition, move or deletion of a point, or change of interpolation / value, is recorded in the undo stack (<kbd>⌘Z</kbd> undo, <kbd>⇧⌘Z</kbd> redo). Continuous dragging of the same point within 1.5 seconds is merged into one step, so you don't have to step back one by one.</li>
+      <li><strong>Saved with the project</strong>: automation curves are written to the <code>.fmc</code> project file (saved with <kbd>⌘S</kbd>). When you reopen the project, the curves, interpolation and point positions are all preserved.</li>
+      <li><strong>Duplicating a track</strong>: when you duplicate a track (<a href="tracks.html#manage">Track Management · Duplicate, Move &amp; Delete</a>), the track's automation curves are copied to the duplicate along with it; “Master volume (project)” is not duplicated with the track.</li>
+      <li><strong>Resetting track mix settings</strong>: resetting a track (the ↺ at the top left of the strip, or Tracks → Reset Track Mix Settings) <strong>clears all automation curves of that track</strong> (the master volume curve is unaffected); the reset can be undone. See <a href="mixer.html#reset">Mixer · Resetting a Track's Mix Settings</a>.</li>
+      <li><strong>Playback and export</strong>: automation applies to both playback and WAV export; on export, the curve segment corresponding to the export range (whole song or loop region) is used.</li>
+    </ul>
+
+    <h2 id="example">10. Full Example: Making the Vocal Soft, Then Loud, Then Back Down</h2>
+    <p>Here is how to draw a volume curve for the Vocal track that matches Figures 12-1 / 12-2: rising from 35% at bar 1 to 90% at bar 5, then falling to 50% at bar 9 and staying there to the end.</p>
+    <ol class="steps">
+      <li>Select the <strong>Vocal</strong> track and click the Automation button on the toolbar to enter the Automation view; the title bar shows “Automation · Vocal”.</li>
+      <li>Make sure <strong>Parameter</strong> is <code>Volume</code>, <strong>Interpolation</strong> is <code>Linear</code> and <strong>Snap</strong> is <code>1/16</code>.</li>
+      <li>Click an empty spot near beat 1 of bar 1, at a height of about 35% on the vertical axis, to add the first point; if the position is slightly off, hold and drag it to the exact place.</li>
+      <li>Click at beat 1 of bar 5 (horizontal axis tick <code>5</code>), near the top at 90%, to add the second point.</li>
+      <li>Click at beat 1 of bar 9 (horizontal axis tick <code>9</code>) at the 50% height to add the third point. The curve is now: rising diagonal → falling diagonal → horizontal line to the end (matching Figure 12-2).</li>
+      <li>Press <kbd>Space</kbd> to play: the red playhead moves along the line, the vocal gradually gets louder over the first 4 bars, falls back between bars 5–9, and then stays at 50%. Note that the volume fader on the channel strip no longer affects this track (the curve replaces the static volume).</li>
+      <li>To make the change happen abruptly at each point, switch <strong>Interpolation</strong> to <code>Hold</code> and the curve becomes stair-stepped; to remove the automation, right-click the three points one by one to delete them, and volume returns to fader control.</li>
+      <li>Press <kbd>⌘S</kbd> to save; when you press <kbd>⌘E</kbd> to export WAV, the same volume changes are written into the audio.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Tip</span>You can also switch to “Master volume (project)” and draw a straight line from 80% down to 0% over the last 4 bars to fade out the whole song; it is independent of the Vocal volume curve, and both are applied together on export.
+    </div>
+
+    <h2 id="faq">11. FAQ</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symptom / Question</th><th>Cause and Solution</th></tr></thead>
+        <tbody>
+          <tr><td>After drawing a volume curve, the volume fader on the strip has no effect</td><td>This is expected: once a parameter has a curve, the curve <strong>replaces</strong> the static value of that parameter. Delete all points of that curve to go back to fader control.</td></tr>
+          <tr><td>I switched Parameter and the curve I just drew is gone</td><td>Each parameter has its own curve; switch back to the original parameter (e.g. Volume) to see it. Curves for different tracks are kept separate as well.</td></tr>
+          <tr><td>When I draw a curve for an empty parameter, the blue line starts at some height</td><td>The curve holds the first point's value before that point. If you want it to start at 0%, add a 0% point at beat 1 first.</td></tr>
+          <tr><td>A single click adds a point and the position isn't precise</td><td>Use Snap to control precision (1/16 is the default; you can pick 1/4 / 1/8 / 1/32 or No snap); after adding, hold the point and drag to fine-tune, or just delete it and add it again. Clicking again on the same beat only changes the value.</td></tr>
+          <tr><td>I drew a compressor threshold curve but hear no difference</td><td>The compressor must first have “Enable compressor” ticked in the Channel dialog and a ratio greater than 1 : 1; the curve only replaces the threshold, not the other compressor parameters.</td></tr>
+          <tr><td>An Effect mix curve has no effect</td><td>The track's Effect must be Delay or Reverb; with Effect None, nothing is processed.</td></tr>
+          <tr><td>I drew an EQ gain curve and there is still a change even with the EQ switch off</td><td>This is by design: when a curve exists for an EQ gain parameter, rendering computes that band's gain from the curve segment by segment, regardless of the EQ switch; frequency and Q still use the static settings in the Channel dialog.</td></tr>
+          <tr><td>Dragging the toolbar master volume / Mixer master fader does nothing</td><td>A “Master volume (project)” curve exists in the project and replaces the static master volume. Delete all points of that curve to restore control (see section 8).</td></tr>
+          <tr><td>After restarting, Snap changed from 1/16 to something else</td><td>The other way round: Snap is not saved and is always 1/16 on start-up; existing point positions are not affected.</td></tr>
+          <tr><td>After dragging a point I want to go back to its previous position</td><td>Press <kbd>⌘Z</kbd> to undo (continuous dragging within 1.5 seconds counts as one step); or simply drag the point back.</td></tr>
+          <tr><td>After resetting the track, all my curves disappeared</td><td>Resetting a track's mix settings clears that track's automation; press <kbd>⌘Z</kbd> to restore it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="mixer.html"><span class="lbl">← Previous</span><span class="ttl">Mixer: EQ, Compression, Buses &amp; Sends</span></a>
+      <a class="next" href="midi.html"><span class="lbl">Next →</span><span class="ttl">MIDI Import, Export &amp; External Keyboard</span></a>
+    </nav>
+    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

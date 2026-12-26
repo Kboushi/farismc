@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voces y letras · Guía de FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Mostrar u ocultar navegación">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guía de usuario</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Inicio</a>
+    <details class="lang-menu">
+      <summary lang="es">Español</summary>
+      <div class="lang-list">
+        <a href="../../guide/lyrics.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/lyrics.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/lyrics.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/lyrics.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/lyrics.html" hreflang="fr" lang="fr">Français</a>
+        <a class="on" href="lyrics.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Primeros pasos</p>
+      <a href="overview.html">Descripción de la interfaz e inicio rápido</a>
+      <a href="projects.html">Gestión de proyectos</a>
+      <p class="group">Edición y creación</p>
+      <a href="tracks.html">Gestión de pistas</a>
+      <a href="piano-roll.html">Piano roll (pistas melódicas)</a>
+      <a href="drum-machine.html">Secuenciador por pasos (pistas de batería)</a>
+      <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>
+      <a href="recording.html">Grabación y cuantización</a>
+      <a class="active" href="lyrics.html">Voces y letras</a>
+      <p class="group">Sonido y salida</p>
+      <a href="transport.html">Reproducción, bucle y metrónomo</a>
+      <a href="instruments.html">Instrumentos, efectos y extensiones</a>
+      <a href="mixer.html">Mezclador: EQ, compresión, buses y envíos</a>
+      <a href="automation.html">Curvas de automatización</a>
+      <a href="midi.html">Importación, exportación MIDI y teclado externo</a>
+      <a href="export.html">Exportar WAV</a>
+      <p class="group">Ajustes y referencia</p>
+      <a href="appearance.html">Apariencia, idioma y atajos</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Documentación</a> / Voces y letras</p>
+    <h1>Voces y letras</h1>
+    <p class="lead">La voz de FarisMC la cantan los «instrumentos de voz» de las pistas melódicas siguiendo las notas: <strong>una nota canta una sílaba</strong>. Las letras se escriben en el orden temporal de las notas y admiten coros de fondo (entre paréntesis), voces compuestas (notas superpuestas en el mismo compás u otras pistas melódicas), traducción compás a compás y la importación y exportación de letras sincronizadas LRC estándar / Enhanced LRC. Este capítulo explica todo sobre la tarjeta de letras, el diálogo de edición, las reglas de escritura, los avisos de validación y el uso de LRC.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Las capturas de este capítulo usan la interfaz en inglés; los nombres de la interfaz en el texto coinciden con las capturas. Haz clic en cualquier captura para ampliarla.</span>
+    </div>
+
+    <h2 id="how">1. Cómo funcionan las letras</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Regla</th><th>Explicación</th></tr></thead>
+        <tbody>
+          <tr><td>Quién canta las letras</td><td>Solo los <strong>instrumentos de voz</strong> cantan las letras: los integrados «Vocal» (coro femenino) y «Male Vocal» (voz masculina), y los instrumentos de voz de las extensiones instaladas (como voces del sistema, voz humana, voces neuronales, etc.). Los demás instrumentos ignoran las letras y solo suenan según las notas.</td></tr>
+          <tr><td>Una nota, una sílaba</td><td>Una nota canta una sílaba; las sílabas se asignan por orden temporal de las notas (si coinciden en el tiempo, por altura). En inglés, escribe las sílabas separadas, por ejemplo <code>Sum mer</code>, <code>yes ter day</code>; en japonés, escribe un kana por cada nota, por ejemplo <code>き み を お も う</code>.</td></tr>
+          <tr><td>De menos y de más</td><td>Si hay menos sílabas que notas, las notas que se quedan sin letra solo tararean «ah»; si hay más sílabas que notas, las palabras sobrantes se ignoran y, antes de guardar, se pide confirmación.</td></tr>
+          <tr><td>Coros de fondo</td><td>Las sílabas entre paréntesis son coros de fondo, como <code>(ooh)</code>, <code>(ah)</code>, <code>（啊）</code>, <code>[ah]</code>; se quitan los paréntesis y se cantan a aproximadamente la mitad de volumen.</td></tr>
+          <tr><td>Frases ligadas</td><td>Las notas con letra de una misma pista que van una a continuación de otra y son ambas principales (o ambas de fondo) se unen automáticamente en una frase que se canta ligada (legato), con transiciones suaves entre sílabas.</td></tr>
+          <tr><td>Dónde se guarda</td><td>La letra de cada nota se guarda en la propia nota, y la traducción por compás se guarda en la pista; todo se guarda con el proyecto <code>.fmc</code> y se puede deshacer / rehacer directamente con <kbd>⌘Z</kbd>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Después de elegir el instrumento de voz y escribir las letras, no olvides reproducir para escuchar o, directamente, <a href="export.html">exportar WAV</a> para generar audio con voz.</p>
+
+    <h2 id="panel">2. Tarjeta de letras (Lyrics Panel)</h2>
+    <p>Al seleccionar cualquier <strong>pista melódica</strong>, debajo del área de edición y a la izquierda del teclado virtual aparece una tarjeta de letras fija (se oculta cuando está seleccionada una pista de batería). Al reproducir o arrastrar el cursor de reproducción, la tarjeta se actualiza en tiempo real siguiendo el compás actual.</p>
+
+    <figure class="shot w-520">
+      <img src="../../images/lyrics-panel.png" alt="Tarjeta de letras">
+      <figcaption><b>Figura 8-1</b>　Tarjeta de letras: arriba, la etiqueta «Lyrics» y la línea de estado «Bar 4 · 78/78 words · 18 backing», con el botón «Edit Lyrics…» a la derecha; en el centro, por orden, la frase anterior, la frase principal actual (resaltada en azul), los coros de fondo (azul claro en cursiva), la traducción y la frase siguiente; la barra vertical de énfasis de la izquierda y la línea de progreso del compás en la parte inferior avanzan con la reproducción</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Elemento de la tarjeta</th><th>Interfaz en inglés</th><th>Explicación</th></tr></thead>
+        <tbody>
+          <tr><td>Etiqueta</td><td>Lyrics</td><td>La pequeña etiqueta azul de la esquina superior izquierda de la tarjeta.</td></tr>
+          <tr><td>Línea de estado</td><td>Bar 4 · 78/78 words · 18 backing</td><td>El formato es «compás N · sílabas escritas/total»; si hay coros de fondo se añade «· N backing» (N de fondo). Casos especiales:
+            <ul>
+              <li>Cuando la letra actual procede de otra pista, muestra «Lyrics from “nombre de la pista” · …».</li>
+              <li>Cuando la pista actual no es un instrumento de voz, muestra «Switch to Vocal to hear them · …» (cambia a un instrumento Vocal para oírlas).</li>
+            </ul>
+          </td></tr>
+          <tr><td>Botón de edición</td><td>Edit Lyrics…</td><td>Botón con icono de lápiz; al hacer clic se abre el diálogo de edición de la pista a la que pertenece la letra actual. El botón no está disponible si la pista aún no tiene notas. La indicación al pasar el ratón es «Fill in lyrics in note order (space-separated syllables); wrap backing vocals in parentheses, e.g. (ooh); you can also right-click notes in the piano roll to open this dialog» (rellena las letras en orden de notas, con sílabas separadas por espacios; encierra los coros de fondo entre paréntesis, p. ej. (ooh); también puedes hacer clic derecho en las notas del piano roll para abrir este diálogo).</td></tr>
+          <tr><td>Frase anterior</td><td><i>a laugh like sun light</i> (texto pequeño gris)</td><td>La frase principal más cercana anterior al compás actual.</td></tr>
+          <tr><td>Frase principal actual</td><td><b>that cold night</b> (azul, negrita)</td><td>La letra principal del compás en la posición de reproducción actual (sin los coros de fondo). Si el compás solo tiene coros de fondo, se muestra el símbolo de nota «♪».</td></tr>
+          <tr><td>Coros de fondo</td><td><i>(ooh)</i> (azul claro en cursiva)</td><td>Los coros de fondo del compás actual (letra entre paréntesis); si no hay, se ocultan.</td></tr>
+          <tr><td>Traducción</td><td>En aquella fría noche.</td><td>La traducción del compás actual; si no hay, se oculta (detalles en la sección 9).</td></tr>
+          <tr><td>Voces superpuestas</td><td>Layered “Rap · Male Vocal”: ぼくの…</td><td>La letra que cantan al mismo tiempo otras pistas melódicas en el mismo compás (capas de voz compuesta); se muestra cuando existe (consulta la sección 8).</td></tr>
+          <tr><td>Frase siguiente</td><td><i>Sum mer nights we</i> (texto pequeño gris)</td><td>La frase principal más cercana posterior al compás actual.</td></tr>
+          <tr><td>Barra de progreso</td><td>—</td><td>La línea fina de la parte inferior indica el progreso de reproducción dentro del compás actual; la barra vertical de la izquierda y el borde de la tarjeta siguen los colores del tema.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2.1 Cuando aún no hay letra</h3>
+    <p>Si la pista aún no tiene ninguna letra, en el centro de la tarjeta aparece el mensaje: «No lyrics yet — click “Edit Lyrics…” above to fill them in note order» (aún no hay letra: haz clic en «Edit Lyrics…» de arriba para rellenarla en orden de notas).</p>
+
+    <h3>2.2 De qué pista muestra la letra la tarjeta</h3>
+    <ol class="steps">
+      <li>La pista seleccionada actualmente es una pista melódica y <strong>es un instrumento de voz o ya tiene letra</strong> → la tarjeta muestra y edita la letra de esa misma pista.</li>
+      <li>La pista melódica actual ni es un instrumento de voz ni tiene ninguna letra → si <strong>otra pista melódica del proyecto tiene letra</strong>, la tarjeta pasa automáticamente a mostrar la letra de esa pista (la línea de estado muestra «Lyrics from “nombre de la pista”») y al hacer clic en «Edit Lyrics…» también se edita esa pista.</li>
+      <li>Si no se cumple ninguno de los dos casos → la tarjeta sigue mostrando el estado de la pista actual (por ejemplo «Bar 1 · Switch to Vocal to hear them · 0/78 words»); en cuanto escribas la letra o cambies el instrumento a Vocal / Male Vocal, se cantará.</li>
+    </ol>
+
+    <h2 id="open">3. Abrir el diálogo de edición de letras</h2>
+    <p>Hay tres formas de abrir el diálogo de edición de letras, con el mismo resultado:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Forma</th><th>Operación</th></tr></thead>
+        <tbody>
+          <tr><td>Tarjeta de letras</td><td>Haz clic en el botón <strong>Edit Lyrics…</strong> de la esquina superior derecha de la tarjeta.</td></tr>
+          <tr><td>Menú de pista</td><td>Menú <strong>Tracks → Edit Lyrics…</strong> (pistas → editar letras…).</td></tr>
+          <tr><td>Clic derecho en el piano roll</td><td>Haz clic derecho en una nota → <strong>Edit Lyrics…</strong> (editar letras…).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warn">
+      <span class="tag">Atención</span>Si no se abre el diálogo, mira el mensaje de la barra de estado:
+      <ul>
+        <li>La pista seleccionada no es una pista melódica (por ejemplo, una pista de batería) → «Select a melody track before editing lyrics» (selecciona una pista melódica antes de editar la letra).</li>
+        <li>La pista aún no tiene notas → «This track has no notes yet: write a melody in the piano roll first» (esta pista aún no tiene notas: escribe primero una melodía en el piano roll). Escribe primero la melodía en el piano roll.</li>
+      </ul>
+    </div>
+
+    <h2 id="dialog">4. Visión general del diálogo de edición de letras</h2>
+    <p>El diálogo organiza la letra <strong>por compases</strong>: cada fila corresponde a un compás con notas; a la izquierda se muestran el número de compás, el código de tiempo y el recuento de sílabas; en el centro se escriben la letra y la traducción de ese compás; y en el extremo derecho se puede escuchar solo ese compás.</p>
+
+    <figure class="shot w-820">
+      <img src="../../images/lyrics-dialog.png" alt="Diálogo de edición de letras (todo alineado)">
+      <figcaption><b>Figura 8-2</b>　Diálogo «Edit Lyrics — Vocal» (proyecto de ejemplo, todo alineado): arriba, el resumen «“Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05» y los botones «Import LRC…» y «Export LRC…»; las columnas de la tabla son Bar / Time / Notes / Lyrics / Translation / Play; abajo, el estado «✓ All aligned: 78 / 78 syllables filled»</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Zona / columna</th><th>Interfaz en inglés</th><th>Explicación</th></tr></thead>
+        <tbody>
+          <tr><td>Título</td><td>Edit Lyrics — Vocal</td><td>«Editar letras — nombre de la pista».</td></tr>
+          <tr><td>Línea de resumen</td><td>“Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05</td><td>Nombre de la pista, número de notas, total de compases del proyecto, tempo (BPM) y duración total (calculada a partir del número de compases y del tempo).</td></tr>
+          <tr><td>Import LRC… / Export LRC…</td><td>Import LRC… / Export LRC…</td><td>Importar desde un archivo LRC la letra y las traducciones compás a compás; exportar letras sincronizadas Enhanced LRC (consulta la sección 10).</td></tr>
+          <tr><td>Texto de instrucciones</td><td>One row per bar: fill in syllables…</td><td>Los 3 párrafos de instrucciones de la parte superior del diálogo: cómo rellenar la letra; que solo cantan los instrumentos de voz y las reglas de paréntesis / superposición; y el significado de los colores de la columna Notes y las notas sobre la escucha / LRC.</td></tr>
+          <tr><td>Bar</td><td>1, 2, 3…</td><td>Número de compás (empieza en 1). Solo se listan los <strong>compases que contienen notas</strong>.</td></tr>
+          <tr><td>Time</td><td>00:00.00, 00:02.73…</td><td>Código de tiempo del inicio del compás (calculado desde el tempo, con precisión de 0,01 segundos).</td></tr>
+          <tr><td>Notes</td><td>4/4, 5/5, 3/4…</td><td>Sílabas escritas / notas de ese compás. Verde = justo completo; ámbar (amarillo) = faltan; rojo = sobran (consulta la sección 6).</td></tr>
+          <tr><td>Lyrics</td><td>Rain on your coat</td><td>Campo de texto de la letra de ese compás: se escribe en orden de notas, con las sílabas separadas por espacios. Texto de ayuda «One syllable per note, space-separated»; la ⓧ de la derecha borra todo el contenido de una vez.</td></tr>
+          <tr><td>Translation</td><td>La lluvia cayó sobre tu abrigo,</td><td>Campo de texto de la traducción de ese compás (opcional; si está vacío, no se muestra). Texto de ayuda «Bar translation (optional)»; la ⓧ de la derecha borra todo el contenido de una vez.</td></tr>
+          <tr><td>Play</td><td>▶</td><td>«Reproducir desde el inicio de este compás / pausar la escucha». Si vuelves a hacer clic en el mismo ▶, se pausa.</td></tr>
+          <tr><td>Estado inferior</td><td>✓ All aligned… / ⚠ …</td><td>Resumen de validación de todos los compases (consulta la sección 6).</td></tr>
+          <tr><td>OK / Cancel</td><td>OK / Cancel</td><td>«OK» (aceptar) aplica la letra y las traducciones a la pista y cierra el diálogo; «Cancel» (cancelar) descarta todos los cambios de esta sesión.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="fill">5. Rellenar la letra y la traducción (pasos)</h2>
+    <ol class="steps">
+      <li>En la tabla del diálogo, localiza la fila del compás que quieres rellenar y haz clic en el campo de la columna <strong>Lyrics</strong>. Al hacer clic en el campo o en la fila, el cursor de reproducción de la ventana principal se mueve a la vez al inicio de ese compás.</li>
+      <li>Escribe las sílabas en orden temporal de las notas, separándolas con <strong>espacios</strong>:
+        <ul>
+          <li>Inglés: separa las palabras en sílabas según la pronunciación, por ejemplo <code>Rain on your coat</code>, <code>Sum mer nights we</code> (<code>Summer</code> se separa en <code>Sum mer</code>, <code>yesterday</code> en <code>yes ter day</code>).</li>
+          <li>Japonés: un kana por cada tiempo y cada nota, por ejemplo <code>き み を お も う</code>.</li>
+          <li>Coros de fondo: enciérralos entre paréntesis para que cuenten como una sola sílaba, por ejemplo <code>(ooh)</code>, <code>(ah)</code>, <code>（啊）</code>; escríbelos en la misma línea que la letra principal y en orden de notas, como <code>(ooh) that cold night</code>.</li>
+        </ul>
+      </li>
+      <li>Fíjate en el recuento de la columna <strong>Notes</strong> de esa fila (por ejemplo <code>4/4</code>) y en el color del borde del campo para confirmar que el número de sílabas coincide con el número de notas.</li>
+      <li>(Opcional) Haz clic en el campo de la columna <strong>Translation</strong> de la misma fila para escribir la traducción de ese compás (en español u otro idioma); si lo dejas vacío, ese compás no muestra traducción.</li>
+      <li>Al pulsar <kbd>Enter</kbd>, el cursor salta al campo <strong>Lyrics</strong> del siguiente compás con notas y selecciona todo el contenido que tuviera, lo que facilita la entrada continua; también puedes elegir la fila siguiente con el ratón o con la rueda del ratón.</li>
+      <li>Para escuchar el resultado: haz clic en <strong>▶</strong> del extremo derecho de la fila para reproducir desde el inicio de ese compás; también puedes hacer clic en cualquier fila o campo y el cursor de reproducción salta a ese compás. Si durante la reproducción vuelves a hacer clic en el ▶ de la misma fila: si sigues cerca del inicio, se pausa; si no, se vuelve al inicio del compás y se reproduce de nuevo.</li>
+      <li>Cuando lo tengas todo, haz clic en <strong>OK</strong>. La barra de estado muestra «Lyrics updated: 78 / 78 notes have lyrics» (letra actualizada: 78 / 78 notas tienen letra); la letra aparece al instante en las notas del piano roll, se actualiza la tarjeta de letras y se vuelve a sintetizar el audio.</li>
+      <li>Si te equivocaste, pulsa <kbd>⌘Z</kbd> para deshacer toda la edición; si quieres descartar los cambios dentro del diálogo, haz clic en <strong>Cancel</strong>.</li>
+    </ol>
+
+    <div class="tip">
+      <span class="tag">Truco</span>Después de guardar la letra, en el <strong>piano roll</strong> cada nota muestra dentro su sílaba correspondiente: la letra principal en redonda y los coros de fondo en cursiva clara. Los compases que aún no hayas rellenado tararean «ah» por ahora, así que puedes completarlos mientras escuchas.
+    </div>
+
+    <figure class="shot">
+      <img src="../../images/lyrics-notes.png" alt="Letra mostrada en las notas">
+      <figcaption><b>Figura 8-3</b>　El piano roll después de rellenar la letra: cada nota muestra su propia sílaba (como Rain / on / your / coat), y <code>(ooh)</code> se muestra en cursiva clara como coro de fondo</figcaption>
+    </figure>
+
+    <h2 id="validation">6. Validación de sílabas y avisos</h2>
+    <p>Cada vez que escribes o borras una palabra, FarisMC valida ese compás en tiempo real: el borde del campo Lyrics, el color del número de la columna Notes con su indicación al pasar el ratón y el resumen inferior dan información a la vez.</p>
+
+    <figure class="shot w-820">
+      <img src="../../images/lyrics-dialog-validation.png" alt="Diálogo de edición de letras (avisos de validación por sílabas que no coinciden)">
+      <figcaption><b>Figura 8-4</b>　Ejemplo de validación: al Bar 4 le falta 1 sílaba (borde ámbar, recuento 3/4, indicación «1 syllable(s) short: unfilled notes hum “ah”»); al Bar 5 le sobra 1 sílaba (borde rojo, recuento 5/4, indicación «1 extra syllable(s): extras are ignored when saving»); el resumen inferior dice «⚠ bar 4: 1 syllable(s) short; bar 5: 1 extra syllable(s) (unfilled notes hum “ah”; extras are ignored)»</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Estado</th><th>Color</th><th>Recuento en Notes</th><th>Indicación al pasar el ratón / significado</th></tr></thead>
+        <tbody>
+          <tr><td>Justo alineado</td><td>Verde</td><td>p. ej. 4/4</td><td>Filled: 4 / 4 syllables (completo, 4 / 4 sílabas).</td></tr>
+          <tr><td>Faltan sílabas</td><td>Ámbar (amarillo)</td><td>p. ej. 3/4</td><td>1 syllable(s) short: unfilled notes hum “ah” (falta 1 sílaba). Las notas que se quedan sin sílaba solo tararean «ah»; se puede guardar.</td></tr>
+          <tr><td>Sobran sílabas</td><td>Rojo</td><td>p. ej. 5/4</td><td>1 extra syllable(s): extras are ignored when saving (sobra 1 sílaba). Al guardar, las palabras sobrantes se ignoran.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="checks">
+      <li>Resumen inferior: cuando todo está alineado se muestra en verde «✓ All aligned: 78 / 78 syllables filled» (todo alineado: 78 / 78 sílabas escritas); cuando hay problemas se muestra «⚠ … (unfilled notes hum “ah”; extras are ignored)», enumerando como máximo los 3 primeros problemas; si hay más de 3 se añade « (and N more)» (y N más), con el formato «bar 4: 1 syllable(s) short» o «bar 5: 1 extra syllable(s)». Si coexisten sílabas de más y de menos, se muestra en rojo; si no, en ámbar.</li>
+      <li>Que falten sílabas no impide guardar; en los compases con sílabas de más, al hacer clic en <strong>OK</strong> aparece primero un cuadro de confirmación: título «Extra syllables» (sílabas de más), texto «bar 5 contain more syllables than notes; extras are ignored when saving. Save anyway?» (el compás 5 contiene más sílabas que notas; al guardar se ignorarán las que sobran. ¿Guardar de todos modos?) — elige <strong>Yes</strong> para seguir guardando (las sílabas sobrantes se recortan) o <strong>No</strong> para volver al diálogo y seguir editando.</li>
+      <li>Al guardar, las sílabas de cada compás se escriben en orden en las notas: la 1.ª palabra del compás va a la 1.ª nota de ese compás, y así sucesivamente; cada sílaba conserva como máximo 24 caracteres.</li>
+    </ul>
+
+    <h2 id="backing">7. Coros de fondo (con paréntesis)</h2>
+    <p>Basta con escribir los coros de fondo como sílabas entre paréntesis y FarisMC los reconoce automáticamente como coros de fondo:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Cómo se escribe</th><th>¿Se reconoce como coro de fondo?</th><th>Cómo se canta</th></tr></thead>
+        <tbody>
+          <tr><td><code>(ooh)</code>, <code>(ah)</code>, <code>（啊）</code>, <code>[ah]</code>, <code>【哦】</code></td><td>Sí (cuando el paréntesis de apertura y el de cierre están emparejados)</td><td>Se quitan los paréntesis y se canta la sílaba resultante (por ejemplo «ooh» o «ah») a aproximadamente <strong>la mitad</strong> del volumen de la voz principal.</td></tr>
+          <tr><td><code>ooh</code>, <code>ah</code></td><td>No</td><td>Se canta como letra principal normal, a volumen normal.</td></tr>
+          <tr><td>Un solo carácter de paréntesis (como <code>(ooh</code>)</td><td>No</td><td>Se trata como letra normal; completa los paréntesis.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol class="steps">
+      <li>Primero, igual que con la letra normal, escribe la letra principal en el campo Lyrics en orden de notas.</li>
+      <li>En las notas donde quieras un coro de fondo, encierra la sílaba correspondiente entre paréntesis y escríbela en la misma línea, por ejemplo <code>(ooh) that cold night</code>: la 1.ª nota canta «ooh» a bajo volumen y las 3 notas siguientes cantan la letra principal.</li>
+      <li>Al guardar: la tarjeta de letras muestra los coros de fondo del compás actual en una línea aparte, en azul claro y cursiva; en el piano roll la letra de las notas se muestra en cursiva clara; y la línea de estado añade el recuento «· N backing».</li>
+      <li>Las notas largas de coro de fondo contiguas (como varios <code>(ooh)</code> seguidos) se unen automáticamente en una frase igual que la letra principal contigua; los coros de fondo y la voz principal forman sus propias frases sin interferirse entre sí.</li>
+    </ol>
+
+    <h2 id="compound">8. Armonía y voces compuestas</h2>
+    <p>La tarjeta de letras de FarisMC admite «voces compuestas» de dos o más capas:</p>
+    <ul class="checks">
+      <li><strong>Notas superpuestas en una misma pista</strong>: superpón verticalmente varias notas en el mismo compás (o en el mismo tiempo), por ejemplo una tríada, y escribe varias sílabas de coro de fondo entre paréntesis para ese compás (por ejemplo varios <code>(ooh)</code> o sílabas sobre el acorde); esas notas cantan al mismo tiempo y forman un colchón de coro o una armonía.</li>
+      <li><strong>Superposición entre pistas</strong>: si otra pista melódica también tiene letra en el mismo compás (por ejemplo, una voz femenina Vocal canta la voz principal y una voz masculina Vocal hace rap, o se añade otra pista de coro), la tarjeta de letras muestra debajo de la frase principal una capa superpuesta: «Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる» (capa superpuesta «Rap · Male Vocal»: …); cuando hay varias pistas superpuestas se añade « +N more» (+N capas más).</li>
+    </ul>
+
+    <figure class="shot w-520">
+      <img src="../../images/lyrics-panel-compound.png" alt="Tarjeta de letras con voces compuestas">
+      <figcaption><b>Figura 8-5</b>　Ejemplo de voces compuestas (compás 17 del proyecto de ejemplo): el compás actual tiene el coro de fondo «(ooh)», la traducción «Adiós.», y debajo «Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる», que muestra la voz de rap superpuesta en el mismo compás</figcaption>
+    </figure>
+
+    <p>Pasos para crear un fragmento de voces compuestas:</p>
+    <ol class="steps">
+      <li>Escribe la letra principal para la pista de voz principal (por ejemplo Vocal).</li>
+      <li>Si necesitas armonía en la misma pista, superpón notas adicionales por encima o por debajo de las notas de ese compás y añade sílabas entre paréntesis para esas notas en la letra de ese compás, manteniendo el total de sílabas igual al total de notas.</li>
+      <li>Si necesitas superponer otra pista de voz, añade una pista melódica, elige un instrumento de voz (como Male Vocal), rellena su letra de la misma forma y ajusta las posiciones de las notas para que aparezca en el mismo compás que la voz principal.</li>
+      <li>Reproduce y mira la tarjeta de letras: si aparece la línea «Layered “…”» (capa superpuesta), la superposición funciona; cada voz se sigue mezclando con su propio instrumento y volumen de pista.</li>
+    </ol>
+
+    <h2 id="translation">9. Traducción compás a compás</h2>
+    <ol class="steps">
+      <li>En el diálogo de edición de letras, haz clic en el campo <strong>Translation</strong> de un compás y escribe la traducción de ese compás (por ejemplo «La lluvia cayó sobre tu abrigo,»).</li>
+      <li>Una línea de traducción por compás, correspondiente línea a línea con la letra de arriba; si no necesitas traducción, déjala vacía: los compases vacíos no muestran traducción.</li>
+      <li>Al hacer clic en <strong>OK</strong> para guardar: la tarjeta de letras muestra la traducción de ese compás debajo de la frase principal actual; si ese compás no tiene traducción escrita, se mantiene la última traducción anterior (es decir, la frase anterior continúa en este compás) hasta llegar al siguiente compás con letra principal.</li>
+      <li>Las traducciones se guardan con el proyecto (cada una hasta 120 caracteres) y se escriben como líneas de traducción bilingües al exportar Enhanced LRC.</li>
+    </ol>
+
+    <h2 id="lrc">10. Importar y exportar letras sincronizadas LRC</h2>
+    <h3>10.1 Importar LRC (Import LRC…)</h3>
+    <ol class="steps">
+      <li>En la esquina superior derecha del diálogo de edición de letras, haz clic en <strong>Import LRC…</strong>.</li>
+      <li>Elige un archivo <code>.lrc</code> en el diálogo de archivos (se admiten LRC estándar y Enhanced LRC con marcas de tiempo por palabra; la codificación del archivo puede ser UTF-8 / UTF-16 / GB18030).</li>
+      <li>FarisMC convierte el código de tiempo de cada línea de letra y el tempo actual del proyecto para asignarla al compás más cercano; si dos líneas de texto plano con el mismo código de tiempo son consecutivas, la última se reconoce como traducción.</li>
+      <li>La letra y las traducciones importadas se rellenan en los campos de los compases correspondientes, y abajo a la derecha aparece la indicación «Imported N lyric line(s) from LRC; check alignment, then click OK to save» (se han importado N líneas de letra desde LRC; comprueba la alineación y haz clic en OK para guardar). Todavía no se ha guardado en el proyecto: revisa la alineación y el recuento de sílabas de cada compás.</li>
+      <li>Cuando esté todo correcto, haz clic en <strong>OK</strong> para guardar; si no lo quieres, haz clic en <strong>Cancel</strong> para descartarlo.</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Nota</span>Avisos durante la importación:
+      <ul>
+        <li>No hay líneas de letra con código de tiempo en el archivo → aparece un aviso «No timed lyric lines were found in the file» (no se han encontrado líneas de letra con código de tiempo en el archivo) y el contenido del diálogo no cambia.</li>
+        <li>No se puede leer el archivo → aparece un aviso «Could not read file: …» (no se ha podido leer el archivo: …).</li>
+        <li>Si un código de tiempo cae entre dos compases, se asigna preferentemente al compás más cercano posterior y, si no lo hay, al más cercano anterior; cada compás recibe una sola línea.</li>
+      </ul>
+    </div>
+
+    <h3>10.2 Exportar LRC (Export LRC…)</h3>
+    <ol class="steps">
+      <li>En el diálogo de edición de letras, haz clic en <strong>Export LRC…</strong>.</li>
+      <li>Elige una ubicación y un nombre de archivo en el diálogo de guardado (el nombre por defecto es «nombre del proyecto - nombre de la pista.lrc»; si el proyecto no tiene nombre, «nombre de la pista.lrc»).</li>
+      <li>El contenido exportado es <strong>Enhanced LRC</strong>: una línea por cada compás con letra, al principio el código de tiempo de línea <code>[mm:ss.xx]</code>, cada sílaba con su marca de tiempo por palabra <code>&lt;mm:ss.xx&gt;sílaba</code> y, al final de la línea, la hora de fin de la línea; los compases con traducción van seguidos de una línea de traducción con el mismo código de tiempo.</li>
+      <li>Se exporta <strong>el contenido que se está editando en ese momento en el diálogo</strong> (incluidos los cambios que aún no se han aplicado con OK). Si la exportación se realiza correctamente, abajo a la derecha aparece «Exported LRC: nombre de archivo» (LRC exportado: …).</li>
+      <li>Si no se puede escribir el archivo, aparece un aviso «Could not write file: …» (no se ha podido escribir el archivo: …).</li>
+    </ol>
+    <p>La cabecera del LRC exportado incluye etiquetas como <code>[ti:]</code> (nombre del proyecto o de la pista), <code>[ar:FarisMC]</code>, <code>[length:mm:ss]</code> y <code>[offset:0]</code>. El formato del archivo es el siguiente (las marcas de tiempo son ilustrativas):</p>
+    <pre><code>[ti:Rain on Your Coat / まだここにいるよ]
+[ar:FarisMC]
+[length:01:06]
+[offset:0]
+[00:00.00]&lt;00:00.00&gt;Rain &lt;00:00.45&gt;on &lt;00:00.90&gt;your &lt;00:01.35&gt;coat &lt;00:02.73&gt;
+[00:00.00]La lluvia cayó sobre tu abrigo,</code></pre>
+
+    <h2 id="example">11. Ejemplo: una obra vocal en chino, inglés y japonés</h2>
+    <p>El directorio <code>examples/</code> del repositorio incluye un ejemplo completo, <code>柠檬风味_原创钢琴曲.fmc</code> (24 compases), que puedes abrir directamente como referencia:</p>
+    <ul class="checks">
+      <li>Primeros 16 compases: la voz femenina <strong>Vocal</strong> canta la estrofa en inglés, con 18 notas largas de coro de fondo <code>(ooh)</code> / <code>(ah)</code>.</li>
+      <li>Últimos 8 compases: la voz masculina <strong>Male Vocal</strong> hace rap en kana japonés (como <code>ぼくのきおくにきみがすんでる</code>), superpuesta a las notas largas <code>(ooh)</code> / <code>(ah)</code> del coro femenino para formar voces compuestas.</li>
+      <li>Los 24 compases tienen traducción al chino compás a compás; junto a él se incluyen un archivo <code>.lrc</code> de letras sincronizadas bilingüe con el mismo nombre y una nota de alineación palabra a palabra <code>_歌词.md</code>, que puedes probar directamente con «Import LRC…».</li>
+    </ul>
+
+    <h2 id="faq">12. Preguntas frecuentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pregunta</th><th>Respuesta</th></tr></thead>
+        <tbody>
+          <tr><td>¿He escrito la letra pero no se canta al reproducir?</td><td>Comprueba que el instrumento de esa pista melódica es un instrumento de voz (Vocal, Male Vocal o un instrumento de voz de una extensión instalada). Los demás instrumentos ignoran la letra y la línea de estado de la tarjeta de letras muestra «Switch to Vocal to hear them».</td></tr>
+          <tr><td>¿Por qué algunas notas no cantan la letra y solo tararean «ah»?</td><td>Ese compás tiene menos sílabas que notas, así que las notas agudas que se quedan sin palabra solo tararean «ah». En el diálogo de edición, la fila correspondiente muestra en ámbar «N syllable(s) short» (faltan N sílabas).</td></tr>
+          <tr><td>¿Por qué no se cantan las palabras que escribí de más?</td><td>Ese compás tiene más sílabas que notas y las palabras sobrantes se ignoran. El diálogo muestra en rojo «N extra syllable(s)» (sobran N sílabas) y te pide confirmación antes de guardar.</td></tr>
+          <tr><td>¿Por qué los coros de fondo no suenan más bajos?</td><td>Comprueba que los paréntesis están emparejados y son de un tipo admitido: <code>()</code>, <code>（）</code>, <code>[]</code>, <code>【】</code>, y que no hay espacio entre el paréntesis y el texto, por ejemplo <code>(ooh)</code>.</td></tr>
+          <tr><td>¿Por qué el diálogo solo muestra algunos compases?</td><td>El diálogo de letras solo muestra los <strong>compases que contienen notas</strong>. Los compases vacíos no necesitan letra; si toda la pista no tiene notas, no se podrá abrir el diálogo.</td></tr>
+          <tr><td>¿Por qué una traducción aparece bajo otro compás después de guardar?</td><td>Cuando el compás actual no tiene traducción escrita, se sigue mostrando la última traducción anterior hasta que aparece la siguiente frase principal. Si quieres que ese compás muestre su propia traducción, escríbela directamente en él.</td></tr>
+          <tr><td>¿Por qué cambió la tarjeta de letras al cambiar de pista?</td><td>Al seleccionar una pista melódica que no tiene ni voz ni letra, la tarjeta pasa automáticamente a mostrar la letra de otra pista del proyecto que sí tiene letra (la línea de estado indica «Lyrics from …»); al seleccionar una pista de batería, la tarjeta se oculta.</td></tr>
+          <tr><td>¿La alineación de tiempos queda ligeramente desviada después de importar un LRC?</td><td>El código de tiempo de cada línea LRC se convierte a compases según el tempo actual del proyecto; si el tempo o el compás no coinciden con la canción original del LRC, revisa y ajusta manualmente la letra de cada compás.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="recording.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Grabación y cuantización</span></a>
+      <a class="next" href="transport.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Reproducción, bucle y metrónomo</span></a>
+    </nav>
+    <div class="site-foot">Guía de FarisMC · Válido para FarisMC v0.6.0 · Capturas con la interfaz en inglés</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

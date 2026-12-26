@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة المشاريع · دليل FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="إظهار/إخفاء القائمة">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">دليل الاستخدام</span></a>
+  <nav class="topnav">
+    <a href="../index.html">الرئيسية</a>
+    <details class="lang-menu">
+      <summary lang="ar">العربية</summary>
+      <div class="lang-list">
+        <a href="../../guide/projects.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/projects.html" hreflang="zh" lang="zh">简体中文</a>
+        <a class="on" href="projects.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/projects.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/projects.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/projects.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">البدء</p>
+      <a href="overview.html">نظرة عامة على الواجهة والبدء السريع</a>
+      <a class="active" href="projects.html">إدارة المشاريع</a>
+      <p class="group">التحرير والإنشاء</p>
+      <a href="tracks.html">إدارة المسارات</a>
+      <a href="piano-roll.html">بيانو رول (المسارات اللحنية)</a>
+      <a href="drum-machine.html">مُسلسِل الخطوات (مسارات الطبول)</a>
+      <a href="keyboard.html">البيانو الافتراضي ولوحات الطبول ولوحة مفاتيح الحاسوب</a>
+      <a href="recording.html">التسجيل والتكميم</a>
+      <a href="lyrics.html">الغناء والكلمات</a>
+      <p class="group">الصوت والإخراج</p>
+      <a href="transport.html">التشغيل والتكرار وبندول الإيقاع</a>
+      <a href="instruments.html">الأصوات والمؤثرات والإضافات</a>
+      <a href="mixer.html">المازج: إيكولايزر، ضغط، ناقلات (Bus) وإرسالات</a>
+      <a href="automation.html">منحنيات الأتمتة</a>
+      <a href="midi.html">استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</a>
+      <a href="export.html">تصدير WAV</a>
+      <p class="group">الإعدادات والمراجع</p>
+      <a href="appearance.html">المظهر واللغة والاختصارات</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">التوثيق</a> / إدارة المشاريع</p>
+    <h1>إدارة المشاريع</h1>
+    <p class="lead">تُحفظ مشاريع FarisMC في ملفات بامتداد <code>.fmc</code> تضم جميع معلومات الأغنية: المسارات، والنوتات، والكلمات والترجمة، والصوت، ومستوى الصوت والموضع، والمؤثرات، ومعاملات الإيكولايزر والضغط، ونطاق التكرار وغيرها. يشرح هذا الفصل كيفية إنشاء المشروع وفتحه وحفظه وضبط إعداداته، وكيفية دمج مشروع آخر فيه، وكيف يعمل الحفظ التلقائي والاستعادة بعد الأعطال.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>تعرض لقطات هذا الفصل الواجهة الإنجليزية؛ وأسماء الواجهة في النص مطابقة لما يظهر في اللقطات. انقر على أي لقطة لتكبيرها.</span>
+    </div>
+
+    <h2 id="new">1. إنشاء مشروع جديد</h2>
+    <p>لبدء أغنية جديدة تماماً يمكنك إنشاء مشروع جديد. وبعد الإنشاء تحصل على مشروع فارغ من <strong>8 مقاطع، 120 BPM، بتوقيع 4/4</strong>، ومعه مسار لحني «Piano (بيانو)» ومسار طبول «Drums (طبول)».</p>
+    <ol class="steps">
+      <li>انقر القائمة <strong>File → New (الملف ← جديد)</strong>، أو اضغط <kbd>⌘N</kbd>.</li>
+      <li>إذا كان في المشروع الحالي تعديلات غير محفوظة، تظهر أولاً نافذة «Unsaved Changes (تغييرات غير محفوظة)» تسألك هل تريد الحفظ (انظر الصورة أدناه).</li>
+      <li>اختر <strong>Save (حفظ)</strong>: يُحفظ المشروع الحالي أولاً ثم يُنشأ مشروع فارغ جديد.</li>
+      <li>اختر <strong>Don't Save (عدم الحفظ)</strong>: تتخلى عن التعديلات الحالية ويُنشأ مشروع فارغ جديد.</li>
+      <li>اختر <strong>Cancel (إلغاء)</strong>: تعود إلى المشروع الحالي دون أي تغيير.</li>
+    </ol>
+    <p>بعد نجاح الإنشاء يعرض شريط الحالة «New project created (تم إنشاء مشروع جديد)».</p>
+    <figure class="shot w-620 center">
+      <img src="../../images/dialog-unsaved.png" alt="نافذة تأكيد التغييرات غير المحفوظة">
+      <figcaption><b>الشكل 2-1</b>　نافذة «Unsaved Changes (تغييرات غير محفوظة)»: حفظ / عدم الحفظ / إلغاء</figcaption>
+    </figure>
+
+    <h2 id="open">2. فتح مشروع</h2>
+    <h3>2.1 عبر نافذة «Open»</h3>
+    <ol class="steps">
+      <li>انقر القائمة <strong>File → Open… (الملف ← فتح…)</strong>، أو اضغط <kbd>⌘O</kbd>.</li>
+      <li>اختر ملف مشروع <code>.fmc</code> من نافذة الحوار. تُرشِّح النافذة افتراضياً «FarisMC project (*.fmc)»، ويمكنك التبديل إلى «All files (*)».</li>
+      <li>انقر «Open». وبعد النجاح يعرض شريط الحالة «Opened <i>اسم الملف</i>»، وتُستعاد قائمة المسارات وبيانو رول وبطاقة الكلمات ومعاملات المزج إلى حالتها عند حفظ المشروع.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">حيلة</span>يمكنك أيضاً اختيار ملف <code>.mid</code> / <code>.midi</code> مباشرةً في نافذة «Open» — سيعالجه FarisMC كـ«Import MIDI (استيراد MIDI)»، راجع <a href="midi.html">استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</a>.
+    </div>
+    <p>إذا كان الملف تالفاً أو صيغته غير صالحة، تظهر رسالة «Failed to open project / Open failed (فشل فتح المشروع / فشل الفتح)» مع بيان السبب، ويبقى المشروع الحالي كما هو.</p>
+
+    <h3>2.2 طرق فتح أخرى</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الطريقة</th><th>الإجراء</th></tr></thead>
+        <tbody>
+          <tr><td>الملفات الأخيرة</td><td>القائمة <strong>File → Recent Files (الملف ← الملفات الأخيرة)</strong>، ثم انقر على المشروع المطلوب في القائمة الفرعية.</td></tr>
+          <tr><td>التشغيل من سطر الأوامر</td><td>نفّذ في الطرفية <code>uv run farismc path/to/song.fmc</code>؛ وإذا مرّرت مسار <code>.mid</code> فيُعالج كاستيراد MIDI.</td></tr>
+          <tr><td>التشغيل بأيقونة التطبيق</td><td>نفّذ <code>open FarisMC.app --args path/to/song.fmc</code>؛ ويمكنك أيضاً سحب ملف <code>.mid</code> وإفلاته على أيقونة FarisMC في الـ Dock لفتحه.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="save">3. الحفظ والحفظ باسم</h2>
+    <ol class="steps">
+      <li><strong>Save (حفظ)</strong>: انقر <strong>File → Save (الملف ← حفظ)</strong> أو اضغط <kbd>⌘S</kbd>. إذا لم يكن المشروع قد حُفظ من قبل، تظهر نافذة «Save As»؛ وإلا فسيُستبدل الملف الأصلي مباشرةً، ويعرض شريط الحالة «Saved to <i>اسم الملف</i>».</li>
+      <li><strong>Save As… (حفظ باسم…)</strong>: انقر <strong>File → Save As… (الملف ← حفظ باسم…)</strong> أو اضغط <kbd>⇧⌘S</kbd>، وأدخل اسم ملف جديداً لحفظه في ملف <code>.fmc</code> آخر.</li>
+      <li>إذا فشل الحفظ (مثلاً لعدم وجود صلاحية كتابة)، تظهر رسالة «Save failed (فشل الحفظ)» مع سبب الخطأ.</li>
+    </ol>
+    <div class="note">
+      <span class="tag">ملاحظة</span>ملف <code>.fmc</code> هو ملف نصي بصيغة JSON بترميز UTF-8، ويمكن نسخه احتياطياً بأمان وفحصه بمحرر نصوص. ويتضمن المحتوى المحفوظ: اسم المشروع، والسرعة، والتوقيع الزمني، وعدد المقاطع، ونطاق التكرار، والصوت الرئيسي، ومفتاحي بندول الإيقاع والمحدِّد، ولكل مسار نوعه وصوته ومستوى صوته وموضعه ومؤثره وكلماته وترجمته مقطعاً بمقطع ومعاملات الإيكولايزر (eq) والضغط (comp)؛ ولا تُكتب المعاملات الافتراضية في الملف، ويمكن فتح مشاريع الإصدارات القديمة مباشرةً.
+    </div>
+    <figure class="shot w-360 center">
+      <img src="../../images/menu-file.png" alt="قائمة File">
+      <figcaption><b>الشكل 2-2</b>　قائمة «File»: جديد، فتح، استيراد مشروع، حفظ، حفظ باسم، الملفات الأخيرة، تصدير WAV / MIDI، استيراد MIDI، الإعدادات…، خروج</figcaption>
+    </figure>
+
+    <h2 id="settings">4. إعدادات المشروع</h2>
+    <p>تُستخدم «Project Settings (إعدادات المشروع)» لإدارة اسم المشروع وطول الأغنية ونطاق التكرار في مكان واحد.</p>
+    <ol class="steps">
+      <li>انقر زر الترس «Settings… (الإعدادات…)» في أقصى يمين شريط الأدوات، أو اختر القائمة <strong>File → Settings… (الملف ← الإعدادات…)</strong>.</li>
+      <li><strong>Project name (اسم المشروع)</strong>: الاسم الظاهر في عنوان النافذة وفي نافذة الحفظ، بحد أقصى 60 حرفاً؛ وإذا تركته فارغاً يُستخدم «Untitled Project (مشروع بلا عنوان)».</li>
+      <li><strong>Total bars (عدد المقاطع)</strong>: طول الأغنية، من <strong>1 إلى 64 مقطعاً</strong>. وعند تقليل عدد المقاطع تُقلَّص نهاية التكرار الزائدة تلقائياً إلى النطاق الجديد.</li>
+      <li><strong>Loop start (bar) (بداية التكرار (مقطع))</strong> و<strong>Loop end (inclusive) (نهاية التكرار (شاملة))</strong>: تُكتب بأرقام مقاطع تبدأ من 1، وتشمل النهاية نفسها. وعند التعديل يُضمن تلقائياً أن تكون «النهاية ≥ البداية»، وألا يتجاوز أيٌّ منهما عدد المقاطع.</li>
+      <li>انقر <strong>OK (موافق)</strong> للتطبيق، فيعرض شريط الحالة «Project settings updated: N bars, loop bars x–y (تم تحديث إعدادات المشروع: N مقطعاً، والتكرار من المقطع x إلى y)»؛ أو انقر <strong>Cancel (إلغاء)</strong> للتراجع عن التعديلات.</li>
+    </ol>
+    <figure class="shot w-620 center">
+      <img src="../../images/dialog-song-settings.png" alt="نافذة إعدادات المشروع">
+      <figcaption><b>الشكل 2-3</b>　إعدادات المشروع: اسم المشروع، وعدد المقاطع، وبداية التكرار ونهايته (شاملة)</figcaption>
+    </figure>
+    <div class="tip">
+      <span class="tag">حيلة</span>يُضبط نطاق التكرار هنا، أما تفعيل التكرار أو إيقافه فيتم بزر التكرار في شريط الأدوات أو بالمفتاح <kbd>L</kbd>؛ راجع <a href="transport.html#loop">تشغيل التكرار</a>.
+    </div>
+
+    <h2 id="recent">5. الملفات الأخيرة</h2>
+    <p>يتذكّر FarisMC تلقائياً آخر <strong>8</strong> مشاريع فُتحت، ليسهل عليك العودة سريعاً إلى عملك السابق:</p>
+    <ul class="checks">
+      <li>اختر <strong>File → Recent Files (الملف ← الملفات الأخيرة)</strong>، فتظهر أسماء المشاريع مرتّبة زمنياً في قائمة فرعية، وانقر على أيٍّ منها لفتحه؛ وإذا لم توجد سجلات تظهر «(No recent files) (لا توجد سجلات)». وقبل فتح مشروع جديد يُفحص أيضاً ما إذا كان في المشروع الحالي تعديلات غير محفوظة.</li>
+      <li>يسمح لك العنصر <strong>Clear Recent Files (مسح الملفات الأخيرة)</strong> في أسفل القائمة الفرعية بمسح القائمة بضغطة واحدة، ويعرض شريط الحالة «Recent files cleared (تم مسح الملفات الأخيرة)».</li>
+    </ul>
+    <figure class="shot w-360 center">
+      <img src="../../images/menu-file.png" alt="القائمة الفرعية للملفات الأخيرة في قائمة File">
+      <figcaption><b>الشكل 2-4</b>　موضع القائمة الفرعية «Recent Files» داخل قائمة «File»</figcaption>
+    </figure>
+
+    <h2 id="import">6. استيراد مشروع (دمج المسارات)</h2>
+    <p>إذا أردت دمج مسارات مشروع آخر في مشروعك الحالي، فاستخدم «Import Project (Merge Tracks) (استيراد مشروع (دمج المسارات))». فهو لا يغيّر سرعة المشروع الحالي ولا توقيعه الزمني، وإنما يستورد محتوى مسارات المشروع الآخر فقط.</p>
+    <ol class="steps">
+      <li>افتح أولاً المشروع الذي ستستقبل المسارات (ويمكن أن يكون فارغاً).</li>
+      <li>اختر <strong>File → Import Project (Merge Tracks)… (الملف ← استيراد مشروع (دمج المسارات)…)</strong>، أو اضغط <kbd>⇧⌘I</kbd>.</li>
+      <li>اختر ملف <code>.fmc</code> المطلوب استيراده من نافذة الحوار ثم أكّد.</li>
+      <li>تختلف النتيجة حسب حالة المشروع الحالي، وهناك حالتان:
+        <ul>
+          <li><strong>المشروع الحالي فارغ</strong>: يُعتمد محتوى المشروع المستورد بالكامل (بما في ذلك الاسم والسرعة والتوقيع الزمني وعدد المقاطع وغيرها)، ويعرض شريط الحالة «Imported "…" into current project (تم استيراد «…» إلى المشروع الحالي)».</li>
+          <li><strong>المشروع الحالي يحتوي محتوى</strong>: تُضاف مسارات المشروع الآخر إلى المشروع الحالي، ويعرض شريط الحالة «Imported N tracks from "…" (speed/time signature kept from current project) (تم استيراد N مساراً من «…»؛ والسرعة والتوقيع الزمني من المشروع الحالي)». وتحتفظ المسارات المضافة أيضاً بالصوت ومستوى الصوت والموضع والمؤثر والكلمات وإعدادات المزج.</li>
+        </ul>
+      </li>
+      <li>إذا تجاوز المجموع <strong>الحد الأقصى 16 مساراً</strong>، تُستورد فقط المسارات التي يمكن إضافتها، ويُذكر في الرسالة عدد المسارات التي جرى تخطيها (أو التي تعذّر استيرادها لبلوغ الحد الأقصى).</li>
+      <li>يمكن التراجع عن نتيجة الاستيراد بالضغط على <kbd>⌘Z</kbd>؛ فإن لم تردها فتراجع عنها مباشرةً.</li>
+    </ol>
+
+    <h2 id="recovery">7. الحفظ التلقائي والاستعادة بعد الأعطال</h2>
+    <p>لتقليل الخسائر الناتجة عن الخروج غير المتوقع، تحفظ FarisMC في الخلفية نسخة استعادة للمشروع الحالي: تُحفظ مرة بعد توقف التحرير بنحو 1.5 ثانية، كما تُحفظ دورياً كل 60 ثانية. ولا تُستخدم هذه النسخ إلا عند حدوث خروج غير طبيعي، ولا تعدّل ملف مشروعك الأصلي.</p>
+    <ol class="steps">
+      <li>عند حفظ المشروع بشكل طبيعي، أو إنشاء مشروع آخر أو فتحه، أو إغلاق FarisMC بشكل طبيعي، تُمسح نسخة الاستعادة تلقائياً.</li>
+      <li>إذا لم تُغلق FarisMC بشكل طبيعي في المرة السابقة (مثلاً بإنهاء قسري أو انقطاع التيار)، تظهر عند التشغيل التالي نافذة «Recover Unsaved Project (استعادة المشروع غير المحفوظ)» تعرض اسم المشروع ووقت الحفظ التلقائي.</li>
+      <li>انقر <strong>Recover (استعادة)</strong>: تحمّل FarisMC نسخة الحفظ التلقائي تلك، ويعرض شريط الحالة «Recovered unsaved project "…" (تمت استعادة المشروع غير المحفوظ «…»)». وإذا احتجت، فتذكّر الضغط على <kbd>⌘S</kbd> للحفظ في الملف الرسمي.</li>
+      <li>انقر <strong>Discard (تجاهل)</strong>: لا تُستعاد النسخة، ويبدأ التطبيق بشكل عادي.</li>
+    </ol>
+    <figure class="shot w-620 center">
+      <img src="../../images/dialog-recovery.png" alt="نافذة استعادة المشروع غير المحفوظ">
+      <figcaption><b>الشكل 2-5</b>　نافذة «Recover Unsaved Project (استعادة المشروع غير المحفوظ)»: استعادة / تجاهل</figcaption>
+    </figure>
+
+    <h2 id="close">8. إغلاق النافذة والتأكيد قبل الخروج</h2>
+    <ul class="checks">
+      <li>عند إغلاق النافذة الرئيسية أو اختيار <strong>File → Quit (الملف ← خروج)</strong> (<kbd>⌘Q</kbd>)، إذا كان في المشروع تعديلات غير محفوظة تظهر نافذة «Unsaved Changes» (انظر الشكل 2-1): اختر «Save» للحفظ ثم الخروج، أو «Don't Save» للخروج مباشرةً، أو «Cancel» للبقاء في FarisMC ومواصلة التحرير.</li>
+      <li>عند الخروج توقف FarisMC التشغيل وإدخال MIDI، وتحرّر جميع الأصوات الصادرة، وتمسح نسخ الاستعادة.</li>
+      <li>إذا كان المشروع نفسه يُحرَّر في مكان آخر، فمن المستحسن إغلاق النافذة المكررة قبل الحفظ لتجنّب الكتابة فوق بعضها.</li>
+    </ul>
+
+    <h2 id="faq">9. الأسئلة الشائعة</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الظاهرة / الرسالة</th><th>السبب والمعالجة</th></tr></thead>
+        <tbody>
+          <tr><td>فشل الفتح: «Invalid project file version»، «No track data in project file / No valid track data in project file»</td><td>الملف ليس مشروع FarisMC صالحاً، أو أن محتواه تالف. تأكد من أنك اخترت ملف <code>.fmc</code>، واستعده من نسخة احتياطية عند الحاجة.</td></tr>
+          <tr><td>رسالة عند الاستيراد: «Current project already has 16 tracks (limit), cannot import more»</td><td>الحد الأقصى في FarisMC هو 16 مساراً لكل مشروع. احذف بعض المسارات أو ادمجها أولاً، ثم أعد الاستيراد.</td></tr>
+          <tr><td>رسالة «Unsaved Changes» عند الإنشاء / الفتح</td><td>ما زال في المشروع الحالي تعديلات غير محفوظة. اختر «Save» أو «Don't Save» للمتابعة، أو «Cancel» للرجوع.</td></tr>
+          <tr><td>لم تظهر رسالة الاستعادة</td><td>كان الخروج السابق طبيعياً أو سبق الحفظ، لذا مُسحت نسخة الاستعادة؛ وهذه حالة طبيعية.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="overview.html"><span class="lbl">→ الفصل السابق</span><span class="ttl">نظرة عامة على الواجهة والبدء السريع</span></a>
+      <a class="next" href="tracks.html"><span class="lbl">الفصل التالي ←</span><span class="ttl">إدارة المسارات</span></a>
+    </nav>
+    <div class="site-foot">دليل FarisMC · ينطبق على FarisMC v0.6.0 · لقطات الشاشة بواجهة إنجليزية</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

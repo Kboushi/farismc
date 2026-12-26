@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>外观、语言与快捷键 · FarisMC 操作文档</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="../index.html">首页</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/appearance.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="appearance.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/appearance.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/appearance.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/appearance.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/appearance.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="projects.html">工程管理</a>
+      <p class="group">编辑与创作</p>
+      <a href="tracks.html">轨道管理</a>
+      <a href="piano-roll.html">钢琴卷帘（旋律轨）</a>
+      <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
+      <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
+      <a href="recording.html">录音与量化</a>
+      <a href="lyrics.html">人声与歌词编排</a>
+      <p class="group">声音与输出</p>
+      <a href="transport.html">播放、循环与节拍器</a>
+      <a href="instruments.html">音色、效果与扩展</a>
+      <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
+      <a href="automation.html">自动化曲线</a>
+      <a href="midi.html">MIDI 导入、导出与外接键盘</a>
+      <a href="export.html">导出 WAV</a>
+      <p class="group">设置与参考</p>
+      <a class="active" href="appearance.html">外观、语言与快捷键</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">文档首页</a> / 外观、语言与快捷键</p>
+    <h1>外观、语言与快捷键</h1>
+    <p class="lead">本章介绍 FarisMC 的外观与个性化设置：<strong>主题</strong>（跟随系统 / 浅色 / 深色）、<strong>界面语言</strong>（简体中文 / English）、视图菜单中的其他显示选项（时间轴缩放与力度条开关），以及「帮助」菜单里的<strong>快捷键速查</strong>和<strong>关于</strong>信息。这些偏好都会自动保存，下次启动时恢复。</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>本章截图为英文界面，正文以「中文（English）」对照说明。点击截图可放大。</span>
+    </div>
+
+    <h2 id="theme">1. 主题：跟随系统 / 浅色 / 深色</h2>
+    <p>FarisMC 提供两套配色：深色主题（Dark）和浅色主题（Light），另有一种「跟随系统（Follow System）」模式会自动跟随 macOS 的外观设置。</p>
+
+    <h3>1.1 切换主题的步骤</h3>
+    <ol class="steps">
+      <li>在菜单栏点击 <strong>视图（View）→ 主题（Theme）</strong>，展开子菜单。</li>
+      <li>在三个单选项中点击选择：<strong>跟随系统（Follow System）</strong>、<strong>浅色（Light）</strong> 或 <strong>深色（Dark）</strong>。当前生效的模式左侧会显示实心圆点。</li>
+      <li>界面立即切换配色（菜单栏、工具栏、轨道卡片、钢琴卷帘、混音台、歌词卡片、虚拟钢琴等全部跟随）。</li>
+      <li>状态栏左下角给出提示「主题：<em>所选模式</em>（当前<em>实际生效的主题</em>） / Theme: <em>label</em> (<em>current</em>)」，例如选 Light 时显示「Theme: Light (Light)」，选 Follow System 且系统为深色时显示「Theme: Follow System (Dark)」。</li>
+    </ol>
+
+    <figure class="shot w-820">
+      <img src="../../images/main-light.png" alt="浅色主题（Light）下的 FarisMC 主界面：菜单栏、工具栏、轨道卡片、钢琴卷帘、力度条、歌词卡片与虚拟钢琴均为浅色配色，左下角状态栏显示 Theme: Light (Light)">
+      <figcaption><b>图 15-1</b>　浅色主题（Light）下的主界面：整体配色变为浅色，工具栏、轨道列表、钢琴卷帘、力度条、歌词卡片与虚拟钢琴同步换色；左下角状态栏显示「Theme: Light (Light)」</figcaption>
+    </figure>
+
+    <figure class="shot w-240 center">
+      <img src="../../images/menu-theme.png" alt="View → Theme 子菜单（英文界面）：Follow System、Light、Dark，Dark 左侧有选中圆点">
+      <figcaption><b>图 15-2</b>　「视图（View）→ 主题（Theme）」子菜单：三个单选项为「跟随系统（Follow System）」「浅色（Light）」「深色（Dark）」，图中当前选中的是深色（Dark，左侧实心圆点）</figcaption>
+    </figure>
+
+    <h3>1.2 主题的规则</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>模式（英文界面）</th><th>行为</th></tr></thead>
+        <tbody>
+          <tr><td>Follow System</td><td>默认模式。按 macOS 当前的系统外观（系统设置 → 外观 → 浅色 / 深色 / 自动）决定使用深色还是浅色主题；在 FarisMC 运行期间切换系统外观，界面会立即跟着变化（只有处于 Follow System 模式时才会跟随）。</td></tr>
+          <tr><td>Light</td><td>始终使用浅色主题，不受 macOS 外观影响。</td></tr>
+          <tr><td>Dark</td><td>始终使用深色主题，不受 macOS 外观影响。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>三个选项互斥，只能选中一个；所选模式会被记住，下次启动自动恢复。</li>
+      <li>主题只影响<strong>界面配色</strong>，不改变任何声音、工程数据与导出结果。</li>
+      <li>本手册的截图大多使用深色主题（Dark），图 15-1 是浅色主题（Light）的对照。</li>
+    </ul>
+
+    <h2 id="language">2. 界面语言：简体中文 / English</h2>
+    <p>FarisMC 的界面支持<strong>简体中文</strong>与 <strong>English</strong> 两种语言，默认是简体中文。</p>
+
+    <h3>2.1 切换语言的步骤</h3>
+    <ol class="steps">
+      <li>在菜单栏点击 <strong>视图（View）→ 语言（Language）</strong>，展开子菜单。</li>
+      <li>点击 <strong>简体中文</strong> 或 <strong>English</strong>（当前语言左侧有实心圆点）。</li>
+      <li>整个界面立即重新翻译：菜单、工具栏提示、轨道卡片、编辑器标题与提示、对话框、状态栏、右键菜单等全部变为所选语言，不需要重启。</li>
+      <li>状态栏显示「界面语言已切换为：<em>语言</em> / UI language switched to: <em>language</em>」，例如切到英文时显示「UI language switched to: English」。</li>
+      <li>选择会被记住，下次启动自动使用上次的语言。</li>
+    </ol>
+
+    <figure class="shot w-240 center">
+      <img src="../../images/menu-language.png" alt="View → Language 子菜单：简体中文、English，English 左侧有选中圆点">
+      <figcaption><b>图 15-3</b>　「视图（View）→ 语言（Language）」子菜单：两个选项「简体中文」与「English」，图中当前选中的是 English（左侧实心圆点）</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>语言</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>简体中文</td><td>默认界面语言。菜单、提示与对话框全部为中文，例如「导出 WAV」「跟随系统」「快捷键速查」。</td></tr>
+          <tr><td>English</td><td>英文界面。切换到 English 后，界面文字与本章截图完全一致，例如 <code>Export WAV</code>、<code>Follow System</code>、<code>Keyboard Shortcuts</code>。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="tag">说明</span>语言切换只影响界面文字，不会修改工程里的轨道名、歌词等你自己输入的内容，也不影响声音与导出结果。此外，环境变量 <code>FARISMC_LANGUAGE</code>（取值 <code>zh</code> 或 <code>en</code>）可以在启动时指定界面语言，并优先于已保存的语言偏好；正常使用不需要设置它。
+    </div>
+
+    <h2 id="view">3. 视图菜单的其他显示选项</h2>
+    <p>除了主题与语言，「视图（View）」菜单还包含时间轴缩放、力度条开关以及混音台 / 自动化视图入口：</p>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/menu-view.png" alt="英文界面 View 菜单：Zoom In Timeline ⌘=、Zoom Out Timeline ⌘-、Show Velocity Lane（已勾选）、Mixer、Automation，分隔线后为 Theme 与 Language 子菜单">
+      <figcaption><b>图 15-4</b>　视图（View）菜单：「放大时间轴（Zoom In Timeline，⌘=）」「缩小时间轴（Zoom Out Timeline，⌘-）」，分隔线后是已勾选的「显示力度条（Show Velocity Lane）」以及「混音台（Mixer）」「自动化（Automation）」，最后是「主题（Theme）」「语言（Language）」两个子菜单</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>菜单项（英文界面）</th><th>中文名称 / 快捷键</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>Zoom In Timeline</td><td>放大时间轴 <kbd>⌘=</kbd></td><td>横向放大钢琴卷帘的时间轴（每小节占用的宽度变大）。按住 <kbd>⇧</kbd> 时 <kbd>⇧⌘=</kbd> 也可放大。对步进鼓机无效——选中鼓组轨时会提示「步进鼓机不支持缩放时间轴（The step sequencer does not support timeline zooming）」。</td></tr>
+          <tr><td>Zoom Out Timeline</td><td>缩小时间轴 <kbd>⌘-</kbd></td><td>横向缩小钢琴卷帘的时间轴。同样只对旋律轨的钢琴卷帘有效。</td></tr>
+          <tr><td>Show Velocity Lane</td><td>显示力度条</td><td>可勾选项，默认勾选。工具提示为「在钢琴卷帘底部显示力度条（Show the velocity lane at the bottom of the piano roll）」。取消勾选后钢琴卷帘底部的力度条隐藏，编辑区变小；切换时状态栏提示「力度条：显示（Velocity lane: shown）」或「力度条：隐藏（Velocity lane: hidden）」。该开关会被记住，只影响显示，不会修改音符力度。</td></tr>
+          <tr><td>Mixer</td><td>混音台</td><td>打开或关闭混音台视图，与工具栏的混音台按钮等效（详见 <a href="mixer.html">混音台</a>）。</td></tr>
+          <tr><td>Automation</td><td>自动化</td><td>打开或关闭自动化曲线视图，与工具栏的自动化按钮等效（详见 <a href="automation.html">自动化曲线</a>）。与混音台互斥。</td></tr>
+          <tr><td>Theme ▸</td><td>主题</td><td>子菜单，见第 1 节。</td></tr>
+          <tr><td>Language ▸</td><td>语言</td><td>子菜单，见第 2 节。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip">
+      <span class="tag">提示</span>在钢琴卷帘中也可以按住 <kbd>Ctrl</kbd> 滚动滚轮（或触控板双指滑动）来缩放时间轴；缩放只改变显示，不会移动或修改音符（详见 <a href="piano-roll.html">钢琴卷帘</a>）。
+    </div>
+
+    <h2 id="shortcuts">4. 快捷键速查</h2>
+    <p>记不住快捷键时，打开菜单 <strong>帮助（Help）→ 快捷键速查（Keyboard Shortcuts）</strong>，会弹出一个信息框，以纯文本列出所有快捷键与鼠标操作；点击「关闭（Close）」按钮、按 <kbd>Esc</kbd> 或 <kbd>Return</kbd> 即可关闭。</p>
+
+    <figure class="shot w-240 center">
+      <img src="../../images/menu-help.png" alt="英文界面 Help 菜单：Keyboard Shortcuts、About FarisMC">
+      <figcaption><b>图 15-5</b>　帮助（Help）菜单：只有两项——「快捷键速查（Keyboard Shortcuts）」与「关于 FarisMC（About FarisMC）」</figcaption>
+    </figure>
+
+    <figure class="shot w-440 center">
+      <img src="../../images/dialog-shortcuts.png" alt="Keyboard Shortcuts 信息框（英文界面），分 [Global]、[Piano Roll (melody track)]、[Step Sequencer (drum track)]、[Recording (R)]、[Virtual Piano (melody track selected)]、[Drum Pads (drum track selected)]、[MIDI] 七个分组列出快捷键，右下角为 Close 按钮">
+      <figcaption><b>图 15-6</b>　「快捷键速查（Keyboard Shortcuts）」信息框：按 <code>[Global]</code>（全局）、<code>[Piano Roll (melody track)]</code>（钢琴卷帘）、<code>[Step Sequencer (drum track)]</code>（步进鼓机）、<code>[Recording (R)]</code>（录音）、<code>[Virtual Piano (melody track selected)]</code>（虚拟钢琴）、<code>[Drum Pads (drum track selected)]</code>（鼓垫）、<code>[MIDI]</code> 七个分组列出全部快捷键与鼠标操作；右下角按钮为「关闭（Close）」</figcaption>
+    </figure>
+
+    <h3>4.1 全局（Global）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>快捷键</th><th>提示框原文</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>空格</kbd> Space</td><td>Play / Pause</td><td>播放 / 暂停。</td></tr>
+          <tr><td><kbd>回车</kbd> Enter</td><td>Go to start</td><td>播放头回到起点（第 1 小节第 1 拍）。</td></tr>
+          <tr><td><kbd>L</kbd></td><td>Loop on/off</td><td>开启 / 关闭循环。</td></tr>
+          <tr><td><kbd>M</kbd></td><td>Metronome on/off</td><td>节拍器开 / 关。</td></tr>
+          <tr><td><kbd>R</kbd></td><td>Start / stop recording</td><td>开始 / 结束录音。</td></tr>
+          <tr><td><kbd>⌘Z</kbd></td><td>Undo</td><td>撤销。</td></tr>
+          <tr><td><kbd>⇧⌘Z</kbd></td><td>Redo</td><td>重做。</td></tr>
+          <tr><td><kbd>⌘A</kbd></td><td>Select all notes</td><td>全选当前编辑区中的音符。</td></tr>
+          <tr><td><kbd>⌘C</kbd> / <kbd>⌘X</kbd> / <kbd>⌘V</kbd></td><td>Copy / Cut / Paste at playhead</td><td>复制 / 剪切选中的音符；粘贴到播放头位置。</td></tr>
+          <tr><td><kbd>⌘D</kbd></td><td>Duplicate</td><td>创建选中音符（或片段）的副本。</td></tr>
+          <tr><td><kbd>⌘=</kbd> / <kbd>⌘-</kbd></td><td>Zoom in timeline / Zoom out timeline</td><td>放大 / 缩小钢琴卷帘时间轴。</td></tr>
+          <tr><td><kbd>⌘N</kbd> / <kbd>⌘O</kbd></td><td>New / Open</td><td>新建工程 / 打开工程。</td></tr>
+          <tr><td><kbd>⌘S</kbd> / <kbd>⇧⌘S</kbd></td><td>Save / Save As</td><td>保存 / 另存为。</td></tr>
+          <tr><td><kbd>⌘E</kbd></td><td>Export WAV</td><td>导出 WAV（见 <a href="export.html">导出 WAV</a>）。</td></tr>
+          <tr><td><kbd>⇧⌘I</kbd></td><td>Import project (merge tracks)</td><td>导入工程（合并轨道，见 <a href="projects.html">工程管理</a>）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.2 钢琴卷帘（Piano Roll，旋律轨）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>操作 / 按键</th><th>提示框原文</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>单击空白处</td><td>Click empty space: add a note (drag to lengthen)</td><td>添加音符，按住拖动可加长。</td></tr>
+          <tr><td><kbd>⇧</kbd> + 单击音符</td><td>Shift+click a note: add / remove from selection</td><td>加选 / 取消选择该音符。</td></tr>
+          <tr><td><kbd>⇧</kbd> + 拖动空白处</td><td>Shift+drag empty space: marquee select</td><td>框选一片区域内的音符。</td></tr>
+          <tr><td>拖动音符</td><td>Drag a note: move in time and pitch (all selected notes move together)</td><td>移动位置与音高（多选时整体移动）。</td></tr>
+          <tr><td>拖音符右边缘</td><td>Drag the right edge of a note: resize</td><td>修改音符长度。</td></tr>
+          <tr><td>底部力度条</td><td>Velocity lane at the bottom: drag to adjust velocity</td><td>按住拖动调整力度。</td></tr>
+          <tr><td>右键音符</td><td>Right-click a note: delete / velocity presets</td><td>删除音符，或选择力度预设。</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Delete / Backspace: delete selected notes</td><td>删除选中的音符。</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Esc: cancel the current drag / clear selection</td><td>取消当前拖动 / 取消选中。</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + 滚轮</td><td>Ctrl + wheel: zoom timeline</td><td>缩放时间轴。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.3 步进鼓机（Step Sequencer，鼓组轨）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>操作</th><th>提示框原文</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>单击格子 / 按住拖动</td><td>Click a cell: add / remove a hit; drag: paint continuously</td><td>添加 / 删除鼓点；按住拖动可连续涂抹。</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Esc: cancel painting</td><td>取消当前涂抹。</td></tr>
+          <tr><td>右键鼓点</td><td>Right-click a hit: delete</td><td>删除该鼓点。</td></tr>
+          <tr><td>右键任意小节</td><td>Right-click any bar: copy bar N to other bars</td><td>把第 N 小节的节奏复制到其他小节。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.4 录音（Recording，<kbd>R</kbd>）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>提示框原文</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>Starts playback and records into the current melody track (a new “Recording N” melody track is created when a drum track is selected)</td><td>按 <kbd>R</kbd> 开始播放并把弹奏录入当前旋律轨；如果选中的是鼓组轨，会自动新建一条「Recording N」旋律轨来录音。</td></tr>
+          <tr><td>Play with the virtual piano (computer keyboard or mouse); press R, Space or Stop to finish; “Quantize 1/16” toggles grid snapping</td><td>用虚拟钢琴（电脑键盘或鼠标）弹奏；再按 <kbd>R</kbd>、<kbd>空格</kbd> 或「停止」结束录音；工具栏的「量化 1/16（Quantize 1/16）」按钮切换是否把音符对齐到 1/16 网格。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.5 虚拟钢琴（Virtual Piano，选中旋律轨时）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>按键</th><th>提示框原文</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>T</kbd> <kbd>G</kbd> <kbd>Y</kbd> <kbd>H</kbd> <kbd>U</kbd> <kbd>J</kbd> <kbd>K</kbd></td><td>A W S E D F T G Y H U J K: play (starting from C of the current octave)</td><td>弹奏虚拟钢琴，从当前八度的 C 开始依次对应白键与黑键。</td></tr>
+          <tr><td><kbd>Z</kbd> / <kbd>X</kbd></td><td>Z: octave down · X: octave up</td><td>降低 / 升高一个八度。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.6 鼓垫（Drum Pads，选中鼓组轨时）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>按键</th><th>提示框原文</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd><br><kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>I</kbd> <kbd>O</kbd> <kbd>P</kbd><br><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd></td><td>A S D F G H J K / W E T Y U I O P / 1 2 3 4 5 6 7 8: trigger pads row by row, left to right (first 6 are Kick / Snare / Closed Hat / Open Hat / Clap / Tom)</td><td>按鼓垫网格从上到下、从左到右依次触发 24 个鼓垫（三排按键分别对应网格的三排）；前 6 个鼓垫依次为底鼓（Kick）、军鼓（Snare）、闭镲（Closed Hat）、开镲（Open Hat）、拍手（Clap）、桶鼓（Tom）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.7 MIDI</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>提示框原文</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>File → Export MIDI…: export a .mid file (one channel per track, drums on channel 10)</td><td>文件 → 导出 MIDI…：导出 <code>.mid</code> 文件，每轨一个通道，鼓组轨使用第 10 通道（见 <a href="midi.html#export">导出 MIDI</a>）。</td></tr>
+          <tr><td>File → Import MIDI…: import a .mid file as tracks (or open it directly from the Open dialog)</td><td>文件 → 导入 MIDI…：把 <code>.mid</code> 文件导入为轨道，也可以在打开对话框中直接打开（见 <a href="midi.html#import">导入 MIDI</a>）。</td></tr>
+          <tr><td>MIDI menu: enable / refresh an external MIDI keyboard; play and record into the selected melody track, or trigger drum pads on a drum track</td><td>MIDI 菜单：启用 / 刷新外接 MIDI 键盘；选中旋律轨时弹奏并录音，选中鼓组轨时触发鼓垫（见 <a href="midi.html#ext">外接 MIDI 键盘</a>）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="tag">说明</span>快捷键速查框里的 <kbd>⌘</kbd> 表示 macOS 的 Command 键，<kbd>⇧</kbd> 表示 Shift 键。快捷键速查未列出<strong>混音台、自动化曲线</strong>的专用快捷键——这两者通过工具栏按钮、视图菜单或对应的轨道操作进入。各章正文会结合具体操作说明相关快捷键。
+    </div>
+
+    <h2 id="about">5. 关于 FarisMC</h2>
+    <p>打开菜单 <strong>帮助（Help）→ 关于 FarisMC（About FarisMC）</strong>，会弹出版本与版权信息框，点击「好的（OK）」关闭。</p>
+
+    <figure class="shot w-440 center">
+      <img src="../../images/dialog-about.png" alt="About FarisMC 信息框（英文界面）：FarisMC 0.6.0、功能介绍、Tech stack: Python · PySide6 · NumPy · sounddevice、License: Apache-2.0，右下角 OK 按钮">
+      <figcaption><b>图 15-7</b>　「关于 FarisMC（About FarisMC）」信息框：显示版本号 <code>FarisMC 0.6.0</code>、功能简介、技术栈 <code>Python · PySide6 · NumPy · sounddevice</code> 与许可证 <code>Apache-2.0</code></figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>信息</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td>版本号</td><td>FarisMC 0.6.0（本手册适用于该版本）。</td></tr>
+          <tr><td>功能简介</td><td>本地运行的桌面音乐制作工具：旋律轨钢琴卷帘 + 内置合成器、步进鼓机、虚拟钢琴与鼓垫，支持 WAV 导出、MIDI 导出 / 导入、外接 MIDI 键盘输入，界面支持简体中文 / English。</td></tr>
+          <tr><td>技术栈</td><td>Python · PySide6 · NumPy · sounddevice。</td></tr>
+          <tr><td>许可证</td><td>Apache-2.0。</td></tr>
+          <tr><td>界面图标</td><td>工具栏、菜单与歌词面板的线性图标来自 Lucide（ISC 许可），颜色会随深浅主题自动适配。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="faq">6. 常见问题</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>现象 / 问题</th><th>原因与处理</th></tr></thead>
+        <tbody>
+          <tr><td>我选了 Follow System，但界面没有跟着 macOS 变</td><td>确认「视图 → 主题」里选中的确实是「跟随系统（Follow System）」，而不是固定的 Light / Dark；状态栏会显示「Theme: Follow System (Dark / Light)」。</td></tr>
+          <tr><td>重启后主题 / 语言又变回去了</td><td>主题与语言的选择会被自动保存；如果每次启动都恢复默认，可能是清理工具清掉了应用偏好设置。也可以用环境变量 <code>FARISMC_LANGUAGE</code> 固定启动语言（此时它会覆盖已保存的语言）。</td></tr>
+          <tr><td>切到 English 后找不到原来的菜单了</td><td>菜单位置不变，只是文字变为英文：「视图」变成 <code>View</code>，「语言」变成 <code>Language</code>，在 <code>View → Language → 简体中文</code> 即可切回。</td></tr>
+          <tr><td>关闭了力度条后，旋律轨底部的力度条不见了</td><td>在「视图（View）」菜单重新勾选「显示力度条（Show Velocity Lane）」，状态栏会提示「Velocity lane: shown」。开关不影响音符的力度，只是隐藏显示。</td></tr>
+          <tr><td>在鼓组轨上按 ⌘= 没有缩放</td><td>步进鼓机不支持时间轴缩放（固定 16 步网格），状态栏会提示「The step sequencer does not support timeline zooming」；缩放只对旋律轨的钢琴卷帘有效。</td></tr>
+          <tr><td>快捷速查框里没有混音台 / 自动化的快捷键</td><td>这两个视图没有专用快捷键，请用工具栏按钮或「视图（View）」菜单打开。</td></tr>
+          <tr><td>切换界面语言会改掉工程里的轨道名或歌词吗？</td><td>不会：语言切换只影响界面文字，轨道名、歌词、音符与混音设置都保持不变。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="export.html"><span class="lbl">← 上一章</span><span class="ttl">导出 WAV</span></a>
+      <a class="next" href="../index.html"><span class="lbl">回到首页 →</span><span class="ttl">文档首页</span></a>
+    </nav>
+    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

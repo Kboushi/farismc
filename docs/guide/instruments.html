@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instruments, Effects &amp; Extensions · FarisMC User Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Home</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="instruments.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/instruments.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/instruments.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/instruments.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/instruments.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/instruments.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="projects.html">Project Management</a>
+      <p class="group">Editing &amp; Creation</p>
+      <a href="tracks.html">Track Management</a>
+      <a href="piano-roll.html">Piano Roll (Melody Tracks)</a>
+      <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
+      <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
+      <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <p class="group">Sound &amp; Output</p>
+      <a href="transport.html">Playback, Loop &amp; Metronome</a>
+      <a class="active" href="instruments.html">Instruments, Effects &amp; Extensions</a>
+      <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
+      <a href="automation.html">Automation Curves</a>
+      <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
+      <a href="export.html">Export WAV</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Docs Home</a> / Instruments, Effects &amp; Extensions</p>
+    <h1>Instruments, Effects &amp; Extensions</h1>
+    <p class="lead">Every melody track has its own <strong>Instrument</strong> and built-in <strong>Effect</strong>: pick one of the 34 built-in instruments (electric piano, orchestral instruments, synth sounds and two vocal instruments), then add delay or reverb as needed. On top of that, you can put external extension packs in your user folder to add instruments such as real-voice singing and neural vocals to the drop-down list.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Screenshots in this chapter use the English UI; interface names in the text match the screenshots. Click any screenshot to enlarge.</span>
+    </div>
+
+    <h2 id="where">1. Where to Set Instruments and Effects</h2>
+    <p>Once you select a track, the card for each track in the Tracks panel on the left has both the instrument and the effect drop-down right on it; the channel strips in the mixer have the same two drop-downs (see <a href="mixer.html">the mixer</a>), and changes made in either place stay in sync.</p>
+
+    <figure class="shot w-360">
+      <img src="../images/track-panel.png" alt="Track list and track cards">
+      <figcaption><b>Figure 10-1</b>　The track list on the left: each melody track card shows, in order, the M / S buttons, the Instrument drop-down, Volume, Pan and the Effect drop-down</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Control</th><th>English UI</th><th>Tooltip</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Instrument</td><td>Electric Piano, Vocal…</td><td>Instrument</td><td>Available on melody tracks only; 34 built-in instruments (plus any installed extension instruments).</td></tr>
+          <tr><td>Volume</td><td>Volume</td><td>Track volume 0–100%</td><td>Track volume, 0–100%.</td></tr>
+          <tr><td>Pan</td><td>Pan</td><td>Pan: Left -100 to Center 0 to Right +100</td><td>Left -100 to center 0 to right +100.</td></tr>
+          <tr><td>Effect</td><td>None / Delay / Reverb</td><td>Track effect: None / Delay / Reverb</td><td>The track's built-in effect: None / Delay / Reverb.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Drum tracks always use the Drums instrument, and their Instrument drop-down is greyed out and cannot be changed; Volume, Pan and Effect can still be adjusted.</p>
+
+    <h2 id="change">2. Changing the Instrument</h2>
+    <ol class="steps">
+      <li>In the track list, click the <strong>melody track</strong> you want to change (its card becomes highlighted as selected).</li>
+      <li>Click the instrument drop-down on the card (tooltip "Instrument") to open the instrument list.</li>
+      <li>Click the instrument you want in the list, for example <strong>String Ensemble</strong> or <strong>Vocal</strong>. The change takes effect immediately: the status bar shows no extra message, but the track is re-synthesized with the new instrument, so play again to hear it.</li>
+      <li>If you are not sure, press <kbd>⌘Z</kbd> to undo; you can also switch back to the previous instrument at any time.</li>
+    </ol>
+
+    <figure class="shot w-300">
+      <img src="../images/instrument-list.png" alt="Instrument drop-down list">
+      <figcaption><b>Figure 10-2</b>　The instrument drop-down list (scroll down to see all 34 built-in instruments; the figure shows Electric Piano through Harp in order)</figcaption>
+    </figure>
+
+    <ul class="checks">
+      <li>Changing the instrument affects only that track; it does not change notes, lyrics or other tracks.</li>
+      <li>The instrument name in the hint line of the virtual piano at the bottom updates together with the drop-down, so you can audition the new instrument right after switching.</li>
+      <li>Vocal instruments (Vocal, Male Vocal and any installed extension vocal instruments) sing according to the syllables of the lyrics; see <a href="lyrics.html">Vocals &amp; Lyrics</a>.</li>
+    </ul>
+
+    <h2 id="builtin">3. The 34 Built-in Melody Instruments</h2>
+    <p>The order in the drop-down matches the table below (from top to bottom). The English names are exactly what the English UI displays, so you can compare them directly with the screenshots:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Group</th><th>English name</th><th>English UI (English)</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="10">Basics &amp; Synths</td><td>Electric piano</td><td>Electric Piano</td></tr>
+          <tr><td>Synth lead</td><td>Synth Lead</td></tr>
+          <tr><td>Bass</td><td>Bass</td></tr>
+          <tr><td>Warm pad</td><td>Warm Pad</td></tr>
+          <tr><td>Pluck</td><td>Pluck</td></tr>
+          <tr><td>Bell</td><td>Bell</td></tr>
+          <tr><td>Organ</td><td>Organ</td></tr>
+          <tr><td>Distortion lead</td><td>Distortion Lead</td></tr>
+          <tr><td>Vocal</td><td>Vocal</td></tr>
+          <tr><td>Male vocal</td><td>Male Vocal</td></tr>
+          <tr><td rowspan="7">Orchestral · Strings</td><td>Violin</td><td>Violin</td></tr>
+          <tr><td>Viola</td><td>Viola</td></tr>
+          <tr><td>Cello</td><td>Cello</td></tr>
+          <tr><td>Double bass</td><td>Double Bass</td></tr>
+          <tr><td>String ensemble</td><td>String Ensemble</td></tr>
+          <tr><td>Pizzicato strings</td><td>Pizzicato Strings</td></tr>
+          <tr><td>Harp</td><td>Harp</td></tr>
+          <tr><td rowspan="6">Orchestral · Woodwinds</td><td>Flute</td><td>Flute</td></tr>
+          <tr><td>Piccolo</td><td>Piccolo</td></tr>
+          <tr><td>Oboe</td><td>Oboe</td></tr>
+          <tr><td>Clarinet</td><td>Clarinet</td></tr>
+          <tr><td>Bassoon</td><td>Bassoon</td></tr>
+          <tr><td>Saxophone</td><td>Saxophone</td></tr>
+          <tr><td rowspan="4">Orchestral · Brass</td><td>Trumpet</td><td>Trumpet</td></tr>
+          <tr><td>French horn</td><td>French Horn</td></tr>
+          <tr><td>Trombone</td><td>Trombone</td></tr>
+          <tr><td>Tuba</td><td>Tuba</td></tr>
+          <tr><td rowspan="2">Keyboards</td><td>Acoustic piano</td><td>Acoustic Piano</td></tr>
+          <tr><td>Harpsichord</td><td>Harpsichord</td></tr>
+          <tr><td rowspan="5">Pitched percussion</td><td>Timpani</td><td>Timpani</td></tr>
+          <tr><td>Marimba</td><td>Marimba</td></tr>
+          <tr><td>Xylophone</td><td>Xylophone</td></tr>
+          <tr><td>Glockenspiel</td><td>Glockenspiel</td></tr>
+          <tr><td>Tubular bells</td><td>Tubular Bells</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <span class="tag">Tip</span>New melody tracks use Electric Piano by default, and the first melody track of a new project is named Piano. Drum tracks use a separate set of 24 drum-kit sounds; see <a href="drum-machine.html#lanes">the 24 drum pieces</a>.
+    </div>
+
+    <h2 id="vocal">4. The Two Built-in Vocal Instruments</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Instrument</th><th>Synthesis method</th><th>Character and best uses</th></tr></thead>
+        <tbody>
+          <tr><td>Vocal<br>(built-in choir voice)</td><td>Built-in samples of a real choir singing vowels (ah / eh / ee / oh / oo, from the VocalSet dataset, CC BY 4.0); falls back to formant synthesis outside the sampled range</td><td>Sounds like a choir; adjacent notes on the same track are automatically sung as a phrase in <strong>legato</strong>, smooth and connected throughout, which suits verse melodies and long sustained pads. It also works well for layering a "composite vocal" backing harmony.</td></tr>
+          <tr><td>Male Vocal<br>(built-in male voice)</td><td>Formant synthesis (shorter vocal tract, formants shifted down)</td><td>A solo male-voice character with clear articulation, good for male singing and rap.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Both vocal instruments <strong>sing the lyrics</strong>: in the <strong>Edit Lyrics…</strong> dialog of the piano roll, enter a syllable for each note (English syllables or Japanese kana, one note per beat).</li>
+      <li>Notes without lyrics are hummed as "ah"; extra syllables are ignored.</li>
+      <li>The lyric card below the editor only appears after you switch to a vocal instrument; see <a href="lyrics.html">Vocals &amp; Lyrics</a> for how to fill it in.</li>
+    </ul>
+
+    <h2 id="effect">5. The Track's Built-in Effects: Delay and Reverb</h2>
+    <ol class="steps">
+      <li>Click the "Effect" drop-down on the track card and choose:
+        <ul>
+          <li><strong>None</strong>: no effect (the default).</li>
+          <li><strong>Delay</strong>: a ping-pong delay — echoes are spaced at a dotted eighth note (this follows the BPM and is limited to 60–600 milliseconds), and successive echoes alternate between the left and right channels while fading out each time.</li>
+          <li><strong>Reverb</strong>: a convolution reverb — adds a room tail to the track using a rather warm, exponentially decaying noise impulse response.</li>
+        </ul>
+      </li>
+      <li>The choice takes effect immediately (wait for the background re-render) and can be undone with <kbd>⌘Z</kbd>.</li>
+      <li>The effect's <strong>wet/dry balance</strong> is adjusted with the "Effect mix" slider in the mixer's channel strip: 0 is fully dry, 100 is the default wetness (the default is 100). See <a href="mixer.html">the mixer</a> for details.</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Note</span>The track's built-in effect applies to the whole track (the signal passes through volume and pan first, then the effect); the delay and reverb results are written into exported WAV files and are also heard during playback and auditioning. If you want finer control (EQ, compression, sends to return buses), use the <a href="mixer.html">mixer</a>.
+    </div>
+
+    <h2 id="ext">6. Extensions: Installing, Uninstalling and the Example Extensions</h2>
+    <p>The FarisMC core only ships the generic extension mechanism. External vocal / instrument extensions are not distributed with the installer; instead they live in your user folder, are installed as needed, and are removed simply by deleting them.</p>
+
+    <h3>6.1 Installing an extension</h3>
+    <ol class="steps">
+      <li>Copy the extension file (<code>*.py</code>) or extension package folder (containing <code>__init__.py</code>) into the extensions directory:
+        <pre><code>mkdir -p "$HOME/Library/Application Support/FarisMC/extensions"
+cp extensions/macos_voice.py extensions/sing_voice.py extensions/neural_voice.py \
+  "$HOME/Library/Application Support/FarisMC/extensions/"</code></pre>
+        Run the commands above from the root of the FarisMC source repository; the repository's <code>extensions/</code> folder provides three example extensions, and you can copy just one or two of them if you prefer.
+      </li>
+      <li>Quit FarisMC completely and start it again.</li>
+      <li>The new extension instruments appear at the <strong>end</strong> of the instrument drop-down for melody tracks (after the 34 built-in instruments). Like the built-in vocals, extension vocal instruments sing from the lyrics and appear in the lyric card / lyrics dialog.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Tip</span>To test an extension from another folder for a while, set the <code>FARISMC_EXTENSIONS_DIR</code> environment variable to a folder of your own before launching; there is no need to change your user folder.
+    </div>
+    <div class="warn">
+      <span class="tag">Caution</span><strong>All</strong> <code>*.py</code> files in the extensions directory are imported automatically (except entries starting with <code>.</code> or <code>_</code>), so do not put test scripts or temporary files in that directory. If an extension fails to load, the error is only written to the log and does not affect other extensions or the main application.
+    </div>
+
+    <h3>6.2 Uninstalling an extension</h3>
+    <ol class="steps">
+      <li>Delete the corresponding <code>*.py</code> file or extension package folder from the extensions directory.</li>
+      <li>Restart FarisMC. The extension's instruments no longer appear in the drop-down.</li>
+      <li>When you open a project that referenced an extension instrument, the affected tracks automatically fall back to the built-in Electric Piano, and the project still opens and plays normally.</li>
+    </ol>
+
+    <h3>6.3 The three example extensions</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>File</th><th>Added instruments</th><th>How it works</th><th>Requirements and notes</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>macos_voice.py</code></td>
+            <td>System Female Vocal, System Male Vocal</td>
+            <td>Synthesizes the lyrics with the <code>say</code> command built into macOS, then re-synthesizes them through "singing" to match the pitch to the notes (long notes get a slight vibrato)</td>
+            <td>macOS only; automatically picks an English or Japanese system voice installed on your Mac (such as Samantha, Daniel or Kyoko), and falls back to the built-in vocals if none is found. The first render of a rap with 100+ notes takes about 20–40 seconds; after that it hits the cache. Good for Japanese-kana rap and English lyrics.</td>
+          </tr>
+          <tr>
+            <td><code>sing_voice.py</code></td>
+            <td>Real Female Vocal, Real Male Vocal, Real Female + Choir</td>
+            <td>For each note with lyrics, calls <code>say</code> to synthesize the syllable, then uses the WORLD vocoder to replace the whole pitch contour with the note's pitch, keeping the real voice timbre and consonants</td>
+            <td>macOS <code>say</code> + <code>pyworld</code> (already listed in the dependencies). The first render of each new word takes about 0.4–0.6 seconds; after that it hits the cache. The "+ Choir" version layers the built-in female choir pad on top of the real lead vocal.</td>
+          </tr>
+          <tr>
+            <td><code>neural_voice.py</code></td>
+            <td>Neural Female Vocal, Neural Male Vocal, Neural Female + Choir</td>
+            <td>Uses the open-source neural speech model Kokoro-82M to synthesize natural syllables, then goes through the same per-note WORLD pitch-tuning pipeline as above</td>
+            <td>Requires <code>kokoro</code> (with PyTorch), <code>pyworld</code> and so on, which are installed automatically when running from source (<code>uv run farismc</code>). The first use downloads the model (about 5 seconds to load); after that each new word takes about 0.2–0.3 seconds. The DMG installer does not include PyTorch, so this extension skips itself automatically and falls back to the built-in vocals.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The render results and original speech of the example extensions are cached in separate subfolders under <code>~/Library/Caches/FarisMC/</code> (this can be overridden with <code>FARISMC_VOICE_CACHE_DIR</code>); deleting the cache files does not affect your projects. Tracks that use extension vocals are rendered in a background thread, and while rendering runs the right side of the status bar shows "Rendering vocals in background: …"; you can keep editing.</p>
+
+    <h3>6.4 Rendering and debugging extension instruments</h3>
+    <ul class="checks">
+      <li>Extensions render slowly (a few hundred milliseconds per note): when you switch instruments or open a project, FarisMC renders in the background; pressing Space to play during that time waits for rendering to finish and then starts automatically, and rapid consecutive switches only render the last one.</li>
+      <li>When you click a note with lyrics in the piano roll to audition it, extension vocals are also rendered in the background, so the interface does not freeze.</li>
+      <li>For the extension development ecosystem (the <code>Extension</code> / <code>ExtensionInstrument</code> API, and the requirements on parameters and return values), see <code>extensions/README.md</code> in the repository.</li>
+    </ul>
+
+    <h2 id="faq">7. Frequently Asked Questions</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symptom / Question</th><th>Cause and fix</th></tr></thead>
+        <tbody>
+          <tr><td>The extension instruments do not appear in the drop-down</td><td>Make sure the file has been copied to <code>~/Library/Application Support/FarisMC/extensions/</code> (or the directory given by <code>FARISMC_EXTENSIONS_DIR</code>) and that you have restarted FarisMC; make sure the extension file ends with <code>.py</code> and does not start with <code>_</code>. An error in a single extension is only logged; no dialog appears.</td></tr>
+          <tr><td>I selected Neural Vocals but hear nothing</td><td>The DMG installer does not include PyTorch, so the neural vocal extension skips itself automatically and falls back to the built-in vocals. Run from source with <code>uv run farismc</code> instead, or use another extension such as Real Female Vocal.</td></tr>
+          <tr><td>A project that used an extension instrument now opens with electric piano</td><td>The extension has been deleted or failed to load, so FarisMC automatically falls back to the built-in Electric Piano. Put the extension file back and restart to restore it (your notes and lyrics are still there).</td></tr>
+          <tr><td>After changing a track's instrument, the sound takes a while to change</td><td>Changing the instrument re-synthesizes and re-renders it; when extension vocals or vocal tracks are involved, rendering happens in the background, the right side of the status bar shows "Rendering vocals in background: …", and the playback buffer updates automatically once rendering is done.</td></tr>
+          <tr><td>I chose Delay / Reverb as the effect but hear little difference</td><td>The strength of the effect depends on the "Effect mix" slider in the mixer's channel strip (default 100); the effect is also less noticeable when the track's volume is low or the notes are too short. Try raising Effect mix or auditioning with longer notes.</td></tr>
+          <tr><td>Can drum tracks change instruments?</td><td>No. Drum tracks always use the 24 drum-kit sounds; melodic instruments are available on melody tracks only.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="transport.html"><span class="lbl">← Previous</span><span class="ttl">Playback, Loop &amp; Metronome</span></a>
+      <a class="next" href="mixer.html"><span class="lbl">Next →</span><span class="ttl">Mixer: EQ, Compression, Buses &amp; Sends</span></a>
+    </nav>
+    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

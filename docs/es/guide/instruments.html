@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instrumentos, efectos y extensiones · Guía de FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Mostrar u ocultar navegación">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guía de usuario</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Inicio</a>
+    <details class="lang-menu">
+      <summary lang="es">Español</summary>
+      <div class="lang-list">
+        <a href="../../guide/instruments.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/instruments.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/instruments.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/instruments.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/instruments.html" hreflang="fr" lang="fr">Français</a>
+        <a class="on" href="instruments.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Primeros pasos</p>
+      <a href="overview.html">Descripción de la interfaz e inicio rápido</a>
+      <a href="projects.html">Gestión de proyectos</a>
+      <p class="group">Edición y creación</p>
+      <a href="tracks.html">Gestión de pistas</a>
+      <a href="piano-roll.html">Piano roll (pistas melódicas)</a>
+      <a href="drum-machine.html">Secuenciador por pasos (pistas de batería)</a>
+      <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>
+      <a href="recording.html">Grabación y cuantización</a>
+      <a href="lyrics.html">Voces y letras</a>
+      <p class="group">Sonido y salida</p>
+      <a href="transport.html">Reproducción, bucle y metrónomo</a>
+      <a class="active" href="instruments.html">Instrumentos, efectos y extensiones</a>
+      <a href="mixer.html">Mezclador: EQ, compresión, buses y envíos</a>
+      <a href="automation.html">Curvas de automatización</a>
+      <a href="midi.html">Importación, exportación MIDI y teclado externo</a>
+      <a href="export.html">Exportar WAV</a>
+      <p class="group">Ajustes y referencia</p>
+      <a href="appearance.html">Apariencia, idioma y atajos</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Documentación</a> / Instrumentos, efectos y extensiones</p>
+    <h1>Instrumentos, efectos y extensiones</h1>
+    <p class="lead">Cada pista melódica tiene su propio <strong>instrumento (Instrument)</strong> y su <strong>efecto integrado (Effect)</strong>: elige entre 34 instrumentos integrados (piano eléctrico, instrumentos orquestales, sintetizadores y dos voces) y añade retardo o reverberación si lo necesitas. Además, puedes colocar paquetes de extensiones externas en tu carpeta de usuario para ampliar el desplegable con instrumentos como «voz cantada real» o «voz neuronal».</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Las capturas de este capítulo usan la interfaz en inglés; los nombres de la interfaz en el texto coinciden con las capturas. Haz clic en cualquier captura para ampliarla.</span>
+    </div>
+
+    <h2 id="where">1. Dónde se ajustan el instrumento y el efecto</h2>
+    <p>Al seleccionar una pista, la tarjeta de cada pista del panel «Tracks» (pistas) de la izquierda incluye directamente los dos desplegables de instrumento y efecto; la tira de canal del mezclador tiene esos mismos dos desplegables (consulta <a href="mixer.html">Mezclador</a>) y los cambios se mantienen sincronizados en ambos lugares.</p>
+
+    <figure class="shot w-360">
+      <img src="../../images/track-panel.png" alt="Lista de pistas y tarjeta de pista">
+      <figcaption><b>Figura 10-1</b>　Lista de pistas de la izquierda: la tarjeta de cada pista melódica muestra, en este orden, los botones M / S, el desplegable de instrumento (Instrument), el volumen (Volume), el panorama (Pan) y el desplegable de efecto (Effect)</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Control</th><th>Interfaz en inglés</th><th>Consejo emergente</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td>Instrumento (Instrument)</td><td>Electric Piano, Vocal…</td><td>Instrument</td><td>Solo disponible en pistas melódicas; 34 instrumentos integrados (más los instrumentos de las extensiones instaladas).</td></tr>
+          <tr><td>Volumen (Volume)</td><td>Volume</td><td>Track volume 0–100%</td><td>Volumen de la pista, de 0 a 100 %.</td></tr>
+          <tr><td>Panorama (Pan)</td><td>Pan</td><td>Pan: Left -100 to Center 0 to Right +100</td><td>Izquierda -100 ～ centro 0 ～ derecha +100.</td></tr>
+          <tr><td>Efecto (Effect)</td><td>None / Delay / Reverb</td><td>Track effect: None / Delay / Reverb</td><td>Efecto integrado de la pista: ninguno / retardo / reverberación.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>En las pistas de batería el instrumento es siempre «Drums» (batería) y el desplegable aparece en gris, sin posibilidad de cambio; el volumen, el panorama y el efecto sí se pueden ajustar.</p>
+
+    <h2 id="change">2. Cambiar de instrumento</h2>
+    <ol class="steps">
+      <li>En la lista de pistas, haz clic en la <strong>pista melódica</strong> que quieres modificar (la tarjeta queda resaltada como seleccionada).</li>
+      <li>Haz clic en el desplegable de instrumento de la tarjeta (consejo emergente «Instrument», instrumento) para desplegar la lista de instrumentos.</li>
+      <li>Haz clic en el instrumento que quieras en la lista, por ejemplo <strong>String Ensemble</strong> o <strong>Vocal</strong>. El cambio surte efecto de inmediato: la barra de estado no muestra ningún aviso adicional, pero esa pista se vuelve a sintetizar con el nuevo instrumento; vuelve a reproducir para oírlo.</li>
+      <li>Si no estás seguro, pulsa <kbd>⌘Z</kbd> para deshacer; también puedes volver a elegir el instrumento anterior en cualquier momento.</li>
+    </ol>
+
+    <figure class="shot w-300">
+      <img src="../../images/instrument-list.png" alt="Desplegable de instrumentos">
+      <figcaption><b>Figura 10-2</b>　Desplegable de instrumentos (desplázate hacia abajo para ver los 34 instrumentos integrados; en la imagen aparecen, en orden, de Electric Piano a Harp)</figcaption>
+    </figure>
+
+    <ul class="checks">
+      <li>Cambiar el instrumento solo afecta a esa pista; no modifica las notas, las letras ni las demás pistas.</li>
+      <li>El nombre del instrumento que aparece en la línea de indicación del piano virtual de abajo se actualiza a la vez que el desplegable, así que después del cambio puedes probar el nuevo instrumento directamente.</li>
+      <li>Los instrumentos de voz (Vocal, Male Vocal y las voces de extensiones instaladas) cantan según las sílabas de la letra; consulta <a href="lyrics.html">Voces y letras</a>.</li>
+    </ul>
+
+    <h2 id="builtin">3. Los 34 instrumentos melódicos integrados</h2>
+    <p>El orden del desplegable coincide con el de la tabla siguiente (de arriba abajo). El nombre en inglés es el que aparece en la interfaz en inglés y puedes compararlo directamente con las capturas:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Grupo</th><th>Nombre en español</th><th>Interfaz en inglés (English)</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="10">Básicos y sintetizadores</td><td>Piano eléctrico</td><td>Electric Piano</td></tr>
+          <tr><td>Sintetizador principal</td><td>Synth Lead</td></tr>
+          <tr><td>Bajo</td><td>Bass</td></tr>
+          <tr><td>Pad de fondo</td><td>Warm Pad</td></tr>
+          <tr><td>Pluck (pulsado)</td><td>Pluck</td></tr>
+          <tr><td>Campana</td><td>Bell</td></tr>
+          <tr><td>Órgano</td><td>Organ</td></tr>
+          <tr><td>Lead distorsionado</td><td>Distortion Lead</td></tr>
+          <tr><td>Voz (Vocal)</td><td>Vocal</td></tr>
+          <tr><td>Voz masculina (Male Vocal)</td><td>Male Vocal</td></tr>
+          <tr><td rowspan="7">Orquesta · Cuerdas</td><td>Violín</td><td>Violin</td></tr>
+          <tr><td>Viola</td><td>Viola</td></tr>
+          <tr><td>Violonchelo</td><td>Cello</td></tr>
+          <tr><td>Contrabajo</td><td>Double Bass</td></tr>
+          <tr><td>Sección de cuerdas</td><td>String Ensemble</td></tr>
+          <tr><td>Cuerdas pizzicato</td><td>Pizzicato Strings</td></tr>
+          <tr><td>Arpa</td><td>Harp</td></tr>
+          <tr><td rowspan="6">Orquesta · Viento madera</td><td>Flauta</td><td>Flute</td></tr>
+          <tr><td>Flautín</td><td>Piccolo</td></tr>
+          <tr><td>Oboe</td><td>Oboe</td></tr>
+          <tr><td>Clarinete</td><td>Clarinet</td></tr>
+          <tr><td>Fagot</td><td>Bassoon</td></tr>
+          <tr><td>Saxofón</td><td>Saxophone</td></tr>
+          <tr><td rowspan="4">Orquesta · Viento metal</td><td>Trompeta</td><td>Trumpet</td></tr>
+          <tr><td>Trompa</td><td>French Horn</td></tr>
+          <tr><td>Trombón</td><td>Trombone</td></tr>
+          <tr><td>Tuba</td><td>Tuba</td></tr>
+          <tr><td rowspan="2">Teclados</td><td>Piano acústico</td><td>Acoustic Piano</td></tr>
+          <tr><td>Clave</td><td>Harpsichord</td></tr>
+          <tr><td rowspan="5">Percusión afinada</td><td>Timbales</td><td>Timpani</td></tr>
+          <tr><td>Marimba</td><td>Marimba</td></tr>
+          <tr><td>Xilófono</td><td>Xylophone</td></tr>
+          <tr><td>Glockenspiel (campanófono)</td><td>Glockenspiel</td></tr>
+          <tr><td>Campanas tubulares</td><td>Tubular Bells</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <span class="tag">Truco</span>Las pistas melódicas nuevas usan por defecto «Electric Piano» (piano eléctrico), y la primera pista melódica de un proyecto nuevo se llama «Piano». Las pistas de batería usan otros 24 instrumentos de percusión; consulta <a href="drum-machine.html#lanes">24 piezas de batería</a>.
+    </div>
+
+    <h2 id="vocal">4. Dos instrumentos de voz integrados</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Instrumento</th><th>Método de síntesis</th><th>Características y uso recomendado</th></tr></thead>
+        <tbody>
+          <tr><td>Voz cantada<br>（Vocal）</td><td>Muestras vocales reales de coro integradas (ah / eh / ee / oh / oo, procedentes del conjunto de datos VocalSet, CC BY 4.0); fuera del registro de las muestras se recurre a la síntesis por formantes</td><td>Suena como un coro; las notas contiguas de una misma pista se cantan automáticamente <strong>con ligadura (legato)</strong> según la frase, de forma suave y continua, ideal para la melodía de las estrofas y para fondos de notas largas. También sirve para superponer coros de fondo de «voz compuesta».</td></tr>
+          <tr><td>Voz masculina<br>（Male Vocal）</td><td>Síntesis por formantes (tracto vocal más corto y formantes desplazados hacia abajo)</td><td>Timbre de solista masculino, con dicción clara; adecuado para voces masculinas y rap.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Los dos tipos de voz <strong>cantan según la letra</strong>: rellena en el diálogo <strong>Edit Lyrics…</strong> del piano roll una sílaba por nota (sílabas en inglés o kana japonés, una nota por tiempo).</li>
+      <li>Las notas sin letra se tararean con «ah»; las sílabas sobrantes se ignoran.</li>
+      <li>La tarjeta de letras solo aparece bajo el editor después de cambiar a un instrumento de voz; para saber cómo rellenarla, consulta <a href="lyrics.html">Voces y letras</a>.</li>
+    </ul>
+
+    <h2 id="effect">5. Efectos integrados de la pista: retardo y reverberación</h2>
+    <ol class="steps">
+      <li>En el desplegable «Effect» (efecto) de la tarjeta de la pista, haz clic y elige una opción:
+        <ul>
+          <li><strong>None (ninguno)</strong>: sin efecto (opción predeterminada).</li>
+          <li><strong>Delay (retardo)</strong>: retardo ping-pong; el intervalo del eco es una corchea con puntillo (varía con el BPM y se limita a 60–600 milisegundos), y los ecos pares e impares se alternan entre el canal izquierdo y el derecho atenuándose uno tras otro.</li>
+          <li><strong>Reverb (reverberación)</strong>: reverberación por convolución; añade a la pista una cola espacial con una respuesta al impulso de ruido de caída exponencial más bien cálida.</li>
+        </ul>
+      </li>
+      <li>El cambio surte efecto en cuanto lo eliges (hay que esperar a que termine el renderizado en segundo plano) y se puede deshacer con <kbd>⌘Z</kbd>.</li>
+      <li>La <strong>proporción de señal seca y procesada</strong> del efecto se ajusta con el deslizador «Effect mix» (mezcla del efecto) de la tira de canal del mezclador: 0 es solo señal seca y 100 es la humedad predeterminada (el valor de fábrica es 100). Consulta <a href="mixer.html">Mezclador</a>.</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Nota</span>El efecto integrado de la pista actúa sobre toda la pista (primero pasa por volumen y panorama, y luego se añade el efecto); el resultado del renderizado del retardo y la reverberación se incluye en el WAV exportado y también se oye en la reproducción y en las pruebas. Si quieres un control más fino (ecualización, compresión, envíos a pistas de retorno), usa el <a href="mixer.html">Mezclador</a>.
+    </div>
+
+    <h2 id="ext">6. Extensiones externas: instalación, desinstalación y extensiones de ejemplo</h2>
+    <p>El núcleo de FarisMC solo incluye el mecanismo genérico de extensiones; las extensiones externas de voz e instrumentos no se distribuyen con el instalador, sino que se colocan en tu carpeta de usuario: se instalan cuando quieres y se desinstalan borrándolas.</p>
+
+    <h3>6.1 Instalar una extensión</h3>
+    <ol class="steps">
+      <li>Copia el archivo de extensión (<code>*.py</code>) o la carpeta del paquete de extensión (con <code>__init__.py</code>) en el directorio de extensiones:
+        <pre><code>mkdir -p "$HOME/Library/Application Support/FarisMC/extensions"
+cp extensions/macos_voice.py extensions/sing_voice.py extensions/neural_voice.py \
+  "$HOME/Library/Application Support/FarisMC/extensions/"</code></pre>
+        Ejecuta los comandos anteriores desde la raíz del repositorio de código fuente de FarisMC; en la carpeta <code>extensions/</code> del repositorio se incluyen tres extensiones de ejemplo, y puedes copiar solo una o dos según lo que necesites.
+      </li>
+      <li>Cierra FarisMC por completo y vuelve a abrirlo.</li>
+      <li>Al <strong>final</strong> del desplegable de instrumento de una pista melódica (después de los 34 instrumentos integrados) verás los instrumentos nuevos de las extensiones. Los instrumentos de extensión cantan según la letra igual que las voces integradas, y aparecen en la tarjeta de letras y en el diálogo de letras.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Truco</span>Si quieres probar temporalmente extensiones de otra carpeta, antes de iniciar FarisMC define la variable de entorno <code>FARISMC_EXTENSIONS_DIR</code> apuntando a una carpeta propia; no hace falta tocar tu carpeta de usuario.
+    </div>
+    <div class="warn">
+      <span class="tag">Atención</span>En el directorio de extensiones se importan automáticamente <strong>todos</strong> los <code>*.py</code> (salvo las entradas que empiezan por <code>.</code> o <code>_</code>), así que no pongas scripts de prueba ni archivos temporales en él. Si una extensión falla al cargarse, solo se registra en el registro; no afecta a las demás extensiones ni al programa principal.
+    </div>
+
+    <h3>6.2 Desinstalar una extensión</h3>
+    <ol class="steps">
+      <li>Borra del directorio de extensiones el archivo <code>*.py</code> o la carpeta del paquete de extensión correspondiente.</li>
+      <li>Reinicia FarisMC. El instrumento de esa extensión ya no aparece en el desplegable.</li>
+      <li>Al abrir un proyecto que usaba ese instrumento de extensión, las pistas afectadas vuelven automáticamente al instrumento integrado «Electric Piano» (piano eléctrico), y el proyecto se sigue abriendo y reproduciendo con normalidad.</li>
+    </ol>
+
+    <h3>6.3 Tres extensiones de ejemplo</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Archivo</th><th>Instrumentos nuevos</th><th>Cómo funciona</th><th>Dependencias y notas</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>macos_voice.py</code></td>
+            <td>Voz femenina del sistema (Vocal), Voz masculina del sistema (Vocal)</td>
+            <td>Sintetiza la letra con el <code>say</code> que trae macOS y luego, mediante una resíntesis de «canto», ajusta la altura a la de las notas (en las notas largas añade un ligero vibrato)</td>
+            <td>Solo para macOS; elige automáticamente una voz del sistema en inglés o japonés según las voces instaladas en el ordenador (por ejemplo, Samantha, Daniel o Kyoko); si no encuentra ninguna, recurre a la voz integrada. El primer renderizado de un rap de 100+ notas tarda unos 20–40 segundos; después se usa la caché. Adecuada para rap en kana japonés y letras en inglés.</td>
+          </tr>
+          <tr>
+            <td><code>sing_voice.py</code></td>
+            <td>Voz femenina real (Vocal), Voz masculina real (Vocal), Voz femenina real + coro</td>
+            <td>Para cada nota con letra, sintetiza la sílaba con <code>say</code> y luego usa el vocoder WORLD para sustituir toda la frecuencia fundamental por la altura de la nota, conservando el timbre real y las consonantes</td>
+            <td>macOS <code>say</code> + <code>pyworld</code> (ya incluido en las dependencias). El primer renderizado de cada palabra nueva tarda unos 0,4–0,6 segundos; después se usa la caché. La versión «+ coro» superpone un fondo de coro femenino integrado a la voz principal real.</td>
+          </tr>
+          <tr>
+            <td><code>neural_voice.py</code></td>
+            <td>Voz femenina neuronal (Vocal), Voz masculina neuronal (Vocal), Voz femenina neuronal + coro</td>
+            <td>Sintetiza sílabas naturales con el modelo de voz neuronal de código abierto Kokoro-82M y luego sigue el mismo proceso de afinación nota a nota con WORLD que la anterior</td>
+            <td>Necesita <code>kokoro</code> (con PyTorch), <code>pyworld</code>, etc.; al ejecutarlo desde el código fuente (<code>uv run farismc</code>) se instalan automáticamente. La primera vez hay que descargar el modelo (unos 5 segundos de carga) y después cada palabra nueva tarda unos 0,2–0,3 segundos. El instalador DMG no incluye PyTorch: esta extensión se omite automáticamente y recurre a la voz integrada.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Los resultados del renderizado y el audio original de las extensiones de ejemplo se guardan en caché en sus respectivos subdirectorios dentro de <code>~/Library/Caches/FarisMC/</code> (se puede sobrescribir con <code>FARISMC_VOICE_CACHE_DIR</code>), y borrar los archivos de caché no afecta al proyecto. Las pistas que usan voces de extensión se renderizan en un hilo en segundo plano; durante el renderizado, a la derecha de la barra de estado se muestra «Rendering vocals in background: …» (renderizando voces en segundo plano: …) y puedes seguir editando.</p>
+
+    <h3>6.4 Renderizado y depuración de los instrumentos de extensión</h3>
+    <ul class="checks">
+      <li>El renderizado de las extensiones es más lento (cientos de milisegundos por nota): al cambiar de instrumento o abrir un proyecto, FarisMC renderiza en segundo plano; si pulsas Espacio para reproducir mientras tanto, la reproducción esperará a que termine y empezará sola, y si cambias varias veces seguidas solo se renderiza la última.</li>
+      <li>Al hacer clic en una nota con letra del piano roll para escucharla, la voz de extensión también se renderiza en segundo plano, sin bloquear la interfaz.</li>
+      <li>Para el desarrollo de extensiones (API <code>Extension</code> / <code>ExtensionInstrument</code>, requisitos de parámetros y valores de retorno), consulta <code>extensions/README.md</code> en el repositorio.</li>
+    </ul>
+
+    <h2 id="faq">7. Preguntas frecuentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Síntoma / problema</th><th>Causa y solución</th></tr></thead>
+        <tbody>
+          <tr><td>El instrumento de la extensión no aparece en el desplegable</td><td>Comprueba que el archivo se ha copiado en <code>~/Library/Application Support/FarisMC/extensions/</code> (o en el directorio indicado por <code>FARISMC_EXTENSIONS_DIR</code>) y que has reiniciado FarisMC; comprueba también que el archivo de extensión termina en <code>.py</code> y no empieza por <code>_</code>. Si una extensión da error, solo se registra en el registro; no se muestra ningún cuadro de diálogo.</td></tr>
+          <tr><td>Elegí la voz neuronal pero no suena nada</td><td>El instalador DMG no incluye PyTorch, así que la extensión de voz neuronal se omite automáticamente y recurre a la voz integrada. Ejecuta FarisMC desde el código fuente con <code>uv run farismc</code> o elige otra extensión, como «Voz femenina real (Vocal)».</td></tr>
+          <tr><td>Un proyecto que antes usaba un instrumento de extensión suena ahora a piano eléctrico</td><td>La extensión correspondiente se ha borrado o no se ha podido cargar, y FarisMC recurre automáticamente al piano eléctrico integrado. Vuelve a colocar el archivo de extensión y reinicia para recuperarlo (las notas y las letras siguen ahí).</td></tr>
+          <tr><td>Tras cambiar el instrumento de una pista, el sonido tarda un poco en cambiar</td><td>Cambiar de instrumento vuelve a sintetizar y renderizar; si hay voces de extensión o pistas de voz, el renderizado se hace en segundo plano y a la derecha de la barra de estado aparece «Rendering vocals in background: …»; cuando termina, el búfer de reproducción se actualiza automáticamente.</td></tr>
+          <tr><td>Elegí Delay / Reverb como efecto, pero apenas se nota</td><td>La intensidad del efecto depende del deslizador «Effect mix» (mezcla del efecto) de la tira de canal del mezclador (100 por defecto); además, si el volumen de la pista es muy bajo o las notas son muy cortas, el efecto también se nota poco. Sube el Effect mix o prueba con notas largas.</td></tr>
+          <tr><td>¿Se puede cambiar el instrumento de una pista de batería?</td><td>No. Las pistas de batería usan siempre las 24 piezas de batería; los instrumentos melódicos solo están disponibles en pistas melódicas.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="transport.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Reproducción, bucle y metrónomo</span></a>
+      <a class="next" href="mixer.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Mezclador: EQ, compresión, buses y envíos</span></a>
+    </nav>
+    <div class="site-foot">Guía de FarisMC · Válido para FarisMC v0.6.0 · Capturas con la interfaz en inglés</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

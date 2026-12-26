@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darstellung, Sprache &amp; Tastenkürzel · FarisMC Benutzerhandbuch</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Navigation umschalten">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Benutzerhandbuch</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Startseite</a>
+    <details class="lang-menu">
+      <summary lang="de">Deutsch</summary>
+      <div class="lang-list">
+        <a href="../../guide/appearance.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/appearance.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/appearance.html" hreflang="ar" lang="ar">العربية</a>
+        <a class="on" href="appearance.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/appearance.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/appearance.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Erste Schritte</p>
+      <a href="overview.html">Oberfläche &amp; Schnellstart</a>
+      <a href="projects.html">Projektverwaltung</a>
+      <p class="group">Bearbeiten &amp; Erstellen</p>
+      <a href="tracks.html">Spurverwaltung</a>
+      <a href="piano-roll.html">Klavierrollen-Editor (Melodiespuren)</a>
+      <a href="drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
+      <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
+      <a href="recording.html">Aufnahme &amp; Quantisierung</a>
+      <a href="lyrics.html">Gesang &amp; Songtext</a>
+      <p class="group">Klang &amp; Ausgabe</p>
+      <a href="transport.html">Wiedergabe, Loop &amp; Metronom</a>
+      <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
+      <a href="mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
+      <a href="automation.html">Automationskurven</a>
+      <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
+      <a href="export.html">WAV-Export</a>
+      <p class="group">Einstellungen &amp; Referenz</p>
+      <a class="active" href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Dokumentation</a> / Darstellung, Sprache &amp; Tastenkürzel</p>
+    <h1>Darstellung, Sprache &amp; Tastenkürzel</h1>
+    <p class="lead">Dieses Kapitel stellt die Darstellungs- und Anpassungsoptionen von FarisMC vor: das <strong>Theme</strong> (Follow System / Light / Dark), die <strong>Oberflächensprache</strong> (简体中文 / English), weitere Anzeigeoptionen im Menü View (Timeline-Zoom und Schalter für den Velocity-Bereich) sowie die <strong>Tastenkürzel-Übersicht</strong> und die <strong>Info</strong> im Menü Help. Alle diese Einstellungen werden automatisch gespeichert und beim nächsten Start wiederhergestellt.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Die Screenshots in diesem Kapitel zeigen die englische Oberfläche; die Bezeichnungen im Text entsprechen den Screenshots. Klicken Sie auf ein Bild, um es zu vergrößern.</span>
+    </div>
+
+    <h2 id="theme">1. Theme: Follow System / Light / Dark</h2>
+    <p>FarisMC bietet zwei Farbschemata: das dunkle Theme (Dark) und das helle Theme (Light); daneben gibt es den Modus „Follow System“ (Systemeinstellung folgen), der automatisch der Darstellung von macOS folgt.</p>
+
+    <h3>1.1 Schritte zum Wechseln des Themes</h3>
+    <ol class="steps">
+      <li>Klicken Sie in der Menüleiste auf <strong>View (Ansicht) → Theme (Theme)</strong>, um das Untermenü zu öffnen.</li>
+      <li>Klicken Sie auf eine der drei Optionen: <strong>Follow System (Systemeinstellung folgen)</strong>, <strong>Light (Hell)</strong> oder <strong>Dark (Dunkel)</strong>. Der aktuell wirksame Modus ist links mit einem ausgefüllten Punkt markiert.</li>
+      <li>Die Oberfläche wechselt sofort die Farben (Menüleiste, Toolbar, Spurenkarten, Klavierrollen-Editor, Mixer, Gesangstext-Karten, virtuelles Klavier usw. folgen alle).</li>
+      <li>In der linken unteren Ecke der Statusleiste erscheint „Theme: <em>label</em> (<em>current</em>)“ (Theme: <em>gewählter Modus</em>, aktuell <em>tatsächlich wirksames Theme</em>), zum Beispiel bei Light „Theme: Light (Light)“ oder bei Follow System mit dunkler Systemdarstellung „Theme: Follow System (Dark)“.</li>
+    </ol>
+
+    <figure class="shot w-820">
+      <img src="../../images/main-light.png" alt="FarisMC-Hauptoberfläche im hellen Theme (Light): Menüleiste, Toolbar, Spurenkarten, Klavierrollen-Editor, Velocity-Bereich, Gesangstext-Karten und virtuelles Klavier sind hell gestaltet; die Statusleiste unten links zeigt Theme: Light (Light)">
+      <figcaption><b>Abbildung 15-1</b>　Hauptoberfläche im hellen Theme (Light): Die gesamte Farbgebung ist hell; Toolbar, Spurenliste, Klavierrollen-Editor, Velocity-Bereich, Gesangstext-Karten und virtuelles Klavier wechseln die Farben mit; die Statusleiste unten links zeigt „Theme: Light (Light)“</figcaption>
+    </figure>
+
+    <figure class="shot w-240 center">
+      <img src="../../images/menu-theme.png" alt="Untermenü View → Theme (englische Oberfläche): Follow System, Light, Dark; links neben Dark ist ein Auswahlpunkt">
+      <figcaption><b>Abbildung 15-2</b>　Untermenü „View (Ansicht) → Theme (Theme)“: Die drei Optionen sind „Follow System“ (Systemeinstellung folgen), „Light“ (Hell) und „Dark“ (Dunkel); im Bild ist Dark gewählt (ausgefüllter Punkt links)</figcaption>
+    </figure>
+
+    <h3>1.2 Regeln für das Theme</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Modus (englische Oberfläche)</th><th>Verhalten</th></tr></thead>
+        <tbody>
+          <tr><td>Follow System</td><td>Standardmodus. Bestimmt anhand der aktuellen Darstellung von macOS (Systemeinstellungen → Darstellung → Hell / Dunkel / Automatisch), ob das dunkle oder das helle Theme verwendet wird; wechselt die Systemdarstellung, während FarisMC läuft, ändert sich die Oberfläche sofort mit (das geschieht nur im Modus Follow System).</td></tr>
+          <tr><td>Light</td><td>Verwendet immer das helle Theme, unabhängig von der Darstellung von macOS.</td></tr>
+          <tr><td>Dark</td><td>Verwendet immer das dunkle Theme, unabhängig von der Darstellung von macOS.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Die drei Optionen schließen sich gegenseitig aus; es kann nur eine gewählt werden. Der gewählte Modus wird gespeichert und beim nächsten Start automatisch wiederhergestellt.</li>
+      <li>Das Theme beeinflusst nur die <strong>Farbgebung der Oberfläche</strong> und ändert weder Klänge noch Projektdaten oder Export-Ergebnisse.</li>
+      <li>Die Screenshots in diesem Handbuch verwenden überwiegend das dunkle Theme (Dark); Abbildung 15-1 zeigt zum Vergleich das helle Theme (Light).</li>
+    </ul>
+
+    <h2 id="language">2. Oberflächensprache: 简体中文 / English</h2>
+    <p>Die Oberfläche von FarisMC unterstützt die beiden Sprachen <strong>简体中文</strong> und <strong>English</strong>; Standard ist 简体中文.</p>
+
+    <h3>2.1 Schritte zum Wechseln der Sprache</h3>
+    <ol class="steps">
+      <li>Klicken Sie in der Menüleiste auf <strong>View (Ansicht) → Language (Sprache)</strong>, um das Untermenü zu öffnen.</li>
+      <li>Klicken Sie auf <strong>简体中文</strong> oder <strong>English</strong> (die aktuelle Sprache ist links mit einem ausgefüllten Punkt markiert).</li>
+      <li>Die gesamte Oberfläche wird sofort neu beschriftet: Menüs, Toolbar-Tooltips, Spurenkarten, Editor-Titel und Hinweise, Dialoge, Statusleiste, Kontextmenüs usw. erscheinen in der gewählten Sprache – ohne Neustart.</li>
+      <li>Die Statusleiste zeigt „UI language switched to: <em>language</em>“ (Oberflächensprache umgestellt auf: <em>Sprache</em>), zum Beispiel beim Wechsel auf Englisch „UI language switched to: English“.</li>
+      <li>Die Auswahl wird gespeichert; beim nächsten Start wird automatisch die zuletzt gewählte Sprache verwendet.</li>
+    </ol>
+
+    <figure class="shot w-240 center">
+      <img src="../../images/menu-language.png" alt="Untermenü View → Language: 简体中文, English; links neben English ist ein Auswahlpunkt">
+      <figcaption><b>Abbildung 15-3</b>　Untermenü „View (Ansicht) → Language (Sprache)“: Die beiden Optionen „简体中文“ und „English“; im Bild ist English gewählt (ausgefüllter Punkt links)</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Sprache</th><th>Beschreibung</th></tr></thead>
+        <tbody>
+          <tr><td>简体中文</td><td>Standardsprache der Oberfläche. Menüs, Hinweise und Dialoge sind vollständig auf Chinesisch – zum Beispiel die Menüpunkte für „WAV exportieren“, „Systemeinstellung folgen“ und „Tastenkürzel-Übersicht“.</td></tr>
+          <tr><td>English</td><td>Englische Oberfläche. Nach dem Wechsel auf English stimmen die Oberflächentexte mit den Screenshots dieses Kapitels überein, zum Beispiel <code>Export WAV</code>, <code>Follow System</code>, <code>Keyboard Shortcuts</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="tag">Hinweis</span>Der Sprachwechsel betrifft nur die Oberflächentexte und ändert weder selbst eingegebene Inhalte wie Spurnamen oder Gesangstext im Projekt noch Klang oder Export-Ergebnis. Außerdem können Sie mit der Umgebungsvariablen <code>FARISMC_LANGUAGE</code> (Wert <code>zh</code> oder <code>en</code>) die Oberflächensprache beim Start festlegen; sie hat Vorrang vor der gespeicherten Sprachwahl. Im normalen Betrieb müssen Sie sie nicht setzen.
+    </div>
+
+    <h2 id="view">3. Weitere Anzeigeoptionen im View-Menü</h2>
+    <p>Neben Theme und Language enthält das Menü „View (Ansicht)“ auch den Timeline-Zoom, den Schalter für den Velocity-Bereich sowie die Einstiege für Mixer / Automation:</p>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/menu-view.png" alt="View-Menü in der englischen Oberfläche: Zoom In Timeline ⌘=, Zoom Out Timeline ⌘-, Show Velocity Lane (angehakt), Mixer, Automation, nach der Trennlinie die Untermenüs Theme und Language">
+      <figcaption><b>Abbildung 15-4</b>　Menü View (Ansicht): „Zoom In Timeline“ (Timeline vergrößern, ⌘=), „Zoom Out Timeline“ (Timeline verkleinern, ⌘-), nach der Trennlinie „Show Velocity Lane“ (Velocity-Bereich anzeigen) mit Haken sowie „Mixer“ (Mixer) und „Automation“ (Automation), zuletzt die beiden Untermenüs „Theme“ (Theme) und „Language“ (Sprache)</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Menüpunkt (englische Oberfläche)</th><th>Deutsche Bezeichnung / Tastenkürzel</th><th>Beschreibung</th></tr></thead>
+        <tbody>
+          <tr><td>Zoom In Timeline</td><td>Timeline vergrößern <kbd>⌘=</kbd></td><td>Vergrößert die Timeline des Klavierrollen-Editors horizontal (jeder Takt braucht mehr Breite). Mit gedrückter <kbd>⇧</kbd> funktioniert auch <kbd>⇧⌘=</kbd> zum Vergrößern. Für den Step-Sequenzer ohne Wirkung – ist eine Drum-Spur ausgewählt, erscheint „The step sequencer does not support timeline zooming“ (Der Step-Sequenzer unterstützt kein Timeline-Zoomen).</td></tr>
+          <tr><td>Zoom Out Timeline</td><td>Timeline verkleinern <kbd>⌘-</kbd></td><td>Verkleinert die Timeline des Klavierrollen-Editors horizontal. Wirkt ebenfalls nur im Klavierrollen-Editor von Melodiespuren.</td></tr>
+          <tr><td>Show Velocity Lane</td><td>Velocity-Bereich anzeigen</td><td>Ankreuzbare Option, standardmäßig angehakt. Der Tooltip lautet „Show the velocity lane at the bottom of the piano roll“ (Velocity-Bereich am unteren Rand des Klavierrollen-Editors anzeigen). Nach dem Abwählen wird der Velocity-Bereich am unteren Rand ausgeblendet und der Bearbeitungsbereich kleiner; beim Umschalten meldet die Statusleiste „Velocity lane: shown“ (Velocity-Bereich: sichtbar) oder „Velocity lane: hidden“ (Velocity-Bereich: ausgeblendet). Der Schalter wird gespeichert, wirkt nur auf die Anzeige und verändert keine Notenanschlagstärken.</td></tr>
+          <tr><td>Mixer</td><td>Mixer</td><td>Öffnet oder schließt die Mixer-Ansicht; entspricht der Mixer-Schaltfläche in der Toolbar (ausführlich unter <a href="mixer.html">Mixer</a>).</td></tr>
+          <tr><td>Automation</td><td>Automation</td><td>Öffnet oder schließt die Ansicht der Automationskurven; entspricht der Automation-Schaltfläche in der Toolbar (ausführlich unter <a href="automation.html">Automationskurven</a>). Schließt sich gegenseitig mit dem Mixer aus.</td></tr>
+          <tr><td>Theme ▸</td><td>Theme</td><td>Untermenü, siehe Abschnitt 1.</td></tr>
+          <tr><td>Language ▸</td><td>Sprache</td><td>Untermenü, siehe Abschnitt 2.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip">
+      <span class="tag">Tipp</span>Im Klavierrollen-Editor können Sie die Timeline auch zoomen, indem Sie <kbd>Ctrl</kbd> gedrückt halten und das Mausrad drehen (oder mit zwei Fingern auf dem Trackpad wischen); das Zoomen ändert nur die Anzeige und verschiebt oder verändert keine Noten (ausführlich unter <a href="piano-roll.html">Klavierrollen-Editor</a>).
+    </div>
+
+    <h2 id="shortcuts">4. Tastenkürzel-Übersicht</h2>
+    <p>Wenn Sie sich Tastenkürzel nicht merken können, öffnen Sie das Menü <strong>Help (Hilfe) → Keyboard Shortcuts (Tastenkürzel-Übersicht)</strong>: Es erscheint ein Infofenster, das alle Tastenkürzel und Mausaktionen im Klartext auflistet; schließen können Sie es über die Schaltfläche „Close“ (Schließen), mit <kbd>Esc</kbd> oder mit <kbd>Return</kbd>.</p>
+
+    <figure class="shot w-240 center">
+      <img src="../../images/menu-help.png" alt="Help-Menü in der englischen Oberfläche: Keyboard Shortcuts, About FarisMC">
+      <figcaption><b>Abbildung 15-5</b>　Menü Help (Hilfe): Es enthält nur zwei Punkte – „Keyboard Shortcuts“ (Tastenkürzel-Übersicht) und „About FarisMC“ (Über FarisMC)</figcaption>
+    </figure>
+
+    <figure class="shot w-440 center">
+      <img src="../../images/dialog-shortcuts.png" alt="Info-Fenster Keyboard Shortcuts (englische Oberfläche) mit sieben Gruppen [Global], [Piano Roll (melody track)], [Step Sequencer (drum track)], [Recording (R)], [Virtual Piano (melody track selected)], [Drum Pads (drum track selected)] und [MIDI], in denen Tastenkürzel aufgelistet sind; unten rechts die Schaltfläche Close">
+      <figcaption><b>Abbildung 15-6</b>　Infofenster „Keyboard Shortcuts“ (Tastenkürzel-Übersicht): In sieben Gruppen – <code>[Global]</code> (global), <code>[Piano Roll (melody track)]</code> (Klavierrollen-Editor), <code>[Step Sequencer (drum track)]</code> (Step-Sequenzer), <code>[Recording (R)]</code> (Aufnahme), <code>[Virtual Piano (melody track selected)]</code> (virtuelles Klavier), <code>[Drum Pads (drum track selected)]</code> (Drum-Pads) und <code>[MIDI]</code> – werden alle Tastenkürzel und Mausaktionen aufgeführt; die Schaltfläche unten rechts ist „Close“ (Schließen)</figcaption>
+    </figure>
+
+    <h3>4.1 Global (global)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tastenkürzel</th><th>Originaltext im Fenster</th><th>Wirkung</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Leertaste</kbd> Space</td><td>Play / Pause</td><td>Wiedergabe / Pause.</td></tr>
+          <tr><td><kbd>Eingabetaste</kbd> Enter</td><td>Go to start</td><td>Abspielkopf zurück zum Anfang (Takt 1, Schlag 1).</td></tr>
+          <tr><td><kbd>L</kbd></td><td>Loop on/off</td><td>Loop ein / aus.</td></tr>
+          <tr><td><kbd>M</kbd></td><td>Metronome on/off</td><td>Metronom ein / aus.</td></tr>
+          <tr><td><kbd>R</kbd></td><td>Start / stop recording</td><td>Aufnahme starten / beenden.</td></tr>
+          <tr><td><kbd>⌘Z</kbd></td><td>Undo</td><td>Rückgängig.</td></tr>
+          <tr><td><kbd>⇧⌘Z</kbd></td><td>Redo</td><td>Wiederholen.</td></tr>
+          <tr><td><kbd>⌘A</kbd></td><td>Select all notes</td><td>Alle Noten im aktuellen Bearbeitungsbereich auswählen.</td></tr>
+          <tr><td><kbd>⌘C</kbd> / <kbd>⌘X</kbd> / <kbd>⌘V</kbd></td><td>Copy / Cut / Paste at playhead</td><td>Ausgewählte Noten kopieren / ausschneiden; an der Position des Abspielkopfs einfügen.</td></tr>
+          <tr><td><kbd>⌘D</kbd></td><td>Duplicate</td><td>Eine Kopie der ausgewählten Noten (oder des Ausschnitts) erstellen.</td></tr>
+          <tr><td><kbd>⌘=</kbd> / <kbd>⌘-</kbd></td><td>Zoom in timeline / Zoom out timeline</td><td>Timeline des Klavierrollen-Editors vergrößern / verkleinern.</td></tr>
+          <tr><td><kbd>⌘N</kbd> / <kbd>⌘O</kbd></td><td>New / Open</td><td>Neues Projekt / Projekt öffnen.</td></tr>
+          <tr><td><kbd>⌘S</kbd> / <kbd>⇧⌘S</kbd></td><td>Save / Save As</td><td>Speichern / Speichern unter.</td></tr>
+          <tr><td><kbd>⌘E</kbd></td><td>Export WAV</td><td>WAV exportieren (siehe <a href="export.html">WAV-Export</a>).</td></tr>
+          <tr><td><kbd>⇧⌘I</kbd></td><td>Import project (merge tracks)</td><td>Projekt importieren (Spuren zusammenführen, siehe <a href="projects.html">Projektverwaltung</a>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.2 Klavierrollen-Editor (Piano Roll, Melodiespuren)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Aktion / Taste</th><th>Originaltext im Fenster</th><th>Wirkung</th></tr></thead>
+        <tbody>
+          <tr><td>Klick in einen leeren Bereich</td><td>Click empty space: add a note (drag to lengthen)</td><td>Note hinzufügen; gedrückt halten und ziehen verlängert sie.</td></tr>
+          <tr><td><kbd>⇧</kbd> + Klick auf eine Note</td><td>Shift+click a note: add / remove from selection</td><td>Note zur Auswahl hinzufügen / daraus entfernen.</td></tr>
+          <tr><td><kbd>⇧</kbd> + Ziehen im leeren Bereich</td><td>Shift+drag empty space: marquee select</td><td>Noten in einem Rechteckbereich auswählen.</td></tr>
+          <tr><td>Note ziehen</td><td>Drag a note: move in time and pitch (all selected notes move together)</td><td>Position und Tonhöhe verschieben (bei Mehrfachauswahl bewegen sich alle zusammen).</td></tr>
+          <tr><td>Rechten Rand einer Note ziehen</td><td>Drag the right edge of a note: resize</td><td>Länge der Note ändern.</td></tr>
+          <tr><td>Velocity-Bereich unten</td><td>Velocity lane at the bottom: drag to adjust velocity</td><td>Gedrückt halten und ziehen, um die Anschlagstärke anzupassen.</td></tr>
+          <tr><td>Rechtsklick auf eine Note</td><td>Right-click a note: delete / velocity presets</td><td>Note löschen oder ein Velocity-Preset wählen.</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Delete / Backspace: delete selected notes</td><td>Ausgewählte Noten löschen.</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Esc: cancel the current drag / clear selection</td><td>Aktuelles Ziehen abbrechen / Auswahl aufheben.</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + Mausrad</td><td>Ctrl + wheel: zoom timeline</td><td>Timeline zoomen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.3 Step-Sequenzer (Step Sequencer, Drum-Spuren)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Aktion</th><th>Originaltext im Fenster</th><th>Wirkung</th></tr></thead>
+        <tbody>
+          <tr><td>Klick auf ein Feld / gedrückt halten und ziehen</td><td>Click a cell: add / remove a hit; drag: paint continuously</td><td>Schlag hinzufügen / entfernen; gedrückt halten und ziehen malt fortlaufend.</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Esc: cancel painting</td><td>Aktuelles Malen abbrechen.</td></tr>
+          <tr><td>Rechtsklick auf einen Schlag</td><td>Right-click a hit: delete</td><td>Diesen Schlag löschen.</td></tr>
+          <tr><td>Rechtsklick auf einen beliebigen Takt</td><td>Right-click any bar: copy bar N to other bars</td><td>Den Rhythmus von Takt N in andere Takte kopieren.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.4 Aufnahme (Recording, <kbd>R</kbd>)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Originaltext im Fenster</th><th>Beschreibung</th></tr></thead>
+        <tbody>
+          <tr><td>Starts playback and records into the current melody track (a new “Recording N” melody track is created when a drum track is selected)</td><td>Mit <kbd>R</kbd> startet die Wiedergabe, und das Spiel wird in die aktuelle Melodiespur aufgenommen; ist eine Drum-Spur ausgewählt, wird automatisch eine neue Melodiespur „Recording N“ zum Aufnehmen angelegt.</td></tr>
+          <tr><td>Play with the virtual piano (computer keyboard or mouse); press R, Space or Stop to finish; “Quantize 1/16” toggles grid snapping</td><td>Spielen Sie mit dem virtuellen Klavier (Computertastatur oder Maus); beenden Sie die Aufnahme mit erneutem <kbd>R</kbd>, der <kbd>Leertaste</kbd> oder „Stopp“; die Schaltfläche „Quantize 1/16“ (Quantisieren 1/16) in der Toolbar schaltet um, ob Noten am 1/16-Raster ausgerichtet werden.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.5 Virtuelles Klavier (Virtual Piano, bei ausgewählter Melodiespur)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Taste</th><th>Originaltext im Fenster</th><th>Wirkung</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>T</kbd> <kbd>G</kbd> <kbd>Y</kbd> <kbd>H</kbd> <kbd>U</kbd> <kbd>J</kbd> <kbd>K</kbd></td><td>A W S E D F T G Y H U J K: play (starting from C of the current octave)</td><td>Spielt das virtuelle Klavier; beginnend beim C der aktuellen Oktave entsprechen die Tasten nacheinander den weißen und schwarzen Tasten.</td></tr>
+          <tr><td><kbd>Z</kbd> / <kbd>X</kbd></td><td>Z: octave down · X: octave up</td><td>Eine Oktave tiefer / höher.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.6 Drum-Pads (Drum Pads, bei ausgewählter Drum-Spur)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tasten</th><th>Originaltext im Fenster</th><th>Wirkung</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd><br><kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>I</kbd> <kbd>O</kbd> <kbd>P</kbd><br><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd></td><td>A S D F G H J K / W E T Y U I O P / 1 2 3 4 5 6 7 8: trigger pads row by row, left to right (first 6 are Kick / Snare / Closed Hat / Open Hat / Clap / Tom)</td><td>Löst die 24 Drum-Pads von oben nach unten und von links nach rechts aus (die drei Tastenreihen entsprechen den drei Reihen des Rasters); die ersten 6 Pads sind der Reihe nach Kick (Bass Drum), Snare (Snare Drum), Closed Hat (geschlossene Hi-Hat), Open Hat (offene Hi-Hat), Clap (Clap) und Tom (Tom).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.7 MIDI</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Originaltext im Fenster</th><th>Beschreibung</th></tr></thead>
+        <tbody>
+          <tr><td>File → Export MIDI…: export a .mid file (one channel per track, drums on channel 10)</td><td>File → Export MIDI…: exportiert eine <code>.mid</code>-Datei, ein Kanal pro Spur, Drum-Spuren auf Kanal 10 (siehe <a href="midi.html#export">MIDI exportieren</a>).</td></tr>
+          <tr><td>File → Import MIDI…: import a .mid file as tracks (or open it directly from the Open dialog)</td><td>File → Import MIDI…: importiert eine <code>.mid</code>-Datei als Spuren; sie kann auch direkt im Öffnen-Dialog geöffnet werden (siehe <a href="midi.html#import">MIDI importieren</a>).</td></tr>
+          <tr><td>MIDI menu: enable / refresh an external MIDI keyboard; play and record into the selected melody track, or trigger drum pads on a drum track</td><td>MIDI-Menü: externes MIDI-Keyboard aktivieren / aktualisieren; bei ausgewählter Melodiespur spielen und aufnehmen, bei ausgewählter Drum-Spur Drum-Pads auslösen (siehe <a href="midi.html#ext">Externes MIDI-Keyboard</a>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="tag">Hinweis</span>Im Fenster der Tastenkürzel-Übersicht steht <kbd>⌘</kbd> für die Command-Taste von macOS und <kbd>⇧</kbd> für die Umschalttaste (Shift). Die Tastenkürzel-Übersicht führt keine eigenen Tastenkürzel für <strong>Mixer und Automationskurven</strong> auf – diese Ansichten erreichen Sie über Toolbar-Schaltflächen, das View-Menü oder die jeweiligen Spur-Aktionen. Die einzelnen Kapitel erläutern die passenden Tastenkürzel jeweils im Zusammenhang mit der konkreten Bedienung.
+    </div>
+
+    <h2 id="about">5. Über FarisMC</h2>
+    <p>Öffnen Sie das Menü <strong>Help (Hilfe) → About FarisMC (Über FarisMC)</strong>: Es erscheint ein Fenster mit Versions- und Lizenzinformationen; schließen Sie es mit einem Klick auf „OK“ (OK).</p>
+
+    <figure class="shot w-440 center">
+      <img src="../../images/dialog-about.png" alt="Info-Fenster About FarisMC (englische Oberfläche): FarisMC 0.6.0, Funktionsbeschreibung, Tech stack: Python · PySide6 · NumPy · sounddevice, License: Apache-2.0, unten rechts die Schaltfläche OK">
+      <figcaption><b>Abbildung 15-7</b>　Infofenster „About FarisMC“ (Über FarisMC): Zeigt die Versionsnummer <code>FarisMC 0.6.0</code>, eine kurze Funktionsbeschreibung, den Technologie-Stack <code>Python · PySide6 · NumPy · sounddevice</code> und die Lizenz <code>Apache-2.0</code></figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Angabe</th><th>Inhalt</th></tr></thead>
+        <tbody>
+          <tr><td>Versionsnummer</td><td>FarisMC 0.6.0 (für diese Version gilt das vorliegende Handbuch).</td></tr>
+          <tr><td>Funktionsbeschreibung</td><td>Lokal laufendes Desktop-Werkzeug zur Musikproduktion: Klavierrollen-Editor für Melodiespuren + integrierter Synthesizer, Step-Sequenzer, virtuelles Klavier und Drum-Pads; unterstützt WAV-Export, MIDI-Export / -Import und externen MIDI-Keyboard-Eingang; die Oberfläche unterstützt 简体中文 / English.</td></tr>
+          <tr><td>Technologie-Stack</td><td>Python · PySide6 · NumPy · sounddevice.</td></tr>
+          <tr><td>Lizenz</td><td>Apache-2.0.</td></tr>
+          <tr><td>Oberflächen-Icons</td><td>Die Linien-Icons von Toolbar, Menüs und Gesangstext-Panel stammen von Lucide (ISC-Lizenz); ihre Farbe passt sich automatisch an helles und dunkles Theme an.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="faq">6. Häufige Fragen</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symptom / Problem</th><th>Ursache und Lösung</th></tr></thead>
+        <tbody>
+          <tr><td>Ich habe Follow System gewählt, aber die Oberfläche folgt macOS nicht</td><td>Prüfen Sie, ob unter „View → Theme“ tatsächlich „Follow System“ (Systemeinstellung folgen) und nicht fest Light / Dark gewählt ist; die Statusleiste zeigt „Theme: Follow System (Dark / Light)“.</td></tr>
+          <tr><td>Nach einem Neustart sind Theme / Sprache wieder zurückgesetzt</td><td>Die Wahl von Theme und Sprache wird automatisch gespeichert; wenn bei jedem Start die Standardwerte wiederkehren, hat möglicherweise ein Reinigungswerkzeug die App-Einstellungen entfernt. Außerdem können Sie mit der Umgebungsvariablen <code>FARISMC_LANGUAGE</code> die Startsprache festlegen (sie überschreibt dann die gespeicherte Sprachwahl).</td></tr>
+          <tr><td>Nach dem Wechsel auf English finde ich die früheren Menüs nicht mehr</td><td>Die Menüpositionen bleiben gleich, nur die Texte sind auf Englisch: Aus „Ansicht“ wird <code>View</code>, aus „Sprache“ wird <code>Language</code>; über <code>View → Language → 简体中文</code> können Sie zurückwechseln.</td></tr>
+          <tr><td>Nach dem Ausblenden des Velocity-Bereichs fehlt er am unteren Rand der Melodiespur</td><td>Setzen Sie im Menü „View (Ansicht)“ wieder den Haken bei „Show Velocity Lane“ (Velocity-Bereich anzeigen); die Statusleiste meldet „Velocity lane: shown“ (Velocity-Bereich: sichtbar). Der Schalter beeinflusst die Anschlagstärke der Noten nicht und blendet nur die Anzeige aus.</td></tr>
+          <tr><td>Auf einer Drum-Spur zoomt ⌘= nicht</td><td>Der Step-Sequenzer unterstützt kein Timeline-Zoomen (festes 16-Schritt-Raster); die Statusleiste meldet „The step sequencer does not support timeline zooming“ (Der Step-Sequenzer unterstützt kein Timeline-Zoomen). Zoomen wirkt nur im Klavierrollen-Editor von Melodiespuren.</td></tr>
+          <tr><td>Im Fenster der Tastenkürzel-Übersicht fehlen Tastenkürzel für Mixer / Automation</td><td>Für diese beiden Ansichten gibt es keine eigenen Tastenkürzel; öffnen Sie sie über die Toolbar-Schaltflächen oder das Menü „View (Ansicht)“.</td></tr>
+          <tr><td>Ändert der Wechsel der Oberflächensprache Spurnamen oder Gesangstext im Projekt?</td><td>Nein: Der Sprachwechsel betrifft nur die Oberflächentexte; Spurnamen, Gesangstext, Noten und Mixeinstellungen bleiben unverändert.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="export.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">WAV-Export</span></a>
+      <a class="next" href="../index.html"><span class="lbl">Zur Startseite →</span><span class="ttl">Dokumentation</span></a>
+    </nav>
+    <div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v0.6.0 · Screenshots in englischer Oberfläche</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

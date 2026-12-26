@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>界面总览与快速开始 · FarisMC 操作文档</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="../index.html">首页</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/overview.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="overview.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/overview.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/overview.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/overview.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/overview.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a class="active" href="overview.html">界面总览与快速开始</a>
+      <a href="projects.html">工程管理</a>
+      <p class="group">编辑与创作</p>
+      <a href="tracks.html">轨道管理</a>
+      <a href="piano-roll.html">钢琴卷帘（旋律轨）</a>
+      <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
+      <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
+      <a href="recording.html">录音与量化</a>
+      <a href="lyrics.html">人声与歌词编排</a>
+      <p class="group">声音与输出</p>
+      <a href="transport.html">播放、循环与节拍器</a>
+      <a href="instruments.html">音色、效果与扩展</a>
+      <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
+      <a href="automation.html">自动化曲线</a>
+      <a href="midi.html">MIDI 导入、导出与外接键盘</a>
+      <a href="export.html">导出 WAV</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">文档首页</a> / 界面总览与快速开始</p>
+    <h1>界面总览与快速开始</h1>
+    <p class="lead">本章先带你认识 FarisMC 的主界面：9 个区域分别做什么、7 个菜单里有什么，以及如何用几分钟时间完成「写音符 → 加鼓点 → 播放 → 导出」的完整流程。后面各章会按功能逐一展开。</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>本章及全站截图为 FarisMC 的<b>英文界面</b>，正文用「中文（English）」对照说明。文中的示例曲目为示例工程「柠檬风味（原创钢琴曲）」的英文命名副本。点击截图可放大。</span>
+    </div>
+
+    <h2 id="launch">1. 启动与打开工程</h2>
+    <p>FarisMC 启动后默认为你准备一个空白工程。根据你的习惯，可以用下面任意一种方式打开已有工程：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>操作</th><th>做法</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>从界面打开</td><td>文件（File）→ 打开…（Open…），或按 <kbd>⌘O</kbd></td><td>在对话框中选择 <code>.fmc</code> 工程文件；也可以直接选 <code>.mid</code> 文件，等同于「导入 MIDI」。</td></tr>
+          <tr><td>启动时指定工程</td><td>在终端执行 <code>uv run farismc path/to/song.fmc</code></td><td>启动后直接打开指定工程；传 <code>.mid</code> 路径则作为 MIDI 导入。</td></tr>
+          <tr><td>以应用图标启动</td><td><code>open FarisMC.app --args path/to/song.fmc</code></td><td>Dock 与菜单栏显示 FarisMC 应用图标；也可以把 <code>.mid</code> 文件拖到应用图标上打开。</td></tr>
+          <tr><td>使用最近打开</td><td>文件（File）→ 最近打开（Recent Files）</td><td>列出最近打开过的 8 个工程，点击即可打开。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="layout">2. 主界面一览</h2>
+    <p>下面的主界面总览图用 9 个蓝色编号标出了 FarisMC 的主要区域（示例曲目打开了 7 条轨道，当前选中第 2 轨「Vocal」人声轨）。</p>
+
+    <figure class="shot">
+      <img src="../../images/interface-overview.png" alt="带 9 处编号标注的 FarisMC 主界面总览">
+      <figcaption><b>图 1-1</b>　主界面总览：编号 1–9 对应下表的 9 个区域（英文界面，深色主题）</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>编号</th><th>区域</th><th>英文界面名称</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>菜单栏</td><td>File / Edit / Play / Tracks / View / MIDI / Help</td><td>全部功能的入口：新建打开保存、撤销重做、播放设置、轨道操作、视图与主题语言、MIDI 输入、帮助。</td></tr>
+          <tr><td>2</td><td>主工具栏</td><td>播放 / 停止 / 录音 / 循环、BPM、拍号、节拍器、量化、混音台、自动化、位置、Master 音量、导出 WAV、设置</td><td>高频操作一键直达，详见下表。</td></tr>
+          <tr><td>3</td><td>轨道列表</td><td>Tracks</td><td>显示所有轨道卡片：序号、名称、类型、M / S、音色、音量、声像、效果；底部是「＋ 添加轨道（+ Add Track）」。</td></tr>
+          <tr><td>4</td><td>编辑器标题栏</td><td>Melody Track · Vocal / Drum Track · … / Mixer · 7 tracks / Automation · Vocal</td><td>显示当前编辑器名称与操作提示；钢琴卷帘和步进鼓机模式下还显示所选音符力度（Velocity）、吸附网格（Snap）与时间轴缩放按钮（混音台与自动化模式下这几项会变灰停用）。</td></tr>
+          <tr><td>5</td><td>编辑工作区</td><td>Piano Roll / Step Sequencer / Mixer / Automation</td><td>随当前轨道与视图切换：旋律轨显示钢琴卷帘（左侧钢琴键盘、上方小节标尺、网格中的蓝色音符），鼓组轨显示步进鼓机；点击工具栏「混音台」或「自动化」时，这里分别切换为混音台与自动化曲线编辑器。</td></tr>
+          <tr><td>6</td><td>力度条</td><td>Velocity</td><td>钢琴卷帘底部的力度编辑区，拖动竖条即可调整对应音符的力度（可在 视图 → 显示力度条 中显示 / 隐藏）。</td></tr>
+          <tr><td>7</td><td>歌词卡片</td><td>Lyrics</td><td>编辑器下方常驻的歌词面板：显示小节进度、上一句 / 当前句 / 下一句、背景和声、逐小节翻译与复合人声，右上角有「编辑歌词…（Edit Lyrics…）」。选中鼓组轨时隐藏。</td></tr>
+          <tr><td>8</td><td>虚拟键盘 / 鼓垫</td><td>Virtual Piano / Drum Pads</td><td>选中旋律轨时显示虚拟钢琴（C3–C5，支持电脑键盘弹奏）；选中鼓组轨时显示 24 个鼓垫。</td></tr>
+          <tr><td>9</td><td>状态栏与输出电平</td><td>Status bar &amp; Output Level</td><td>左侧显示最近一次操作的结果提示，右侧是输出电平表（Level Meter）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>主工具栏按钮（从左到右）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>按钮（中文 / 英文提示）</th><th>快捷键</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>播放（Play）/ 暂停（Pause）</td><td><kbd>空格</kbd></td><td>切换播放与暂停；播放头从当前位置继续。</td></tr>
+          <tr><td>停止（Stop）</td><td>—</td><td>停止并回到起点。</td></tr>
+          <tr><td>录音（Record）/ 停止录音</td><td><kbd>R</kbd></td><td>开始播放并录制虚拟键盘弹奏；录音中按钮高亮。</td></tr>
+          <tr><td>循环（Loop）</td><td><kbd>L</kbd></td><td>循环播放当前循环区间（区间在「设置」中修改）。</td></tr>
+          <tr><td>BPM</td><td>—</td><td>速度 40–240 每分钟拍数。</td></tr>
+          <tr><td>拍号（Time Signature）</td><td>—</td><td>选择 4/4 或 3/4。</td></tr>
+          <tr><td>节拍器（Metronome）</td><td><kbd>M</kbd></td><td>播放时打节拍提示音，不会录入导出文件。</td></tr>
+          <tr><td>量化 1/16（Quantize 1/16）</td><td>—</td><td>录音时把录入的音符对齐到 1/16 网格（可开关）。</td></tr>
+          <tr><td>混音台（Mixer）</td><td>—</td><td>把编辑区切换为混音台视图：通道条、总线、返回轨与主输出条（可勾选，再次点击回到音符编辑）。</td></tr>
+          <tr><td>自动化（Automation）</td><td>—</td><td>把编辑区切换为自动化曲线编辑器，让音量、声像、EQ 增益、压缩阈值、效果干湿与主音量随时间变化（与混音台视图互斥，再次点击回到音符编辑）。</td></tr>
+          <tr><td>位置（Position）</td><td>—</td><td>实时显示播放头位置（小节:拍:十六分）。</td></tr>
+          <tr><td>Master 滑块</td><td>—</td><td>主音量 0–100%，与混音台主输出推子同步。</td></tr>
+          <tr><td>导出 WAV（Export WAV）</td><td><kbd>⌘E</kbd></td><td>把乐曲导出为 WAV 音频文件。</td></tr>
+          <tr><td>设置…（Settings）</td><td>—</td><td>打开工程设置：工程名称、小节总数、循环区间。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="empty">3. 空白工程长什么样</h2>
+    <p>刚启动（或执行「文件 → 新建」）时，FarisMC 会创建一个空白工程：<strong>8 小节</strong>、速度 <strong>120 BPM</strong>、拍号 <strong>4/4</strong>，自带两条空轨道——第 1 轨「钢琴（Piano）」是旋律轨，第 2 轨「鼓组（Drums）」是鼓组轨。</p>
+
+    <figure class="shot">
+      <img src="../../images/main-empty.png" alt="FarisMC 空白工程主界面">
+      <figcaption><b>图 1-2</b>　空白工程：选中第 1 轨「Piano」时，钢琴卷帘空空如也，中央提示「点击或拖动空白处添加音符」；歌词卡片显示「还没有歌词」</figcaption>
+    </figure>
+
+    <ul class="checks">
+      <li><strong>钢琴卷帘</strong>：左侧是 C3–C6 的钢琴键盘，上方是小节标尺（1、2、3…），网格中的每个格子是一个吸附步长；单击空白即可新建音符。</li>
+      <li><strong>歌词卡片</strong>：当前音色不是人声时，右上角提示「Switch to Vocal to hear them」（换成 Vocal 音色才会唱），表示可以填词但只有人声音色才会演唱。</li>
+      <li><strong>虚拟钢琴</strong>：底部显示 C3–C5 两个八度的琴键与电脑键盘字母，选中的行列没有音符时弹奏只是试听。</li>
+    </ul>
+
+    <h2 id="first-song">4. 五分钟完成第一段音乐</h2>
+    <p>下面用示例工程展示一个「能听、能改、能导出」的完整流程（图 1-3 为完成后打开示例工程的状态）：</p>
+
+    <ol class="steps">
+      <li><strong>设置乐曲基础信息</strong>：点击工具栏的齿轮「设置…（Settings）」，填写工程名称、小节总数（1–64），选择循环起点与终点，然后点「确定（OK）」。也可以在工具栏直接改 BPM 与拍号。</li>
+      <li><strong>给旋律轨写音符</strong>：在左侧点击第 1 轨「Piano」，在钢琴卷帘空白处<strong>单击</strong>添加音符；<strong>按住拖动</strong>可一次把音符拉长；<strong>拖动已有的蓝色音符</strong>可改变音高和位置，<strong>拖动音符右边缘</strong>可调整长度。</li>
+      <li><strong>给鼓组轨加鼓点</strong>：点击第 2 轨「Drums」，编辑区切换为步进鼓机；在每个鼓件行（Kick、Snare、Closed Hat…）的格子上<strong>单击</strong>添加 / 删除鼓点，<strong>按住拖动</strong>可以连续涂抹。右键任意小节可把这一小节的节奏复制到其他小节。</li>
+      <li><strong>试听与循环</strong>：按 <kbd>空格</kbd> 播放 / 暂停；按 <kbd>L</kbd> 开启循环，只在循环区间内反复播放；按 <kbd>Return</kbd> 回到起点；按 <kbd>M</kbd> 开关节拍器。</li>
+      <li><strong>调整音色与混音</strong>：在轨道卡片上选择音色、拖动「音量（Volume）」「声像（Pan）」、选择「效果（Effect）」；需要更细致调整时点击工具栏「混音台（Mixer）」，为轨道设置均衡（EQ）、压缩器（Compressor，含预设与侧链）、发送（Send）、总线（Bus），再调整主音量与限幅开关。想让某个参数随小节自动变化，切到工具栏「自动化（Automation）」画曲线即可。</li>
+      <li><strong>添加人声与歌词（可选）</strong>：把一条旋律轨的音色设为「人声 Vocal（Vocal）」或「男声 Vocal（Male Vocal）」，点击歌词卡片的「编辑歌词…（Edit Lyrics…）」按小节填写歌词与翻译。</li>
+      <li><strong>导出</strong>：按 <kbd>⌘E</kbd> 或点工具栏的导出图标导出 WAV；在「文件（File）」菜单里还可以导出 <code>.mid</code>。</li>
+      <li><strong>保存工程</strong>：按 <kbd>⌘S</kbd> 保存为 <code>.fmc</code> 文件。之后继续编辑时，FarisMC 会自动保存并在异常退出后提示恢复。</li>
+    </ol>
+
+    <figure class="shot">
+      <img src="../../images/main-window.png" alt="打开示例工程后的 FarisMC 主界面">
+      <figcaption><b>图 1-3</b>　完成后的示例工程：7 条轨道、24 小节；钢琴卷帘中显示人声轨歌词，歌词卡片同步显示当前句、翻译与背景和声</figcaption>
+    </figure>
+
+    <h2 id="menus">5. 菜单栏速览</h2>
+    <p>FarisMC 顶部菜单栏共有 7 个菜单，几乎所有操作都能在这里找到入口。下表按菜单列出全部项目：</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>菜单</th><th>菜单项</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr>
+            <td rowspan="3"><strong>文件（File）</strong></td>
+            <td>新建（New）<kbd>⌘N</kbd>、打开…（Open…）<kbd>⌘O</kbd>、导入工程（合并轨道）…（Import Project (Merge Tracks)…）<kbd>⇧⌘I</kbd>、保存（Save）<kbd>⌘S</kbd>、另存为…（Save As…）<kbd>⇧⌘S</kbd>、最近打开（Recent Files）、退出（Quit）<kbd>⌘Q</kbd></td>
+            <td>工程文件的打开、保存与合并，详见 <a href="projects.html">工程管理</a>。</td>
+          </tr>
+          <tr>
+            <td>导出 WAV（Export WAV）<kbd>⌘E</kbd>、导出 MIDI…（Export MIDI…）、导入 MIDI…（Import MIDI…）</td>
+            <td>导出音频 / MIDI、导入 MIDI，详见 <a href="export.html">导出 WAV</a> 与 <a href="midi.html">MIDI</a>。</td>
+          </tr>
+          <tr>
+            <td>设置…（Settings）</td>
+            <td>工程名称、小节总数、循环区间，详见 <a href="projects.html#settings">工程设置</a>。</td>
+          </tr>
+          <tr>
+            <td><strong>编辑（Edit）</strong></td>
+            <td>撤销 <kbd>⌘Z</kbd>、重做 <kbd>⇧⌘Z</kbd>；全选音符 <kbd>⌘A</kbd>、复制 <kbd>⌘C</kbd>、剪切 <kbd>⌘X</kbd>、粘贴到播放头 <kbd>⌘V</kbd>、创建副本 <kbd>⌘D</kbd>；删除选中音符</td>
+            <td>针对钢琴卷帘中的音符，详见 <a href="piano-roll.html#clipboard">剪贴板与撤销</a>。</td>
+          </tr>
+          <tr>
+            <td><strong>播放（Play）</strong></td>
+            <td>播放 / 暂停 <kbd>空格</kbd>、停止、录音 <kbd>R</kbd>、回到起点 <kbd>Return</kbd>；循环 <kbd>L</kbd>、节拍器 <kbd>M</kbd>、量化 1/16</td>
+            <td>走带、循环、节拍器与录音量化，详见 <a href="transport.html">播放、循环与节拍器</a> 与 <a href="recording.html">录音与量化</a>。</td>
+          </tr>
+          <tr>
+            <td><strong>轨道（Tracks）</strong></td>
+            <td>添加旋律轨、添加鼓组轨、添加总线轨（Bus）；重命名当前轨道…、编辑歌词…、混音通道（均衡 / 压缩）…、复位当前轨道混音参数（Reset Track Mix Settings）；复制当前轨道、上移当前轨道、下移当前轨道、删除当前轨道</td>
+            <td>轨道列表的全部操作，详见 <a href="tracks.html">轨道管理</a>、<a href="lyrics.html">歌词</a> 与 <a href="mixer.html">混音台</a>。</td>
+          </tr>
+          <tr>
+            <td><strong>视图（View）</strong></td>
+            <td>放大时间轴 <kbd>⌘=</kbd>、缩小时间轴 <kbd>⌘−</kbd>；显示力度条（Show Velocity Lane）；混音台（Mixer）；自动化（Automation）；主题 ▸（Theme：跟随系统 / 浅色 / 深色）；语言 ▸（Language：简体中文 / English）</td>
+            <td>缩放、力度条、混音台与自动化视图、主题与语言，详见 <a href="appearance.html">外观、语言与快捷键</a>、<a href="mixer.html">混音台</a> 与 <a href="automation.html">自动化曲线</a>。</td>
+          </tr>
+          <tr>
+            <td><strong>MIDI</strong></td>
+            <td>启用外接 MIDI 输入、刷新 MIDI 设备、设备列表（未检测到时显示「未检测到 MIDI 输入设备」）</td>
+            <td>外接 MIDI 键盘的开关与设备刷新，详见 <a href="midi.html#device">外接 MIDI 键盘</a>。</td>
+          </tr>
+          <tr>
+            <td><strong>帮助（Help）</strong></td>
+            <td>快捷键速查、关于 FarisMC</td>
+            <td>打开快捷键对话框与关于对话框，详见 <a href="appearance.html#shortcuts">快捷键速查</a>。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="conventions">6. 鼠标与键盘约定</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>操作</th><th>效果</th><th>出现位置</th></tr></thead>
+        <tbody>
+          <tr><td>单击</td><td>选中轨道、选中音符、切换鼓点、定位播放头（点标尺）</td><td>全局 / 钢琴卷帘 / 步进鼓机</td></tr>
+          <tr><td>双击</td><td>轨道：重命名；混音台通道条：打开均衡与压缩设置；自动化曲线：删除节点；钢琴卷帘：无</td><td>轨道列表 / 混音台 / 自动化</td></tr>
+          <tr><td>拖动</td><td>移动音符、调整长度、涂抹鼓点、拖动力度条、拖动推子与滑杆</td><td>钢琴卷帘 / 步进鼓机 / 混音台</td></tr>
+          <tr><td>右键</td><td>打开上下文菜单（音符、鼓点 / 鼓小节、轨道卡片）；自动化曲线：删除节点</td><td>钢琴卷帘 / 步进鼓机 / 轨道列表 / 自动化</td></tr>
+          <tr><td><kbd>Shift</kbd> + 单击 / 拖动</td><td>加选 / 取消选择音符；在空白处拖动框选多个音符</td><td>钢琴卷帘</td></tr>
+          <tr><td><kbd>⌘</kbd>（macOS Command）</td><td>菜单中显示的 ⌘ 即 Command 键；<kbd>⌘</kbd> + 滚轮 / 触摸板缩放时间轴</td><td>钢琴卷帘</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>删除选中音符</td><td>钢琴卷帘</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>取消当前拖动 / 涂抹，或取消选中</td><td>钢琴卷帘 / 步进鼓机</td></tr>
+          <tr><td>电脑键盘字母</td><td>弹奏虚拟钢琴或触发鼓垫（选中旋律轨 / 鼓组轨时）</td><td>全局（无输入框焦点时）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">7. 下一步</h2>
+    <ul class="checks">
+      <li>想知道工程文件怎么管理、误退出后怎么恢复？看 <a href="projects.html">工程管理</a>。</li>
+      <li>想马上开始写旋律或鼓点？看 <a href="piano-roll.html">钢琴卷帘</a> 与 <a href="drum-machine.html">步进鼓机</a>。</li>
+      <li>想让人声唱出歌词？看 <a href="lyrics.html">人声与歌词编排</a>。</li>
+      <li>想让歌曲更饱满、更平衡？看 <a href="mixer.html">混音台</a> 与 <a href="automation.html">自动化曲线</a>。</li>
+      <li>想把作品导出成音频或 MIDI？看 <a href="export.html">导出 WAV</a> 与 <a href="midi.html">MIDI</a>。</li>
+    </ul>
+
+    <nav class="pager">
+      <a class="prev" href="../index.html"><span class="lbl">← 返回</span><span class="ttl">文档首页</span></a>
+      <a class="next" href="projects.html"><span class="lbl">下一章 →</span><span class="ttl">工程管理</span></a>
+    </nav>
+    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

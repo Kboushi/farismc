@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Export WAV · FarisMC User Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Home</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="export.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/export.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/export.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/export.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/export.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/export.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="projects.html">Project Management</a>
+      <p class="group">Editing &amp; Creation</p>
+      <a href="tracks.html">Track Management</a>
+      <a href="piano-roll.html">Piano Roll (Melody Tracks)</a>
+      <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
+      <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
+      <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <p class="group">Sound &amp; Output</p>
+      <a href="transport.html">Playback, Loop &amp; Metronome</a>
+      <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
+      <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
+      <a href="automation.html">Automation Curves</a>
+      <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
+      <a class="active" href="export.html">Export WAV</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Docs Home</a> / Export WAV</p>
+    <h1>Export WAV</h1>
+    <p class="lead">Exporting WAV <strong>renders the entire project into one audio file</strong> (44.1 kHz · 16-bit · stereo) that you can copy straight to your phone, send to a friend, or play in any player. The export is the final mix you hear in FarisMC: all tracks, instruments, EQ, compression, effects, sends, buses, automation curves, master volume, and the master output limiter are included — the only exception is the <strong>metronome</strong> (which is never exported).</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Screenshots in this chapter use the English UI; interface names in the text match the screenshots. Click any screenshot to enlarge.</span>
+    </div>
+
+    <h2 id="open">1. Opening the export</h2>
+    <p>There are three equivalent ways to export WAV — pick any one:</p>
+    <ul class="checks">
+      <li><strong>Toolbar button</strong>: click the <strong>download icon</strong> on the right side of the main toolbar (the second-to-last button, to the left of the gear button); its tooltip is “Export as WAV audio (⌘E)”.</li>
+      <li><strong>File menu</strong>: <strong>File → Export WAV</strong>, with the shortcut <kbd>⌘E</kbd> shown on the right.</li>
+      <li><strong>Shortcut</strong>: just press <kbd>⌘E</kbd>.</li>
+    </ul>
+
+    <figure class="shot w-720 center">
+      <img src="../images/toolbar.png" alt="English UI main toolbar: Play, Stop, Record, Loop, BPM 88, time signature 4/4, metronome, Mixer, Automation, Position 1:1:1, Master slider, download icon (export WAV) and gear icon (Settings)">
+      <figcaption><b>Figure 14-1</b>　Main toolbar: the two rightmost buttons are “Export WAV (download icon, second from the right in Figure 14-1)” and “Settings… (gear icon)”. Clicking the download icon starts the WAV export (the project in the figure is the example song, BPM 88, 4/4 time, and the Mixer button is highlighted)</figcaption>
+    </figure>
+
+    <h2 id="range">2. Export range</h2>
+    <p>Before exporting, FarisMC checks the project's loop switch:</p>
+    <ul class="checks">
+      <li><strong>When the loop is off</strong>: it exports the <strong>whole song</strong> directly, that is, bar 1 through the last bar (the project's bar count), without asking anything.</li>
+      <li><strong>When the loop is on</strong>: it first shows the “Export Range” dialog, where you choose whether to export the whole song or only the loop region (the loop switch and bar range of the <a href="transport.html#loop">loop region</a> are set in “Settings…” or with the toolbar loop button <kbd>L</kbd>).</li>
+    </ul>
+
+    <h3>2.1 The “Export Range” dialog</h3>
+    <figure class="shot w-300 center">
+      <img src="../images/dialog-export-range.png" alt="Export Range dialog: Loop is enabled. Choose what to export:, radio buttons Entire Song and Loop Region Only (bars 5 – 8), and Export and Cancel buttons at the bottom">
+      <figcaption><b>Figure 14-2</b>　The “Export Range” dialog: it says “Loop is enabled. Choose what to export:”; the two radio options are “Entire Song (selected by default)” and “Loop Region Only (bars 5 – 8)”; at the bottom are “Export” and “Cancel”</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Option (English UI)</th><th>English name</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>Entire Song</td><td>Entire Song</td><td>The default option. Renders from beat 1 of bar 1 to the end of the last bar, ignoring the loop region.</td></tr>
+          <tr><td>Loop Region Only (bars 5 – 8)</td><td>Loop Region Only (bars 5 – 8)</td><td>Renders only the bars covered by the loop region. The start and end bar numbers in parentheses are <strong>counted from 1 as usual</strong>, and both the first and last bar are included; for example, with the loop set to bars 5–8 in 4/4 time, 16 beats of audio are exported.</td></tr>
+          <tr><td>Export</td><td>Export</td><td>Confirms the selected range and moves on to the save dialog.</td></tr>
+          <tr><td>Cancel</td><td>Cancel</td><td>Abandons this export without writing anything; you can also press <kbd>Esc</kbd> or close the dialog.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="tag">Note</span>“Export Range” only limits this export to part of the project and <strong>does not modify the project itself</strong>: the loop switch, loop region, bar count, notes, and mix settings all stay as they are. When you choose “Loop Region Only”, the export is the complete mix inside the loop region (including note tails and reverb tails that cross the region boundaries — the render extends as needed and is then cut), with a very short fade-in and fade-out added at the start and end.
+    </div>
+
+    <h2 id="save">3. Saving the file and the completion message</h2>
+    <ol class="steps">
+      <li>(When the loop is on) In the “Export Range” dialog, choose “Entire Song” or “Loop Region Only”, then click <strong>Export</strong>.</li>
+      <li>In the save dialog, confirm the save location and file name. The dialog title is “Export WAV”, the default file name is “<em>Project Title</em>.wav” (when the project is untitled, it is <code>Untitled Project.wav</code>), and the file type is “WAV Audio (*.wav)”. If you leave the file name without an extension, FarisMC adds <code>.wav</code> automatically.</li>
+      <li>Click <strong>Save</strong> to start rendering. Export runs synchronously, so with a long song the interface waits briefly; a message box appears when it is done.</li>
+      <li>On success, the status bar shows “Exported <em>name</em> (<em>N</em> s)” and an “Export Complete” box appears with content like:</li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Dialog content (English UI)</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>Exported to:<br>/Users/…/Lemon Flavor (Original).wav</code></td><td>The full path of the exported file.</td></tr>
+          <tr><td><code>Duration 65.50 s (44.1 kHz · 16-bit · stereo WAV)</code></td><td>The export duration (seconds) and audio specs: 44.1 kHz sample rate, 16-bit depth, stereo WAV. The duration already includes the 0.05 seconds of silence appended at the end; for example, a whole 24-bar song at 88 BPM in 4/4 time lasts about 65.50 seconds.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>If writing fails (for example, when the destination folder is not writable or the disk is full), an error box titled “Export Failed” appears with the message “Cannot export WAV: <em>error</em>”. FarisMC first writes a temporary file in the same folder and, once that succeeds, replaces the target file in one step — so a failed export never leaves a half-written WAV behind, and an existing file with the same name is not damaged.</p>
+
+    <figure class="shot w-300 center">
+      <img src="../images/menu-file.png" alt="English UI File menu: Export WAV (⌘E) is the first item below Recent Files, followed by Export MIDI… and Import MIDI…">
+      <figcaption><b>Figure 14-3</b>　In the File menu, “Export WAV (⌘E)” is the first item below the Recent Files separator; the same area also contains “Export MIDI…” and “Import MIDI…”</figcaption>
+    </figure>
+
+    <h2 id="content">4. Exported content and audio specs</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Specification / Rule</th></tr></thead>
+        <tbody>
+          <tr><td>File format</td><td>WAV (uncompressed PCM, RIFF header), stereo (2 channels), 16-bit little-endian integer samples.</td></tr>
+          <tr><td>Sample rate</td><td>44.1 kHz (44,100 samples per second), matching the audio quality used for project playback.</td></tr>
+          <tr><td>Export range</td><td>The whole song (bar 1 to the last bar) or the loop region (selectable when the loop is on); see section 2.</td></tr>
+          <tr><td>Included</td><td>Notes and instruments of all <strong>audible tracks</strong> (tracks muted with M are excluded; when any track is soloed with S, only the soloed tracks are included); each track's volume, pan, built-in track effects (Delay / Reverb) and wet/dry; the three-band EQ, compressor (including sidechain), and track automation curves; effect sends (Pre / Post) and return tracks (Reverb / Delay); bus (Bus) EQ, compression, and volume / pan; project automation curves (volume, pan, EQ gain, compressor threshold, effect wet/dry, master volume); master volume; and the master output limiter (when enabled).</td></tr>
+          <tr><td>Not included</td><td><strong>The metronome</strong> (no metronome sound is exported, regardless of whether the toolbar metronome button is on); loop playback itself (the loop only affects range selection — the loop region is not repeated and stitched into one long piece); the selection state and playhead position in the editor.</td></tr>
+          <tr><td>Master volume</td><td>Uses the Master volume from the toolbar / mixer (0–100%); if the project has a “Master Volume (project)” <a href="automation.html#master-volume">automation curve</a>, the curve takes precedence and replaces the static master volume point by point.</td></tr>
+          <tr><td>Master output limiter</td><td>When on, peaks at the master output above the threshold (about −1.9 dBFS) are smoothly compressed so that samples never exceed 0 dBFS and no harsh hard clipping occurs; when off, no limiting is applied, and samples beyond ±1.0 are clipped when written as 16-bit.</td></tr>
+          <tr><td>Fade-in/out and ending</td><td>The exported segment has about 3 ms of fade-in at the start and about 15 ms of fade-out at the end to avoid “clicks” at the start / end; after that, 0.05 seconds of silence is appended at the end (to prevent players from cutting off the tail).</td></tr>
+          <tr><td>Resulting duration</td><td>Duration (seconds) = beats in the selected range × 60 ÷ BPM + 0.05 seconds. For example, in 4/4 at 88 BPM, 1 bar = 4 beats ≈ 2.73 seconds; a whole 24-bar song ≈ 65.45 + 0.05 = 65.50 seconds.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip">
+      <span class="tag">Tip</span>If you want to “preview the final result” before exporting, just press <kbd>Space</kbd> to play (or press <kbd>L</kbd> to turn on the loop and cycle just one section); what you hear during playback is the mix you will export (except the metronome). After the export finishes, FarisMC does not open the output file automatically and does not change the project's unsaved state — exporting is not saving, so remember to save the project with <kbd>⌘S</kbd>.
+    </div>
+
+    <h2 id="example">5. Full example: exporting the loop region</h2>
+    <p>Using the bundled example project (24 bars, 88 BPM, 4/4) as an example, let's export only the chorus, bars 5–8:</p>
+    <ol class="steps">
+      <li>Open the example project and click “Settings…” to confirm that bars 5–8 are a section you are happy with (you can also leave it unchanged; the loop is off by default).</li>
+      <li>Press <kbd>L</kbd> or click the loop button on the toolbar to turn the loop on, then set the loop region to bars 5–8 in “Settings…”.</li>
+      <li>Press <kbd>⌘E</kbd> (or click the download icon on the toolbar). Because the loop is on, the “Export Range” dialog appears first.</li>
+      <li>Select “Loop Region Only (bars 5 – 8)” and click “Export”.</li>
+      <li>Change the file name to <code>Lemon Flavor (Original) - bars 5-8.wav</code> and click Save. The “Export Complete” box appears, with a duration of <strong>10.96 seconds</strong> (16 beats × 60 ÷ 88 ≈ 10.91 seconds, plus 0.05 seconds of trailing silence).</li>
+      <li>If you want to export the whole song (65.50 seconds), press <kbd>⌘E</kbd> again and keep the default “Entire Song” in the dialog — or turn the loop off first (<kbd>L</kbd>) and then export; when the loop is off, the range is not asked for again.</li>
+    </ol>
+
+    <div class="note">
+      <span class="tag">Note</span>Exporting the loop region gives the complete mix within that region; bars outside the region do not appear in the file, but long note tails and effect tails that cross the boundary are rendered correctly and kept in the fade-out at the end of the segment.
+    </div>
+
+    <h2 id="faq">6. FAQ</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symptom / Question</th><th>Cause and Solution</th></tr></thead>
+        <tbody>
+          <tr><td>Pressing ⌘E shows the “Export Range” dialog first</td><td>The loop is on in this project (the toolbar loop button is highlighted). Choose “Entire Song” in the dialog to export the whole song, or press <kbd>L</kbd> to turn the loop off and then export.</td></tr>
+          <tr><td>There is no metronome sound in the exported WAV</td><td>This is by design: the metronome only sounds during playback and is never exported.</td></tr>
+          <tr><td>A track is silent</td><td>Check whether the track is muted (M), or whether another track is soloed (S) — when any track is soloed, tracks that are not soloed are excluded from the export; then check whether the track volume, master volume, or an automation curve is pulling it down.</td></tr>
+          <tr><td>The exported duration is 0.05 seconds longer than expected</td><td>That is normal: 0.05 seconds of silence is always appended at the end to prevent players from cutting off the tail. The duration shown in the box already includes those 0.05 seconds.</td></tr>
+          <tr><td>The WAV file is larger than expected</td><td>Uncompressed stereo 16-bit 44.1 kHz audio is about 10 MB per minute (176,400 bytes per second). If you need a smaller file, convert it to a lossy format such as MP3 / AAC in another tool.</td></tr>
+          <tr><td>You see “Export Failed: Cannot export WAV: …”</td><td>Common causes are a destination folder without write permission, not enough disk space, or the file being in use by another program. Try again with a different folder or file name.</td></tr>
+          <tr><td>The sound has slight “clicks” or slightly lower peaks</td><td>There is a 3 ms fade-in / 15 ms fade-out at the start and end to prevent pops; with the master output limiter on, peaks above −1.9 dBFS are smoothly compressed to avoid hard clipping. If you want to keep the original peaks, turn off the master output limiter in the mixer.</td></tr>
+          <tr><td>The loop / playhead in the project changed after exporting</td><td>Exporting does not modify the project; if you find that the project has changed, you probably adjusted the loop or settings before exporting. Remember to save the project with <kbd>⌘S</kbd> after the export.</td></tr>
+          <tr><td>After exporting, you want to change the mix</td><td>WAV is final audio and cannot restore editing information. Keep the <code>.fmc</code> project file (or export <a href="midi.html#export">MIDI</a> as a backup of the notes), change the mix, and export again.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="midi.html"><span class="lbl">← Previous</span><span class="ttl">MIDI Import, Export &amp; External Keyboard</span></a>
+      <a class="next" href="appearance.html"><span class="lbl">Next →</span><span class="ttl">Appearance, Language &amp; Shortcuts</span></a>
+    </nav>
+    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

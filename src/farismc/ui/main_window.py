@@ -1,0 +1,3747 @@
+"""主窗口：工具栏、轨道列表、编辑器切换、虚拟键盘、播放控制与文件操作。"""
+from __future__ import annotations
+
+import copy
+import json
+import logging
+import math
+import os
+import threading
+import time
+from pathlib import Path
+
+from PySide6.QtCore import QObject, QRectF, QSettings, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QAction, QActionGroup, QColor, QGuiApplication, QIcon, QKeySequence, QPainter, QPalette
+from PySide6.QtWidgets import (
+    QAbstractButton,
+    QApplication,
+    QButtonGroup,
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QFileDialog,
+    QFormLayout,
+    QHBoxLayout,
+    QInputDialog,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QMenu,
+    QMessageBox,
+    QRadioButton,
+    QSlider,
+    QSpinBox,
+    QSplitter,
+    QStackedWidget,
+    QStyle,
+    QToolBar,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+from .. import APP_NAME, VERSION
+from .. import extensions as ext_registry
+from .. import midi as midi_io
+from .. import renderer
+from ..i18n import (
+    ABOUT_TEXT,
+    LANGUAGES,
+    LANGUAGE_ORDER,
+    SHORTCUTS_HELP_TEXT,
+    get_language,
+    set_language,
+    t,
+)
+from ..midi_input import MidiInput
+from ..audio import SAMPLE_RATE as AUDIO_SR
+from ..audio import AudioEngine
+from ..commands import UndoStack
+from ..model import (
+    DRUM_INSTRUMENT,
+    DRUM_LANES,
+    LYRIC_MAX_LEN,
+    MAX_BARS,
+    MAX_BPM,
+    MAX_BUSES,
+    MAX_SIG_NODES,
+    MAX_TEMPO_NODES,
+    MAX_TRACKS,
+    MIN_BARS,
+    MIN_BPM,
+    PROJECT_EXT,
+    SECTION_KINDS,
+    TIME_SIGNATURES,
+    VOCAL_INSTRUMENTS,
+    BarRange,
+    CompSettings,
+    EQSettings,
+    Note,
+    Project,
+    Track,
+    add_clip,
+    delete_clip,
+    duplicate_clip,
+    find_clip,
+    get_lane,
+    instrument_display_name,
+    materialize_clips,
+    move_clip,
+    new_id,
+    rename_clip,
+    section_kind_label,
+    set_clip_color,
+    set_clip_loop,
+    set_lane,
+    trim_clip_left,
+    trim_clip_right,
+    visible_clips,
+)
+from . import icons, theme
+from .arrangement import (
+    TRACK_CLIP_COLORS,
+    ArrangementView,
+    MarkersDialog,
+    SectionDialog,
+    TempoMapDialog,
+)
+from .drum_grid import DrumGrid
+from .keyboard import LETTER_SEMITONES, PAD_LETTERS, KeyboardPanel, note_name
+from .lyrics import LyricsDialog, LyricsPanel
+from .automation import AutomationEditor
+from .mixer import ChannelDialog, MixerPanel
+from .piano_roll import PianoRoll
+from .track_list import TrackListPanel
+
+SNAP_OPTIONS = [("1/16", 0.25), ("1/8", 0.5), ("1/4", 1.0)]
+RECENT_MAX = 8
+AUTOSAVE_INTERVAL_MS = 60000
+AUTOSAVE_DEBOUNCE_MS = 1500
+RECORD_QUANTIZE = 0.25  # 录音量化：1/16 音符
+THEME_LABELS = (("system", "跟随系统"), ("light", "浅色"), ("dark", "深色"))
+
+
+def default_settings() -> QSettings:
+    """应用设置（测试可用 FARISMC_SETTINGS_FILE 指定独立 ini 文件）。"""
+    path = os.environ.get("FARISMC_SETTINGS_FILE")
+    if path:
+        return QSettings(path, QSettings.Format.IniFormat)
+    return QSettings("FarisMC", "FarisMC")
+
+
+def default_recovery_dir() -> str:
+    """自动恢复文件目录（测试可用 FARISMC_RECOVERY_DIR 隔离）。"""
+    env = os.environ.get("FARISMC_RECOVERY_DIR")
+    if env:
+        return env
+    base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / "Library" / "Application Support")
+    return os.path.join(base, "FarisMC", "recovery")
+
+
+def _settings_bool(value, default: bool) -> bool:
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return default
+    if isinstance(value, (int, float)):
+        return bool(value)
+    text = str(value).strip().lower()
+    if text in ("1", "true", "yes", "on"):
+        return True
+    if text in ("0", "false", "no", "off", ""):
+        return False
+    return default
+
+
+def is_pristine_project(project: Project) -> bool:
+    """空白默认工程（轨道 id 随机，比较时忽略）。"""
+    def norm(d: dict) -> dict:
+        for track in d.get("tracks", []):
+            track["id"] = ""
+        return d
+
+    return norm(project.to_dict()) == norm(Project.new_default().to_dict())
+
+
+class LevelMeter(QWidget):
+    """状态栏输出电平条。"""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._level = 0.0
+        self.setFixedSize(120, 10)
+        self.setToolTip(t("输出电平"))
+
+    def level(self) -> float:
+        return self._level
+
+    def set_level(self, value: float) -> None:
+        v = max(0.0, min(1.0, float(value)))
+        if abs(v - self._level) < 0.004 and not (v == 0.0 and self._level != 0.0):
+            return
+        self._level = v
+        self.update()
+
+    def paintEvent(self, event) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        r = QRectF(self.rect()).adjusted(0, 1, 0, -1)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor(theme.METER_BG))
+        p.drawRoundedRect(r, 3, 3)
+        if self._level > 0.001:
+            w = max(3.0, r.width() * self._level)
+            color = "#3bb273" if self._level < 0.7 else ("#e6a422" if self._level < 0.9 else "#e05252")
+            p.setBrush(QColor(color))
+            p.drawRoundedRect(QRectF(r.left(), r.top(), w, r.height()), 3, 3)
+        p.end()
+
+
+class SongSettingsDialog(QDialog):
+    """工程设置：名称、小节总数、循环起止小节。"""
+
+    def __init__(self, project: Project, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(t("工程设置"))
+        self.setModal(True)
+        form = QFormLayout()
+        form.setHorizontalSpacing(14)
+        form.setVerticalSpacing(10)
+        self.name_edit = QLineEdit(project.title)
+        self.name_edit.setMaxLength(60)
+        self.name_edit.setMinimumWidth(240)
+        self.bars_spin = QSpinBox()
+        self.bars_spin.setRange(MIN_BARS, MAX_BARS)
+        self.bars_spin.setSuffix(t(" 小节"))
+        self.bars_spin.setValue(int(project.bars))
+        self.start_spin = QSpinBox()
+        self.start_spin.setRange(1, int(project.bars))
+        self.start_spin.setSuffix(t(" 小节"))
+        self.start_spin.setValue(int(project.loop.start_bar) + 1)
+        self.end_spin = QSpinBox()
+        self.end_spin.setRange(1, int(project.bars))
+        self.end_spin.setSuffix(t(" 小节"))
+        self.end_spin.setValue(int(project.loop.end_bar))
+        form.addRow(t("工程名称："), self.name_edit)
+        form.addRow(t("小节总数："), self.bars_spin)
+        form.addRow(t("循环起点（第）："), self.start_spin)
+        form.addRow(t("循环终点（含）："), self.end_spin)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(t("确定"))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(t("取消"))
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(18, 16, 18, 14)
+        layout.addLayout(form)
+        layout.addSpacing(8)
+        layout.addWidget(buttons)
+        self.bars_spin.valueChanged.connect(self._on_bars_changed)
+        self.start_spin.valueChanged.connect(self._on_start_changed)
+        self.end_spin.valueChanged.connect(self._on_end_changed)
+
+    def _on_bars_changed(self, bars: int) -> None:
+        self.start_spin.setMaximum(bars)
+        self.end_spin.setMaximum(bars)
+        if self.end_spin.value() < self.start_spin.value():
+            self.end_spin.setValue(self.start_spin.value())
+
+    def _on_start_changed(self, start: int) -> None:
+        if self.end_spin.value() < start:
+            self.end_spin.setValue(start)
+
+    def _on_end_changed(self, end: int) -> None:
+        if end < self.start_spin.value():
+            self.end_spin.setValue(self.start_spin.value())
+
+    def values(self) -> dict:
+        return {
+            "title": self.name_edit.text().strip() or t("未命名工程"),
+            "bars": int(self.bars_spin.value()),
+            "loop_start": int(self.start_spin.value()) - 1,  # 0 起始、含
+            "loop_end": int(self.end_spin.value()),  # 0 起始、不含（= 1 起始含）
+        }
+
+
+class ExportRangeDialog(QDialog):
+    """循环开启时选择导出的范围。"""
+
+    def __init__(self, project: Project, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(t("导出范围"))
+        self.setModal(True)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(18, 16, 18, 14)
+        layout.setSpacing(10)
+        layout.addWidget(QLabel(t("循环已开启，请选择要导出的范围：")))
+        self.radio_all = QRadioButton(t("整首乐曲"))
+        self.radio_loop = QRadioButton(
+            t("仅循环区域（第 {start} – {end} 小节）", start=project.loop.start_bar + 1, end=project.loop.end_bar)
+        )
+        self.radio_all.setChecked(True)
+        self._group = QButtonGroup(self)
+        self._group.addButton(self.radio_all)
+        self._group.addButton(self.radio_loop)
+        layout.addWidget(self.radio_all)
+        layout.addWidget(self.radio_loop)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(t("导出"))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(t("取消"))
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+
+    def loop_only(self) -> bool:
+        return self.radio_loop.isChecked()
+
+
+class _RenderBridge(QObject):
+    """后台渲染线程 → 主线程的结果通道。"""
+
+    finished = Signal(int, object)
+    failed = Signal(int, str)
+
+
+class MainWindow(QMainWindow):
+    def __init__(self, audio_enabled: bool = True, settings: QSettings | None = None,
+                 recovery_dir: str | None = None, midi_enabled: bool | None = None) -> None:
+        super().__init__()
+        self.log = logging.getLogger("farismc.ui")
+        self.settings = settings if settings is not None else default_settings()
+        self.recovery_dir = os.fspath(recovery_dir) if recovery_dir is not None else default_recovery_dir()
+        env_lang = os.environ.get("FARISMC_LANGUAGE", "")
+        saved_lang = str(self.settings.value("ui/language", "") or "")
+        set_language(env_lang or saved_lang or "zh")
+        mode = str(self.settings.value("ui/theme", "system") or "system")
+        self._theme_mode = mode if mode in theme.THEME_MODES else "system"
+        self._velocity_lane_enabled = _settings_bool(self.settings.value("view/velocity_lane", True), True)
+        self._mixer_mode = False
+        self._automation_mode = False
+        self._arrangement_mode = False
+        self._arrange_range: tuple[int, int] | None = None
+        self._arrange_clipboard: BarRange | None = None
+        self._midi_pref = _settings_bool(self.settings.value("midi/enabled", True), True)
+        if midi_enabled is False:
+            self._midi_pref = False
+        theme.set_theme(self._theme_mode)
+        self._recent_files = self._load_recent_files()
+        self._quantize_enabled = True
+        self._recording = False
+        self._record_pending: dict[int, tuple[float, int]] = {}
+        self._record_track: Track | None = None
+        self._record_count = 0
+        self._record_created_track = False
+        self.project = Project.new_default()
+        self._saved_snapshot = self.project.to_dict()
+        self.current_path: str | None = None
+        self.dirty = False
+        self.current_track_index = 0
+        self.playhead_beats = 0.0
+        self._following = True
+        self._needs_render = False
+        self._was_playing = False
+        self._render_gen = 0
+        self._render_busy = False
+        self._render_pending: tuple[int, Project] | None = None
+        self._render_label = ""
+        self._play_after_render = False
+        self._render_bridge = _RenderBridge(self)
+        self._render_bridge.finished.connect(self._on_async_render_finished)
+        self._render_bridge.failed.connect(self._on_async_render_failed)
+        # 渲染状态指示标签在 _build_statusbar 中创建
+        self._meter_level = 0.0
+        self._meter_data: dict = {}
+        self._last_tick: float | None = None
+        self._midi_voices: dict[int, int] = {}
+        self._letter_notes: dict[str, int] = {}
+        self._held_pad_keys: set[str] = set()
+        self._closing = False
+        self._syncing = False
+        self._default_dir = str(Path.home())
+        self.undo_stack = UndoStack(100, parent=self)
+        self.engine = AudioEngine(enabled=audio_enabled)
+        self.midi_input = MidiInput(self, enabled=midi_enabled is not False)
+        self._midi_devices: list[str] = []
+        self.setWindowTitle(APP_NAME)
+        self.resize(1280, 800)
+        self.setMinimumSize(980, 640)
+        self._build_toolbar()
+        self._build_central()
+        self._build_menus()
+        self._build_statusbar()
+        self._apply_theme()
+        self._render_timer = QTimer(self)
+        self._render_timer.setSingleShot(True)
+        self._render_timer.setInterval(80)
+        self._render_timer.timeout.connect(self._render_now)
+        self._tick_timer = QTimer(self)
+        self._tick_timer.setInterval(33)
+        self._tick_timer.timeout.connect(self._on_tick)
+        self._autosave_timer = QTimer(self)
+        self._autosave_timer.setInterval(AUTOSAVE_INTERVAL_MS)
+        self._autosave_timer.timeout.connect(self._on_autosave_tick)
+        self._autosave_debounce = QTimer(self)
+        self._autosave_debounce.setSingleShot(True)
+        self._autosave_debounce.setInterval(AUTOSAVE_DEBOUNCE_MS)
+        self._autosave_debounce.timeout.connect(self._write_recovery)
+        try:
+            QGuiApplication.styleHints().colorSchemeChanged.connect(self._on_system_color_scheme_changed)
+        except Exception:
+            pass
+        self._wire_signals()
+        if self.midi_input.supported and self._midi_pref:
+            self.midi_input.start()
+        self._update_midi_menu()
+        if not self._check_recovery():
+            self._after_project_loaded(initial=True)
+        self._tick_timer.start()
+        self._autosave_timer.start()
+
+    # ================================================================== 构建界面
+    def _build_toolbar(self) -> None:
+        tb = QToolBar(t("主工具栏"))
+        tb.setObjectName("mainToolBar")
+        tb.setMovable(False)
+        tb.setFloatable(False)
+        tb.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
+        tb.setIconSize(QSize(18, 18))
+        tb.setContextMenuPolicy(Qt.ContextMenuPolicy.PreventContextMenu)
+        self.addToolBar(Qt.ToolBarArea.TopToolBarArea, tb)
+        self.toolbar = tb
+
+        self.act_play = QAction(t("播放"), self)
+        self.act_play.setShortcut(QKeySequence(Qt.Key.Key_Space))
+        self.act_play.setToolTip(t("播放 / 暂停（空格）"))
+        self.act_play.triggered.connect(self.toggle_play)
+        tb.addAction(self.act_play)
+
+        self.act_stop = QAction(t("停止"), self)
+        self.act_stop.setToolTip(t("停止并回到起点"))
+        self.act_stop.triggered.connect(self.stop_playback)
+        tb.addAction(self.act_stop)
+
+        self.act_record = QAction(t("录音"), self)
+        self.act_record.setCheckable(True)
+        self.act_record.setShortcut(QKeySequence("R"))
+        self.act_record.setToolTip(t("录音：播放并用虚拟键盘录入当前旋律轨（R）"))
+        self.act_record.toggled.connect(self._on_record_toggled)
+        tb.addAction(self.act_record)
+
+        self.act_loop = QAction(t("循环"), self)
+        self.act_loop.setCheckable(True)
+        self.act_loop.setShortcut(QKeySequence("L"))
+        self.act_loop.setToolTip(t("循环播放当前循环区间（L）；区间在「设置」中修改"))
+        self.act_loop.toggled.connect(self._on_loop_toggled)
+        tb.addAction(self.act_loop)
+
+        tb.addSeparator()
+        bpm_label = QLabel("BPM")
+        tb.addWidget(bpm_label)
+        self.bpm_spin = QSpinBox()
+        self.bpm_spin.setRange(MIN_BPM, MAX_BPM)
+        self.bpm_spin.setFixedWidth(72)
+        self.bpm_spin.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.bpm_spin.setToolTip(t("速度：每分钟拍数（40–240）"))
+        self.bpm_spin.setKeyboardTracking(False)
+        self.bpm_spin.valueChanged.connect(self._on_bpm_changed)
+        tb.addWidget(self.bpm_spin)
+
+        self.ts_combo = QComboBox()
+        self.ts_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.ts_combo.setToolTip(t("拍号"))
+        for num, den in TIME_SIGNATURES:
+            self.ts_combo.addItem(f"{num}/{den}", (num, den))
+        self.ts_combo.currentIndexChanged.connect(self._on_ts_changed)
+        tb.addWidget(self.ts_combo)
+
+        self.act_metronome = QAction(t("节拍器"), self)
+        self.act_metronome.setCheckable(True)
+        self.act_metronome.setShortcut(QKeySequence("M"))
+        self.act_metronome.setToolTip(t("节拍器开关（M）：仅在播放时发声，不包含在导出文件中"))
+        self.act_metronome.toggled.connect(self._on_metronome_toggled)
+        tb.addAction(self.act_metronome)
+
+        self.act_quantize = QAction(t("量化 1/16"), self)
+        self.act_quantize.setCheckable(True)
+        self.act_quantize.setChecked(True)
+        self.act_quantize.setToolTip(t("录音量化：开启时把录入的音符对齐到 1/16 音符网格"))
+        self.act_quantize.toggled.connect(self._on_quantize_toggled)
+        tb.addAction(self.act_quantize)
+
+        self.act_mixer = QAction(t("混音台"), self)
+        self.act_mixer.setCheckable(True)
+        self.act_mixer.setToolTip(t("混音台：均衡、压缩、声像与推子"))
+        self.act_mixer.toggled.connect(self._on_mixer_toggled)
+        tb.addAction(self.act_mixer)
+
+        self.act_automation = QAction(t("自动化"), self)
+        self.act_automation.setCheckable(True)
+        self.act_automation.setToolTip(t("自动化曲线：让音量、声像、EQ 增益、压缩阈值、效果干湿与主音量随时间变化"))
+        self.act_automation.toggled.connect(self._on_automation_toggled)
+        tb.addAction(self.act_automation)
+
+        self.act_arrange = QAction(t("编排"), self)
+        self.act_arrange.setCheckable(True)
+        self.act_arrange.setToolTip(t("编排视图：全曲时间线总览（轨道 × 小节），管理片段、段落标记、速度映射与结构操作"))
+        self.act_arrange.toggled.connect(self._on_arrangement_toggled)
+        tb.addAction(self.act_arrange)
+
+        tb.addSeparator()
+        self.position_label = QLabel(t("位置 1:1:1"))
+        self.position_label.setMinimumWidth(112)
+        self.position_label.setToolTip(t("小节 : 拍 : 十六分音符"))
+        tb.addWidget(self.position_label)
+
+        tb.addSeparator()
+        self.vol_label = QLabel(t("总音量"))
+        tb.addWidget(self.vol_label)
+        self.master_slider = QSlider(Qt.Orientation.Horizontal)
+        self.master_slider.setRange(0, 100)
+        self.master_slider.setFixedWidth(110)
+        self.master_slider.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.master_slider.setToolTip(t("总音量 0–100%"))
+        self.master_slider.valueChanged.connect(self._on_master_changed)
+        tb.addWidget(self.master_slider)
+
+        tb.addSeparator()
+        self.act_export = QAction(t("导出 WAV"), self)
+        self.act_export.setShortcut(QKeySequence("Ctrl+E"))
+        self.act_export.setToolTip(t("导出为 WAV 音频（⌘E）"))
+        self.act_export.triggered.connect(self.export_wav_interactive)
+        tb.addAction(self.act_export)
+
+        self.act_settings = QAction(t("设置…"), self)
+        self.act_settings.setToolTip(t("工程名称、小节总数、循环区间"))
+        self.act_settings.triggered.connect(self.open_song_settings)
+        tb.addAction(self.act_settings)
+
+        for b in tb.findChildren(QAbstractButton):
+            b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+
+    def _build_central(self) -> None:
+        central = QWidget()
+        v = QVBoxLayout(central)
+        v.setContentsMargins(0, 0, 0, 0)
+        v.setSpacing(0)
+        splitter = QSplitter(Qt.Orientation.Horizontal)
+        splitter.setChildrenCollapsible(False)
+        self.track_panel = TrackListPanel()
+        splitter.addWidget(self.track_panel)
+
+        editor = QWidget()
+        el = QVBoxLayout(editor)
+        el.setContentsMargins(0, 0, 0, 0)
+        el.setSpacing(0)
+
+        header = QWidget()
+        header.setObjectName("editorHeader")
+        header.setFixedHeight(34)
+        hl = QHBoxLayout(header)
+        hl.setContentsMargins(10, 3, 8, 3)
+        hl.setSpacing(6)
+        self.editor_title = QLabel(t("钢琴"))
+        self.editor_title.setObjectName("editorTitle")
+        hl.addWidget(self.editor_title)
+        self.velocity_label = QLabel(t("力度"))
+        hl.addWidget(self.velocity_label)
+        self.velocity_spin = QSpinBox()
+        self.velocity_spin.setRange(1, 127)
+        self.velocity_spin.setFixedWidth(56)
+        self.velocity_spin.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.velocity_spin.setKeyboardTracking(False)
+        self.velocity_spin.setToolTip(t("所选音符的力度（1–127）：越大越响"))
+        self.velocity_spin.setEnabled(False)
+        self.velocity_spin.valueChanged.connect(self._on_velocity_spin_changed)
+        hl.addWidget(self.velocity_spin)
+        hl.addStretch(1)
+        self.snap_label = QLabel(t("吸附"))
+        hl.addWidget(self.snap_label)
+        self.snap_combo = QComboBox()
+        self.snap_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.snap_combo.setToolTip(t("网格吸附：新建 / 移动 / 调整长度时的最小步长"))
+        for label, value in SNAP_OPTIONS:
+            self.snap_combo.addItem(label, value)
+        self.snap_combo.currentIndexChanged.connect(self._on_snap_changed)
+        hl.addWidget(self.snap_combo)
+        self.zoom_out_btn = QToolButton()
+        self.zoom_out_btn.setIconSize(QSize(16, 16))
+        self.zoom_out_btn.setToolTip(t("缩小时间轴（⌘-）"))
+        self.zoom_out_btn.setFixedSize(26, 24)
+        self.zoom_out_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.zoom_out_btn.clicked.connect(lambda: self.zoom_editor(-1))
+        hl.addWidget(self.zoom_out_btn)
+        self.zoom_in_btn = QToolButton()
+        self.zoom_in_btn.setIconSize(QSize(16, 16))
+        self.zoom_in_btn.setToolTip(t("放大时间轴（⌘=）"))
+        self.zoom_in_btn.setFixedSize(26, 24)
+        self.zoom_in_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.zoom_in_btn.clicked.connect(lambda: self.zoom_editor(1))
+        hl.addWidget(self.zoom_in_btn)
+        el.addWidget(header)
+
+        self.editor_stack = QStackedWidget()
+        self.piano_roll = PianoRoll()
+        self.piano_roll.set_velocity_lane_visible(self._velocity_lane_enabled)
+        self.drum_grid = DrumGrid()
+        self.mixer_panel = MixerPanel()
+        self.empty_label = QLabel(t("没有轨道。\n点击左侧「＋ 添加轨道」，新建旋律轨（钢琴卷帘）或鼓组轨（步进鼓机）。"))
+        self.empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.empty_label.setWordWrap(True)
+        self.editor_stack.addWidget(self.piano_roll)
+        self.editor_stack.addWidget(self.drum_grid)
+        self.editor_stack.addWidget(self.mixer_panel)
+        self.editor_stack.addWidget(self.empty_label)
+        self.automation_editor = AutomationEditor()
+        self.editor_stack.addWidget(self.automation_editor)
+        self.arrangement_view = ArrangementView()
+        self.editor_stack.addWidget(self.arrangement_view)
+        el.addWidget(self.editor_stack, 1)
+        self.lyrics_bar = LyricsPanel()
+        self.lyrics_bar.setVisible(False)
+        self.lyrics_bar.editRequested.connect(self.edit_lyrics_for)
+
+        splitter.addWidget(editor)
+        splitter.setStretchFactor(0, 0)
+        splitter.setStretchFactor(1, 1)
+        splitter.setSizes([280, 1000])
+        self.splitter = splitter
+
+        self.keyboard_panel = KeyboardPanel()
+        v.addWidget(splitter, 1)
+        bottom_row = QHBoxLayout()
+        bottom_row.setContentsMargins(0, 0, 0, 0)
+        bottom_row.setSpacing(0)
+        bottom_row.addWidget(self.lyrics_bar, 0)
+        bottom_row.addWidget(self.keyboard_panel, 1)
+        v.addLayout(bottom_row)
+        self.setCentralWidget(central)
+
+    def _build_menus(self) -> None:
+        mb = self.menuBar()
+
+        m_file = mb.addMenu(t("文件"))
+        self.menu_file = m_file
+        self.act_new = QAction(t("新建"), self)
+        self.act_new.setShortcut(QKeySequence.StandardKey.New)
+        self.act_new.triggered.connect(self.new_project)
+        self.act_open = QAction(t("打开…"), self)
+        self.act_open.setShortcut(QKeySequence.StandardKey.Open)
+        self.act_open.triggered.connect(self.open_project_dialog)
+        self.act_import = QAction(t("导入工程（合并轨道）…"), self)
+        self.act_import.setShortcut(QKeySequence("Ctrl+Shift+I"))
+        self.act_import.setToolTip(t("把另一个工程文件中的轨道导入到当前工程（当前工程为空时直接采用其全部内容）"))
+        self.act_import.triggered.connect(self.import_project_dialog)
+        self.act_save = QAction(t("保存"), self)
+        self.act_save.setShortcut(QKeySequence.StandardKey.Save)
+        self.act_save.triggered.connect(self.save_project)
+        self.act_save_as = QAction(t("另存为…"), self)
+        self.act_save_as.setShortcut(QKeySequence.StandardKey.SaveAs)
+        self.act_save_as.triggered.connect(self.save_project_as)
+        self.recent_menu = QMenu(t("最近打开"), self)
+        self._rebuild_recent_menu()
+        self.act_quit = QAction(t("退出"), self)
+        self.act_quit.setShortcut(QKeySequence.StandardKey.Quit)
+        self.act_quit.triggered.connect(self.close)
+        self.act_export_midi = QAction(t("导出 MIDI…"), self)
+        self.act_export_midi.setToolTip(t("导出为 MIDI 文件（每轨一个通道，可在其他音乐软件打开）"))
+        self.act_export_midi.triggered.connect(self.export_midi_interactive)
+        self.act_import_midi = QAction(t("导入 MIDI…"), self)
+        self.act_import_midi.setToolTip(t("导入 MIDI 文件（.mid）为轨道"))
+        self.act_import_midi.triggered.connect(self.import_midi_dialog)
+        m_file.addAction(self.act_new)
+        m_file.addAction(self.act_open)
+        m_file.addAction(self.act_import)
+        m_file.addAction(self.act_save)
+        m_file.addAction(self.act_save_as)
+        m_file.addMenu(self.recent_menu)
+        m_file.addSeparator()
+        m_file.addAction(self.act_export)
+        m_file.addAction(self.act_export_midi)
+        m_file.addAction(self.act_import_midi)
+        m_file.addAction(self.act_settings)
+        m_file.addSeparator()
+        m_file.addAction(self.act_quit)
+
+        m_edit = mb.addMenu(t("编辑"))
+        self.menu_edit = m_edit
+        self.act_undo = QAction(t("撤销"), self)
+        self.act_undo.setShortcut(QKeySequence.StandardKey.Undo)
+        self.act_undo.triggered.connect(self.undo)
+        self.act_redo = QAction(t("重做"), self)
+        self.act_redo.setShortcut(QKeySequence.StandardKey.Redo)
+        self.act_redo.triggered.connect(self.redo)
+        self.act_delete_note = QAction(t("删除选中音符"), self)
+        self.act_delete_note.setToolTip(t("在钢琴卷帘中删除当前选中的音符（Delete / Backspace）"))
+        self.act_delete_note.triggered.connect(self._delete_selected_note)
+        self.act_select_all = QAction(t("全选音符"), self)
+        self.act_select_all.setShortcut(QKeySequence.StandardKey.SelectAll)
+        self.act_select_all.triggered.connect(self._edit_select_all)
+        self.act_copy = QAction(t("复制"), self)
+        self.act_copy.setShortcut(QKeySequence.StandardKey.Copy)
+        self.act_copy.triggered.connect(self._edit_copy)
+        self.act_cut = QAction(t("剪切"), self)
+        self.act_cut.setShortcut(QKeySequence.StandardKey.Cut)
+        self.act_cut.triggered.connect(self._edit_cut)
+        self.act_paste = QAction(t("粘贴到播放头"), self)
+        self.act_paste.setShortcut(QKeySequence.StandardKey.Paste)
+        self.act_paste.triggered.connect(self._edit_paste)
+        self.act_duplicate = QAction(t("创建副本"), self)
+        self.act_duplicate.setShortcut(QKeySequence("Ctrl+D"))
+        self.act_duplicate.setToolTip(t("把选中的音符紧接在后面复制一份（⌘D）"))
+        self.act_duplicate.triggered.connect(self._edit_duplicate)
+        m_edit.addAction(self.act_undo)
+        m_edit.addAction(self.act_redo)
+        m_edit.addSeparator()
+        m_edit.addAction(self.act_select_all)
+        m_edit.addAction(self.act_copy)
+        m_edit.addAction(self.act_cut)
+        m_edit.addAction(self.act_paste)
+        m_edit.addAction(self.act_duplicate)
+        m_edit.addSeparator()
+        m_edit.addAction(self.act_delete_note)
+
+        m_play = mb.addMenu(t("播放"))
+        self.menu_play = m_play
+        self.act_go_start = QAction(t("回到起点"), self)
+        self.act_go_start.setShortcut(QKeySequence(Qt.Key.Key_Return))
+        self.act_go_start.triggered.connect(self.go_to_start)
+        m_play.addAction(self.act_play)
+        m_play.addAction(self.act_stop)
+        m_play.addAction(self.act_record)
+        m_play.addAction(self.act_go_start)
+        m_play.addSeparator()
+        m_play.addAction(self.act_loop)
+        m_play.addAction(self.act_metronome)
+        m_play.addAction(self.act_quantize)
+
+        m_track = mb.addMenu(t("轨道"))
+        self.menu_track = m_track
+        self.act_add_melody = QAction(t("添加旋律轨"), self)
+        self.act_add_melody.triggered.connect(lambda: self.add_track("melody"))
+        self.act_add_drum = QAction(t("添加鼓组轨"), self)
+        self.act_add_drum.triggered.connect(lambda: self.add_track("drum"))
+        self.act_add_bus = QAction(t("添加总线轨（Bus）"), self)
+        self.act_add_bus.setToolTip(
+            t("新建一条总线（Bus）轨，最多 8 条；把轨道路由到总线上统一控制音量、声像、EQ、压缩与效果")
+        )
+        self.act_add_bus.triggered.connect(self.add_bus)
+        self.act_rename = QAction(t("重命名当前轨道…"), self)
+        self.act_rename.triggered.connect(lambda: self.rename_track(self.current_track_index))
+        self.act_edit_lyrics = QAction(t("编辑歌词…"), self)
+        self.act_edit_lyrics.setToolTip(t("按音符顺序填写人声音节歌词（人声 Vocal / 男声 Vocal 音色会按音节演唱）"))
+        self.act_edit_lyrics.triggered.connect(self.edit_lyrics)
+        self.act_channel = QAction(t("混音通道（均衡 / 压缩）…"), self)
+        self.act_channel.setToolTip(t("编辑当前轨道的均衡与压缩器参数"))
+        self.act_channel.triggered.connect(lambda: self.open_channel_dialog(self.current_track_index))
+        self.act_reset_mix = QAction(t("复位当前轨道混音参数"), self)
+        self.act_reset_mix.setToolTip(
+            t("把当前轨道的音量、声像、效果、发送、均衡、压缩与自动化恢复为默认值")
+        )
+        self.act_reset_mix.triggered.connect(lambda: self.reset_track_mix(self.current_track_index))
+        self.act_duplicate_track = QAction(t("复制当前轨道"), self)
+        self.act_duplicate_track.triggered.connect(lambda: self.duplicate_track(self.current_track_index))
+        self.act_move_up = QAction(t("上移当前轨道"), self)
+        self.act_move_up.triggered.connect(lambda: self.move_track(self.current_track_index, -1))
+        self.act_move_down = QAction(t("下移当前轨道"), self)
+        self.act_move_down.triggered.connect(lambda: self.move_track(self.current_track_index, 1))
+        self.act_delete_track = QAction(t("删除当前轨道"), self)
+        self.act_delete_track.triggered.connect(lambda: self.delete_track(self.current_track_index))
+        m_track.addAction(self.act_add_melody)
+        m_track.addAction(self.act_add_drum)
+        m_track.addAction(self.act_add_bus)
+        m_track.addSeparator()
+        m_track.addAction(self.act_rename)
+        m_track.addAction(self.act_edit_lyrics)
+        m_track.addAction(self.act_channel)
+        m_track.addAction(self.act_reset_mix)
+        m_track.addAction(self.act_duplicate_track)
+        m_track.addAction(self.act_move_up)
+        m_track.addAction(self.act_move_down)
+        m_track.addAction(self.act_delete_track)
+
+        m_arr = mb.addMenu(t("编排"))
+        self.menu_arrange = m_arr
+        self.act_section_add = QAction(t("添加段落标记…"), self)
+        self.act_section_add.setToolTip(t("在指定小节添加段落标记：主歌 / 副歌 / 桥段 / 间奏 / 尾奏 / 自定义"))
+        self.act_section_add.triggered.connect(lambda: self.add_section_at_bar(None))
+        self.act_markers = QAction(t("标记窗口…"), self)
+        self.act_markers.setToolTip(t("段落 / 标记列表：跳转、重命名、排序、删除，导出带标记的 MIDI"))
+        self.act_markers.triggered.connect(self.open_markers_dialog)
+        self.act_tempo_map = QAction(t("速度与拍号映射…"), self)
+        self.act_tempo_map.setToolTip(t("多点速度变化（40–240 BPM，最多 8 个节点）与拍号变化"))
+        self.act_tempo_map.triggered.connect(self.open_tempo_map_dialog)
+        self.act_bars_copy = QAction(t("复制所选小节"), self)
+        self.act_bars_copy.setShortcut(QKeySequence("Ctrl+Shift+C"))
+        self.act_bars_copy.setToolTip(t("复制编排视图中选中的小节范围（所有轨道联动）"))
+        self.act_bars_copy.triggered.connect(self.copy_bar_range)
+        self.act_bars_paste = QAction(t("粘贴小节"), self)
+        self.act_bars_paste.setShortcut(QKeySequence("Ctrl+Shift+V"))
+        self.act_bars_paste.setToolTip(t("把复制的小节粘贴到所选范围之后或播放头位置（所有轨道联动，可撤销）"))
+        self.act_bars_paste.triggered.connect(self.paste_bar_range)
+        self.act_bars_insert = QAction(t("插入空白小节"), self)
+        self.act_bars_insert.setToolTip(t("在所选小节前插入空白小节（所有轨道联动，可撤销）"))
+        self.act_bars_insert.triggered.connect(self.insert_bars_at_range)
+        self.act_bars_delete = QAction(t("删除所选小节"), self)
+        self.act_bars_delete.setToolTip(t("删除选中的小节范围（所有轨道联动，可撤销）"))
+        self.act_bars_delete.triggered.connect(self.delete_bar_range)
+        self.act_bars_move = QAction(t("移动所选小节到播放头"), self)
+        self.act_bars_move.setToolTip(t("把选中的小节整体移动到播放头所在小节（所有轨道联动，可撤销）"))
+        self.act_bars_move.triggered.connect(self.move_bar_range_to_playhead)
+        self.act_double_structure = QAction(t("加倍结构"), self)
+        self.act_double_structure.setToolTip(t("把整曲结构复制一遍接在后面（小节数 ×2，可撤销）"))
+        self.act_double_structure.triggered.connect(self.double_structure)
+        self.act_halve_structure = QAction(t("缩短一半"), self)
+        self.act_halve_structure.setToolTip(t("把整曲结构缩短为前半部分（小节数 ÷2，可撤销）"))
+        self.act_halve_structure.triggered.connect(self.halve_structure)
+        m_arr.addAction(self.act_arrange)
+        m_arr.addSeparator()
+        m_arr.addAction(self.act_section_add)
+        m_arr.addAction(self.act_markers)
+        m_arr.addAction(self.act_tempo_map)
+        m_arr.addSeparator()
+        m_arr.addAction(self.act_bars_copy)
+        m_arr.addAction(self.act_bars_paste)
+        m_arr.addAction(self.act_bars_insert)
+        m_arr.addAction(self.act_bars_delete)
+        m_arr.addAction(self.act_bars_move)
+        m_arr.addSeparator()
+        m_arr.addAction(self.act_double_structure)
+        m_arr.addAction(self.act_halve_structure)
+
+        m_view = mb.addMenu(t("视图"))
+        self.menu_view = m_view
+        self.act_zoom_in = QAction(t("放大时间轴"), self)
+        self.act_zoom_in.setShortcuts([QKeySequence("Ctrl+="), QKeySequence("Ctrl+Shift+=")])
+        self.act_zoom_in.triggered.connect(lambda: self.zoom_editor(1))
+        self.act_zoom_out = QAction(t("缩小时间轴"), self)
+        self.act_zoom_out.setShortcut(QKeySequence("Ctrl+-"))
+        self.act_zoom_out.triggered.connect(lambda: self.zoom_editor(-1))
+        m_view.addAction(self.act_zoom_in)
+        m_view.addAction(self.act_zoom_out)
+        m_view.addSeparator()
+        self.act_velocity_lane = QAction(t("显示力度条"), self)
+        self.act_velocity_lane.setCheckable(True)
+        self.act_velocity_lane.setChecked(self._velocity_lane_enabled)
+        self.act_velocity_lane.setToolTip(t("在钢琴卷帘底部显示力度条"))
+        self.act_velocity_lane.toggled.connect(self._on_velocity_lane_toggled)
+        m_view.addAction(self.act_velocity_lane)
+        m_view.addAction(self.act_mixer)
+        m_view.addAction(self.act_automation)
+        m_view.addAction(self.act_arrange)
+        m_view.addSeparator()
+        self.theme_menu = m_view.addMenu(t("主题"))
+        self._theme_group = QActionGroup(self)
+        self._theme_group.setExclusive(True)
+        self._theme_actions: dict[str, QAction] = {}
+        for key, label in THEME_LABELS:
+            act = QAction(t(label), self)
+            act.setCheckable(True)
+            act.setChecked(key == self._theme_mode)
+            act.triggered.connect(lambda checked=False, k=key: self.set_theme_mode(k))
+            self._theme_group.addAction(act)
+            self.theme_menu.addAction(act)
+            self._theme_actions[key] = act
+        self.language_menu = m_view.addMenu(t("语言"))
+        self._language_group = QActionGroup(self)
+        self._language_group.setExclusive(True)
+        self._language_actions: dict[str, QAction] = {}
+        for code in LANGUAGE_ORDER:
+            act = QAction(LANGUAGES[code], self)
+            act.setCheckable(True)
+            act.setChecked(code == get_language())
+            act.triggered.connect(lambda checked=False, c=code: self._set_language(c))
+            self._language_group.addAction(act)
+            self.language_menu.addAction(act)
+            self._language_actions[code] = act
+
+        m_midi = mb.addMenu("MIDI")
+        self.menu_midi = m_midi
+        self.act_midi_enable = QAction(t("启用外接 MIDI 输入"), self)
+        self.act_midi_enable.setCheckable(True)
+        self.act_midi_enable.setChecked(bool(self._midi_pref))
+        self.act_midi_enable.setEnabled(self.midi_input.supported)
+        self.act_midi_enable.toggled.connect(self._on_midi_enabled_toggled)
+        self.act_midi_refresh = QAction(t("刷新 MIDI 设备"), self)
+        self.act_midi_refresh.triggered.connect(self._refresh_midi_devices)
+        self.midi_device_info = QAction(t("未检测到 MIDI 输入设备"), self)
+        self.midi_device_info.setEnabled(False)
+        m_midi.addAction(self.act_midi_enable)
+        m_midi.addAction(self.act_midi_refresh)
+        m_midi.addSeparator()
+        m_midi.addAction(self.midi_device_info)
+
+        m_help = mb.addMenu(t("帮助"))
+        self.menu_help = m_help
+        self.act_shortcuts = QAction(t("快捷键速查"), self)
+        self.act_shortcuts.triggered.connect(self.show_shortcuts_help)
+        self.act_about = QAction(t("关于 {app}", app=APP_NAME), self)
+        self.act_about.triggered.connect(self.show_about)
+        m_help.addAction(self.act_shortcuts)
+        m_help.addAction(self.act_about)
+
+    def _build_statusbar(self) -> None:
+        sb = self.statusBar()
+        self.status_label = QLabel("")
+        sb.addWidget(self.status_label, 1)
+        self.render_status_label = QLabel("")
+        self.render_status_label.setVisible(False)
+        sb.addPermanentWidget(self.render_status_label)
+        self.meter = LevelMeter()
+        sb.addPermanentWidget(self.meter)
+        if self.engine.available:
+            self._default_status = t("就绪 · 空格播放/暂停 · 点击钢琴卷帘添加音符 · 电脑键盘弹奏虚拟钢琴")
+        else:
+            self._default_status = t("音频输出不可用（静音模式）——仍可编辑、保存与导出 WAV")
+        self._set_status(self._default_status)
+
+    def _wire_signals(self) -> None:
+        tp = self.track_panel
+        tp.trackSelected.connect(self._on_track_clicked)
+        tp.trackChanged.connect(self._on_track_changed)
+        tp.addRequested.connect(self.add_track)
+        tp.renameRequested.connect(self.rename_track)
+        tp.deleteRequested.connect(self.delete_track)
+        tp.duplicateRequested.connect(self.duplicate_track)
+        tp.moveUpRequested.connect(lambda i: self.move_track(i, -1))
+        tp.moveDownRequested.connect(lambda i: self.move_track(i, 1))
+
+        for editor in (self.piano_roll, self.drum_grid):
+            editor.notesChanged.connect(self._on_notes_changed)
+            editor.playheadRequested.connect(self._on_playhead_requested)
+            editor.previewRequested.connect(self._on_preview_requested)
+        self.piano_roll.selectionChanged.connect(self._on_selection_changed)
+        self.piano_roll.lyricsRequested.connect(self.edit_lyrics)
+        self.automation_editor.changed.connect(self._on_automation_changed)
+
+        cv = self.arrangement_view.canvas
+        cv.clipSelected.connect(self._on_clip_selected)
+        cv.clipActivated.connect(self._on_clip_activated)
+        cv.clipMoveRequested.connect(self._on_clip_move_requested)
+        cv.clipResizeRequested.connect(self._on_clip_resize_requested)
+        cv.clipLeftResizeRequested.connect(self._on_clip_left_resize_requested)
+        cv.clipRenameRequested.connect(self.rename_clip_interactive)
+        cv.clipColorRequested.connect(self.cycle_clip_color)
+        cv.clipLoopRequested.connect(self.edit_clip_loop)
+        cv.clipLoopClearRequested.connect(self.clear_clip_loop)
+        cv.clipDuplicateRequested.connect(self.duplicate_clip_at)
+        cv.clipDeleteRequested.connect(self.delete_clip_by_id)
+        cv.clipJumpRequested.connect(self.jump_to_clip)
+        cv.materializeRequested.connect(self._on_materialize_requested)
+        cv.seekRequested.connect(self._on_playhead_requested)
+        cv.trackSelected.connect(self._on_arrange_track_selected)
+        cv.barRangeSelected.connect(self._on_bar_range_selected)
+        cv.sectionAddRequested.connect(self.add_section_at_bar)
+        cv.sectionActivated.connect(self.edit_section_dialog)
+        cv.markersRequested.connect(self.open_markers_dialog)
+        cv.tempoRequested.connect(self.open_tempo_map_dialog)
+        self.arrangement_view.addSectionRequested.connect(lambda: self.add_section_at_bar(None))
+        self.arrangement_view.markersRequested.connect(self.open_markers_dialog)
+        self.arrangement_view.tempoRequested.connect(self.open_tempo_map_dialog)
+
+        self.keyboard_panel.notePressed.connect(self._on_keyboard_note_on)
+        self.keyboard_panel.noteReleased.connect(self._on_keyboard_note_off)
+        self.keyboard_panel.padTriggered.connect(self._on_pad_triggered)
+        mp = self.mixer_panel
+        mp.trackSelected.connect(self._on_track_clicked)
+        mp.trackChanged.connect(self._on_mixer_track_changed)
+        mp.editRequested.connect(self.open_channel_dialog)
+        mp.masterChanged.connect(self._on_mixer_master_changed)
+        mp.limiterToggled.connect(self._on_limiter_toggled)
+        mp.busChanged.connect(self._on_mixer_bus_changed)
+        mp.busEditRequested.connect(self.open_bus_dialog)
+        mp.busDeleteRequested.connect(self.delete_bus)
+        mp.returnChanged.connect(self._on_mixer_return_changed)
+        mp.addBusRequested.connect(self.add_bus)
+        mp.resetRequested.connect(self.reset_track_mix)
+        self.undo_stack.changed.connect(self._update_undo_actions)
+        self.midi_input.noteOn.connect(self._on_midi_input_note_on)
+        self.midi_input.noteOff.connect(self._on_midi_input_note_off)
+        self.midi_input.devicesChanged.connect(self._on_midi_devices_changed)
+        self.midi_input.started.connect(self._on_midi_input_started)
+
+    # ================================================================== 主题 / 设置
+    @property
+    def theme_mode(self) -> str:
+        return self._theme_mode
+
+    @property
+    def effective_theme(self) -> str:
+        return theme.current()
+
+    def _apply_app_palette(self) -> None:
+        app = QApplication.instance()
+        if app is None:
+            return
+        pal = QPalette()
+        pal.setColor(QPalette.ColorRole.Window, QColor(theme.WINDOW_BG))
+        pal.setColor(QPalette.ColorRole.WindowText, QColor(theme.TEXT))
+        pal.setColor(QPalette.ColorRole.Base, QColor(theme.PANEL_BG))
+        pal.setColor(QPalette.ColorRole.AlternateBase, QColor(theme.ROW_BLACK))
+        pal.setColor(QPalette.ColorRole.Text, QColor(theme.TEXT))
+        pal.setColor(QPalette.ColorRole.Button, QColor(theme.TOOLBAR_BG))
+        pal.setColor(QPalette.ColorRole.ButtonText, QColor(theme.TEXT))
+        pal.setColor(QPalette.ColorRole.ToolTipBase, QColor(theme.PANEL_BG))
+        pal.setColor(QPalette.ColorRole.ToolTipText, QColor(theme.TEXT))
+        pal.setColor(QPalette.ColorRole.Highlight, QColor(theme.ACCENT))
+        pal.setColor(QPalette.ColorRole.HighlightedText, QColor("#ffffff"))
+        pal.setColor(QPalette.ColorRole.PlaceholderText, QColor(theme.TEXT_DIM))
+        app.setPalette(pal)
+
+    def _apply_theme(self) -> None:
+        theme.set_theme(self._theme_mode)
+        self._apply_app_palette()
+        self.setStyleSheet(theme.qss())
+        small = f"color:{theme.TEXT}; font-size:12px; font-weight:600;"
+        self.snap_label.setStyleSheet(small)
+        self.velocity_label.setStyleSheet(small)
+        self.empty_label.setStyleSheet(f"color:{theme.TEXT_DIM};")
+        self.track_panel.refresh_theme()
+        self.mixer_panel.refresh_theme()
+        self.automation_editor.refresh_theme()
+        self.arrangement_view.refresh_theme()
+        self._refresh_icons()
+        self._update_record_action()
+        for w in (self.piano_roll, self.drum_grid, self.keyboard_panel.piano,
+                  self.keyboard_panel.pads, self.meter):
+            w.update()
+
+    def set_theme_mode(self, mode: str) -> None:
+        if mode not in theme.THEME_MODES:
+            mode = "system"
+        self._theme_mode = mode
+        self.settings.setValue("ui/theme", mode)
+        self.settings.sync()
+        self._apply_theme()
+        act = self._theme_actions.get(mode)
+        if act is not None and not act.isChecked():
+            act.setChecked(True)
+        label = dict(THEME_LABELS)[mode]
+        current = t("深色") if theme.is_dark() else t("浅色")
+        self._set_status(t("主题：{label}（当前{current}）", label=t(label), current=current))
+
+    def _set_language(self, code: str) -> None:
+        chosen = set_language(code)
+        self.settings.setValue("ui/language", chosen)
+        self.settings.sync()
+        for c, act in self._language_actions.items():
+            act.setChecked(c == chosen)
+        self._retranslate()
+        self._set_status(t("界面语言已切换为：{language}", language=LANGUAGES.get(chosen, chosen)))
+
+    def _retranslate(self) -> None:
+        self.toolbar.setWindowTitle(t("主工具栏"))
+        self._update_play_action()
+        self.act_stop.setText(t("停止"))
+        self.act_stop.setToolTip(t("停止并回到起点"))
+        self._update_record_action()
+        self.act_loop.setText(t("循环"))
+        self.act_loop.setToolTip(t("循环播放当前循环区间（L）；区间在「设置」中修改"))
+        self.bpm_spin.setToolTip(t("速度：每分钟拍数（40–240）"))
+        self.ts_combo.setToolTip(t("拍号"))
+        self.act_metronome.setText(t("节拍器"))
+        self.act_metronome.setToolTip(t("节拍器开关（M）：仅在播放时发声，不包含在导出文件中"))
+        self.act_quantize.setText(t("量化 1/16"))
+        self.act_quantize.setToolTip(t("录音量化：开启时把录入的音符对齐到 1/16 音符网格"))
+        self.act_mixer.setText(t("混音台"))
+        self.act_mixer.setToolTip(t("混音台：均衡、压缩、声像与推子"))
+        self.act_automation.setText(t("自动化"))
+        self.act_automation.setToolTip(t("自动化曲线：让音量、声像、EQ 增益、压缩阈值、效果干湿与主音量随时间变化"))
+        self.act_arrange.setText(t("编排"))
+        self.act_arrange.setToolTip(t("编排视图：全曲时间线总览（轨道 × 小节），管理片段、段落标记、速度映射与结构操作"))
+        self.position_label.setToolTip(t("小节 : 拍 : 十六分音符"))
+        self.vol_label.setText(t("总音量"))
+        self.master_slider.setToolTip(t("总音量 0–100%"))
+        self.act_export.setText(t("导出 WAV"))
+        self.act_export.setToolTip(t("导出为 WAV 音频（⌘E）"))
+        self.act_settings.setText(t("设置…"))
+        self.act_settings.setToolTip(t("工程名称、小节总数、循环区间"))
+
+        self.velocity_label.setText(t("力度"))
+        self.velocity_spin.setToolTip(t("所选音符的力度（1–127）：越大越响"))
+        self.snap_label.setText(t("吸附"))
+        self.snap_combo.setToolTip(t("网格吸附：新建 / 移动 / 调整长度时的最小步长"))
+        self.zoom_out_btn.setToolTip(t("缩小时间轴（⌘-）"))
+        self.zoom_in_btn.setToolTip(t("放大时间轴（⌘=）"))
+        self.empty_label.setText(t("没有轨道。\n点击左侧「＋ 添加轨道」，新建旋律轨（钢琴卷帘）或鼓组轨（步进鼓机）。"))
+
+        self.menu_file.setTitle(t("文件"))
+        self.act_new.setText(t("新建"))
+        self.act_open.setText(t("打开…"))
+        self.act_import.setText(t("导入工程（合并轨道）…"))
+        self.act_import.setToolTip(t("把另一个工程文件中的轨道导入到当前工程（当前工程为空时直接采用其全部内容）"))
+        self.act_save.setText(t("保存"))
+        self.act_save_as.setText(t("另存为…"))
+        self.recent_menu.setTitle(t("最近打开"))
+        self._rebuild_recent_menu()
+        self.act_quit.setText(t("退出"))
+        self.act_export_midi.setText(t("导出 MIDI…"))
+        self.act_export_midi.setToolTip(t("导出为 MIDI 文件（每轨一个通道，可在其他音乐软件打开）"))
+        self.act_import_midi.setText(t("导入 MIDI…"))
+        self.act_import_midi.setToolTip(t("导入 MIDI 文件（.mid）为轨道"))
+
+        self.menu_edit.setTitle(t("编辑"))
+        self.act_undo.setText(t("撤销"))
+        self.act_redo.setText(t("重做"))
+        self.act_delete_note.setText(t("删除选中音符"))
+        self.act_delete_note.setToolTip(t("在钢琴卷帘中删除当前选中的音符（Delete / Backspace）"))
+        self.act_select_all.setText(t("全选音符"))
+        self.act_copy.setText(t("复制"))
+        self.act_cut.setText(t("剪切"))
+        self.act_paste.setText(t("粘贴到播放头"))
+        self.act_duplicate.setText(t("创建副本"))
+        self.act_duplicate.setToolTip(t("把选中的音符紧接在后面复制一份（⌘D）"))
+
+        self.menu_play.setTitle(t("播放"))
+        self.act_go_start.setText(t("回到起点"))
+
+        self.menu_track.setTitle(t("轨道"))
+        self.act_add_melody.setText(t("添加旋律轨"))
+        self.act_add_drum.setText(t("添加鼓组轨"))
+        self.act_add_bus.setText(t("添加总线轨（Bus）"))
+        self.act_add_bus.setToolTip(
+            t("新建一条总线（Bus）轨，最多 8 条；把轨道路由到总线上统一控制音量、声像、EQ、压缩与效果")
+        )
+        self.act_rename.setText(t("重命名当前轨道…"))
+        self.act_edit_lyrics.setText(t("编辑歌词…"))
+        self.act_edit_lyrics.setToolTip(t("按音符顺序填写人声音节歌词（人声 Vocal / 男声 Vocal 音色会按音节演唱）"))
+        self.act_channel.setText(t("混音通道（均衡 / 压缩）…"))
+        self.act_channel.setToolTip(t("编辑当前轨道的均衡与压缩器参数"))
+        self.act_reset_mix.setText(t("复位当前轨道混音参数"))
+        self.act_reset_mix.setToolTip(t("把当前轨道的音量、声像、效果、发送、均衡、压缩与自动化恢复为默认值"))
+        self.act_duplicate_track.setText(t("复制当前轨道"))
+        self.act_move_up.setText(t("上移当前轨道"))
+        self.act_move_down.setText(t("下移当前轨道"))
+        self.act_delete_track.setText(t("删除当前轨道"))
+
+        self.menu_arrange.setTitle(t("编排"))
+        self.act_section_add.setText(t("添加段落标记…"))
+        self.act_section_add.setToolTip(t("在指定小节添加段落标记：主歌 / 副歌 / 桥段 / 间奏 / 尾奏 / 自定义"))
+        self.act_markers.setText(t("标记窗口…"))
+        self.act_markers.setToolTip(t("段落 / 标记列表：跳转、重命名、排序、删除，导出带标记的 MIDI"))
+        self.act_tempo_map.setText(t("速度与拍号映射…"))
+        self.act_tempo_map.setToolTip(t("多点速度变化（40–240 BPM，最多 8 个节点）与拍号变化"))
+        self.act_bars_copy.setText(t("复制所选小节"))
+        self.act_bars_copy.setToolTip(t("复制编排视图中选中的小节范围（所有轨道联动）"))
+        self.act_bars_paste.setText(t("粘贴小节"))
+        self.act_bars_paste.setToolTip(t("把复制的小节粘贴到所选范围之后或播放头位置（所有轨道联动，可撤销）"))
+        self.act_bars_insert.setText(t("插入空白小节"))
+        self.act_bars_insert.setToolTip(t("在所选小节前插入空白小节（所有轨道联动，可撤销）"))
+        self.act_bars_delete.setText(t("删除所选小节"))
+        self.act_bars_delete.setToolTip(t("删除选中的小节范围（所有轨道联动，可撤销）"))
+        self.act_bars_move.setText(t("移动所选小节到播放头"))
+        self.act_bars_move.setToolTip(t("把选中的小节整体移动到播放头所在小节（所有轨道联动，可撤销）"))
+        self.act_double_structure.setText(t("加倍结构"))
+        self.act_double_structure.setToolTip(t("把整曲结构复制一遍接在后面（小节数 ×2，可撤销）"))
+        self.act_halve_structure.setText(t("缩短一半"))
+        self.act_halve_structure.setToolTip(t("把整曲结构缩短为前半部分（小节数 ÷2，可撤销）"))
+
+        self.menu_view.setTitle(t("视图"))
+        self.act_zoom_in.setText(t("放大时间轴"))
+        self.act_zoom_out.setText(t("缩小时间轴"))
+        self.act_velocity_lane.setText(t("显示力度条"))
+        self.act_velocity_lane.setToolTip(t("在钢琴卷帘底部显示力度条"))
+        self.theme_menu.setTitle(t("主题"))
+        for key, label in THEME_LABELS:
+            self._theme_actions[key].setText(t(label))
+        self.language_menu.setTitle(t("语言"))
+        for code, act in self._language_actions.items():
+            act.setText(LANGUAGES[code])
+
+        self.menu_midi.menuAction().setText(t("MIDI 输入"))
+        self.act_midi_enable.setText(t("启用外接 MIDI 输入"))
+        self.act_midi_refresh.setText(t("刷新 MIDI 设备"))
+        self._update_midi_menu()
+
+        self.menu_help.setTitle(t("帮助"))
+        self.act_shortcuts.setText(t("快捷键速查"))
+        self.act_about.setText(t("关于 {app}", app=APP_NAME))
+        self.meter.setToolTip(t("输出电平"))
+
+        old_default = self._default_status
+        if self.engine.available:
+            self._default_status = t("就绪 · 空格播放/暂停 · 点击钢琴卷帘添加音符 · 电脑键盘弹奏虚拟钢琴")
+        else:
+            self._default_status = t("音频输出不可用（静音模式）——仍可编辑、保存与导出 WAV")
+        if self.status_label.text() == old_default:
+            self._set_status(self._default_status)
+        self.track_panel.retranslate()
+        self.mixer_panel.retranslate()
+        self.automation_editor.retranslate()
+        self.arrangement_view.retranslate()
+        self.piano_roll.retranslate()
+        self.drum_grid.retranslate()
+        self.lyrics_bar.retranslate()
+        self.keyboard_panel.retranslate()
+        self._update_editor_for_track()
+        self._update_position_label()
+        self._update_window_title()
+
+    def _on_system_color_scheme_changed(self, *_args) -> None:
+        if self._theme_mode == "system":
+            self._apply_theme()
+
+    def _on_velocity_lane_toggled(self, checked: bool) -> None:
+        self._velocity_lane_enabled = bool(checked)
+        self.piano_roll.set_velocity_lane_visible(self._velocity_lane_enabled)
+        self.settings.setValue("view/velocity_lane", bool(self._velocity_lane_enabled))
+        self.settings.sync()
+        self._set_status(t("力度条：显示") if self._velocity_lane_enabled else t("力度条：隐藏"))
+
+    # ================================================================== 最近打开
+    def _load_recent_files(self) -> list[str]:
+        raw = self.settings.value("recent_files", "")
+        items: list = []
+        if isinstance(raw, (list, tuple)):
+            items = list(raw)
+        else:
+            try:
+                data = json.loads(str(raw or "[]"))
+            except (TypeError, ValueError):
+                data = []
+            if isinstance(data, list):
+                items = data
+        result: list[str] = []
+        for item in items:
+            if not isinstance(item, str):
+                continue
+            text = item.strip()
+            if text and text not in result:
+                result.append(text)
+        return result[:RECENT_MAX]
+
+    def _save_recent_files(self) -> None:
+        self.settings.setValue("recent_files", json.dumps(self._recent_files, ensure_ascii=False))
+        self.settings.sync()
+
+    def _add_recent(self, path: str) -> None:
+        path = os.path.abspath(path)
+        self._recent_files = [path] + [p for p in self._recent_files if p != path]
+        self._recent_files = self._recent_files[:RECENT_MAX]
+        self._save_recent_files()
+        self._rebuild_recent_menu()
+
+    def _rebuild_recent_menu(self) -> None:
+        self.recent_menu.clear()
+        if not self._recent_files:
+            empty = self.recent_menu.addAction(t("（暂无记录）"))
+            empty.setEnabled(False)
+        else:
+            for path in self._recent_files:
+                act = self.recent_menu.addAction(os.path.basename(path) or path)
+                act.setToolTip(path)
+                act.triggered.connect(lambda checked=False, p=path: self._open_recent(p))
+        self.recent_menu.addSeparator()
+        act_clear = self.recent_menu.addAction(t("清除最近打开记录"))
+        act_clear.setEnabled(bool(self._recent_files))
+        act_clear.triggered.connect(self._clear_recent)
+        self.act_clear_recent = act_clear
+
+    def _clear_recent(self) -> None:
+        self._recent_files = []
+        self._save_recent_files()
+        self._rebuild_recent_menu()
+        self._set_status(t("已清除最近打开记录"))
+
+    def _open_recent(self, path: str) -> bool:
+        if not os.path.isfile(path):
+            self._msg_error(t("打开失败"), t("找不到文件：{path}", path=path))
+            self._recent_files = [p for p in self._recent_files if os.path.abspath(p) != os.path.abspath(path)]
+            self._save_recent_files()
+            self._rebuild_recent_menu()
+            return False
+        if not self._confirm_discard():
+            return False
+        return self.open_project(path)
+
+    # ================================================================== 自动保存 / 崩溃恢复
+    def _recovery_paths(self) -> tuple[str, str]:
+        return os.path.join(self.recovery_dir, "recovery.fmc"), os.path.join(self.recovery_dir, "recovery.json")
+
+    def _write_recovery(self) -> None:
+        if self._closing or not self.dirty:
+            return
+        fmc_path, meta_path = self._recovery_paths()
+        try:
+            os.makedirs(self.recovery_dir, exist_ok=True)
+            self.project.save(fmc_path)
+            meta = {"path": self.current_path, "title": self.project.title, "saved_at": time.time()}
+            tmp = meta_path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump(meta, fh, ensure_ascii=False)
+            os.replace(tmp, meta_path)
+        except OSError:
+            self.log.warning("写入自动恢复文件失败", exc_info=True)
+
+    def _clear_recovery(self) -> None:
+        for path in self._recovery_paths():
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+
+    def _on_autosave_tick(self) -> None:
+        if self.dirty:
+            self._write_recovery()
+
+    def _prompt_recovery(self, title: str, when: str) -> bool:
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setWindowTitle(t("恢复未保存的工程"))
+        when_text = t("（{time} 自动保存）", time=when) if when else ""
+        box.setText(t("检测到上次未保存的工程「{title}」{when}。\n是否恢复？", title=title, when=when_text))
+        btn_yes = box.addButton(t("恢复"), QMessageBox.ButtonRole.AcceptRole)
+        btn_no = box.addButton(t("丢弃"), QMessageBox.ButtonRole.DestructiveRole)
+        box.setDefaultButton(btn_yes)
+        box.setEscapeButton(btn_no)
+        box.exec()
+        return box.clickedButton() == btn_yes
+
+    def _check_recovery(self) -> bool:
+        fmc_path, meta_path = self._recovery_paths()
+        has_fmc, has_meta = os.path.isfile(fmc_path), os.path.isfile(meta_path)
+        if not (has_fmc and has_meta):
+            if has_fmc or has_meta:
+                self._clear_recovery()
+            return False
+        try:
+            with open(meta_path, "r", encoding="utf-8") as fh:
+                meta = json.load(fh)
+            if not isinstance(meta, dict):
+                raise ValueError("recovery meta invalid")
+            project = Project.load(fmc_path)
+        except Exception:
+            self.log.warning("自动恢复文件无效，已忽略", exc_info=True)
+            self._clear_recovery()
+            return False
+        title = str(meta.get("title") or project.title or t("未命名工程"))
+        when = ""
+        try:
+            when = time.strftime("%Y-%m-%d %H:%M", time.localtime(float(meta.get("saved_at"))))
+        except (TypeError, ValueError, OSError):
+            when = ""
+        if not self._prompt_recovery(title, when):
+            self._clear_recovery()
+            return False
+        saved = meta.get("path")
+        self.project = project
+        self.current_path = saved if isinstance(saved, str) and saved else None
+        self._after_project_loaded()
+        snap = None
+        if self.current_path and os.path.isfile(self.current_path):
+            try:
+                snap = Project.load(self.current_path).to_dict()
+            except Exception:
+                snap = None
+        if snap is None:
+            snap = Project.new_default().to_dict()
+        self._saved_snapshot = snap
+        self._update_dirty_state()
+        self._set_status(t("已恢复上次未保存的工程「{title}」", title=title))
+        self._write_recovery()
+        return True
+
+    # ================================================================== 状态辅助
+    def _set_status(self, text: str) -> None:
+        self.status_label.setText(text)
+
+    def _reset_status(self) -> None:
+        self._set_status(self._default_status)
+
+    def current_track(self) -> Track | None:
+        tracks = self.project.tracks
+        if not tracks:
+            return None
+        self.current_track_index = max(0, min(self.current_track_index, len(tracks) - 1))
+        return tracks[self.current_track_index]
+
+    def _current_editor(self) -> PianoRoll | DrumGrid | None:
+        w = self.editor_stack.currentWidget()
+        if w is self.piano_roll:
+            return self.piano_roll
+        if w is self.drum_grid:
+            return self.drum_grid
+        return None
+
+    def _commit(self, coalesce_key: str | None = None) -> None:
+        if self._syncing:
+            return
+        self.undo_stack.commit(self.project.to_dict(), coalesce_key)
+        self._update_dirty_state()
+
+    def _update_dirty_state(self) -> None:
+        self.dirty = self.project.to_dict() != self._saved_snapshot
+        self._update_window_title()
+        debounce = getattr(self, "_autosave_debounce", None)
+        if self.dirty:
+            if debounce is not None and not self._closing:
+                debounce.start()
+        else:
+            if debounce is not None:
+                debounce.stop()
+            self._clear_recovery()
+
+    def _update_window_title(self) -> None:
+        name = self.project.title or t("未命名工程")
+        mark = " *" if self.dirty else ""
+        self.setWindowTitle(f"{name}{mark} — {APP_NAME}")
+
+    def _update_undo_actions(self) -> None:
+        self.act_undo.setEnabled(self.undo_stack.can_undo)
+        self.act_redo.setEnabled(self.undo_stack.can_redo)
+
+    def _sync_engine_master(self) -> None:
+        if get_lane(self.project, renderer.MASTER_LANE) is not None:
+            self.engine.set_master(1.0)
+        else:
+            self.engine.set_master(self.project.master_volume)
+
+    # ================================================================== 加载 / 同步
+    def _after_project_loaded(self, initial: bool = False) -> None:
+        self.project.trim_notes()
+        self.project.clamp_loop()
+        self.current_track_index = 0
+        self.playhead_beats = 0.0
+        self._release_all_voices()
+        self._was_playing = False
+        self._recording = False
+        self._record_pending.clear()
+        self._record_track = None
+        self._record_count = 0
+        self._record_created_track = False
+        self._arrange_range = None
+        self._arrange_clipboard = None
+        self.undo_stack.reset(self.project.to_dict())
+        self._saved_snapshot = self.project.to_dict()
+        self._syncing = True
+        try:
+            self._sync_controls_from_project()
+        finally:
+            self._syncing = False
+        self._rebuild_track_panel()
+        self._update_editor_for_track()
+        self._sync_engine_master()
+        self._render_now()
+        self._set_playhead(0.0, ensure_visible=False)
+        self._update_play_action()
+        self._update_record_action()
+        self._update_dirty_state()
+        self._update_undo_actions()
+        if initial:
+            self._reset_status()
+            self.piano_roll.setFocus()
+
+    def _sync_controls_from_project(self) -> None:
+        p = self.project
+        widgets = (self.bpm_spin, self.ts_combo, self.master_slider, self.act_loop, self.act_metronome)
+        for w in widgets:
+            w.blockSignals(True)
+        try:
+            self.bpm_spin.setValue(int(round(p.bpm_at_beat(0))))
+            idx = 0
+            for i in range(self.ts_combo.count()):
+                data = self.ts_combo.itemData(i)
+                if data is not None and list(data) == list(p.time_signature):
+                    idx = i
+                    break
+            self.ts_combo.setCurrentIndex(idx)
+            self.master_slider.setValue(int(round(p.master_volume * 100)))
+            self.mixer_panel.set_master_value(int(round(p.master_volume * 100)))
+            self.mixer_panel.set_limiter(bool(p.master_limiter))
+            self.act_loop.setChecked(bool(p.loop.enabled))
+            self.act_metronome.setChecked(bool(p.metronome))
+        finally:
+            for w in widgets:
+                w.blockSignals(False)
+
+    def _rebuild_track_panel(self) -> None:
+        self.track_panel.set_tracks(self.project.tracks, self.current_track_index)
+        self.mixer_panel.set_project(self.project.tracks, self.current_track_index,
+                                     buses=self.project.buses, returns=self.project.returns)
+
+    def _update_editor_for_track(self) -> None:
+        self._letter_notes.clear()
+        self._held_pad_keys.clear()
+        self.keyboard_panel.piano.release_all()
+        track = self.current_track()
+        snap = self._current_snap()
+        self.piano_roll.set_snap(snap)
+        self.drum_grid.set_playhead(self.playhead_beats)
+        if track is None:
+            self.editor_title.setText(t("没有轨道"))
+            self.piano_roll.set_project(None, None)
+            self.drum_grid.set_project(None, None)
+            self.automation_editor.set_project(None, None)
+            self.arrangement_view.set_project(self.project, 0, self.playhead_beats)
+            self.keyboard_panel.set_mode("melody", "")
+            self.editor_stack.setCurrentWidget(self.arrangement_view if self._arrangement_mode else self.empty_label)
+            self.lyrics_bar.set_state(self.project, None, self.playhead_beats)
+            self._update_velocity_control()
+            self._update_edit_actions()
+            return
+        plain = not self._mixer_mode and not self._automation_mode and not self._arrangement_mode
+        zoomable = not self._mixer_mode and not self._automation_mode
+        self.snap_combo.setEnabled(plain)
+        self.zoom_in_btn.setEnabled(zoomable)
+        self.zoom_out_btn.setEnabled(zoomable)
+        if self._arrangement_mode:
+            self.editor_title.setText(t("编排视图 · {count} 条轨道 · {bars} 小节", count=len(self.project.tracks), bars=self.project.bars))
+            self.piano_roll.set_project(None, None)
+            self.drum_grid.set_project(None, None)
+            self.arrangement_view.set_project(self.project, self.current_track_index, self.playhead_beats)
+            self.arrangement_view.canvas.set_selection_range(*(self._arrange_range or (None, None)))
+            self.editor_stack.setCurrentWidget(self.arrangement_view)
+            self.lyrics_bar.set_state(self.project, track, self.playhead_beats)
+            self._update_velocity_control()
+            self._update_edit_actions()
+            return
+        if self._automation_mode:
+            self.editor_title.setText(t("自动化 · {name}", name=track.name))
+            self.piano_roll.set_project(None, None)
+            self.drum_grid.set_project(None, None)
+            self.automation_editor.set_project(self.project, track)
+            self.automation_editor.set_playhead(self.playhead_beats)
+            self.editor_stack.setCurrentWidget(self.automation_editor)
+            self.lyrics_bar.set_state(self.project, track, self.playhead_beats)
+            self._update_velocity_control()
+            self._update_edit_actions()
+            return
+        if self._mixer_mode:
+            self.editor_title.setText(t("混音台 · {count} 条轨道", count=len(self.project.tracks)))
+            self.piano_roll.set_project(None, None)
+            self.drum_grid.set_project(None, None)
+            self.editor_stack.setCurrentWidget(self.mixer_panel)
+            self.mixer_panel.select(self.current_track_index)
+            self.lyrics_bar.set_state(self.project, track, self.playhead_beats)
+            self._update_velocity_control()
+            self._update_edit_actions()
+            return
+        if track.kind == "drum":
+            self.editor_title.setText(t(
+                "鼓组轨 · {name}   单击/拖动添加或删除鼓点，右键小节可复制本小节到其他小节，Esc 取消",
+                name=track.name,
+            ))
+            self.drum_grid.set_project(self.project, track)
+            self.drum_grid.set_playhead(self.playhead_beats)
+            self.piano_roll.set_project(None, None)
+            self.editor_stack.setCurrentWidget(self.drum_grid)
+            self.keyboard_panel.set_mode("drum")
+        else:
+            self.editor_title.setText(t(
+                "旋律轨 · {name}   单击空白新建音符，拖动移动，Shift+拖动框选，Delete 删除",
+                name=track.name,
+            ))
+            self.piano_roll.set_project(self.project, track)
+            self.piano_roll.set_playhead(self.playhead_beats)
+            self.drum_grid.set_project(None, None)
+            self.editor_stack.setCurrentWidget(self.piano_roll)
+            self.keyboard_panel.set_mode("melody", t(instrument_display_name(track.instrument)))
+        self.lyrics_bar.set_state(self.project, track, self.playhead_beats)
+        self._update_velocity_control()
+        self._update_edit_actions()
+
+    def _current_snap(self) -> float:
+        data = self.snap_combo.currentData()
+        try:
+            return float(data)
+        except (TypeError, ValueError):
+            return 0.25
+
+    def select_track(self, index: int) -> None:
+        if not (0 <= index < len(self.project.tracks)):
+            return
+        changed = index != self.current_track_index
+        self.current_track_index = index
+        self.track_panel.select(index)
+        self.mixer_panel.select(index)
+        self.arrangement_view.set_selected_track(index)
+        if changed or self._current_editor() is None:
+            self._update_editor_for_track()
+
+    def _on_track_clicked(self, index: int) -> None:
+        self.select_track(index)
+        self._locate_track(index)
+
+    def _locate_track(self, index: int) -> None:
+        """点击轨道时把播放头与编辑视图定位到该轨内容起点。"""
+        if not (0 <= index < len(self.project.tracks)):
+            return
+        if self._mixer_mode or self._automation_mode or self._arrangement_mode:
+            return
+        track = self.project.tracks[index]
+        if not track.notes:
+            return
+        target = max(0.0, min(min(float(n.start) for n in track.notes), self.project.total_beats))
+        playing = self.engine.is_playing
+        if not playing and not self._recording:
+            self._following = True
+            self._set_playhead(target, ensure_visible=False)
+            self.engine.set_position(int(round(renderer.frames_for_beat(self.project, target))))
+        ed = self._current_editor()
+        if ed is not None:
+            ed.focus_content()
+            if playing:
+                ed.ensure_beat_visible(self.playhead_beats)
+
+    def _on_track_changed(self, index: int, param: str) -> None:
+        if self._syncing:
+            return
+        if not (0 <= index < len(self.project.tracks)):
+            return
+        track = self.project.tracks[index]
+        self._commit(f"track:{track.id}:{param}")
+        self.mixer_panel.refresh_values()
+        if param == "instrument" and index == self.current_track_index:
+            self._update_editor_for_track()
+        self.schedule_render()
+
+    # ---------------- 混音台 ----------------
+    def _on_mixer_toggled(self, checked: bool) -> None:
+        self._mixer_mode = bool(checked)
+        if self._mixer_mode:
+            self._uncheck_other_modes("_automation_mode", self.act_automation, "_arrangement_mode", self.act_arrange)
+        self._update_editor_for_track()
+
+    def _on_automation_toggled(self, checked: bool) -> None:
+        self._automation_mode = bool(checked)
+        if self._automation_mode:
+            self._uncheck_other_modes("_mixer_mode", self.act_mixer, "_arrangement_mode", self.act_arrange)
+        self._update_editor_for_track()
+
+    def _on_arrangement_toggled(self, checked: bool) -> None:
+        self._arrangement_mode = bool(checked)
+        if self._arrangement_mode:
+            self._uncheck_other_modes("_mixer_mode", self.act_mixer, "_automation_mode", self.act_automation)
+            self.arrangement_view.set_project(self.project, self.current_track_index, self.playhead_beats)
+        self._update_editor_for_track()
+
+    def _uncheck_other_modes(self, attr1: str, act1: QAction, attr2: str, act2: QAction) -> None:
+        for attr, act in ((attr1, act1), (attr2, act2)):
+            if getattr(self, attr):
+                setattr(self, attr, False)
+                act.blockSignals(True)
+                act.setChecked(False)
+                act.blockSignals(False)
+
+    def _on_automation_changed(self) -> None:
+        if self._syncing:
+            return
+        ed = self.automation_editor
+        param = ed.param()
+        if param == "master_volume":
+            holder = self.project
+        else:
+            holder = self.current_track()
+            if holder is None:
+                return
+        set_lane(holder, param, ed.points(), ed.mode())
+        self._commit(f"auto:{getattr(holder, 'id', 'project')}:{param}")
+        self._sync_engine_master()
+        self.schedule_render()
+
+    def _on_mixer_track_changed(self, index: int, param: str) -> None:
+        if self._syncing:
+            return
+        if not (0 <= index < len(self.project.tracks)):
+            return
+        track = self.project.tracks[index]
+        self._commit(f"track:{track.id}:{param}")
+        if index < len(self.track_panel.items):
+            self.track_panel.items[index].refresh_values()
+        if param == "instrument" and index == self.current_track_index:
+            if self._mixer_mode:
+                self.keyboard_panel.set_mode("melody", t(instrument_display_name(track.instrument)))
+            else:
+                self._update_editor_for_track()
+        self.schedule_render()
+
+    def _on_mixer_master_changed(self, value: int) -> None:
+        if self._syncing:
+            return
+        self._on_master_changed(int(value))
+
+    def _sync_master_widgets(self, value: int) -> None:
+        value = max(0, min(100, int(value)))
+        self.master_slider.blockSignals(True)
+        self.master_slider.setValue(value)
+        self.master_slider.blockSignals(False)
+        self.mixer_panel.set_master_value(value)
+
+    def _on_mixer_bus_changed(self, index: int, param: str) -> None:
+        if self._syncing:
+            return
+        if not (0 <= index < len(self.project.buses)):
+            return
+        bus = self.project.buses[index]
+        self._commit(f"bus:{bus.id}:{param}")
+        self.mixer_panel.refresh_values()
+        self.schedule_render()
+
+    def _on_mixer_return_changed(self, index: int, param: str) -> None:
+        if self._syncing:
+            return
+        if not (0 <= index < len(self.project.returns)):
+            return
+        ret = self.project.returns[index]
+        self._commit(f"return:{ret.id}:{param}")
+        self.schedule_render()
+
+    def _on_limiter_toggled(self, checked: bool) -> None:
+        if self._syncing:
+            return
+        enabled = bool(checked)
+        if enabled == self.project.master_limiter:
+            return
+        self.project.master_limiter = enabled
+        self._commit("master_limiter")
+        self.schedule_render()
+        self._set_status(t("主输出限幅器：开") if enabled else t("主输出限幅器：关"))
+
+    def open_channel_dialog(self, index: int) -> bool:
+        if not (0 <= index < len(self.project.tracks)):
+            return False
+        track = self.project.tracks[index]
+        before = (track.eq.to_dict(), track.comp.to_dict())
+        dlg = ChannelDialog(track, self, other_tracks=[tr for tr in self.project.tracks if tr is not track])
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return False
+        eq, comp = dlg.values()
+        track.eq = eq
+        track.comp = comp
+        if (eq.to_dict(), comp.to_dict()) == before:
+            return False
+        self._commit(f"track:{track.id}:channel")
+        self.mixer_panel.refresh_values()
+        self.schedule_render()
+        self._set_status(t("已更新「{name}」的均衡 / 压缩设置", name=track.name))
+        return True
+
+    def add_bus(self, *_args) -> bool:
+        if len(self.project.buses) >= MAX_BUSES:
+            self._set_status(t("最多只能有 {count} 条总线", count=MAX_BUSES))
+            return False
+        bus = self.project.add_bus()
+        if bus is None:
+            self._set_status(t("最多只能有 {count} 条总线", count=MAX_BUSES))
+            return False
+        self._commit()
+        self._rebuild_track_panel()
+        if self._automation_mode:
+            self._update_editor_for_track()
+        self.schedule_render()
+        self._set_status(t("已添加总线「{name}」", name=bus.name))
+        return True
+
+    def delete_bus(self, index: int) -> bool:
+        if not (0 <= index < len(self.project.buses)):
+            return False
+        bus = self.project.buses[index]
+        name = bus.name
+        affected = self.project.remove_bus(bus.id)
+        self._commit()
+        self._rebuild_track_panel()
+        self._update_editor_for_track()
+        self.schedule_render()
+        self._set_status(
+            t("已删除总线「{name}」，其下 {count} 条轨道已回到主输出（可撤销）", name=name, count=len(affected))
+        )
+        return True
+
+    def open_bus_dialog(self, index: int) -> bool:
+        if not (0 <= index < len(self.project.buses)):
+            return False
+        bus = self.project.buses[index]
+        before = (bus.eq.to_dict(), bus.comp.to_dict())
+        dlg = ChannelDialog(bus, self)
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return False
+        eq, comp = dlg.values()
+        if (eq.to_dict(), comp.to_dict()) == before:
+            return False
+        bus.eq = eq
+        bus.comp = comp
+        self._commit(f"bus:{bus.id}:channel")
+        self.mixer_panel.refresh_values()
+        self.schedule_render()
+        self._set_status(t("已更新总线「{name}」的均衡 / 压缩设置", name=bus.name))
+        return True
+
+    def reset_track_mix(self, index: int) -> bool:
+        if not (0 <= index < len(self.project.tracks)):
+            return False
+        track = self.project.tracks[index]
+        track.volume = 0.9 if track.kind == "drum" else 0.8
+        track.pan = 0.0
+        track.mute = False
+        track.solo = False
+        track.effect = "none"
+        track.effect_mix = 1.0
+        track.sends = []
+        track.eq = EQSettings()
+        track.comp = CompSettings()
+        track.automation = []
+        self._commit(f"track:{track.id}:reset")
+        self._rebuild_track_panel()
+        self._update_editor_for_track()
+        self.schedule_render()
+        self._set_status(t("已复位「{name}」的混音参数（可撤销）", name=track.name))
+        return True
+
+    def add_track(self, kind: str) -> None:
+        if len(self.project.tracks) >= MAX_TRACKS:
+            self._set_status(t("最多只能有 {count} 条轨道", count=MAX_TRACKS))
+            return
+        kind = "drum" if kind == "drum" else "melody"
+        name = self.project.next_track_name(kind)
+        track = Track(
+            id=new_id(),
+            name=name,
+            kind=kind,
+            instrument=DRUM_INSTRUMENT if kind == "drum" else "epiano",
+            volume=0.9 if kind == "drum" else 0.8,
+        )
+        self.project.tracks.append(track)
+        self.current_track_index = len(self.project.tracks) - 1
+        self._commit()
+        self._rebuild_track_panel()
+        self._update_editor_for_track()
+        self.schedule_render()
+        self._set_status(t("已添加轨道「{name}」", name=name))
+        ed = self._current_editor()
+        if ed is not None:
+            ed.setFocus()
+
+    def rename_track(self, index: int) -> None:
+        if not (0 <= index < len(self.project.tracks)):
+            return
+        track = self.project.tracks[index]
+        dlg = QInputDialog(self)
+        dlg.setWindowTitle(t("重命名轨道"))
+        dlg.setLabelText(t("轨道名称："))
+        dlg.setTextValue(track.name)
+        dlg.setOkButtonText(t("确定"))
+        dlg.setCancelButtonText(t("取消"))
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+        name = dlg.textValue().strip()
+        if not name or name == track.name:
+            return
+        track.name = name[:40]
+        self._commit()
+        self._rebuild_track_panel()
+        if index == self.current_track_index:
+            self._update_editor_for_track()
+
+    def delete_track(self, index: int) -> None:
+        if len(self.project.tracks) <= 1:
+            self._set_status(t("至少保留一条轨道，无法删除"))
+            return
+        if not (0 <= index < len(self.project.tracks)):
+            return
+        removed = self.project.tracks[index]
+        name = removed.name
+        del self.project.tracks[index]
+        for other in self.project.tracks:
+            if other.comp.sidechain == removed.id:
+                other.comp.sidechain = ""
+        self.current_track_index = max(0, min(self.current_track_index, len(self.project.tracks) - 1))
+        self._commit()
+        self._rebuild_track_panel()
+        self._update_editor_for_track()
+        self.schedule_render()
+        self._set_status(t("已删除轨道「{name}」（可撤销）", name=name))
+
+    def duplicate_track(self, index: int) -> bool:
+        tracks = self.project.tracks
+        if not (0 <= index < len(tracks)):
+            return False
+        if len(tracks) >= MAX_TRACKS:
+            self._set_status(t("最多只能有 {count} 条轨道", count=MAX_TRACKS))
+            return False
+        src = tracks[index]
+        existing = {t.name for t in tracks}
+        name = f"{src.name}{t(' (副本)')}"
+        n = 2
+        while name in existing:
+            name = f"{src.name}{t(' (副本 {n})', n=n)}"
+            n += 1
+        copy = Track(
+            id=new_id(),
+            name=name[:60],
+            kind=src.kind,
+            instrument=src.instrument,
+            volume=src.volume,
+            pan=src.pan,
+            mute=False,
+            solo=False,
+            effect=getattr(src, "effect", "none"),
+            notes=[Note(pitch=nt.pitch, start=nt.start, length=nt.length, velocity=nt.velocity, lyric=nt.lyric) for nt in src.notes],
+            translation=dict(src.translation),
+            eq=src.eq.copy(),
+            comp=src.comp.copy(),
+            effect_mix=getattr(src, "effect_mix", 1.0),
+            bus=getattr(src, "bus", ""),
+            sends=[s.copy() for s in getattr(src, "sends", [])],
+            automation=[lane.copy() for lane in getattr(src, "automation", [])],
+        )
+        tracks.insert(index + 1, copy)
+        self.current_track_index = index + 1
+        self._commit()
+        self._rebuild_track_panel()
+        self._update_editor_for_track()
+        self.schedule_render()
+        self._set_status(t("已复制轨道「{src}」→「{copy}」", src=src.name, copy=copy.name))
+        return True
+
+    def move_track(self, index: int, delta: int) -> bool:
+        tracks = self.project.tracks
+        if delta not in (-1, 1) or not (0 <= index < len(tracks)):
+            return False
+        new = index + delta
+        if not (0 <= new < len(tracks)):
+            return False
+        tracks[index], tracks[new] = tracks[new], tracks[index]
+        if self.current_track_index == index:
+            self.current_track_index = new
+        elif self.current_track_index == new:
+            self.current_track_index = index
+        self._commit()
+        self._rebuild_track_panel()
+        self.schedule_render()
+        moved = tracks[new]
+        self._set_status(
+            t("轨道「{name}」已上移", name=moved.name) if delta < 0 else t("轨道「{name}」已下移", name=moved.name)
+        )
+        return True
+
+    def undo(self) -> None:
+        snapshot = self.undo_stack.undo()
+        if snapshot is None:
+            self._set_status(t("没有可撤销的操作"))
+            return
+        self._restore_snapshot(snapshot)
+        self._set_status(t("已撤销"))
+
+    def redo(self) -> None:
+        snapshot = self.undo_stack.redo()
+        if snapshot is None:
+            self._set_status(t("没有可重做的操作"))
+            return
+        self._restore_snapshot(snapshot)
+        self._set_status(t("已重做"))
+
+    def _restore_snapshot(self, snapshot: dict) -> None:
+        try:
+            project = Project.from_dict(snapshot)
+        except ValueError:
+            self.log.error("撤销快照无效")
+            return
+        self.project = project
+        self.current_track_index = max(0, min(self.current_track_index, len(project.tracks) - 1))
+        self.playhead_beats = max(0.0, min(self.playhead_beats, project.total_beats))
+        self._clamp_arrange_range()
+        self._syncing = True
+        try:
+            self._sync_controls_from_project()
+        finally:
+            self._syncing = False
+        self._rebuild_track_panel()
+        self._update_editor_for_track()
+        self._sync_engine_master()
+        self._render_now()
+        self._set_playhead(self.playhead_beats, ensure_visible=False)
+        self._update_dirty_state()
+        self._update_play_action()
+        self._update_velocity_control()
+        self._update_edit_actions()
+
+    # ================================================================== 参数变化
+    def _on_notes_changed(self) -> None:
+        if self._syncing:
+            return
+        self.project.trim_notes()
+        kind = getattr(self.piano_roll, "last_change_kind", None)
+        self.piano_roll.last_change_kind = None
+        track = self.current_track()
+        key = f"velocity:{track.id}" if kind == "velocity" and track is not None else None
+        self._commit(key)
+        self.schedule_render()
+        self.lyrics_bar.refresh()
+        self._update_velocity_control()
+        self._update_edit_actions()
+
+    def _on_selection_changed(self) -> None:
+        self._update_velocity_control()
+        self._update_edit_actions()
+
+    def _update_velocity_control(self) -> None:
+        melody = self.editor_stack.currentWidget() is self.piano_roll and self.piano_roll.track is not None
+        notes = self.piano_roll.selected_notes if melody else []
+        spin = self.velocity_spin
+        spin.blockSignals(True)
+        if notes:
+            spin.setEnabled(True)
+            spin.setValue(int(notes[0].velocity))
+        else:
+            spin.setEnabled(False)
+            spin.setValue(100)
+        spin.blockSignals(False)
+        self.velocity_label.setEnabled(bool(notes))
+        self.velocity_label.setVisible(melody)
+        self.velocity_spin.setVisible(melody)
+
+    def _on_velocity_spin_changed(self, value: int) -> None:
+        if self._syncing:
+            return
+        if self.editor_stack.currentWidget() is not self.piano_roll:
+            return
+        self.piano_roll.set_selected_velocity(int(value))
+
+    def _update_edit_actions(self) -> None:
+        pr = self.piano_roll
+        melody = self.editor_stack.currentWidget() is pr and pr.track is not None
+        has_sel = melody and bool(pr.selected_notes)
+        self.act_select_all.setEnabled(melody and bool(pr.track.notes))
+        self.act_copy.setEnabled(has_sel)
+        self.act_cut.setEnabled(has_sel)
+        self.act_duplicate.setEnabled(has_sel)
+        self.act_delete_note.setEnabled(has_sel)
+        self.act_paste.setEnabled(melody and pr.has_clipboard)
+        self.act_edit_lyrics.setEnabled(melody and bool(pr.track.notes))
+
+    def edit_lyrics(self) -> None:
+        track = self.current_track()
+        if track is None or track.kind != "melody":
+            self._set_status(t("请先选中一条旋律轨，再编辑歌词"))
+            return
+        self.edit_lyrics_for(track)
+
+    def edit_lyrics_for(self, track: Track) -> None:
+        if track is None or track.kind != "melody" or track not in self.project.tracks:
+            self._set_status(t("请先选中一条旋律轨，再编辑歌词"))
+            return
+        if not track.notes:
+            self._set_status(t("当前轨道还没有音符：先在钢琴卷帘里写好旋律，再来填歌词"))
+            return
+        dlg = LyricsDialog(
+            track, self.project.beats_per_bar, self,
+            project=self.project,
+            on_seek=self._on_playhead_requested,
+            on_audition=lambda bar: self._audition_lyric_bar(track, bar),
+            start_dir=self._default_dir,
+        )
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+        self.apply_lyrics_text(track, dlg.lyrics_text(), dlg.translations())
+
+    def _audition_lyric_bar(self, track: Track, bar: int) -> None:
+        start = float(self.project.bar_start_beat(bar))
+        if self.engine.is_playing and abs(self.playhead_beats - start) < 0.5:
+            self._pause()
+            return
+        self._on_playhead_requested(start)
+        if not self.engine.is_playing:
+            self._play()
+
+    def apply_lyrics_text(self, track: Track, text: str, translation: dict[str, str] | None = None) -> None:
+        tokens = text.split()
+        notes = sorted(track.notes, key=lambda n: (n.start, n.pitch))
+        for i, note in enumerate(notes):
+            note.lyric = tokens[i][:LYRIC_MAX_LEN] if i < len(tokens) else ""
+        if translation is not None:
+            track.translation = {str(k): str(v)[:120] for k, v in translation.items() if str(v).strip()}
+        self._commit()
+        self.piano_roll.update()
+        self.lyrics_bar.refresh()
+        self.schedule_render()
+        filled = sum(1 for n in notes if n.lyric)
+        self._set_status(t("歌词已更新：{filled} / {total} 个音符有歌词", filled=filled, total=len(notes)))
+
+    def _edit_select_all(self) -> None:
+        if self.editor_stack.currentWidget() is not self.piano_roll:
+            return
+        if self.piano_roll.select_all():
+            self._set_status(t("已全选 {count} 个音符", count=len(self.piano_roll.selected_notes)))
+
+    def _edit_copy(self) -> None:
+        if self.editor_stack.currentWidget() is not self.piano_roll:
+            return
+        if self.piano_roll.copy_selected():
+            self._set_status(t("已复制 {count} 个音符", count=len(self.piano_roll.selected_notes)))
+            self._update_edit_actions()
+
+    def _edit_cut(self) -> None:
+        if self.editor_stack.currentWidget() is not self.piano_roll:
+            return
+        count = len(self.piano_roll.selected_notes)
+        if self.piano_roll.cut_selected():
+            self._set_status(t("已剪切 {count} 个音符", count=count))
+
+    def _edit_paste(self) -> None:
+        if self.editor_stack.currentWidget() is not self.piano_roll:
+            return
+        if not self.piano_roll.has_clipboard:
+            self._set_status(t("剪贴板为空：先选中音符并复制（⌘C）"))
+            return
+        created = self.piano_roll.paste_at(self.playhead_beats)
+        if created:
+            self._set_status(t("已粘贴 {count} 个音符（位置 {pos}）", count=len(created), pos=self._format_position(self.playhead_beats)))
+        else:
+            self._set_status(t("粘贴位置超出乐曲长度，无法粘贴"))
+
+    def _edit_duplicate(self) -> None:
+        if self.editor_stack.currentWidget() is not self.piano_roll:
+            return
+        if self.piano_roll.duplicate_selected():
+            self._set_status(t("已创建副本（{count} 个音符）", count=len(self.piano_roll.selected_notes)))
+        else:
+            self._set_status(t("所选音符之后没有足够空间创建副本"))
+
+    def _on_snap_changed(self, _index: int) -> None:
+        snap = self._current_snap()
+        self.piano_roll.set_snap(snap)
+        data = self.snap_combo.currentData()
+        self._set_status(t("吸附网格：{value}", value=self.snap_combo.currentText() if data is not None else "1/16"))
+
+    def _on_bpm_changed(self, value: int) -> None:
+        if self._syncing:
+            return
+        value = int(value)
+        if not self.project.set_base_bpm(value):
+            return
+        self._commit("bpm")
+        if self._arrangement_mode:
+            self.arrangement_view.set_project(self.project, self.current_track_index, self.playhead_beats)
+        self.schedule_render()
+
+    def _on_ts_changed(self, _index: int) -> None:
+        if self._syncing:
+            return
+        data = self.ts_combo.currentData()
+        if data is None:
+            return
+        ts = [int(data[0]), int(data[1])]
+        if ts == list(self.project.time_signature):
+            return
+        nodes = [(0, ts[0], ts[1])] + [
+            (n.bar, n.numerator, n.denominator) for n in self.project.time_sig_nodes() if n.bar > 0
+        ]
+        if not self.project.set_time_signature_map(nodes):
+            return
+        self._refresh_after_song_change()
+        self._commit()
+
+    def _refresh_after_song_change(self) -> None:
+        self.project.trim_notes()
+        self.project.clamp_loop()
+        self._clamp_arrange_range()
+        self.playhead_beats = max(0.0, min(self.playhead_beats, self.project.total_beats))
+        for editor in (self.piano_roll, self.drum_grid):
+            editor.refresh_geometry()
+            editor.set_playhead(self.playhead_beats)
+        self.arrangement_view.set_project(self.project, self.current_track_index, self.playhead_beats)
+        self.arrangement_view.canvas.set_selection_range(*(self._arrange_range or (None, None)))
+        self.arrangement_view.refresh_geometry()
+        if self._automation_mode:
+            self.automation_editor.set_project(self.project, self.current_track())
+            self.automation_editor.set_playhead(self.playhead_beats)
+        self._update_playhead_views(ensure_visible=False)
+        self._update_position_label()
+        self.schedule_render()
+        self._apply_loop_to_engine()
+        if self._arrangement_mode:
+            self._update_editor_for_track()
+
+    def _on_loop_toggled(self, checked: bool) -> None:
+        if self._syncing:
+            return
+        enabled = bool(checked)
+        if enabled == self.project.loop.enabled:
+            return
+        self.project.loop.enabled = enabled
+        self._commit()
+        self._apply_loop_to_engine()
+        if enabled:
+            l = self.project.loop
+            self._set_status(t("循环播放：第 {start}–{end} 小节（在「设置」中修改区间）", start=l.start_bar + 1, end=l.end_bar))
+        else:
+            self._set_status(t("循环播放：关"))
+
+    def _on_metronome_toggled(self, checked: bool) -> None:
+        if self._syncing:
+            return
+        enabled = bool(checked)
+        if enabled == self.project.metronome:
+            return
+        self.project.metronome = enabled
+        self._commit()
+        self.schedule_render()
+        self._set_status(t("节拍器：开（仅播放时发声，不会录入导出文件）") if enabled else t("节拍器：关"))
+
+    def _on_master_changed(self, value: int) -> None:
+        if self._syncing:
+            return
+        vol = max(0.0, min(1.0, value / 100.0))
+        if abs(vol - self.project.master_volume) < 1e-9:
+            self._sync_master_widgets(int(value))
+            return
+        self.project.master_volume = vol
+        self._sync_engine_master()
+        self._commit("master")
+        self._sync_master_widgets(int(value))
+
+    def open_song_settings(self) -> None:
+        before = self.project.to_dict()
+        dlg = SongSettingsDialog(self.project, self)
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+        vals = dlg.values()
+        p = self.project
+        p.title = vals["title"]
+        p.bars = vals["bars"]
+        p.loop.start_bar = vals["loop_start"]
+        p.loop.end_bar = vals["loop_end"]
+        p.trim_notes()
+        p.clamp_loop()
+        if p.to_dict() == before:
+            return
+        self._syncing = True
+        try:
+            self._sync_controls_from_project()
+        finally:
+            self._syncing = False
+        self._refresh_after_song_change()
+        self._commit()
+        self._update_dirty_state()
+        self._set_status(t("工程设置已更新：{bars} 小节，循环 第 {start}–{end} 小节", bars=p.bars, start=p.loop.start_bar + 1, end=p.loop.end_bar))
+
+    def _apply_loop_to_engine(self) -> None:
+        p = self.project
+        if p.loop.enabled and p.loop.end_bar > p.loop.start_bar:
+            start_beat, end_beat = p.bar_range_beats(p.loop.start_bar, p.loop.end_bar)
+            start = int(round(renderer.frames_for_beat(p, start_beat)))
+            end = int(round(renderer.frames_for_beat(p, end_beat)))
+            self.engine.set_loop(start, end, True)
+        else:
+            self.engine.set_loop(0, 0, False)
+
+    # ================================================================== 播放控制
+    def toggle_play(self) -> None:
+        if self.engine.is_playing:
+            self._pause()
+        else:
+            self._play()
+
+    def _play(self) -> None:
+        if self._play_after_render and not self.engine.is_playing:
+            self._play_after_render = False
+            self._set_status(t("已取消自动播放"))
+            return
+        if self._render_busy and not self._needs_render:
+            self._play_after_render = True
+            self._set_status(t("正在渲染人声，完成后自动播放…"))
+            return
+        if self._needs_render or self.engine.buffer_length == 0:
+            if not self._render_now():
+                self._play_after_render = True
+                return
+        self.engine.play()
+        self._following = True
+        self._was_playing = self.engine.is_playing
+        self._update_play_action()
+
+    def _pause(self) -> None:
+        was_recording = self._recording
+        if was_recording:
+            self._finish_recording(render=False)
+        self.engine.pause()
+        self._was_playing = False
+        self._update_play_action()
+        if was_recording:
+            self._render_now()
+
+    def stop_playback(self) -> None:
+        was_recording = self._recording
+        if was_recording:
+            self._finish_recording(render=False)
+        self._play_after_render = False
+        self.engine.pause()
+        self.engine.set_position(0)
+        self._was_playing = False
+        self._following = True
+        self._set_playhead(0.0, ensure_visible=True)
+        self._update_play_action()
+        if was_recording:
+            self._render_now()
+
+    def go_to_start(self) -> None:
+        self._on_playhead_requested(0.0)
+
+    def _update_play_action(self) -> None:
+        playing = self.engine.is_playing
+        self.act_play.setIcon(icons.icon("pause" if playing else "play", color=theme.ACCENT))
+        self.act_play.setText(t("暂停") if playing else t("播放"))
+        self.act_play.setToolTip(t("暂停（空格）") if playing else t("播放（空格）"))
+
+    def _refresh_icons(self) -> None:
+        """按当前主题颜色重新渲染全部线条图标（工具栏、菜单、缩放按钮、歌词卡片、轨道面板）。"""
+        self._update_play_action()
+        self.act_stop.setIcon(icons.icon("square"))
+        self.act_record.setIcon(icons.icon("circle", color=theme.RECORD_DOT, fill=True))
+        self.act_loop.setIcon(icons.icon("repeat"))
+        self.act_metronome.setIcon(icons.icon("timer"))
+        self.act_quantize.setIcon(icons.icon("magnet"))
+        self.act_export.setIcon(icons.icon("download"))
+        self.act_settings.setIcon(icons.icon("settings"))
+        self.zoom_out_btn.setIcon(icons.icon("zoom-out", size=16))
+        self.zoom_in_btn.setIcon(icons.icon("zoom-in", size=16))
+        small = 16
+        menu_icons = (
+            (self.act_new, "file-plus"),
+            (self.act_open, "folder-open"),
+            (self.act_import, "file-input"),
+            (self.act_save, "save"),
+            (self.act_save_as, "save"),
+            (self.act_quit, "log-out"),
+            (self.act_export_midi, "file-music"),
+            (self.act_import_midi, "file-audio"),
+            (self.act_undo, "undo-2"),
+            (self.act_redo, "redo-2"),
+            (self.act_copy, "copy"),
+            (self.act_cut, "scissors"),
+            (self.act_paste, "clipboard-paste"),
+            (self.act_duplicate, "copy"),
+            (self.act_delete_note, "trash-2"),
+            (self.act_add_melody, "music"),
+            (self.act_add_drum, "drum"),
+            (self.act_add_bus, "plus"),
+            (self.act_edit_lyrics, "mic-vocal"),
+            (self.act_channel, "sliders-vertical"),
+            (self.act_reset_mix, "rotate-ccw"),
+            (self.act_duplicate_track, "copy"),
+            (self.act_move_up, "chevron-up"),
+            (self.act_move_down, "chevron-down"),
+            (self.act_delete_track, "trash-2"),
+            (self.act_zoom_in, "zoom-in"),
+            (self.act_zoom_out, "zoom-out"),
+            (self.act_mixer, "sliders-vertical"),
+            (self.act_automation, "activity"),
+            (self.act_arrange, "layout-grid"),
+            (self.act_section_add, "flag"),
+            (self.act_markers, "flag"),
+            (self.act_tempo_map, "gauge"),
+            (self.act_bars_copy, "copy"),
+            (self.act_bars_paste, "clipboard-paste"),
+            (self.act_bars_insert, "plus"),
+            (self.act_bars_delete, "trash-2"),
+            (self.act_bars_move, "move"),
+            (self.act_double_structure, "copy"),
+            (self.act_halve_structure, "minus"),
+            (self.act_midi_enable, "keyboard-music"),
+            (self.act_midi_refresh, "repeat"),
+            (self.act_shortcuts, "list-music"),
+            (self.act_about, "sparkles"),
+        )
+        for action, name in menu_icons:
+            action.setIcon(icons.icon(name, size=small))
+        self.lyrics_bar.refresh_icons()
+        self.track_panel.refresh_icons()
+        self.mixer_panel.refresh_icons()
+        self.automation_editor.refresh_icons()
+        self.arrangement_view.refresh_icons()
+
+    def _on_tick(self) -> None:
+        now = time.monotonic()
+        if self._last_tick is None:
+            dt = 0.033
+        else:
+            dt = max(0.0, min(0.25, now - self._last_tick))
+        self._last_tick = now
+        eng = self.engine
+        if not eng.available and eng.is_playing:
+            eng.advance(int(dt * AUDIO_SR))
+        peak = float(eng.last_peak)
+        eng.last_peak = 0.0
+        level = max(peak, self._meter_level * 0.82)
+        if level < 0.002:
+            level = 0.0
+        self._meter_level = level
+        self.meter.set_level(level)
+        total = self.project.total_beats
+        if eng.is_playing:
+            beats = self.project.seconds_to_beat(eng.position / AUDIO_SR)
+            if not eng.loop_enabled and beats >= total - 1e-9:
+                self._on_playback_finished()
+            else:
+                self._set_playhead(max(0.0, min(beats, total)), ensure_visible=self._following)
+        elif self._was_playing:
+            beats = self.project.seconds_to_beat(eng.position / AUDIO_SR)
+            if not eng.loop_enabled and beats >= total - 1e-6:
+                self._on_playback_finished()
+            else:
+                self._was_playing = False
+                self._update_play_action()
+        self._update_channel_meters(now)
+        self._was_playing = eng.is_playing
+
+    def _update_channel_meters(self, now: float) -> None:
+        data = self._meter_data
+        playing = self.engine.is_playing
+        win = 0
+        if playing:
+            win = int(self.engine.position / max(1, int(round(renderer.METER_WINDOW_SECONDS * AUDIO_SR))))
+
+        def sample(key: str) -> tuple[float, float]:
+            entry = data.get(key)
+            if entry is None:
+                return 0.0, 0.0
+            peaks, rms = entry
+            if len(peaks) == 0:
+                return 0.0, 0.0
+            idx = max(0, min(len(peaks) - 1, win))
+            return float(peaks[idx]), float(rms[idx])
+
+        mp = self.mixer_panel
+        for strip in mp.strips:
+            peak, rms = sample(f"track:{strip.track.id}")
+            strip.meter.feed(peak, rms, now)
+        for bstrip in mp.bus_strips:
+            peak, rms = sample(f"bus:{bstrip.bus.id}")
+            bstrip.meter.feed(peak, rms, now)
+        for rstrip in mp.return_strips:
+            peak, rms = sample(f"return:{rstrip.return_track.id}")
+            rstrip.meter.feed(peak, rms, now)
+        peak, rms = sample("master")
+        mp.master.meter.feed(peak, rms, now)
+
+    def _on_playback_finished(self) -> None:
+        was_recording = self._recording
+        recorded = self._finish_recording(render=False) if was_recording else 0
+        self.engine.pause()
+        self._was_playing = False
+        target = self.project.bar_start_beat(self.project.loop.start_bar) if self.project.loop.enabled else 0.0
+        self.engine.set_position(int(round(renderer.frames_for_beat(self.project, target))))
+        self._set_playhead(float(target), ensure_visible=True)
+        self._update_play_action()
+        if was_recording:
+            self._render_now()
+            if recorded:
+                self._set_status(t("录音结束：录入 {count} 个音符，已回到循环起点", count=recorded))
+        else:
+            self._set_status(t("播放结束"))
+
+    def _set_playhead(self, beats: float, ensure_visible: bool = False) -> None:
+        beats = max(0.0, min(float(beats), self.project.total_beats))
+        self.playhead_beats = beats
+        self._update_playhead_views(ensure_visible)
+        self._update_position_label()
+
+    def _update_playhead_views(self, ensure_visible: bool = False) -> None:
+        self.piano_roll.set_playhead(self.playhead_beats)
+        self.drum_grid.set_playhead(self.playhead_beats)
+        self.lyrics_bar.set_playhead(self.playhead_beats)
+        self.automation_editor.set_playhead(self.playhead_beats)
+        self.arrangement_view.set_playhead(self.playhead_beats)
+        if ensure_visible:
+            if self._arrangement_mode:
+                self.arrangement_view.ensure_beat_visible(self.playhead_beats)
+            ed = self._current_editor()
+            if ed is not None:
+                ed.ensure_beat_visible(self.playhead_beats)
+
+    def _format_position(self, beats: float) -> str:
+        p = self.project
+        beats = max(0.0, float(beats))
+        if p.bars <= 0:
+            return "1:1:1"
+        if beats >= p.total_beats - 1e-9:
+            bar = p.bars - 1
+            beat_in_bar = max(0.0, p.bar_beats(bar) - 0.25)
+        else:
+            bar = max(0, min(p.bar_at_beat(beats), p.bars - 1))
+            beat_in_bar = max(0.0, beats - p.bar_start_beat(bar))
+        total_sixteenths = int(round(beat_in_bar / 0.25))
+        beat = total_sixteenths // 4 + 1
+        six = total_sixteenths % 4 + 1
+        return f"{bar + 1}:{beat}:{six}"
+
+    def _update_position_label(self) -> None:
+        self.position_label.setText(t("位置 {pos}", pos=self._format_position(self.playhead_beats)))
+
+    def _on_playhead_requested(self, beats: float) -> None:
+        beats = max(0.0, min(float(beats), self.project.total_beats))
+        self._following = True
+        self._set_playhead(beats, ensure_visible=False)
+        self.engine.set_position(int(round(renderer.frames_for_beat(self.project, beats))))
+
+    # ================================================================== 录音
+    @property
+    def is_recording(self) -> bool:
+        return self._recording
+
+    def _record_beat_now(self) -> float:
+        beat = self.project.seconds_to_beat(self.engine.position / AUDIO_SR)
+        return max(0.0, min(float(beat), self.project.total_beats))
+
+    def _next_record_name(self) -> str:
+        existing = {t.name for t in self.project.tracks}
+        n = 1
+        while t("录音 {n}", n=n) in existing:
+            n += 1
+        return t("录音 {n}", n=n)
+
+    def toggle_record(self) -> None:
+        if self._recording:
+            self._finish_recording()
+        else:
+            self._start_recording()
+
+    def _on_record_toggled(self, checked: bool) -> None:
+        if self._syncing:
+            return
+        if checked and not self._recording:
+            self._start_recording()
+        elif not checked and self._recording:
+            self._finish_recording()
+
+    def _on_quantize_toggled(self, checked: bool) -> None:
+        self._quantize_enabled = bool(checked)
+        self._set_status(
+            t("录音量化：开（对齐到 1/16 音符网格）") if self._quantize_enabled else t("录音量化：关（保留原始时值）")
+        )
+
+    def _update_record_action(self) -> None:
+        act = self.act_record
+        act.blockSignals(True)
+        act.setChecked(self._recording)
+        act.blockSignals(False)
+        act.setText(t("停止录音") if self._recording else t("录音"))
+        act.setToolTip(t("结束录音（R）") if self._recording else t("录音：播放并用虚拟键盘录入当前旋律轨（R）"))
+        btn = self.toolbar.widgetForAction(act)
+        if btn is not None:
+            if self._recording:
+                btn.setStyleSheet(
+                    f"QToolButton {{ background: {theme.RECORD_ACTIVE_BG}; color: #ffffff;"
+                    " border: 1px solid transparent; border-radius: 6px; padding: 4px 5px; margin: 0px 1px; }"
+                )
+            else:
+                btn.setStyleSheet("")
+
+    def _start_recording(self) -> None:
+        if self._recording:
+            return
+        if not self.project.tracks:
+            self._set_status(t("没有轨道，无法录音"))
+            self._update_record_action()
+            return
+        track = self.current_track()
+        if track is None:
+            self._update_record_action()
+            return
+        if track.kind != "melody":
+            if len(self.project.tracks) >= MAX_TRACKS:
+                self._set_status(t("最多只能有 {count} 条轨道，无法新建录音轨", count=MAX_TRACKS))
+                self._update_record_action()
+                return
+            track = Track(id=new_id(), name=self._next_record_name(), kind="melody", instrument="epiano", volume=0.8)
+            self.project.tracks.append(track)
+            self.current_track_index = len(self.project.tracks) - 1
+            self._record_created_track = True
+            self._rebuild_track_panel()
+            self._update_editor_for_track()
+            self._commit()
+        else:
+            self._record_created_track = False
+        self._record_track = track
+        self._record_pending = {}
+        self._record_count = 0
+        if not self.engine.is_playing:
+            self._play()
+        self._recording = True
+        self._update_record_action()
+        name = track.name
+        self._set_status(t("录音中（{name}）… 用虚拟钢琴弹奏，再按 R 或空格结束", name=name))
+        ed = self._current_editor()
+        if ed is not None:
+            ed.setFocus()
+
+    def _add_recorded_note(self, midi: int, start: float, end: float, velocity: int) -> None:
+        track = self._record_track
+        if track is None or track not in self.project.tracks:
+            return
+        total = self.project.total_beats
+        if self._quantize_enabled:
+            q = RECORD_QUANTIZE
+            start = round(start / q) * q
+            end = round(end / q) * q
+            if end <= start + 1e-9:
+                end = start + q
+            length = end - start
+        else:
+            start = max(0.0, float(start))
+            length = max(0.05, float(end) - start)
+        if start >= total - 1e-9:
+            return
+        length = min(length, total - start)
+        if length < 0.05:
+            return
+        track.notes.append(Note(
+            pitch=int(midi),
+            start=round(start, 6),
+            length=round(length, 6),
+            velocity=max(1, min(127, int(velocity))),
+        ))
+        self._record_count += 1
+
+    def _finish_recording(self, render: bool = True) -> int:
+        if not self._recording:
+            return 0
+        self._recording = False
+        end_beat = self._record_beat_now()
+        for midi, (start, vel) in list(self._record_pending.items()):
+            self._add_recorded_note(midi, start, end_beat, vel)
+        self._record_pending.clear()
+        count = self._record_count
+        created_track = self._record_created_track
+        self._record_created_track = False
+        self._record_track = None
+        changed = count > 0
+        if changed:
+            self._commit()
+        self._update_record_action()
+        self._update_edit_actions()
+        if changed:
+            if render and not self.engine.is_playing:
+                self._render_now()
+            else:
+                self.schedule_render()
+        if count:
+            extra = t("（已量化到 1/16）") if self._quantize_enabled else ""
+            self._set_status(t("录音结束：录入 {count} 个音符{extra}", count=count, extra=extra))
+        elif created_track:
+            self._set_status(t("录音结束：未录入音符（新建的录音轨已保留）"))
+        else:
+            self._set_status(t("录音结束"))
+        return count
+
+    # ================================================================== 渲染
+    def schedule_render(self) -> None:
+        self._needs_render = True
+        self._render_timer.start()
+
+    def _needs_async_render(self, project: Project) -> bool:
+        """用到外接扩展音色时改到后台线程渲染：say / WORLD / 神经人声每音耗时数百毫秒，同步渲染会卡死界面。"""
+        for track in renderer.audible_tracks(project):
+            if track.kind == "melody" and ext_registry.extension_instrument(track.instrument) is not None:
+                return True
+        return False
+
+    def _extension_voice_label(self) -> str:
+        labels: list[str] = []
+        for track in renderer.audible_tracks(self.project):
+            if track.kind != "melody":
+                continue
+            inst = ext_registry.extension_instrument(track.instrument)
+            if inst is not None:
+                label = t(inst.label)
+                if label not in labels:
+                    labels.append(label)
+        return " / ".join(labels)
+
+    def _render_now(self) -> bool:
+        """更新播放缓冲；返回 True 表示已同步就绪，False 表示已转交后台线程渲染。"""
+        self._render_timer.stop()
+        self._render_gen += 1
+        gen = self._render_gen
+        if self._needs_async_render(self.project):
+            self._needs_render = False
+            snapshot = copy.deepcopy(self.project)
+            if self._render_busy:
+                self._render_pending = (gen, snapshot)
+            else:
+                self._start_async_render(gen, snapshot)
+            return False
+        self._render_pending = None
+        self._needs_render = False
+        play_now = self._play_after_render
+        self._play_after_render = False
+        try:
+            collect: dict = {}
+            buf = renderer.render_playback(self.project, collect=collect)
+            self._meter_data = renderer.compute_meter_levels(collect)
+        except Exception:
+            self.log.exception("渲染播放缓冲失败")
+            self._meter_data = {}
+            return True
+        self._apply_rendered_buffer(buf)
+        if play_now and not self.engine.is_playing:
+            self._play()
+        return True
+
+    def _apply_rendered_buffer(self, buf) -> None:
+        self.engine.set_buffer(buf)
+        if not self.engine.is_playing:
+            self.engine.set_position(int(round(renderer.frames_for_beat(self.project, self.playhead_beats))))
+        self._apply_loop_to_engine()
+
+    def _update_render_indicator(self) -> None:
+        busy = self._render_busy and not self._closing
+        self.render_status_label.setVisible(busy)
+        self.render_status_label.setText(
+            t("后台渲染人声：{name}…", name=self._render_label) if busy else ""
+        )
+
+    def _start_async_render(self, gen: int, snapshot: Project) -> None:
+        self._render_busy = True
+        self._meter_data = {}
+        self._render_label = self._extension_voice_label()
+        self._update_render_indicator()
+        self._set_status(t("正在后台渲染人声：{name}… 可继续编辑，完成后自动更新播放缓冲", name=self._render_label))
+        threading.Thread(
+            target=self._async_render_worker,
+            args=(gen, snapshot),
+            name="farismc-render",
+            daemon=True,
+        ).start()
+
+    def _async_render_worker(self, gen: int, snapshot: Project) -> None:
+        try:
+            buf = renderer.render_playback(snapshot)
+        except Exception as exc:  # noqa: BLE001
+            self.log.exception("后台渲染播放缓冲失败")
+            try:
+                self._render_bridge.failed.emit(gen, str(exc))
+            except RuntimeError:
+                pass
+            return
+        try:
+            self._render_bridge.finished.emit(gen, buf)
+        except RuntimeError:
+            pass
+
+    def _on_async_render_finished(self, gen: int, buf) -> None:
+        if self._closing:
+            return
+        self._render_busy = False
+        if gen == self._render_gen:
+            self._apply_rendered_buffer(buf)
+            self._set_status(t("人声渲染完成：{name}", name=self._render_label))
+            if self._play_after_render and not self.engine.is_playing:
+                self._play_after_render = False
+                self._play()
+            self._play_after_render = False
+        self._start_pending_render()
+        self._update_render_indicator()
+
+    def _on_async_render_failed(self, gen: int, error: str) -> None:
+        if self._closing:
+            return
+        self._render_busy = False
+        if gen == self._render_gen:
+            self._needs_render = True
+            self._play_after_render = False
+            self._set_status(t("后台渲染失败：{error}", error=error[:80]))
+        self._start_pending_render()
+        self._update_render_indicator()
+
+    def _start_pending_render(self) -> None:
+        pending = self._render_pending
+        self._render_pending = None
+        if pending is not None and not self._closing and pending[0] == self._render_gen:
+            self._start_async_render(pending[0], pending[1])
+
+    # ================================================================== 试听 / 虚拟键盘
+    def _on_preview_requested(self, pitch: int, velocity: int) -> None:
+        track = self.current_track()
+        if track is None:
+            return
+        inst = DRUM_INSTRUMENT if track.kind == "drum" else track.instrument
+        args: tuple = (inst, int(pitch), int(velocity), 0.35)
+        if inst in VOCAL_INSTRUMENTS:
+            sel = self.piano_roll.selected_note
+            if sel is not None and int(sel.pitch) == int(pitch) and sel.lyric:
+                args = (inst, int(pitch), int(velocity), 0.5, sel.lyric)
+        if ext_registry.extension_instrument(inst) is not None:
+            # 扩展人声渲染较慢（say / WORLD / 神经网络），试听也放到后台线程，避免点音符卡界面
+            threading.Thread(target=self.engine.play_once, args=args, name="farismc-preview", daemon=True).start()
+            return
+        self.engine.play_once(*args)
+
+    def _on_pad_triggered(self, pitch: int) -> None:
+        self.engine.play_once(DRUM_INSTRUMENT, int(pitch), 110, 0.35)
+
+    def _on_keyboard_note_on(self, midi: int, velocity: int) -> None:
+        midi = int(midi)
+        track = self.current_track()
+        if track is None or track.kind != "melody":
+            return
+        if midi in self._midi_voices:
+            return
+        vid = self.engine.note_on(track.instrument, midi, int(velocity))
+        self._midi_voices[midi] = vid
+        if self._recording:
+            self._record_pending[midi] = (self._record_beat_now(), int(velocity))
+
+    def _on_keyboard_note_off(self, midi: int) -> None:
+        midi = int(midi)
+        vid = self._midi_voices.pop(midi, 0)
+        if vid:
+            self.engine.note_off(vid)
+        if self._recording:
+            pending = self._record_pending.pop(midi, None)
+            if pending is not None:
+                start, vel = pending
+                self._add_recorded_note(midi, start, self._record_beat_now(), vel)
+
+    def _release_all_voices(self) -> None:
+        self._letter_notes.clear()
+        self._held_pad_keys.clear()
+        self.keyboard_panel.piano.release_all()
+        for vid in list(self._midi_voices.values()):
+            if vid:
+                self.engine.note_off(vid)
+        self._midi_voices.clear()
+
+    def keyPressEvent(self, event) -> None:
+        if event.isAutoRepeat():
+            super().keyPressEvent(event)
+            return
+        mods = event.modifiers()
+        if mods & (
+            Qt.KeyboardModifier.ControlModifier
+            | Qt.KeyboardModifier.MetaModifier
+            | Qt.KeyboardModifier.AltModifier
+        ):
+            super().keyPressEvent(event)
+            return
+        key = event.key()
+        letter = chr(key) if 0x41 <= key <= 0x5A else ""
+        token = letter or event.text().upper()
+        track = self.current_track()
+        if track is not None:
+            if letter and track.kind == "melody":
+                if letter in ("Z", "X"):
+                    delta = -1 if letter == "Z" else 1
+                    if self.keyboard_panel.shift_octave(delta):
+                        self._release_all_voices()
+                        self._set_status(
+                            t("八度已切换：从 {note} 起", note=note_name(self.keyboard_panel.piano.base))
+                        )
+                    event.accept()
+                    return
+                semi = LETTER_SEMITONES.get(letter)
+                if semi is not None:
+                    if letter not in self._letter_notes:
+                        midi = self.keyboard_panel.piano.base + semi
+                        self._letter_notes[letter] = midi
+                        self.keyboard_panel.piano.press_midi(midi, 100)
+                    event.accept()
+                    return
+            elif track.kind == "drum" and token in PAD_LETTERS:
+                if token not in self._held_pad_keys:
+                    self._held_pad_keys.add(token)
+                    self.keyboard_panel.pads.trigger(PAD_LETTERS.index(token))
+                event.accept()
+                return
+        super().keyPressEvent(event)
+
+    def keyReleaseEvent(self, event) -> None:
+        if event.isAutoRepeat():
+            super().keyReleaseEvent(event)
+            return
+        key = event.key()
+        letter = chr(key) if 0x41 <= key <= 0x5A else ""
+        token = letter or event.text().upper()
+        if letter in self._letter_notes:
+            midi = self._letter_notes.pop(letter)
+            self.keyboard_panel.piano.release_midi(midi)
+            event.accept()
+            return
+        if token in self._held_pad_keys:
+            self._held_pad_keys.discard(token)
+            event.accept()
+            return
+        super().keyReleaseEvent(event)
+
+    # ================================================================== 文件操作
+    def _confirm_discard(self) -> bool:
+        if not self.dirty:
+            return True
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setWindowTitle(t("未保存的更改"))
+        box.setText(t("「{title}」有未保存的更改，是否保存？", title=self.project.title))
+        btn_save = box.addButton(t("保存"), QMessageBox.ButtonRole.AcceptRole)
+        btn_discard = box.addButton(t("不保存"), QMessageBox.ButtonRole.DestructiveRole)
+        btn_cancel = box.addButton(t("取消"), QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(btn_save)
+        box.setEscapeButton(btn_cancel)
+        box.exec()
+        clicked = box.clickedButton()
+        if clicked == btn_save:
+            return self.save_project()
+        if clicked == btn_discard:
+            return True
+        return False
+
+    def new_project(self) -> None:
+        if not self._confirm_discard():
+            return
+        self.stop_playback()
+        self.project = Project.new_default()
+        self.current_path = None
+        self._after_project_loaded()
+        self._set_status(t("已新建工程"))
+
+    def open_project_dialog(self) -> None:
+        if not self._confirm_discard():
+            return
+        path, _ = QFileDialog.getOpenFileName(
+            self, t("打开工程"), self._default_dir, t("FarisMC 工程 (*.fmc);;所有文件 (*)")
+        )
+        if not path:
+            return
+        self.open_project(path)
+
+    def open_project(self, path: str) -> bool:
+        if path.lower().endswith((".mid", ".midi")):
+            return self.import_midi(path)
+        try:
+            project = Project.load(path)
+        except ValueError as exc:
+            self._msg_error(t("打开失败"), str(exc))
+            return False
+        except Exception as exc:
+            self.log.exception(t("打开工程失败"))
+            self._msg_error(t("打开失败"), t("无法打开文件：{error}", error=exc))
+            return False
+        self.stop_playback()
+        self.project = project
+        self.current_path = os.path.abspath(path)
+        self._default_dir = os.path.dirname(self.current_path)
+        self._after_project_loaded()
+        self._add_recent(self.current_path)
+        self._set_status(t("已打开 {name}", name=os.path.basename(path)))
+        return True
+
+    def import_project_dialog(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self, t("导入工程"), self._default_dir, t("FarisMC 工程 (*.fmc);;所有文件 (*)")
+        )
+        if not path:
+            return
+        self.import_project(path)
+
+    def import_project(self, path: str) -> bool:
+        """把另一个工程导入当前工程：当前工程为空则整体采用，否则追加其轨道。"""
+        try:
+            incoming = Project.load(path)
+        except ValueError as exc:
+            self._msg_error(t("导入失败"), str(exc))
+            return False
+        except Exception as exc:
+            self.log.exception(t("导入工程失败"))
+            self._msg_error(t("导入失败"), t("无法导入文件：{error}", error=exc))
+            return False
+        name = incoming.title or os.path.basename(path)
+        self._default_dir = os.path.dirname(os.path.abspath(path))
+        if is_pristine_project(self.project):
+            self.stop_playback()
+            self._adopt_project(incoming)
+            self._set_status(t("已将「{name}」导入当前工程", name=name))
+            return True
+        return self._append_incoming_tracks(incoming, name, "", t("导入失败"))
+
+    def _append_incoming_tracks(self, incoming: Project, name: str, ignored_note: str, error_title: str) -> bool:
+        tracks = incoming.tracks
+        room = MAX_TRACKS - len(self.project.tracks)
+        if room <= 0:
+            self._msg_error(error_title, t("当前工程已有 {count} 条轨道（上限），无法继续导入。", count=MAX_TRACKS))
+            return False
+        imported = tracks[:room]
+        skipped = len(tracks) - len(imported)
+        existing_ids = {tr.id for tr in self.project.tracks}
+        for track in imported:
+            if track.id in existing_ids:
+                track.id = new_id()
+            existing_ids.add(track.id)
+            self.project.tracks.append(track)
+        max_end = max((n.start + n.length for tr in imported for n in tr.notes), default=0.0)
+        needed_bars = (self.project.bar_at_beat(max_end - 1e-9) + 1) if max_end > 0 else self.project.bars
+        new_bars = max(self.project.bars, min(MAX_BARS, max(MIN_BARS, needed_bars)))
+        if new_bars != self.project.bars:
+            self.project.bars = new_bars
+            self.project.clamp_loop()
+        self.project.trim_notes()
+        self.current_track_index = len(self.project.tracks) - len(imported)
+        self._commit()
+        self._rebuild_track_panel()
+        self._update_editor_for_track()
+        self._refresh_after_song_change()
+        note = ""
+        if (incoming.bpm != self.project.bpm or list(incoming.time_signature) != list(self.project.time_signature)):
+            note = t("（速度/拍号沿用当前工程）")
+        note += ignored_note
+        if skipped > 0:
+            self._set_status(t("已导入 {count} 条轨道（上限 {limit} 条，其余 {skipped} 条未导入）{note}",
+                               count=len(imported), limit=MAX_TRACKS, skipped=skipped, note=note))
+        else:
+            self._set_status(t("已将「{name}」的 {count} 条轨道导入当前工程{note}",
+                               name=name, count=len(imported), note=note))
+        return True
+
+    def _adopt_project(self, project: Project) -> None:
+        """当前工程未改动时，导入即整体采用：沿用当前文件路径与撤销栈重置。"""
+        project.trim_notes()
+        project.clamp_loop()
+        self.project = project
+        self.current_track_index = 0
+        self.playhead_beats = 0.0
+        self._clamp_arrange_range()
+        self._letter_notes.clear()
+        self._held_pad_keys.clear()
+        self._was_playing = False
+        self._recording = False
+        self._record_pending.clear()
+        self._record_track = None
+        self._record_count = 0
+        self._record_created_track = False
+        self._syncing = True
+        try:
+            self._sync_controls_from_project()
+        finally:
+            self._syncing = False
+        self._rebuild_track_panel()
+        self._update_editor_for_track()
+        self._sync_engine_master()
+        self.undo_stack.reset(self.project.to_dict())
+        self._render_now()
+        self._set_playhead(0.0, ensure_visible=False)
+        self._update_dirty_state()
+        self._update_undo_actions()
+        self._update_play_action()
+        self._update_record_action()
+
+    def save_project(self) -> bool:
+        if not self.current_path:
+            return self.save_project_as()
+        return self._save_to(self.current_path)
+
+    def save_project_as(self) -> bool:
+        title = self.project.title or t("未命名工程")
+        suggested = os.path.join(self._default_dir, f"{title}{PROJECT_EXT}")
+        path, _ = QFileDialog.getSaveFileName(self, t("另存为"), suggested, t("FarisMC 工程 (*.fmc)"))
+        if not path:
+            return False
+        if not path.lower().endswith(PROJECT_EXT):
+            path += PROJECT_EXT
+        return self._save_to(path)
+
+    def _save_to(self, path: str) -> bool:
+        old_title = self.project.title
+        stem = Path(path).stem.strip()
+        if stem:
+            self.project.title = stem
+        try:
+            self.project.save(path)
+        except OSError as exc:
+            self.project.title = old_title
+            self._msg_error(t("保存失败"), t("无法保存工程：{error}", error=exc))
+            return False
+        self.current_path = os.path.abspath(path)
+        self._default_dir = os.path.dirname(self.current_path)
+        self._saved_snapshot = self.project.to_dict()
+        self._update_dirty_state()
+        self._add_recent(self.current_path)
+        self._set_status(t("已保存到 {name}", name=os.path.basename(path)))
+        return True
+
+    # ================================================================== 导出
+    def export_wav_interactive(self) -> None:
+        loop_only = False
+        if self.project.loop.enabled:
+            dlg = ExportRangeDialog(self.project, self)
+            if dlg.exec() != QDialog.DialogCode.Accepted:
+                return
+            loop_only = dlg.loop_only()
+        title = self.project.title or t("未命名工程")
+        suggested = os.path.join(self._default_dir, f"{title}.wav")
+        path, _ = QFileDialog.getSaveFileName(self, t("导出 WAV"), suggested, t("WAV 音频 (*.wav)"))
+        if not path:
+            return
+        if not path.lower().endswith(".wav"):
+            path += ".wav"
+        ok, result = self.export_wav_to(path, loop_only)
+        if ok:
+            self._default_dir = os.path.dirname(os.path.abspath(path))
+            self._msg_info(
+                t("导出完成"),
+                t("已导出到：\n{path}\n\n时长 {duration:.2f} 秒（44.1 kHz · 16-bit · 立体声 WAV）", path=path, duration=result),
+            )
+        else:
+            self._msg_error(t("导出失败"), str(result))
+
+    def export_wav_to(self, path: str, loop_only: bool = False) -> tuple[bool, float | str]:
+        try:
+            duration = renderer.export_wav(self.project, path, loop_only=loop_only)
+        except OSError as exc:
+            self.log.warning("导出 WAV 失败: %s", exc)
+            return False, t("无法导出 WAV：{error}", error=exc)
+        except Exception as exc:
+            self.log.exception("导出 WAV 失败")
+            return False, t("无法导出 WAV：{error}", error=exc)
+        self._set_status(t("已导出 {name}（{duration:.2f} 秒）", name=os.path.basename(path), duration=duration))
+        return True, duration
+
+    def export_midi_interactive(self) -> None:
+        title = self.project.title or t("未命名工程")
+        suggested = os.path.join(self._default_dir, f"{title}.mid")
+        path, _ = QFileDialog.getSaveFileName(self, t("导出 MIDI"), suggested, t("MIDI 文件 (*.mid *.midi)"))
+        if not path:
+            return
+        if not path.lower().endswith((".mid", ".midi")):
+            path += ".mid"
+        ok, result = self.export_midi_to(path)
+        if ok:
+            self._default_dir = os.path.dirname(os.path.abspath(path))
+            self._msg_info(
+                t("MIDI 导出完成"),
+                t("已导出到：\n{path}\n\n格式：{fmt} · {tracks} 条轨道 · 每轨一个通道 · 分辨率 {ppq} PPQ",
+                  path=path, fmt="SMF Type 1", tracks=result, ppq=midi_io.TICKS_PER_BEAT),
+            )
+        else:
+            self._msg_error(t("导出 MIDI 失败"), str(result))
+
+    def export_midi_to(self, path: str) -> tuple[bool, int | str]:
+        try:
+            count = midi_io.write_midi(self.project, path)
+        except (OSError, ValueError) as exc:
+            self.log.warning("导出 MIDI 失败: %s", exc)
+            return False, t("无法导出 MIDI：{error}", error=exc)
+        except Exception as exc:
+            self.log.exception("导出 MIDI 失败")
+            return False, t("无法导出 MIDI：{error}", error=exc)
+        self._set_status(t("已导出 MIDI：{name}（{tracks} 条轨道）", name=os.path.basename(path), tracks=count))
+        return True, count
+
+    def import_midi_dialog(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(self, t("导入 MIDI"), self._default_dir, t("MIDI 文件 (*.mid *.midi)"))
+        if not path:
+            return
+        self.import_midi(path)
+
+    def import_midi(self, path: str) -> bool:
+        try:
+            incoming, ignored = midi_io.load_midi_project(path)
+        except ValueError as exc:
+            self._msg_error(t("导入 MIDI 失败"), t("无法读取 MIDI：{error}", error=exc))
+            return False
+        except Exception as exc:
+            self.log.exception("导入 MIDI 失败")
+            self._msg_error(t("导入 MIDI 失败"), t("无法读取 MIDI：{error}", error=exc))
+            return False
+        name = incoming.title or os.path.basename(path)
+        self._default_dir = os.path.dirname(os.path.abspath(path))
+        ignored_note = t("（超出音域或未识别的音符已忽略：{count} 个）", count=ignored) if ignored else ""
+        if is_pristine_project(self.project):
+            self.stop_playback()
+            self._adopt_project(incoming)
+            self._set_status(t("已导入 MIDI：{name}（{count} 条轨道）", name=name, count=len(incoming.tracks)) + ignored_note)
+            return True
+        return self._append_incoming_tracks(incoming, name, ignored_note, t("导入 MIDI 失败"))
+
+    # ================================================================== MIDI 输入
+    def _on_midi_enabled_toggled(self, checked: bool) -> None:
+        if self._syncing:
+            return
+        self._midi_pref = bool(checked)
+        self.settings.setValue("midi/enabled", self._midi_pref)
+        self.settings.sync()
+        if self._midi_pref:
+            started = self.midi_input.start()
+            self._update_midi_menu()
+            self._set_status(t("MIDI 输入：开（外接 MIDI 键盘可弹奏与录音）") if started else t("MIDI 输入不可用"))
+        else:
+            self.midi_input.stop()
+            self._midi_devices = []
+            self._update_midi_menu()
+            self._set_status(t("MIDI 输入：关"))
+
+    def _refresh_midi_devices(self) -> None:
+        if not self.midi_input.running:
+            self._set_status(t("MIDI 输入不可用"))
+            return
+        self.midi_input.refresh_devices()
+        names = self.midi_input.devices()
+        if names:
+            self._set_status(t("已刷新 MIDI 设备：{names}", names=", ".join(names)))
+        else:
+            self._set_status(t("未检测到 MIDI 输入设备"))
+
+    def _on_midi_input_started(self, ok: bool) -> None:
+        self._update_midi_menu()
+        if not ok:
+            self._set_status(t("MIDI 输入不可用"))
+
+    def _on_midi_devices_changed(self, names) -> None:
+        self._midi_devices = [str(n) for n in names]
+        self._update_midi_menu()
+        if self._midi_devices:
+            self._set_status(t("已连接 MIDI 输入：{names}", names=", ".join(self._midi_devices)))
+
+    def _update_midi_menu(self) -> None:
+        act = self.act_midi_enable
+        act.blockSignals(True)
+        act.setChecked(bool(self._midi_pref))
+        act.blockSignals(False)
+        act.setEnabled(self.midi_input.supported)
+        self.act_midi_refresh.setEnabled(self.midi_input.running)
+        if self._midi_devices:
+            self.midi_device_info.setText(t("外接 MIDI 设备：{names}", names=", ".join(self._midi_devices)))
+        else:
+            self.midi_device_info.setText(t("未检测到 MIDI 输入设备"))
+
+    def _on_midi_input_note_on(self, midi: int, velocity: int) -> None:
+        track = self.current_track()
+        if track is None:
+            return
+        if track.kind == "drum":
+            pitches = [pitch for pitch, _name in DRUM_LANES]
+            midi = int(midi)
+            if midi in pitches:
+                self.keyboard_panel.pads.trigger(pitches.index(midi))
+            return
+        self.keyboard_panel.piano.press_midi(int(midi), max(1, min(127, int(velocity))))
+
+    def _on_midi_input_note_off(self, midi: int) -> None:
+        track = self.current_track()
+        if track is not None and track.kind == "melody":
+            self.keyboard_panel.piano.release_midi(int(midi))
+
+    # ================================================================== 帮助 / 消息
+    def _msg_info(self, title: str, text: str) -> None:
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Information)
+        box.setWindowTitle(title)
+        box.setText(text)
+        btn = box.addButton(t("好的"), QMessageBox.ButtonRole.AcceptRole)
+        box.setDefaultButton(btn)
+        box.setEscapeButton(btn)
+        box.exec()
+
+    def _msg_error(self, title: str, text: str) -> None:
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Critical)
+        box.setWindowTitle(title)
+        box.setText(text)
+        btn = box.addButton(t("好的"), QMessageBox.ButtonRole.AcceptRole)
+        box.setDefaultButton(btn)
+        box.setEscapeButton(btn)
+        box.exec()
+
+    def show_shortcuts_help(self) -> None:
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Information)
+        box.setWindowTitle(t("快捷键速查"))
+        box.setTextFormat(Qt.TextFormat.PlainText)
+        box.setText(t(SHORTCUTS_HELP_TEXT))
+        btn = box.addButton(t("关闭"), QMessageBox.ButtonRole.AcceptRole)
+        box.setDefaultButton(btn)
+        box.setEscapeButton(btn)
+        box.exec()
+
+    def show_about(self) -> None:
+        self._msg_info(t("关于 {app}", app=APP_NAME), t(ABOUT_TEXT, app=APP_NAME, version=VERSION))
+
+    def _delete_selected_note(self) -> None:
+        if self.editor_stack.currentWidget() is self.piano_roll:
+            self.piano_roll.delete_selected()
+
+    def zoom_editor(self, direction: int) -> None:
+        if self._arrangement_mode:
+            if direction > 0:
+                self.arrangement_view.zoom_in()
+            else:
+                self.arrangement_view.zoom_out()
+            return
+        ed = self._current_editor()
+        if ed is self.piano_roll:
+            if direction > 0:
+                self.piano_roll.zoom_in()
+            else:
+                self.piano_roll.zoom_out()
+        elif ed is self.drum_grid:
+            self._set_status(t("步进鼓机不支持缩放时间轴"))
+
+    # ================================================================== 编排 / 片段 / 段落 / 结构
+    def _clamp_arrange_range(self) -> None:
+        bars = max(1, self.project.bars)
+        if self._arrange_range is not None:
+            s, e = self._arrange_range
+            s = max(0, min(int(s), bars - 1))
+            e = max(s + 1, min(int(e), bars))
+            self._arrange_range = (s, e)
+
+    def _arrange_clip(self, track_index: int, clip_id: str):
+        if not (0 <= track_index < len(self.project.tracks)):
+            return None, None
+        track = self.project.tracks[track_index]
+        clip = find_clip(track, clip_id)
+        return track, clip
+
+    def _after_arrange_change(self, status: str = "", *, commit: bool = True, render: bool = True,
+                              coalesce: str | None = None) -> None:
+        self.project.trim_notes()
+        self.project.clamp_loop()
+        self._clamp_arrange_range()
+        if commit:
+            self._commit(coalesce)
+        self._rebuild_track_panel()
+        self._update_editor_for_track()
+        self._update_dirty_state()
+        if render:
+            self.schedule_render()
+        if status:
+            self._set_status(status)
+
+    def _on_clip_selected(self, track_index: int, clip_id: str, start_beat: float) -> None:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None:
+            return
+        if track_index != self.current_track_index:
+            self.select_track(track_index)
+        name = clip.name or t("片段")
+        extra = ""
+        if clip.loop and clip.loop_len > 0:
+            reps = int(math.ceil((clip.length - 1e-9) / clip.loop_len))
+            extra = t(" · 循环重复 ×{n}（每 {beats:g} 拍）", n=reps, beats=clip.loop_len)
+        self._set_status(t(
+            "片段「{name}」：第 {bar} 小节起 · 长度 {beats:g} 拍{extra}",
+            name=name, bar=self.project.bar_at_beat(clip.start) + 1, beats=clip.length, extra=extra,
+        ))
+
+    def _on_materialize_requested(self, track_index: int) -> None:
+        if not (0 <= track_index < len(self.project.tracks)):
+            return
+        track = self.project.tracks[track_index]
+        if track.clips or not track.notes:
+            return
+        created = materialize_clips(self.project, track)
+        if not created:
+            return
+        self._commit()
+        self._update_dirty_state()
+        self.arrangement_view.set_project(self.project, self.current_track_index, self.playhead_beats)
+        self._set_status(t("已把「{name}」的音符整理为 {count} 个片段", name=track.name, count=len(created)))
+
+    def _on_clip_move_requested(self, track_index: int, clip_id: str, new_start_beat: float, duplicate: bool) -> None:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None:
+            return
+        if duplicate:
+            created = duplicate_clip(self.project, track, clip, new_start_beat)
+            if created is None:
+                return
+            self.arrangement_view.canvas.selected_clip = (track_index, created.id)
+            self._after_arrange_change(t("已复制片段到第 {bar} 小节（可撤销）", bar=self.project.bar_at_beat(created.start) + 1))
+            return
+        if not move_clip(self.project, track, clip, new_start_beat):
+            return
+        self._after_arrange_change(t("片段已移动到第 {bar} 小节（可撤销）", bar=self.project.bar_at_beat(clip.start) + 1))
+
+    def _on_clip_resize_requested(self, track_index: int, clip_id: str, new_end_beat: float) -> None:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None:
+            return
+        if not trim_clip_right(self.project, track, clip, new_end_beat):
+            return
+        end_bar = self.project.bar_at_beat(max(clip.start, clip.start + clip.length - 1e-6)) + 1
+        self._after_arrange_change(t("片段已裁剪到第 {bar} 小节末（可撤销）", bar=end_bar))
+
+    def _on_clip_left_resize_requested(self, track_index: int, clip_id: str, new_start_beat: float) -> None:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None:
+            return
+        if not trim_clip_left(self.project, track, clip, new_start_beat):
+            return
+        self._after_arrange_change(t("片段起点已裁剪到第 {bar} 小节（可撤销）", bar=self.project.bar_at_beat(clip.start) + 1))
+
+    def rename_clip_interactive(self, track_index: int, clip_id: str) -> bool:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None:
+            return False
+        text, ok = QInputDialog.getText(self, t("重命名片段"), t("片段名称（留空恢复默认）"), text=clip.name)
+        if not ok:
+            return False
+        if not rename_clip(clip, text):
+            return False
+        self._after_arrange_change(t("片段已重命名"), render=False)
+        return True
+
+    def cycle_clip_color(self, track_index: int, clip_id: str) -> bool:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None:
+            return False
+        order = [""] + list(TRACK_CLIP_COLORS)
+        idx = order.index(clip.color) if clip.color in order else 0
+        new_color = order[(idx + 1) % len(order)]
+        if not set_clip_color(clip, new_color):
+            return False
+        self._after_arrange_change(t("片段颜色已更新"), render=False)
+        return True
+
+    def edit_clip_loop(self, track_index: int, clip_id: str) -> bool:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None:
+            return False
+        default = clip.loop_len if clip.loop else float(self.project.bar_beats(self.project.bar_at_beat(clip.start)))
+        default = max(0.25, min(default, clip.length))
+        value, ok = QInputDialog.getDouble(
+            self, t("循环重复"), t("循环长度（拍）：片段内容按此长度重复铺满整个片段"),
+            default, 0.25, max(0.25, clip.length), 2,
+        )
+        if not ok:
+            return False
+        if not set_clip_loop(clip, value):
+            return False
+        self._after_arrange_change(t("片段循环重复：每 {beats:g} 拍重复一次（可撤销）", beats=clip.loop_len))
+        return True
+
+    def clear_clip_loop(self, track_index: int, clip_id: str) -> bool:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None or not clip.loop:
+            return False
+        if not set_clip_loop(clip, None):
+            return False
+        self._after_arrange_change(t("已取消片段循环（可撤销）"))
+        return True
+
+    def duplicate_clip_at(self, track_index: int, clip_id: str) -> None:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None:
+            return
+        created = duplicate_clip(self.project, track, clip, None)
+        if created is None:
+            self._set_status(t("片段之后没有空间可放置副本"))
+            return
+        self.arrangement_view.canvas.selected_clip = (track_index, created.id)
+        self._after_arrange_change(t("已复制片段到第 {bar} 小节（可撤销）", bar=self.project.bar_at_beat(created.start) + 1))
+
+    def delete_clip_by_id(self, track_index: int, clip_id: str) -> None:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None:
+            return
+        removed = delete_clip(track, clip)
+        if self.arrangement_view.canvas.selected_clip == (track_index, clip_id):
+            self.arrangement_view.canvas.selected_clip = None
+        self._after_arrange_change(t("已删除片段及 {count} 个音符（可撤销）", count=removed))
+
+    def jump_to_clip(self, track_index: int, clip_id: str, start_beat: float) -> None:
+        self._on_clip_activated(track_index, start_beat)
+
+    def _on_clip_activated(self, track_index: int, start_beat: float) -> None:
+        if self._arrangement_mode:
+            self._arrangement_mode = False
+            self.act_arrange.blockSignals(True)
+            self.act_arrange.setChecked(False)
+            self.act_arrange.blockSignals(False)
+        if 0 <= track_index < len(self.project.tracks):
+            self.current_track_index = track_index
+            self.track_panel.select(track_index)
+            self.mixer_panel.select(track_index)
+        self._update_editor_for_track()
+        self._on_playhead_requested(float(start_beat))
+        ed = self._current_editor()
+        if ed is not None:
+            ed.ensure_beat_visible(self.playhead_beats)
+            ed.focus_content()
+        track = self.current_track()
+        self._set_status(t(
+            "已跳转到第 {bar} 小节编辑「{name}」",
+            bar=self.project.bar_at_beat(float(start_beat)) + 1, name=track.name if track is not None else "",
+        ))
+
+    def _on_arrange_track_selected(self, index: int) -> None:
+        if index != self.current_track_index:
+            self.select_track(index)
+
+    def _on_bar_range_selected(self, start_bar: int, end_bar: int) -> None:
+        self._arrange_range = (int(start_bar), int(end_bar))
+        self._set_status(t(
+            "已选择第 {start}–{end} 小节（共 {count} 小节）",
+            start=start_bar + 1, end=end_bar, count=end_bar - start_bar,
+        ))
+
+    def _require_arrange_range(self) -> tuple[int, int] | None:
+        if self._arrange_range is None:
+            self._set_status(t("请先在编排视图顶部的小节刻度上拖动选择小节范围"))
+            return None
+        return self._arrange_range
+
+    # ---------------- 段落标记 ----------------
+    def add_section_at_bar(self, bar: int | None = None) -> None:
+        p = self.project
+        if bar is None:
+            bar = int(round(p.bar_at_beat(self.playhead_beats)))
+        bar = max(0, min(int(bar), p.bars - 1))
+        dlg = SectionDialog(p, bar, None, self)
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+        vals = dlg.values()
+        sec = p.add_section(vals["bar"], vals["kind"], vals["name"])
+        self._after_arrange_change(t("已添加段落「{name}」（第 {bar} 小节）", name=sec.display_name(), bar=sec.bar + 1), render=False)
+
+    def edit_section_dialog(self, section_id: str) -> None:
+        p = self.project
+        sec = p.section_by_id(section_id)
+        if sec is None:
+            return
+        dlg = SectionDialog(p, sec.bar, sec, self)
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+        vals = dlg.values()
+        if p.update_section(section_id, name=vals["name"], kind=vals["kind"], bar=vals["bar"]):
+            self._after_arrange_change(t("段落已更新（可撤销）"), render=False)
+
+    def rename_section(self, section_id: str, name: str) -> bool:
+        if self.project.section_by_id(section_id) is None:
+            return False
+        if not self.project.update_section(section_id, name=" ".join(str(name).split())[:40]):
+            return False
+        self._after_arrange_change(t("段落已重命名（可撤销）"), render=False)
+        return True
+
+    def move_section(self, section_id: str, delta: int) -> bool:
+        sec = self.project.section_by_id(section_id)
+        if sec is None:
+            return False
+        target = max(0, min(sec.bar + int(delta), self.project.bars - 1))
+        if target == sec.bar:
+            return False
+        if not self.project.move_section(section_id, target):
+            return False
+        self._after_arrange_change(t("段落已移动到第 {bar} 小节（可撤销）", bar=target + 1), render=False)
+        return True
+
+    def delete_section(self, section_id: str) -> bool:
+        if not self.project.remove_section(section_id):
+            return False
+        self._after_arrange_change(t("段落已删除（可撤销）"), render=False)
+        return True
+
+    def jump_to_section(self, section_id: str) -> None:
+        sec = self.project.section_by_id(section_id)
+        if sec is None:
+            return
+        self._on_playhead_requested(self.project.bar_start_beat(sec.bar))
+        self.arrangement_view.ensure_beat_visible(self.playhead_beats)
+        self._set_status(t("已跳转到段落「{name}」（第 {bar} 小节）", name=sec.display_name(), bar=sec.bar + 1))
+
+    def set_loop_to_section(self, section_id: str) -> bool:
+        sec = self.project.section_by_id(section_id)
+        if sec is None:
+            return False
+        if not self.project.set_loop_to_section(section_id):
+            return False
+        self._sync_controls_from_project()
+        self._apply_loop_to_engine()
+        self._commit()
+        self._update_editor_for_track()
+        self._update_dirty_state()
+        l = self.project.loop
+        self._set_status(t(
+            "循环区已设为段落「{name}」：第 {start}–{end} 小节",
+            name=sec.display_name(), start=l.start_bar + 1, end=l.end_bar,
+        ))
+        return True
+
+    def create_markers_dialog(self) -> MarkersDialog:
+        return MarkersDialog(
+            self.project,
+            on_jump=self.jump_to_section,
+            on_rename=self.rename_section,
+            on_move=self.move_section,
+            on_delete=self.delete_section,
+            on_loop=self.set_loop_to_section,
+            on_add=lambda: self.add_section_at_bar(None),
+            on_export=self.export_midi_interactive,
+            parent=self,
+        )
+
+    def open_markers_dialog(self) -> None:
+        dlg = self.create_markers_dialog()
+        self._markers_dialog = dlg
+        try:
+            dlg.exec()
+        finally:
+            self._markers_dialog = None
+
+    # ---------------- 速度与拍号映射 ----------------
+    def create_tempo_map_dialog(self) -> TempoMapDialog:
+        return TempoMapDialog(self.project, self)
+
+    def apply_tempo_map(self, tempo_values: list[tuple[int, int]], sig_values: list[tuple[int, int, int]]) -> bool:
+        p = self.project
+        tempo_nodes = [
+            (0.0 if int(bar0) == 0 else p.bar_start_beat(int(bar0)), float(bpm))
+            for bar0, bpm in tempo_values
+        ]
+        changed_tempo = p.set_tempo_map(tempo_nodes)
+        changed_sig = p.set_time_signature_map(
+            [(int(bar0), int(num), int(den)) for bar0, num, den in sig_values]
+        )
+        if not (changed_tempo or changed_sig):
+            return False
+        self._syncing = True
+        try:
+            self._sync_controls_from_project()
+        finally:
+            self._syncing = False
+        self._refresh_after_song_change()
+        self._commit()
+        self._update_dirty_state()
+        nodes = p.tempo_nodes()
+        if len(nodes) > 1:
+            bpm_text = " → ".join(f"{n.bpm:g}" for n in nodes)
+        else:
+            bpm_text = f"{nodes[0].bpm:g}"
+        self._set_status(t("速度与拍号映射已更新：{bpms} BPM（可撤销）", bpms=bpm_text))
+        return True
+
+    def open_tempo_map_dialog(self) -> None:
+        dlg = self.create_tempo_map_dialog()
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+        self.apply_tempo_map(dlg.tempo_values(), dlg.sig_values())
+
+    # ---------------- 结构操作（小节区间） ----------------
+    def _after_song_structure_change(self, status: str) -> None:
+        self.project.trim_notes()
+        self.project.clamp_loop()
+        self._arrange_range = None
+        self._syncing = True
+        try:
+            self._sync_controls_from_project()
+        finally:
+            self._syncing = False
+        self._commit()
+        self._rebuild_track_panel()
+        self._refresh_after_song_change()
+        self._update_editor_for_track()
+        self._update_dirty_state()
+        self._set_status(status)
+
+    def copy_bar_range(self) -> bool:
+        rng = self._require_arrange_range()
+        if rng is None:
+            return False
+        snap = self.project.copy_bars(rng[0], rng[1])
+        if snap is None:
+            return False
+        self._arrange_clipboard = snap
+        self._set_status(t("已复制第 {start}–{end} 小节（{count} 小节，所有轨道）", start=rng[0] + 1, end=rng[1], count=snap.bars))
+        return True
+
+    def paste_bar_range(self) -> bool:
+        clipboard = self._arrange_clipboard
+        if clipboard is None:
+            self._set_status(t("结构剪贴板为空：先在编排视图选中要复制的小节并复制"))
+            return False
+        if self._arrange_range is not None:
+            at_bar = self._arrange_range[1]
+        else:
+            at_bar = self.project.bar_at_beat(self.playhead_beats)
+        if not self.project.paste_bars(clipboard, at_bar):
+            self._set_status(t("无法粘贴：超出最大小节数或速度 / 拍号节点数量上限"))
+            return False
+        self._after_song_structure_change(t(
+            "已粘贴 {count} 小节到第 {bar} 小节（所有轨道联动，可撤销）", count=clipboard.bars, bar=at_bar + 1,
+        ))
+        return True
+
+    def insert_bars_at_range(self) -> bool:
+        rng = self._require_arrange_range()
+        if rng is None:
+            return False
+        if not self.project.insert_bars(rng[0], 1):
+            self._set_status(t("无法插入：已超过最大小节数（{max} 小节）", max=MAX_BARS))
+            return False
+        self._after_song_structure_change(t("已在第 {bar} 小节前插入 1 个空白小节（所有轨道联动，可撤销）", bar=rng[0] + 1))
+        return True
+
+    def delete_bar_range(self) -> bool:
+        rng = self._require_arrange_range()
+        if rng is None:
+            return False
+        start, end = rng
+        if not self.project.delete_bars(start, end):
+            self._set_status(t("无法删除：至少保留 {min} 个小节", min=MIN_BARS))
+            return False
+        self._after_song_structure_change(t("已删除第 {start}–{end} 小节（所有轨道联动，可撤销）", start=start + 1, end=end))
+        return True
+
+    def move_bar_range_to_playhead(self) -> bool:
+        rng = self._require_arrange_range()
+        if rng is None:
+            return False
+        to_bar = self.project.bar_at_beat(self.playhead_beats)
+        if rng[0] <= to_bar < rng[1]:
+            self._set_status(t("目标位置在当前选区内：请先把播放头移到目标小节"))
+            return False
+        return self.move_bar_range(rng[0], rng[1], to_bar)
+
+    def move_bar_range(self, start_bar: int, end_bar: int, to_bar: int) -> bool:
+        if not self.project.move_bars(start_bar, end_bar, to_bar):
+            self._set_status(t("无法移动所选小节"))
+            return False
+        self._after_song_structure_change(t(
+            "已把第 {start}–{end} 小节移动到第 {to} 小节（所有轨道联动，可撤销）",
+            start=start_bar + 1, end=end_bar, to=to_bar + 1,
+        ))
+        return True
+
+    def double_structure(self) -> bool:
+        old_bars = self.project.bars
+        if not self.project.double_structure():
+            self._set_status(t("无法加倍结构：已超过最大小节数（{max} 小节）", max=MAX_BARS))
+            return False
+        self._after_song_structure_change(t("结构已加倍：{old} → {new} 小节（可撤销）", old=old_bars, new=self.project.bars))
+        return True
+
+    def halve_structure(self) -> bool:
+        old_bars = self.project.bars
+        if not self.project.halve_structure():
+            self._set_status(t("当前小节数已经是最小值，无法缩短"))
+            return False
+        self._after_song_structure_change(t("结构已缩短：{old} → {new} 小节（可撤销）", old=old_bars, new=self.project.bars))
+        return True
+
+    # ================================================================== 关闭
+    def closeEvent(self, event) -> None:
+        if self._closing:
+            event.accept()
+            return
+        if not self._confirm_discard():
+            event.ignore()
+            return
+        self.shutdown()
+        event.accept()
+
+    def shutdown(self) -> None:
+        if self._closing:
+            return
+        self._recording = False
+        self._closing = True
+        self._render_gen += 1
+        self._render_pending = None
+        self._play_after_render = False
+        self._render_busy = False
+        self._render_timer.stop()
+        self._tick_timer.stop()
+        self._autosave_timer.stop()
+        self._autosave_debounce.stop()
+        self._clear_recovery()
+        try:
+            self.midi_input.stop()
+            self._release_all_voices()
+        finally:
+            self.engine.close()

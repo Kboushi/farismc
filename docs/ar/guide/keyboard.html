@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>البيانو الافتراضي ولوحات الطبول ولوحة مفاتيح الحاسوب · دليل FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="إظهار/إخفاء القائمة">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">دليل الاستخدام</span></a>
+  <nav class="topnav">
+    <a href="../index.html">الرئيسية</a>
+    <details class="lang-menu">
+      <summary lang="ar">العربية</summary>
+      <div class="lang-list">
+        <a href="../../guide/keyboard.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/keyboard.html" hreflang="zh" lang="zh">简体中文</a>
+        <a class="on" href="keyboard.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/keyboard.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/keyboard.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/keyboard.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">البدء</p>
+      <a href="overview.html">نظرة عامة على الواجهة والبدء السريع</a>
+      <a href="projects.html">إدارة المشاريع</a>
+      <p class="group">التحرير والإنشاء</p>
+      <a href="tracks.html">إدارة المسارات</a>
+      <a href="piano-roll.html">بيانو رول (المسارات اللحنية)</a>
+      <a href="drum-machine.html">مُسلسِل الخطوات (مسارات الطبول)</a>
+      <a class="active" href="keyboard.html">البيانو الافتراضي ولوحات الطبول ولوحة مفاتيح الحاسوب</a>
+      <a href="recording.html">التسجيل والتكميم</a>
+      <a href="lyrics.html">الغناء والكلمات</a>
+      <p class="group">الصوت والإخراج</p>
+      <a href="transport.html">التشغيل والتكرار وبندول الإيقاع</a>
+      <a href="instruments.html">الأصوات والمؤثرات والإضافات</a>
+      <a href="mixer.html">المازج: إيكولايزر، ضغط، ناقلات (Bus) وإرسالات</a>
+      <a href="automation.html">منحنيات الأتمتة</a>
+      <a href="midi.html">استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</a>
+      <a href="export.html">تصدير WAV</a>
+      <p class="group">الإعدادات والمراجع</p>
+      <a href="appearance.html">المظهر واللغة والاختصارات</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">التوثيق</a> / البيانو الافتراضي ولوحات الطبول ولوحة مفاتيح الحاسوب</p>
+    <h1>البيانو الافتراضي ولوحات الطبول ولوحة مفاتيح الحاسوب</h1>
+    <p class="lead">تتبدّل لوحة العزف أسفل النافذة تلقائيًا بحسب المسار المحدد: فعند تحديد <strong>مسار لحني</strong> يظهر بيانو افتراضي بأوكتافين، وعند تحديد <strong>مسار طبول</strong> تظهر 24 لوحة طبول. ويمكنك العزف على كلتا اللوحتين بنقر الفأرة أو مباشرة من لوحة مفاتيح الحاسوب، لتستمع وتسجّل فورًا دون أي أجهزة خارجية.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>تعرض لقطات هذا الفصل الواجهة الإنجليزية؛ وأسماء الواجهة في النص مطابقة لما يظهر في اللقطات. انقر على أي لقطة لتكبيرها.</span>
+    </div>
+
+    <h2 id="switch">1. متى تظهر اللوحة وماذا تعرض</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المسار المحدد حاليًا</th><th>اللوحة السفلية</th><th>سطر التلميح أعلى اللوحة (الواجهة الإنجليزية)</th></tr></thead>
+        <tbody>
+          <tr><td>مسار لحني (Melody)</td><td>بيانو افتراضي (Virtual Piano)</td><td>Virtual Piano · Instrument: Electric Piano · C3 – C5 · Keys A W S E D F T G Y H U J K · Z / X to change octave</td></tr>
+          <tr><td>مسار طبول (Drum Machine)</td><td>لوحات الطبول (Drum Pads)</td><td>Drum Pads · Keys A S D F G H J K / W E T Y U I O P / 1–8 · Or click with the mouse</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>يتحدّث الصوت (Instrument) والنطاق (مثل C3 – C5) في سطر التلميح تلقائيًا تبعًا للصوت المحدد حاليًا في المسار اللحني والأوكتاف. وعند تبديل المسار تُحرَّر النغمات المضغوطة تلقائيًا، لتجنّب «تعليق النغمات».</p>
+
+    <div class="note">
+      <span class="tag">ملاحظة</span>النغمات التجريبية التي يصدرها البيانو الافتراضي ولوحات الطبول تستخدم صوت المسار الحالي (الصوت المحدد حاليًا في المسار اللحني، أو عناصر الطبول الـ24 في مسار الطبول)، وهي للاستماع والتسجيل الفوري فقط، ولا تُكتب في المشروع.
+    </div>
+
+    <h2 id="piano">2. البيانو الافتراضي (المسارات اللحنية)</h2>
+    <figure class="shot">
+      <img src="../../images/keyboard-piano.png" alt="لوحة البيانو الافتراضي">
+      <figcaption><b>الشكل 6-1</b>　البيانو الافتراضي (الصوت Electric Piano، النطاق C3 – C5): تحمل المفاتيح البيضاء أحرف لوحة مفاتيح الحاسوب وأسماء الأوكتافات، وعند الضغط معًا على A وD وG تُبرَز المفاتيح الثلاثة باللون الأزرق (يمكن عزف الكوردات)</figcaption>
+    </figure>
+
+    <h3>2.1 عناصر الواجهة</h3>
+    <ul class="checks">
+      <li><strong>أوكتافان</strong>: تعرض اللوحة 25 مفتاحًا، من النغمة الابتدائية الحالية (الافتراضي <strong>C3</strong>) حتى C بعد أوكتافين (الافتراضي C3 – C5).</li>
+      <li><strong>أحرف لوحة مفاتيح الحاسوب</strong>: تُكتب الأحرف أسفل المفاتيح المقابلة للأزرار الـ13 (A W S E D F T G Y H U J K).</li>
+      <li><strong>أسماء الأوكتافات</strong>: يُكتب اسم النغمة أعلى كل مفتاح C (C3 وC4 وC5)، ويتغيّر بتغيّر النطاق.</li>
+      <li><strong>إبراز المفتاح المضغوط</strong>: يُبرَز المفتاح المضغوط باللون الأزرق، ويمكن الضغط على عدة مفاتيح معًا لعزف الكوردات.</li>
+    </ul>
+
+    <h3>2.2 العزف بلوحة مفاتيح الحاسوب</h3>
+    <ol class="steps">
+      <li>اختر مسارًا لحنيًا في قائمة المسارات، وتأكّد من ظهور البيانو الافتراضي في الأسفل.</li>
+      <li>اضغط على الأزرار التالية في لوحة مفاتيح الحاسوب، لتعزف 13 نغمة نصفية متتالية بدءًا من C في الأوكتاف الحالي (أوكتاف واحد زائد C العلوية):</li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><th>زر الحاسوب</th><th>A</th><th>W</th><th>S</th><th>E</th><th>D</th><th>F</th><th>T</th><th>G</th><th>Y</th><th>H</th><th>U</th><th>J</th><th>K</th></tr>
+          <tr><th>الارتفاع النسبي<br>(بدءًا من C)</th><td>C</td><td>C♯</td><td>D</td><td>D♯</td><td>E</td><td>F</td><td>F♯</td><td>G</td><td>G♯</td><td>A</td><td>A♯</td><td>B</td><td>C العلوية</td></tr>
+          <tr><th>النغمة الافتراضية (بدءًا من C3)</th><td>C3</td><td>C♯3</td><td>D3</td><td>D♯3</td><td>E3</td><td>F3</td><td>F♯3</td><td>G3</td><td>G♯3</td><td>A3</td><td>A♯3</td><td>B3</td><td>C4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>يتوقّف الصوت فور إفلات الزر؛ وإذا لم يكن الزر مضغوطًا فلا يبقى صوت مستمر بعد الإفلات.</li>
+      <li>عند الضغط على الزر تكون الشدة (Velocity) ثابتة عند <strong>100</strong>.</li>
+      <li>عند الضغط باستمرار على <kbd>⌘</kbd> أو <kbd>Control</kbd> أو <kbd>Option</kbd> لا تعزف أزرار الحروف (لأنها محجوزة لاختصارات القوائم، مثل <kbd>⌘A</kbd> لتحديد جميع النغمات).</li>
+      <li>التكرار التلقائي (auto-repeat) الناتج عن الضغط المستمر لا يعيد تشغيل النغمة.</li>
+    </ul>
+
+    <h3>2.3 العزف بالفأرة</h3>
+    <ol class="steps">
+      <li>حرّك الفأرة فوق أحد المفاتيح (يتحوّل المؤشر إلى يد).</li>
+      <li>الضغط على زر الفأرة الأيسر يصدر الصوت، والإفلات يوقفه.</li>
+      <li><strong>اضغط زر الفأرة الأيسر مع الاستمرار وحرّك يمينًا ويسارًا</strong>: يمرّ المؤشر على مفاتيح مختلفة فيعزفها تباعًا (Glissando)، ويُستخدم ذلك عادةً للاستماع السريع إلى سلم موسيقي.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">حيلة</span>إذا أبقيت زر الفأرة مضغوطًا ثم أخرجت المؤشر خارج لوحة البيانو، تُحرَّر النغمة الحالية تلقائيًا فلا تعلق.
+    </div>
+
+    <h3>2.4 تبديل الأوكتاف (Z / X)</h3>
+    <ol class="steps">
+      <li>عند تحديد مسار لحني، اضغط <kbd>Z</kbd> لخفض الأوكتاف بدرجة واحدة، واضغط <kbd>X</kbd> لرفعه بدرجة واحدة.</li>
+      <li>تتبدّل النغمة الابتدائية دوريًا بين <strong>C1 → C2 → C3 → C4</strong> (الافتراضي C3)؛ وبعد بلوغ الحد الأدنى أو الأعلى لا تتغيّر.</li>
+      <li>بعد التبديل يعرض شريط الحالة «Octave changed: starting from C4 (تم تبديل الأوكتاف: البدء من C4)»، ويتحدّث سطر التلميح وتسميات المفاتيح بالتزامن. وتُحرَّر أولًا جميع النغمات المضغوطة.</li>
+    </ol>
+
+    <h2 id="pads">3. لوحات الطبول (مسارات الطبول)</h2>
+    <figure class="shot">
+      <img src="../../images/keyboard-pads.png" alt="لوحة لوحات الطبول">
+      <figcaption><b>الشكل 6-2</b>　لوحة لوحات الطبول: 24 لوحة مرتبة في 3 صفوف × 8 أعمدة، وتعرض كل لوحة اسم عنصر الطبلة وزر الحاسوب المقابل (Key A ～ Key 8)</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="../../images/keyboard-pads-active.png" alt="إبراز لوحة الطبول عند الضغط عليها">
+      <figcaption><b>الشكل 6-3</b>　عند تشغيل لوحة طبول (مثل Kick في الصورة) تُبرَز اللوحة باللون الأزرق لنحو 0.14 ثانية</figcaption>
+    </figure>
+
+    <h3>3.1 عناصر الواجهة</h3>
+    <ul class="checks">
+      <li>اللوحات الـ24 مرتبة في 3 صفوف × 8 أعمدة، وترتيبها مطابق تمامًا لصفوف عناصر الطبول الـ24 في مُسلسِل الخطوات (الصف 1: Kick … Snare … Mid Tom، الصف 2: High Tom … Ride، الصف 3: Ride Bell … Triangle).</li>
+      <li>يظهر أعلى كل لوحة اسم عنصر الطبلة، وأسفلها زر الحاسوب المقابل (في الواجهة الإنجليزية Key A، Key S…).</li>
+      <li>تُبرَز اللوحة التي تُشغَّل إبرازًا مؤقتًا (في الصورة المُشغَّل هو Kick).</li>
+    </ul>
+
+    <h3>3.2 تشغيل لوحات الطبول بلوحة مفاتيح الحاسوب</h3>
+    <p>عند تحديد مسار طبول تقابل أزرار لوحة مفاتيح الحاسوب شبكة اللوحات <strong>من الأعلى إلى الأسفل ومن اليسار إلى اليمين</strong> كما يلي، بواقع 8 أزرار في كل صف:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الصف</th><th>لوحات الطبول (من اليسار إلى اليمين)</th><th>أزرار الحاسوب</th></tr></thead>
+        <tbody>
+          <tr><td>الصف 1</td><td>Kick، Snare، Closed Hat، Open Hat، Clap، Tom، Floor Tom، Mid Tom</td><td><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd></td></tr>
+          <tr><td>الصف 2</td><td>High Tom، Rimshot، Electronic Snare، Pedal Hat، Crash، Splash، China، Ride</td><td><kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>I</kbd> <kbd>O</kbd> <kbd>P</kbd></td></tr>
+          <tr><td>الصف 3</td><td>Ride Bell، Tambourine، Cowbell، Claves، Woodblock، Shaker، Cabasa، Triangle</td><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>كل ضغطة تُشغّل صوت طبلة واحدًا؛ والضغط المطوّل لا يعيد التشغيل (يُتجاهل التكرار التلقائي).</li>
+      <li>لا تعمل عند الضغط على <kbd>⌘</kbd> أو <kbd>Control</kbd> أو <kbd>Option</kbd>.</li>
+      <li>تتشارك لوحات الطبول ومُسلسِل الخطوات مجموعة أصوات الطبول الـ24 نفسها، وهي للاستماع فقط ولا تضيف ضربات طبول.</li>
+    </ul>
+
+    <h3>3.3 تشغيل لوحات الطبول بالفأرة</h3>
+    <ol class="steps">
+      <li>حرّك الفأرة فوق لوحة الطبول (يتحوّل المؤشر إلى يد).</li>
+      <li>انقر بزر الفأرة الأيسر لتشغيل اللوحة، فتُبرَز إبرازًا مؤقتًا.</li>
+      <li>بخلاف البيانو الافتراضي، لا تدعم لوحات الطبول السحب بالفأرة مع الضغط لعزف متصل؛ وللتشغيل المتتالي انقر عدة مرات أو استخدم لوحة مفاتيح الحاسوب.</li>
+    </ol>
+
+    <h2 id="record">4. التسجيل بالبيانو الافتراضي / لوحات الطبول</h2>
+    <ul class="checks">
+      <li>بعد الضغط على <kbd>R</kbd> (زر التسجيل الأحمر في شريط الأدوات) لبدء التسجيل، تُسجَّل النغمات التي تعزفها على البيانو الافتراضي (بلوحة الحاسوب أو بالفأرة) في المسار اللحني الحالي، مع إمكانية تكميمها تلقائيًا إلى 1/16.</li>
+      <li>لا يسجّل التسجيل إلا نغمات <strong>المسار اللحني</strong>: فإذا كان المحدد حاليًا مسار طبول، أدّى بدء التسجيل إلى إنشاء مسار لحني جديد باسم «Recording N (تسجيل N)» تلقائيًا والتسجيل فيه.</li>
+      <li>لا تشارك لوحات الطبول ومُسلسِل الخطوات حاليًا في التسجيل، وهي للاستماع فقط؛ ولتنظيم إيقاع الطبول انقر على الخلايا في مُسلسِل الخطوات.</li>
+    </ul>
+    <p>للاطلاع على مسار التسجيل الكامل ومفتاح التكميم ورسائل التنبيه، راجع <a href="recording.html">التسجيل والتكميم</a>.</p>
+
+    <h2 id="ext">5. استخدام لوحة مفاتيح MIDI خارجية</h2>
+    <p>إذا كانت لديك لوحة مفاتيح USB MIDI، يمكنك تمكين إدخال MIDI الخارجي من قائمة <strong>MIDI</strong>: فعند تحديد مسار لحني تُعزَف النغمات من اللوحة الخارجية وتُسجَّل، وعند تحديد مسار طبول تُربَط لتشغيل لوحات الطبول. راجع <a href="midi.html">استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</a>.</p>
+
+    <h2 id="faq">6. الأسئلة الشائعة</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>السؤال</th><th>الإجابة</th></tr></thead>
+        <tbody>
+          <tr><td>لا يوجد صوت عند الضغط على أزرار الحروف؟</td><td>تأكّد من أن النافذة في المقدمة، وأن التركيز ليس داخل حقل نص، وأن نوع المسار المحدد يطابق اللوحة المعروضة (المسار اللحني يعزف البيانو بالأزرار A W S E…؛ ومسار الطبول يشغّل اللوحات بالأزرار A S D F…). ولا تعزف الأزرار عند الضغط على ⌘ / Control / Option.</td></tr>
+          <tr><td>لماذا أسمع صوت طبلة بدل البيانو عند الضغط على A؟</td><td>المحدد حاليًا مسار طبول، واللوحة المعروضة في الأسفل هي لوحات الطبول. انقر على مسار لحني للعودة إلى البيانو الافتراضي.</td></tr>
+          <tr><td>لماذا تبدو النغمات التي أعزفها عالية جدًا / منخفضة جدًا؟</td><td>استخدم Z / X لتبديل الأوكتاف الابتدائي للبيانو الافتراضي، وسيعرض سطر التلميح النطاق الحالي (مثل C2 – C4).</td></tr>
+          <tr><td>اسم الصوت في سطر التلميح قديم؟</td><td>يتحدّث سطر التلميح تبعًا لصوت المسار؛ وإذا كان الصوت قد ثُبّت للتو من إضافة (Extension)، فأعد اختيار ذلك الصوت مرة واحدة.</td></tr>
+          <tr><td>الصوت متقطّع أثناء العزف؟</td><td>يصدر البيانو الافتراضي صوته عبر مُركِّب (Synth) المسار الحالي. وإذا كانت مسارات كثيرة ومؤثرات معقّدة مفتوحة في الوقت نفسه، فالأفضل إيقاف التشغيل قبل الاستماع.</td></tr>
+          <tr><td>هل يمكن سحب الفأرة لعزف Glissando؟</td><td>في البيانو الافتراضي نعم (اضغط الزر الأيسر وحرّك يمينًا ويسارًا)؛ أما لوحات الطبول فتُشغَّل بالنقر فقط.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="drum-machine.html"><span class="lbl">→ الفصل السابق</span><span class="ttl">مُسلسِل الخطوات (مسارات الطبول)</span></a>
+      <a class="next" href="recording.html"><span class="lbl">الفصل التالي ←</span><span class="ttl">التسجيل والتكميم</span></a>
+    </nav>
+    <div class="site-foot">دليل FarisMC · ينطبق على FarisMC v0.6.0 · لقطات الشاشة بواجهة إنجليزية</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

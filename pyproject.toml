@@ -1,0 +1,25 @@
+[project]
+name = "farismc"
+version = "0.6.0"
+description = "FarisMC — a desktop music-making app"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = [
+    "en-core-web-sm",
+    "kokoro>=0.9.4",
+    "numpy>=2.5.5",
+    "pyside6>=6.12.1",
+    "pyworld>=0.3.5",
+    "setuptools<81",
+    "sounddevice>=0.5.6",
+]
+
+[project.scripts]
+farismc = "farismc:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }

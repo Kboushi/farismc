@@ -1,0 +1,55 @@
+FarisMC 安装说明
+=================
+
+FarisMC 是标准的 macOS 应用：安装就是把 FarisMC.app 放进「应用程序」文件夹。
+它的全部依赖（Python 运行时、PySide6 界面库、NumPy、PortAudio 音频库、合唱人声采样、
+图标等）都已经打包在 FarisMC.app 内部，所以不需要另外安装 Python 或任何其他软件。
+
+1. 安装（和安装 VS Code 一样）
+   双击打开 FarisMC-*.dmg（安装窗口中的提示文字为英文），
+   按住 FarisMC 拖到右边的 Applications 文件夹上松开。
+   系统会自动把应用复制到 /Applications/FarisMC.app，安装完成。
+   之后点 DMG 窗口右上角的「推出」按钮（或按 ⌘E）即可。
+
+2. 启动
+   打开「启动台」或「访达 → 应用程序」，双击 FarisMC。
+
+   如果出现「“FarisMC” Not Opened / Apple could not verify “FarisMC” is free of
+   malware…」提示，请点「Done」，不要点「Move to Trash」。
+   这是因为应用使用临时签名，未经过 Apple 公证，并不是检测到病毒。
+   把 FarisMC 放进「应用程序」后，打开「终端」执行：
+       xattr -dr com.apple.quarantine /Applications/FarisMC.app
+   然后再从「启动台」或「应用程序」打开即可。
+   要彻底消除该提示，需要 Apple Developer Program 的 Developer ID 签名与公证。
+
+3. 在桌面创建快捷方式（可选）
+   打开「访达 → 应用程序」，按住 ⌥⌘（Option + Command）把 FarisMC 拖到桌面，
+   桌面就会生成一个指向 /Applications/FarisMC.app 的快捷方式。
+
+4. 安装后文件都在哪里
+   - 应用本体：/Applications/FarisMC.app（可随时移入废纸篓卸载）
+   - 界面设置 / 最近打开 / 界面语言 / MIDI 开关：~/Library/Preferences/com.farismc.FarisMC.plist
+   - 自动恢复文件：~/Library/Application Support/FarisMC/recovery/
+   - 日志：~/Library/Logs/FarisMC.log
+
+5. 卸载
+   退出 FarisMC，把 /Applications/FarisMC.app 拖进废纸篓即可。
+   想彻底清除，再删除第 4 步中的设置和自动恢复文件。
+
+6. 切换界面语言
+   顶部菜单「视图 → 语言」（View → Language）中可以选择：简体中文、English。
+   选择后界面会立刻切换，并自动记住你的选择，下次打开保持该语言。
+   也可以用启动参数临时指定：FARISMC_LANGUAGE=en open -a FarisMC
+
+7. MIDI 互通
+   - 导出：菜单「文件 → 导出 MIDI…」，生成标准 MIDI 文件（SMF Type 1，每轨一个通道，
+     鼓组轨在第 10 通道），可拖进 Logic Pro、GarageBand、MuseScore、Ableton Live 等软件。
+   - 导入：菜单「文件 → 导入 MIDI…」，把 .mid 文件导入为网格里的轨道；
+     也可以把 .mid 文件拖到 FarisMC 图标上直接用 FarisMC 打开。
+   - 外接 MIDI 键盘：插上 USB MIDI 键盘后，在菜单「MIDI 输入 → 启用外接 MIDI 输入」中开启，
+     即可用真实键盘弹奏虚拟钢琴 / 触发鼓垫，并在按 R 录音时把演奏录进当前轨道。
+
+说明
+----
+- 仅支持 Apple 芯片（M1/M2/M3/M4，arm64）的 Mac，macOS 13 及以上。
+- 安装完成后即可删除 .dmg 文件。

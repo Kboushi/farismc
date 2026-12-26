@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestión de pistas · Guía de FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Mostrar u ocultar navegación">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guía de usuario</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Inicio</a>
+    <details class="lang-menu">
+      <summary lang="es">Español</summary>
+      <div class="lang-list">
+        <a href="../../guide/tracks.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/tracks.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/tracks.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/tracks.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/tracks.html" hreflang="fr" lang="fr">Français</a>
+        <a class="on" href="tracks.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Primeros pasos</p>
+      <a href="overview.html">Descripción de la interfaz e inicio rápido</a>
+      <a href="projects.html">Gestión de proyectos</a>
+      <p class="group">Edición y creación</p>
+      <a class="active" href="tracks.html">Gestión de pistas</a>
+      <a href="piano-roll.html">Piano roll (pistas melódicas)</a>
+      <a href="drum-machine.html">Secuenciador por pasos (pistas de batería)</a>
+      <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>
+      <a href="recording.html">Grabación y cuantización</a>
+      <a href="lyrics.html">Voces y letras</a>
+      <p class="group">Sonido y salida</p>
+      <a href="transport.html">Reproducción, bucle y metrónomo</a>
+      <a href="instruments.html">Instrumentos, efectos y extensiones</a>
+      <a href="mixer.html">Mezclador: EQ, compresión, buses y envíos</a>
+      <a href="automation.html">Curvas de automatización</a>
+      <a href="midi.html">Importación, exportación MIDI y teclado externo</a>
+      <a href="export.html">Exportar WAV</a>
+      <p class="group">Ajustes y referencia</p>
+      <a href="appearance.html">Apariencia, idioma y atajos</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Documentación</a> / Gestión de pistas</p>
+    <h1>Gestión de pistas</h1>
+    <p class="lead">FarisMC organiza la música en «pistas»: las pistas melódicas se escriben con notas en el piano roll y las pistas de batería se programan en el secuenciador por pasos. Cada proyecto admite como máximo 16 pistas y debe conservar al menos 1 (además existen las «pistas de bus», que sirven para controlar a la vez varias pistas y se gestionan en el mezclador). Este capítulo explica cada elemento de la tarjeta de pista y cómo añadir, renombrar, elegir un instrumento, ajustar volumen y panorama, silenciar y solear, copiar, mover y eliminar pistas.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Las capturas de este capítulo usan la interfaz en inglés; los nombres de la interfaz en el texto coinciden con las capturas. Haz clic en cualquier captura para ampliarla.</span>
+    </div>
+
+    <h2 id="panel">1. Lista de pistas y tarjeta de pista</h2>
+    <p>El panel «Tracks» (pistas) de la izquierda muestra todas las pistas del proyecto actual y cada pista es una tarjeta. La tarjeta seleccionada tiene un borde azul y en el área de edición de la derecha se muestra el piano roll (pistas melódicas) o el secuenciador por pasos (pistas de batería) de esa pista.</p>
+
+    <figure class="shot w-520">
+      <img src="../../images/track-panel.png" alt="Lista de pistas y tarjetas de pista">
+      <figcaption><b>Figura 3-1</b>　Lista de pistas: la pista 2, «Vocal», está seleccionada (borde azul); la pista 6 es de tipo «Drum Machine» (máquina de ritmos); abajo está «+ Add Track» (añadir pista)</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Elemento de la tarjeta</th><th>Interfaz en inglés</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td>Número</td><td>1, 2, 3…</td><td>Orden de la pista en la lista; también es el orden de las pistas al exportar MIDI.</td></tr>
+          <tr><td>Nombre de la pista</td><td>Piano Lead, Vocal…</td><td><strong>Haz doble clic en el nombre</strong> para renombrarla directamente; al pasar el ratón aparece el aviso «Double-click to rename» (doble clic para renombrar).</td></tr>
+          <tr><td>Etiqueta de tipo</td><td>Melody / Drum Machine</td><td>«Melody» (melodía) indica una pista melódica (piano roll) y «Drum Machine» (máquina de ritmos) indica una pista de batería (secuenciador por pasos).</td></tr>
+          <tr><td>Botones M / S</td><td>M / S</td><td>M = Mute (silenciar), S = Solo (solo): solo se escuchan las pistas en solo.</td></tr>
+          <tr><td>Desplegable de instrumento</td><td>Electric Piano, Vocal…</td><td>Las pistas melódicas permiten elegir entre 34 instrumentos integrados (y los instrumentos de las extensiones instaladas); las pistas de batería usan siempre «Drums» (batería) y no se pueden cambiar.</td></tr>
+          <tr><td>Volumen (Volume)</td><td>Volume</td><td>Deslizador de volumen de la pista, de 0 a 100 %, sincronizado con el fader de canal del mezclador.</td></tr>
+          <tr><td>Panorama (Pan)</td><td>Pan</td><td>Deslizador de panorama: izquierda -100 ～ centro 0 ～ derecha +100, sincronizado con el panorama del canal del mezclador.</td></tr>
+          <tr><td>Efecto (Effect)</td><td>Effect</td><td>Efecto integrado de la pista: None (ninguno) / Delay (retardo) / Reverb (reverberación).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">Nota</span>Haz clic en cualquier parte de la tarjeta para seleccionar esa pista. El aviso que aparece al pasar el ratón sobre la tarjeta es «Click to select · Double-click to rename · Right-click for more actions» (clic para seleccionar · doble clic para renombrar · clic derecho para más acciones).
+    </div>
+
+    <h2 id="add">2. Añadir pistas</h2>
+    <ol class="steps">
+      <li>Haz clic en el botón <strong>+ Add Track</strong> (añadir pista) de la parte inferior de la lista de pistas.</li>
+      <li>En el menú que aparece, elige el tipo de pista:
+        <ul>
+          <li><strong>Pista melódica (piano roll)</strong> (Melody Track (Piano Roll)): para partes con altura definida como melodías, armonías, bajos y voces.</li>
+          <li><strong>Pista de batería (secuenciador por pasos)</strong> (Drum Track (Step Sequencer)): para ritmos de batería y percusión.</li>
+        </ul>
+      </li>
+      <li>La nueva pista se añade al final de la lista y se selecciona automáticamente; la barra de estado muestra «Track added "Melody 1"» / «"Drums 1"» (pista añadida: «Melody 1» / «Drums 1»). Los nombres predeterminados son «Melody N» o «Drums N» (es decir, «Melodía N» o «Batería N»); puedes cambiarlos por nombres más descriptivos con la opción de renombrar.</li>
+    </ol>
+    <p>También puedes hacerlo desde la barra de menús: <strong>Tracks → Add Melody Track</strong> (pistas → añadir pista melódica) o <strong>Add Drum Track</strong> (añadir pista de batería).</p>
+
+    <figure class="shot w-360">
+      <img src="../../images/add-track-menu.png" alt="Menú de añadir pista">
+      <figcaption><b>Figura 3-2</b>　Menú «+ Add Track»: Melody Track (Piano Roll) (pista melódica) / Drum Track (Step Sequencer) (pista de batería)</figcaption>
+    </figure>
+    <div class="note">
+      <span class="tag">Nota</span>El menú «+ Add Track» solo añade pistas melódicas y pistas de batería. Las <strong>pistas de bus (Bus)</strong> no ocupan una fila en la lista de pistas, sino que se añaden desde el mezclador: menú <strong>Tracks → Add Bus Track</strong> (o el botón «+ Bus» de la esquina superior derecha del mezclador). Consulta <a href="mixer.html#bus">Buses y grupos</a>.
+    </div>
+
+    <div class="warn">
+      <span class="tag">Atención</span>Cada proyecto admite como máximo <strong>16 pistas</strong>. Al llegar al límite, tanto añadir una pista como crear automáticamente una pista nueva al grabar mostrará «Maximum 16 tracks» (máximo 16 pistas) —o «Cannot create recording track» (no se puede crear la pista de grabación)—, y la barra de estado también dará aviso.
+    </div>
+
+    <h2 id="rename">3. Renombrar pistas</h2>
+    <ol class="steps">
+      <li>En la tarjeta de pista, <strong>haz doble clic en el nombre de la pista</strong>, o haz clic derecho en la tarjeta y elige <strong>Rename…</strong> (renombrar…), o selecciona el menú <strong>Tracks → Rename Current Track…</strong> (renombrar la pista actual…).</li>
+      <li>En el diálogo «Rename Track» (renombrar pista), escribe el nuevo nombre (la etiqueta del campo es «Track name:», nombre de la pista) y haz clic en <strong>OK</strong>.</li>
+      <li>La lista, el canal del mezclador, el título del editor y el diálogo de letras mostrarán el nuevo nombre al mismo tiempo.</li>
+    </ol>
+    <figure class="shot w-440 center">
+      <img src="../../images/dialog-rename.png" alt="Diálogo para renombrar la pista">
+      <figcaption><b>Figura 3-3</b>　Diálogo para renombrar la pista: escribe el nuevo nombre y pulsa «OK»</figcaption>
+    </figure>
+
+    <h2 id="instrument">4. Elegir un instrumento</h2>
+    <ol class="steps">
+      <li>Comprueba que tienes seleccionada una <strong>pista melódica</strong> (en las pistas de batería el instrumento es siempre «Drums» y el desplegable no está disponible).</li>
+      <li>Haz clic en el <strong>desplegable de instrumento</strong> de la segunda fila de la tarjeta para abrir la lista de instrumentos.</li>
+      <li>Elige un instrumento de la lista. Contiene 34 instrumentos integrados (piano eléctrico, sintetizador principal, bajo, voz Vocal, voz masculina Vocal, piano, cuerdas, vientos, campanas, etc.); si tienes instaladas extensiones externas, sus instrumentos aparecen al final de la lista.</li>
+      <li>Una vez elegido, el piano virtual de abajo y la audición y reproducción de notas en el piano roll usarán el nuevo instrumento de inmediato.</li>
+    </ol>
+    <figure class="shot w-300">
+      <img src="../../images/instrument-list.png" alt="Desplegable de instrumentos">
+      <figcaption><b>Figura 3-4</b>　Desplegable de instrumentos (desplázate para ver los 34 instrumentos integrados; los instrumentos de extensiones se añaden al final)</figcaption>
+    </figure>
+    <p>Para ver la lista completa de instrumentos, la explicación de los instrumentos de voz y cómo instalar extensiones, consulta <a href="instruments.html">Instrumentos, efectos y extensiones</a>.</p>
+
+    <h2 id="volume-pan">5. Volumen, panorama y efectos integrados</h2>
+    <p>Cada tarjeta de pista tiene tres grupos de parámetros de uso frecuente; los cambios se aplican al instante y se guardan con el proyecto:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Parámetro</th><th>Rango / opciones</th><th>Cómo ajustarlo</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td>Volumen (Volume)</td><td>0–100 %</td><td>Arrastra el deslizador de volumen hacia la derecha para subir y hacia la izquierda para bajar</td><td>Se sincroniza en tiempo real con el fader vertical y la lectura en dB del canal del mezclador.</td></tr>
+          <tr><td>Panorama (Pan)</td><td>-100 (más a la izquierda) ～ 0 (centro) ～ +100 (más a la derecha)</td><td>Arrastra el deslizador de panorama</td><td>Sincronizado con el deslizador de panorama del canal del mezclador.</td></tr>
+          <tr><td>Efecto (Effect)</td><td>None (ninguno) / Delay (retardo) / Reverb (reverberación)</td><td>Haz clic en el desplegable y elige una opción</td><td>Efecto integrado de la pista; actúa en la reproducción y en la exportación a WAV. Es el mismo ajuste que el desplegable de efecto situado al pie del canal del mezclador.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <span class="tag">Truco</span>¿Quieres un control más fino de cada pista? Abre el mezclador (botón «Mixer» de la barra de herramientas) y podrás ajustar un ecualizador de tres bandas (EQ), el compresor (Compressor), el balance seco/húmedo de los efectos y los envíos (Send), agrupar varias pistas en un bus (Bus) y limitar la salida maestra; más detalles en <a href="mixer.html">Mezclador</a>.
+    </div>
+
+    <h2 id="mute-solo">6. Silenciar y solo</h2>
+    <ol class="steps">
+      <li><strong>Silenciar (M)</strong>: haz clic en el botón <kbd>M</kbd> de la tarjeta de pista (queda resaltado al activarlo); la pista no suena ni en la reproducción ni en la exportación. Haz clic de nuevo para quitar el silencio.</li>
+      <li><strong>Solo (S)</strong>: haz clic en el botón <kbd>S</kbd> para reproducir solo las pistas en solo; las demás se silencian automáticamente. Puedes activar el solo en varias pistas a la vez. Haz clic de nuevo para desactivarlo.</li>
+      <li>El estado de M / S también se muestra en los canales del mezclador; puedes usar cualquiera de las dos ubicaciones.</li>
+    </ol>
+
+    <h2 id="manage">7. Copiar, mover y eliminar pistas</h2>
+    <p>Haz <strong>clic derecho</strong> en la tarjeta de pista o usa el menú <strong>Tracks</strong> para organizar las pistas.</p>
+
+    <figure class="grid-2">
+      <figure class="shot w-300">
+        <img src="../../images/track-context-menu.png" alt="Menú contextual de la pista">
+        <figcaption><b>Figura 3-5</b>　Menú contextual de la tarjeta de pista: Rename… (renombrar…), Duplicate Track (duplicar pista), Move Up (subir), Move Down (bajar) y Delete Track (eliminar pista)</figcaption>
+      </figure>
+      <figure class="shot w-360">
+        <img src="../../images/menu-track.png" alt="Menú Tracks">
+        <figcaption><b>Figura 3-6</b>　Menú «Tracks» (pistas): añadir pista melódica / de batería / de bus, renombrar, editar letras, canal del mezclador (EQ / compresión)…, restablecer los parámetros de mezcla de la pista actual, duplicar, subir / bajar / eliminar la pista actual</figcaption>
+      </figure>
+    </figure>
+
+    <h3>7.1 Duplicar una pista</h3>
+    <ol class="steps">
+      <li>Selecciona la pista que quieres duplicar y, con el clic derecho, elige <strong>Duplicate Track</strong> (duplicar pista), o usa el menú <strong>Tracks → Duplicate Current Track</strong> (duplicar la pista actual).</li>
+      <li>FarisMC inserta una copia completa debajo de la pista original: notas, letras y traducción, instrumento, volumen, panorama, efecto y balance del efecto, ecualización (EQ) y compresión, envíos (Send), asignación a bus y curvas de automatización se copian en profundidad (<strong>deep copy</strong>), de modo que cambiar la copia no afecta a la pista original (el estado de silencio / solo no se copia: la copia empieza sin silenciar y sin solo).</li>
+      <li>La copia se llama por defecto «nombre original (copia)»; si el nombre se repite, se usa «(copia 2)», «(copia 3)»…; la barra de estado muestra «Track duplicated "original name" → "copy name"» (pista duplicada).</li>
+      <li>Si ya has llegado al límite de 16 pistas, no se duplica y se muestra «Maximum 16 tracks» (máximo 16 pistas).</li>
+    </ol>
+
+    <h3>7.2 Subir / bajar</h3>
+    <ol class="steps">
+      <li>Selecciona la pista y, con el clic derecho, elige <strong>Move Up</strong> (subir) o <strong>Move Down</strong> (bajar), o usa el menú <strong>Tracks → Move Current Track Up / Move Current Track Down</strong> (subir / bajar la pista actual).</li>
+      <li>La pista se mueve una posición cada vez y la barra de estado muestra «Track "…" moved up / moved down» (pista «…» subida / bajada); si ya está arriba del todo o abajo del todo, no se mueve.</li>
+      <li>Cambiar el orden afecta a la disposición de los canales del mezclador y al orden de las pistas al exportar MIDI.</li>
+    </ol>
+
+    <h3>7.3 Eliminar una pista</h3>
+    <ol class="steps">
+      <li>Selecciona la pista que quieres eliminar y, con el clic derecho, elige <strong>Delete Track</strong> (eliminar pista), o usa el menú <strong>Tracks → Delete Current Track</strong> (eliminar la pista actual).</li>
+      <li>La pista se elimina de inmediato; la barra de estado muestra «Track "…" deleted (undoable)» (pista eliminada, se puede deshacer).</li>
+      <li>Si te has equivocado, pulsa <kbd>⌘Z</kbd> (Edit → Undo) para recuperar la pista completa con su contenido.</li>
+      <li>Si el compresor de otra pista usaba esta pista como «Sidechain source» (fuente de sidechain), al eliminarla esas pistas vuelven a «None (self)» (ninguna / ella misma) como fuente de sidechain.</li>
+    </ol>
+
+    <h3 id="reset-mix">7.4 Restablecer los parámetros de mezcla de la pista</h3>
+    <p>Si quieres devolver de una sola vez los ajustes de mezcla de una pista a los valores de fábrica, usa <strong>Tracks → Reset Track Mix Settings</strong> (restablecer los parámetros de mezcla de la pista actual) o haz clic en el botón de flecha circular situado a la derecha del título del canal del mezclador (consejo emergente «Reset all mix settings for this track», restablecer todos los ajustes de mezcla de esta pista).</p>
+    <ol class="steps">
+      <li>Selecciona en la lista de pistas la pista que quieres restablecer (o haz clic en su canal en el mezclador).</li>
+      <li>Haz clic en el <strong>botón de restablecer</strong> de la esquina superior derecha del canal o elige el menú <strong>Tracks → Reset Track Mix Settings</strong>.</li>
+      <li>Se restablecen de inmediato el volumen de la pista (80 % en pistas melódicas y 90 % en pistas de batería), el panorama (centro), silencio / solo (desactivados), el efecto (None) y su balance (100 %), los envíos (vacíos), la ecualización y la compresión (valores por defecto y desactivadas) y las curvas de automatización (vacías); <strong>las notas, las letras, el instrumento y la asignación a bus no se ven afectados</strong>. El compresor vuelve por completo a sus valores por defecto, por lo que la «Sidechain source» de esta pista también se vacía a «None (self)».</li>
+      <li>La barra de estado muestra «Mix settings for "track name" reset (undoable)» (parámetros de mezcla de «nombre de pista» restablecidos, se puede deshacer); pulsa <kbd>⌘Z</kbd> para deshacerlo.</li>
+    </ol>
+    <div class="warn">
+      <span class="tag">Atención</span>Un proyecto debe conservar <strong>al menos una pista</strong>. Si solo queda una, no se puede eliminar y la barra de estado muestra «At least one track must remain» (debe quedar al menos una pista).
+    </div>
+
+    <h2 id="faq">8. Preguntas frecuentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pregunta</th><th>Respuesta</th></tr></thead>
+        <tbody>
+          <tr><td>¿Por qué el desplegable de instrumento está en gris en las pistas de batería?</td><td>Las pistas de batería usan siempre el instrumento de batería integrado, que contiene 24 piezas (bombo, caja, platillos, etc.). Si necesitas otros sonidos, añade una pista melódica.</td></tr>
+          <tr><td>Si cambio el volumen de la pista, ¿también cambia en el mezclador?</td><td>Sí. El volumen, el panorama y el efecto de la tarjeta de pista comparten los mismos parámetros que el canal del mezclador; si cambias uno, el otro se sincroniza.</td></tr>
+          <tr><td>¿Por qué no aparece una pista nueva en la lista después de usar Add Bus Track?</td><td>Las pistas de bus no son una parte independiente y no aparecen en la lista de pistas: se muestran en el mezclador como el canal «Bus 1» y sirven para controlar a la vez varias pistas enrutadas a él. Más detalles en <a href="mixer.html#bus">Buses y grupos</a>.</td></tr>
+          <tr><td>¿Se pueden arrastrar las pistas para reordenarlas?</td><td>No se pueden reordenar arrastrando directamente; usa las opciones Move Up / Move Down (subir / bajar) del menú contextual o del menú «Tracks».</td></tr>
+          <tr><td>¿Y si borro una pista por error?</td><td>Pulsa <kbd>⌘Z</kbd> para deshacer y <kbd>⇧⌘Z</kbd> para rehacer.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="projects.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Gestión de proyectos</span></a>
+      <a class="next" href="piano-roll.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Piano roll (pistas melódicas)</span></a>
+    </nav>
+    <div class="site-foot">Guía de FarisMC · Válido para FarisMC v0.6.0 · Capturas con la interfaz en inglés</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

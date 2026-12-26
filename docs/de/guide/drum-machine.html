@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step-Sequenzer (Drum-Spuren) · FarisMC Benutzerhandbuch</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Navigation umschalten">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Benutzerhandbuch</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Startseite</a>
+    <details class="lang-menu">
+      <summary lang="de">Deutsch</summary>
+      <div class="lang-list">
+        <a href="../../guide/drum-machine.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/drum-machine.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/drum-machine.html" hreflang="ar" lang="ar">العربية</a>
+        <a class="on" href="drum-machine.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/drum-machine.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/drum-machine.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Erste Schritte</p>
+      <a href="overview.html">Oberfläche &amp; Schnellstart</a>
+      <a href="projects.html">Projektverwaltung</a>
+      <p class="group">Bearbeiten &amp; Erstellen</p>
+      <a href="tracks.html">Spurverwaltung</a>
+      <a href="piano-roll.html">Klavierrollen-Editor (Melodiespuren)</a>
+      <a class="active" href="drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
+      <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
+      <a href="recording.html">Aufnahme &amp; Quantisierung</a>
+      <a href="lyrics.html">Gesang &amp; Songtext</a>
+      <p class="group">Klang &amp; Ausgabe</p>
+      <a href="transport.html">Wiedergabe, Loop &amp; Metronom</a>
+      <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
+      <a href="mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
+      <a href="automation.html">Automationskurven</a>
+      <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
+      <a href="export.html">WAV-Export</a>
+      <p class="group">Einstellungen &amp; Referenz</p>
+      <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Dokumentation</a> / Step-Sequenzer (Drum-Spuren)</p>
+    <h1>Step-Sequenzer (Drum-Spuren)</h1>
+    <p class="lead">Der Step-Sequenzer (Step Sequencer) dient zum Programmieren der Rhythmen von Drum-Spuren: Die vertikale Achse zeigt 24 Schlagzeugteile, die horizontale pro Takt 16 Sechzehntel-Schrittfelder. Sie klicken nur in die Felder, um Drum-Hits zu setzen oder zu entfernen, können mit Gedrückt-Halten und Ziehen fortlaufend „malen“ und per Rechtsklick den Rhythmus eines ganzen Takts mit einem Klick auf andere Takte übertragen.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Die Screenshots in diesem Kapitel zeigen die englische Oberfläche; die Bezeichnungen im Text entsprechen den Screenshots. Klicken Sie auf ein Bild, um es zu vergrößern.</span>
+    </div>
+
+    <h2 id="open">1. Step-Sequenzer öffnen</h2>
+    <ol class="steps">
+      <li>Klicken Sie in der Spurenliste links auf eine <strong>Drum-Spur</strong> (Typ-Etikett „Drum Machine“, z. B. „Drums · Rap Beat“ im Beispielprojekt; ein neues Projekt enthält standardmäßig bereits eine Drum-Spur „Drums“).</li>
+      <li>Der rechte Bearbeitungsbereich wechselt automatisch zum Step-Sequenzer; der Tastaturbereich unten zeigt gleichzeitig 24 <strong>Drum-Pads</strong>, mit denen Sie die Schlagzeugteile direkt anhören können.</li>
+      <li>Ist eine neu angelegte Drum-Spur noch leer, erscheint in der Mitte des Rasters der Hinweis „Click or drag cells to add drum hits“ (Klicken oder ziehen Sie auf Felder, um Drum-Hits hinzuzufügen); die Unterzeile weist darauf hin, dass Sie per Rechtsklick auf einen Takt den Rhythmus kopieren können.</li>
+    </ol>
+
+    <h2 id="layout">2. Aufbau der Oberfläche</h2>
+    <figure class="shot">
+      <img src="../../images/drum-grid.png" alt="Oberfläche des Step-Sequenzers">
+      <figcaption><b>Abbildung 5-1</b>　Step-Sequenzer: Kopfzeile „Drum Track · Drums · Rap Beat“ mit Bedienhinweis; links Schlagzeugnamen und Nummern #1–#24, oben das Takt-Lineal „Bar 17 / Bar 18 / Bar 19“, farbige Felder sind Drum-Hits; unten 24 Drum-Pads</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bereich / Bedienelement</th><th>Englische Oberfläche</th><th>Funktion</th></tr></thead>
+        <tbody>
+          <tr><td>Spurtitel</td><td>Drum Track · Drums · Rap Beat</td><td>Zeigt den Namen der aktuell bearbeiteten Drum-Spur, gefolgt vom Bedienhinweis „Click/drag to add or remove hits, right-click a bar to copy it, Esc to cancel“ (Klicken/Ziehen zum Hinzufügen oder Entfernen von Hits, Rechtsklick auf einen Takt zum Kopieren, Esc zum Abbrechen).</td></tr>
+          <tr><td>Lineal</td><td>Bar 17, Bar 18 …</td><td>Das Lineal oben kennzeichnet die Positionen nach Takten. Durch Klicken oder Ziehen auf dem Lineal bewegen Sie den Abspielkopf.</td></tr>
+          <tr><td>Ecken-Etikett</td><td>Drum \ Bar</td><td>Zeigt an, dass die Zeilen Schlagzeugteile und die Spalten Takte sind.</td></tr>
+          <tr><td>Spalte der Schlagzeugnamen</td><td>Kick, Snare, Closed Hat …</td><td>Jede Zeile steht für ein Schlagzeugteil, rechts daneben #1–#24 als Zeilennummer. Ein Klick auf den Namen spielt das Teil an (Anschlagstärke 110).</td></tr>
+          <tr><td>Schrittfelder</td><td>—</td><td>16 Felder pro Takt (je 1/16-Note). Aufleuchtende farbige Felder zeigen einen Drum-Hit an dieser Position; verschiedene Schlagzeugteile haben unterschiedliche Farben.</td></tr>
+          <tr><td>Snap-Auswahlfeld</td><td>Snap 1/16</td><td>Wird mit dem Klavierrollen-Editor geteilt, die Felder des Step-Sequenzers sind jedoch fest auf 1/16 eingestellt und werden von dieser Option nicht beeinflusst.</td></tr>
+          <tr><td>Drum-Pads unten</td><td>Drum Pads</td><td>24 Drum-Pads, die eins zu eins den Schlagzeugteilen entsprechen und per Computertastatur oder Maus ausgelöst werden; Details unter <a href="keyboard.html#pads">Drum-Pads</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="lanes">3. Die 24 Schlagzeugteile (von oben nach unten)</h2>
+    <p>Jedes Schlagzeugteil entspricht einer Standard-MIDI-Drum-Position und wird beim MIDI-Export auf MIDI-Kanal 10 geschrieben. Die Reihenfolge entspricht der Reihenfolge der Drum-Pads unten:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Deutsch</th><th>English</th><th>#</th><th>Deutsch</th><th>English</th></tr></thead>
+        <tbody>
+          <tr><td>#1</td><td>Bassdrum</td><td>Kick</td><td>#13</td><td>Crash-Becken</td><td>Crash</td></tr>
+          <tr><td>#2</td><td>Kleine Trommel</td><td>Snare</td><td>#14</td><td>Splash-Becken</td><td>Splash</td></tr>
+          <tr><td>#3</td><td>Geschlossene Hi-Hat</td><td>Closed Hat</td><td>#15</td><td>China-Becken</td><td>China</td></tr>
+          <tr><td>#4</td><td>Offene Hi-Hat</td><td>Open Hat</td><td>#16</td><td>Ride-Becken</td><td>Ride</td></tr>
+          <tr><td>#5</td><td>Händeklatschen</td><td>Clap</td><td>#17</td><td>Ride-Glocke</td><td>Ride Bell</td></tr>
+          <tr><td>#6</td><td>Tom-Tom</td><td>Tom</td><td>#18</td><td>Tamburin</td><td>Tambourine</td></tr>
+          <tr><td>#7</td><td>Standtom</td><td>Floor Tom</td><td>#19</td><td>Kuhglocke</td><td>Cowbell</td></tr>
+          <tr><td>#8</td><td>Mittleres Tom</td><td>Mid Tom</td><td>#20</td><td>Klanghölzer</td><td>Claves</td></tr>
+          <tr><td>#9</td><td>Hohes Tom</td><td>High Tom</td><td>#21</td><td>Holzblock</td><td>Woodblock</td></tr>
+          <tr><td>#10</td><td>Kesselrand-Schlag</td><td>Rimshot</td><td>#22</td><td>Shaker</td><td>Shaker</td></tr>
+          <tr><td>#11</td><td>Elektronische Snare</td><td>Electronic Snare</td><td>#23</td><td>Cabasa</td><td>Cabasa</td></tr>
+          <tr><td>#12</td><td>Hi-Hat-Pedal</td><td>Pedal Hat</td><td>#24</td><td>Triangel</td><td>Triangle</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="add">4. Drum-Hits hinzufügen und entfernen</h2>
+    <h3>4.1 Klicken zum Hinzufügen / Entfernen</h3>
+    <ol class="steps">
+      <li><strong>Klicken</strong> Sie auf ein leeres Feld an der Schnittstelle von Schlagzeugzeile und Taktspalte: Sofort wird ein Drum-Hit hinzugefügt, das Feld leuchtet auf, und das Schlagzeugteil wird automatisch angespielt.</li>
+      <li>Der neue Hit liegt auf dem aktuellen Feld (1/16-Note), hat feste Länge 1/16 und Anschlagstärke 110.</li>
+      <li><strong>Klicken</strong> Sie erneut auf ein Feld mit vorhandenem Hit: Der Hit wird entfernt (und dabei angespielt).</li>
+    </ol>
+
+    <h3>4.2 Gedrückt halten und ziehen für fortlaufendes Malen</h3>
+    <ol class="steps">
+      <li>Halten Sie die linke Maustaste auf einem <strong>leeren Feld</strong> gedrückt und ziehen Sie horizontal (oder diagonal): Alle überstrichenen leeren Felder werden nacheinander mit Hits gefüllt – ideal, um schnell eine durchgehende Hi-Hat- oder Bassdrum-Figur zu zeichnen.</li>
+      <li>Halten Sie die Maustaste auf einem Feld mit <strong>vorhandenem Hit</strong> gedrückt und ziehen Sie: Sie wechseln in den Radier-Modus, überstrichene vorhandene Hits werden nacheinander gelöscht.</li>
+      <li>Lassen Sie die Maustaste los, um den Vorgang abzuschließen. Das gesamte Malen zählt als ein Schritt und lässt sich mit <kbd>⌘Z</kbd> rückgängig machen.</li>
+      <li>Drücken Sie während des Ziehens <kbd>Esc</kbd>: Das aktuelle Malen wird abgebrochen und der Zustand vor dem Ziehen wiederhergestellt.</li>
+    </ol>
+
+    <h3>4.3 Einzelnen Hit per Rechtsklick löschen</h3>
+    <ol class="steps">
+      <li><strong>Rechtsklick</strong> auf ein Feld mit vorhandenem Hit.</li>
+      <li><strong>Delete This Hit</strong> (Diesen Hit löschen) wählen: Nur der Hit in diesem Feld wird gelöscht.</li>
+    </ol>
+
+    <h2 id="copy-bar">5. Takt-Rhythmus kopieren</h2>
+    <p>Die meistgenutzte Aktion im Drum-Editor: Zuerst programmieren Sie in Takt 1 einen kompletten Takt, dann kopieren Sie ihn per Rechtsklick in andere Takte und füllen so schnell das ganze Stück.</p>
+    <ol class="steps">
+      <li><strong>Rechtsklick</strong> auf ein beliebiges Feld des <strong>Quelltakts</strong>, den Sie kopieren möchten (mit oder ohne Hit).</li>
+      <li>Fahren Sie mit der Maus über das Untermenü <strong>Copy Bar N To</strong> (Takt N kopieren nach; im Bild Takt 17).</li>
+      <li>Klicken Sie im Untermenü auf den Zieltakt (z. B. „Bar 2“, „Bar 18“). Das Untermenü listet alle Takte außer dem Quelltakt; besteht das Stück nur aus 1 Takt, erscheint ausgegraut „(No other bars)“ (Keine anderen Takte).</li>
+      <li>Die vorhandenen Hits im Zieltakt werden <strong>als ganzer Takt überschrieben</strong>: Alle Hits des Quelltakts in der aktuellen Drum-Spur (alle Schlagzeugzeilen, Positionen, Anschlagstärken, Längen) werden unverändert in den Zieltakt kopiert.</li>
+      <li>Der Vorgang lässt sich mit <kbd>⌘Z</kbd> rückgängig machen und mit <kbd>⇧⌘Z</kbd> wiederholen.</li>
+    </ol>
+
+    <figure class="shot w-520">
+      <img src="../../images/drum-bar-menu.png" alt="Rechtsklick-Menü für einen Takt im Step-Sequenzer">
+      <figcaption><b>Abbildung 5-2</b>　Rechtsklick-Menü des Takts: Delete This Hit, Copy Bar 17 To ▸ mit den anderen Takten (Bar 1–Bar 16, Bar 18–Bar 19 …) (Diesen Hit löschen, Takt 17 kopieren nach)</figcaption>
+    </figure>
+
+    <div class="tip">
+      <span class="tag">Tipp</span>Sie möchten einen Takt-Rhythmus auf 16 Takte ausweiten? Programmieren Sie zuerst den Rhythmus von Takt 1 und wählen Sie dann nacheinander im jeweiligen Takt Rechtsklick → Copy Bar 1 To → Zieltakt. Kopiert wird nur in der aktuell ausgewählten Drum-Spur; andere Drum-Spuren bleiben unberührt.
+    </div>
+
+    <h2 id="playhead">6. Abspielkopf, Anspielen und Scrollen</h2>
+    <ul class="checks">
+      <li><strong>Abspielkopf bewegen</strong>: Klicken oder ziehen Sie auf das Takt-Lineal oben; mit <kbd>Return</kbd> springen Sie an den Stückanfang.</li>
+      <li><strong>Schlagzeugteile anhören</strong>: Klicken Sie auf den Namen links oder auf das entsprechende Drum-Pad unten (Tastatur- und Mausbedienung der Pads siehe <a href="keyboard.html#pads">Drum-Pads</a>).</li>
+      <li><strong>Scrollen</strong>: Ziehen Sie die horizontale Bildlaufleiste, um spätere Takte zu sehen, und die vertikale, um die unteren Schlagzeugzeilen zu sehen (ab #13 Crash müssen Sie nach unten scrollen).</li>
+      <li><strong>Kein Zeitleisten-Zoom</strong>: Die Felder des Step-Sequenzers sind fest auf 16 Felder pro Takt eingestellt. Klicken Sie auf die Zoom-Schaltflächen der Kopfzeile oder drücken Sie <kbd>⌘=</kbd> / <kbd>⌘-</kbd>, meldet die Statusleiste „The step sequencer does not support timeline zooming“ (Der Step-Sequenzer unterstützt kein Zoomen der Zeitachse).</li>
+    </ul>
+
+    <h2 id="time-signature">7. Auswirkungen von Taktart und Taktanzahl</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Einstellung</th><th>Darstellung im Step-Sequenzer</th></tr></thead>
+        <tbody>
+          <tr><td>Taktart 4/4</td><td>4 Schläge pro Takt, insgesamt 16 Schrittfelder (4 Felder pro Schlag).</td></tr>
+          <tr><td>Taktart 3/4</td><td>3 Schläge pro Takt, insgesamt 12 Schrittfelder (4 Felder pro Schlag); Lineal und Raster werden entsprechend schmaler.</td></tr>
+          <tr><td>Gesamtzahl der Takte</td><td>Änderbar unter File → Settings… (1–64 Takte). Wird die Taktanzahl verringert, werden Hits außerhalb des Bereichs abgeschnitten.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="vs">8. Unterschiede zwischen Step-Sequenzer und Klavierrollen-Editor</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Aspekt</th><th>Step-Sequenzer (Drum-Spuren)</th><th>Klavierrollen-Editor (Melodiespuren)</th></tr></thead>
+        <tbody>
+          <tr><td>Zeilen</td><td>Fest 24 Schlagzeugteile</td><td>MIDI-Tonhöhen C-1 – G8</td></tr>
+          <tr><td>Spalten</td><td>16 Felder pro Takt, fest 1/16</td><td>Skaliert mit der Zoomstufe, Snap wählbar 1/16, 1/8, 1/4</td></tr>
+          <tr><td>Hit-Länge / Anschlagstärke</td><td>Feste Länge 1/16, Anschlagstärke 110</td><td>Länge und Anschlagstärke (1–127) per Ziehen anpassbar</td></tr>
+          <tr><td>Kopierweise</td><td>Rechtsklick auf Takt → in andere Takte kopieren</td><td>Noten auswählen und ⌘C / ⌘V oder ⌘D</td></tr>
+          <tr><td>Zeitleisten-Zoom</td><td>Nicht unterstützt</td><td>Unterstützt</td></tr>
+          <tr><td>Songtext</td><td>Nicht unterstützt</td><td>Unterstützt</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="faq">9. Häufige Fragen</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Frage</th><th>Antwort</th></tr></thead>
+        <tbody>
+          <tr><td>Warum sehe ich nicht alle 24 Schlagzeugteile?</td><td>Die Zeilenhöhe des Step-Sequenzers ist fest; ziehen Sie die vertikale Bildlaufleiste rechts nach unten (oder scrollen Sie mit dem Mausrad), um Crash, Ride, Tamburin usw. ab #13 zu sehen.</td></tr>
+          <tr><td>Kann ich die Länge von Hits ändern, wenn sie zu lang oder zu kurz sind?</td><td>Die Hits des Step-Sequenzers haben feste Länge 1/16 und lassen sich nicht einzeln anpassen; für feinere Rhythmussteuerung verwenden Sie eine Melodiespur.</td></tr>
+          <tr><td>Kann ich die Anschlagstärke von Hits anpassen?</td><td>Im Step-Sequenzer nicht; neue Hits haben einheitlich Anschlagstärke 110. Nach dem MIDI-Export können Sie sie in anderer Software feinjustieren.</td></tr>
+          <tr><td>Überschreibt das Kopieren eines Takts auch andere Spuren?</td><td>Nein, überschrieben wird nur der Zieltakt der aktuellen Drum-Spur.</td></tr>
+          <tr><td>Woher kommen die Drum-Klänge?</td><td>Drum-Spuren verwenden fest den integrierten Drum-Klang (24 synthetische Schlagzeugteile), das Klang-Auswahlfeld lässt sich nicht ändern; Sie können aber Lautstärke, Panorama und Effekt der Spur anpassen oder im Mixer EQ und Kompression einsetzen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="piano-roll.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Klavierrollen-Editor (Melodiespuren)</span></a>
+      <a class="next" href="keyboard.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</span></a>
+    </nav>
+    <div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v0.6.0 · Screenshots in englischer Oberfläche</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

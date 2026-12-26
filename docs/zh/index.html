@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FarisMC 操作文档</title>
+<meta name="description" content="FarisMC 桌面音乐制作应用操作文档：按功能分章节，配有英文界面截图与逐步操作流程。">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="guide/overview.html">快速开始</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../index.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="index.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/index.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/index.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/index.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/index.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="guide/overview.html">界面总览与快速开始</a>
+      <a href="guide/projects.html">工程管理</a>
+      <p class="group">编辑与创作</p>
+      <a href="guide/tracks.html">轨道管理</a>
+      <a href="guide/piano-roll.html">钢琴卷帘（旋律轨）</a>
+      <a href="guide/drum-machine.html">步进鼓机（鼓组轨）</a>
+      <a href="guide/keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
+      <a href="guide/recording.html">录音与量化</a>
+      <a href="guide/lyrics.html">人声与歌词编排</a>
+      <p class="group">声音与输出</p>
+      <a href="guide/transport.html">播放、循环与节拍器</a>
+      <a href="guide/instruments.html">音色、效果与扩展</a>
+      <a href="guide/mixer.html">混音台：均衡、压缩、总线与发送</a>
+      <a href="guide/automation.html">自动化曲线</a>
+      <a href="guide/midi.html">MIDI 导入、导出与外接键盘</a>
+      <a href="guide/export.html">导出 WAV</a>
+      <p class="group">设置与参考</p>
+      <a href="guide/appearance.html">外观、语言与快捷键</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <section class="hero">
+      <p class="eyebrow">FARISMC v0.6.0 · 操作文档</p>
+      <h1>FarisMC 操作文档</h1>
+      <p>FarisMC 是一款面向 macOS 的桌面音乐制作应用。本手册按功能拆分为 15 个专题章节，每个功能都有独立的页面与细化小节，配合界面截图，按「先做什么、再做什么」的步骤带你完成每一项操作。</p>
+      <div class="hero-tags">
+        <span>旋律轨 · 钢琴卷帘</span>
+        <span>鼓组轨 · 步进鼓机</span>
+        <span>人声与歌词编排</span>
+        <span>混音台 · EQ / 压缩 / 发送 / 总线</span>
+        <span>自动化曲线</span>
+        <span>录音与量化</span>
+        <span>MIDI · WAV 导出</span>
+      </div>
+    </section>
+
+    <figure class="shot hero-figure">
+      <img src="../images/interface-overview.png" alt="FarisMC 主界面总览，带 9 处编号标注">
+      <figcaption><b>主界面总览</b>：图中 9 个编号依次对应菜单栏、主工具栏、轨道列表、编辑器标题栏、钢琴卷帘工作区、力度条、歌词卡片、虚拟键盘 / 鼓垫、状态栏与输出电平（详见「界面总览」）。</figcaption>
+    </figure>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span><b>关于截图与名称</b>：文档正文为简体中文；截图统一使用 FarisMC 的<b>英文界面</b>（视图 → 语言 → English）。正文中的界面名称写作「中文（English）」，例如「添加轨道（Add Track）」，方便对照截图操作。点击任意截图可放大查看。</span>
+    </div>
+
+    <h2>从这里开始</h2>
+    <ol class="steps">
+      <li><strong>新建或打开工程</strong>：启动 FarisMC 会得到一个空白工程（8 小节、120 BPM、钢琴 + 鼓组两条空轨道）；也可以在「文件（File）→ 打开…（Open…）」中打开已有 <code>.fmc</code> 工程或示例工程。</li>
+      <li><strong>写音符</strong>：选中旋律轨，在钢琴卷帘中单击空白处添加音符；选中鼓组轨，在步进鼓机中点击格子添加鼓点。</li>
+      <li><strong>试听与调整</strong>：按 <kbd>空格</kbd> 播放，切换音色、拖动音量 / 声像、设置延迟或混响，必要时进入混音台调整均衡、压缩与主输出限幅。</li>
+      <li><strong>保存与导出</strong>：按 <kbd>⌘S</kbd> 保存为 <code>.fmc</code> 工程；在「文件（File）」菜单中导出 WAV 音频或 MIDI 文件。</li>
+    </ol>
+
+    <h2>按功能浏览</h2>
+
+    <p class="group-title">开始</p>
+    <div class="card-grid">
+      <a class="card" href="guide/overview.html">
+        <h3><span class="num">01</span>界面总览与快速开始</h3>
+        <p>认识主界面 9 大区域、菜单栏与鼠标键盘约定，用 5 分钟完成第一段音乐。</p>
+      </a>
+      <a class="card" href="guide/projects.html">
+        <h3><span class="num">02</span>工程管理</h3>
+        <p>新建、打开、保存、最近打开、工程设置、导入合并、自动保存与崩溃恢复。</p>
+      </a>
+    </div>
+
+    <p class="group-title">编辑与创作</p>
+    <div class="card-grid">
+      <a class="card" href="guide/tracks.html">
+        <h3><span class="num">03</span>轨道管理</h3>
+        <p>添加旋律轨 / 鼓组轨，重命名、音色、音量声像、静音独奏、复制移动删除。</p>
+      </a>
+      <a class="card" href="guide/piano-roll.html">
+        <h3><span class="num">04</span>钢琴卷帘（旋律轨）</h3>
+        <p>创建、移动、改长度音符；多选、框选、力度条、剪贴板、缩放与右键菜单。</p>
+      </a>
+      <a class="card" href="guide/drum-machine.html">
+        <h3><span class="num">05</span>步进鼓机（鼓组轨）</h3>
+        <p>24 行鼓件 × 16 步网格；点击或拖动涂抹鼓点，一键把小节节奏复制到其他小节。</p>
+      </a>
+      <a class="card" href="guide/keyboard.html">
+        <h3><span class="num">06</span>虚拟键盘、鼓垫与电脑键盘</h3>
+        <p>用鼠标或电脑键盘弹奏虚拟钢琴与 24 个鼓垫，Z / X 切换八度。</p>
+      </a>
+      <a class="card" href="guide/recording.html">
+        <h3><span class="num">07</span>录音与量化</h3>
+        <p>按 R 开始录音，把虚拟键盘的弹奏录入旋律轨，并可选量化到 1/16。</p>
+      </a>
+      <a class="card" href="guide/lyrics.html">
+        <h3><span class="num">08</span>人声与歌词编排</h3>
+        <p>歌词面板、逐小节编辑对话框、背景和声、复合人声、逐小节翻译与 LRC 导入导出。</p>
+      </a>
+    </div>
+
+    <p class="group-title">声音与输出</p>
+    <div class="card-grid">
+      <a class="card" href="guide/transport.html">
+        <h3><span class="num">09</span>播放、循环与节拍器</h3>
+        <p>播放 / 暂停 / 停止、回到起点、循环区间、节拍器、速度与拍号。</p>
+      </a>
+      <a class="card" href="guide/instruments.html">
+        <h3><span class="num">10</span>音色、效果与扩展</h3>
+        <p>34 种内置音色一览，轨道内置效果（延迟 / 混响）与外接人声扩展包的安装与卸载。</p>
+      </a>
+      <a class="card" href="guide/mixer.html">
+        <h3><span class="num">11</span>混音台：均衡、压缩、总线与发送</h3>
+        <p>通道条、三段均衡、压缩与侧链、效果发送与返回轨、总线分组、主输出限幅器与电平表。</p>
+      </a>
+      <a class="card" href="guide/automation.html">
+        <h3><span class="num">12</span>自动化曲线</h3>
+        <p>音量、声像、EQ 增益、压缩阈值、效果干湿与主音量的曲线绘制、线性 / 保持插值、吸附与撤销。</p>
+      </a>
+      <a class="card" href="guide/midi.html">
+        <h3><span class="num">13</span>MIDI 导入、导出与外接键盘</h3>
+        <p>导出 SMF 文件，导入 .mid 为轨道，启用外接 MIDI 键盘弹奏与录音。</p>
+      </a>
+      <a class="card" href="guide/export.html">
+        <h3><span class="num">14</span>导出 WAV</h3>
+        <p>导出整首乐曲或仅循环区域，生成 44.1 kHz · 16-bit · 立体声 WAV。</p>
+      </a>
+    </div>
+
+    <p class="group-title">设置与参考</p>
+    <div class="card-grid">
+      <a class="card" href="guide/appearance.html">
+        <h3><span class="num">15</span>外观、语言与快捷键</h3>
+        <p>深色 / 浅色 / 跟随系统主题，中英文界面切换，力度条开关，快捷键速查与关于。</p>
+      </a>
+      <a class="card" href="guide/overview.html#menus">
+        <h3><span class="num">附</span>菜单栏速览</h3>
+        <p>文件、编辑、播放、轨道、视图、MIDI、帮助 7 个菜单的全部功能入口一览表。</p>
+      </a>
+    </div>
+
+    <div class="site-foot">
+      FarisMC 操作文档 · 适用于 FarisMC v0.6.0（macOS）· 截图使用英文界面 · 源码与问题反馈：
+      <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">github.com/Kboushi/farismc</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

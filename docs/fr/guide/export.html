@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Export WAV · Guide FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Afficher/masquer la navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guide d'utilisation</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Accueil</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../../guide/export.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/export.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/export.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/export.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="export.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/export.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Démarrage</p>
+      <a href="overview.html">Présentation de l'interface &amp; démarrage rapide</a>
+      <a href="projects.html">Gestion des projets</a>
+      <p class="group">Édition &amp; création</p>
+      <a href="tracks.html">Gestion des pistes</a>
+      <a href="piano-roll.html">Piano roll (pistes mélodiques)</a>
+      <a href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
+      <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
+      <a href="recording.html">Enregistrement &amp; quantification</a>
+      <a href="lyrics.html">Voix &amp; paroles</a>
+      <p class="group">Son &amp; sortie</p>
+      <a href="transport.html">Lecture, boucle &amp; métronome</a>
+      <a href="instruments.html">Instruments, effets &amp; extensions</a>
+      <a href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
+      <a href="automation.html">Courbes d'automatisation</a>
+      <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
+      <a class="active" href="export.html">Export WAV</a>
+      <p class="group">Paramètres &amp; référence</p>
+      <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Documentation</a> / Export WAV</p>
+    <h1>Export WAV</h1>
+    <p class="lead">L'export WAV <strong>rend tout le projet dans un fichier audio</strong> (44,1 kHz · 16 bits · stéréo), que vous pouvez copier directement sur votre téléphone, envoyer à des amis ou lire avec n'importe quel lecteur. Le résultat correspond au mixage final tel que vous l'entendez dans FarisMC : toutes les pistes, sonorités, égalisations, compressions, effets, envois, bus, courbes d'automatisation, volume master et limiteur de sortie master sont pris en compte, à une seule exception près : le <strong>métronome</strong> (jamais exporté).</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Les captures de ce chapitre utilisent l'interface anglaise ; les noms d'interface cités dans le texte correspondent aux captures. Cliquez sur une capture pour l'agrandir.</span>
+    </div>
+
+    <h2 id="open">1. Ouvrir l'export</h2>
+    <p>Trois accès équivalents permettent de lancer l'export WAV ; choisissez celui que vous préférez :</p>
+    <ul class="checks">
+      <li><strong>Bouton de la barre d'outils</strong> : cliquez sur l'<strong>icône de téléchargement</strong> à droite de la barre d'outils principale (avant-dernier bouton, à gauche du bouton engrenage) ; son info-bulle est « Export as WAV audio (⌘E) » (exporter en audio WAV, ⌘E).</li>
+      <li><strong>Menu File</strong> : menu <strong>File → Export WAV</strong> (Fichier → Exporter en WAV), avec le raccourci <kbd>⌘E</kbd> indiqué à droite.</li>
+      <li><strong>Raccourci clavier</strong> : appuyez directement sur <kbd>⌘E</kbd>.</li>
+    </ul>
+
+    <figure class="shot w-720 center">
+      <img src="../../images/toolbar.png" alt="Barre d'outils principale de l'interface anglaise : lecture, arrêt, enregistrement, boucle, BPM 88, mesure 4/4, métronome, mixeur, automatisation, Position 1:1:1, curseur Master, icône de téléchargement (export WAV) et icône engrenage (paramètres)">
+      <figcaption><b>Figure 14-1</b>　Barre d'outils principale : les deux boutons les plus à droite sont « Export WAV » (icône de téléchargement, avant-dernier sur la figure 14-1) puis « Settings… » (icône engrenage). Cliquer sur l'icône de téléchargement lance l'export WAV (le projet affiché est le morceau d'exemple, BPM 88, mesure 4/4, avec le bouton du mixeur en surbrillance)</figcaption>
+    </figure>
+
+    <h2 id="range">2. Plage d'export</h2>
+    <p>Avant l'export, FarisMC vérifie l'état de la boucle du projet :</p>
+    <ul class="checks">
+      <li><strong>Boucle désactivée</strong> : exporte directement <strong>le morceau entier</strong>, c'est-à-dire de la mesure 1 à la dernière mesure (nombre de mesures du projet), sans aucune demande de confirmation.</li>
+      <li><strong>Boucle activée</strong> : une boîte de dialogue « Export Range » (plage d'export) s'ouvre d'abord, pour vous laisser choisir entre le morceau entier et la seule région en boucle (l'activation de la <a href="transport.html#loop">boucle</a> et sa plage de mesures se règlent dans « Settings… » ou avec le bouton de boucle <kbd>L</kbd> de la barre d'outils).</li>
+    </ul>
+
+    <h3>2.1 La boîte de dialogue « Export Range »</h3>
+    <figure class="shot w-300 center">
+      <img src="../../images/dialog-export-range.png" alt="Boîte de dialogue Export Range : Loop is enabled. Choose what to export:， boutons radio Entire Song et Loop Region Only (bars 5 – 8), boutons Export et Cancel en bas">
+      <figcaption><b>Figure 14-2</b>　Boîte de dialogue « Export Range » (plage d'export) : le message indique « Loop is enabled. Choose what to export: » (la boucle est activée, choisissez ce qu'il faut exporter) ; les deux options sont « Entire Song » (morceau entier, sélectionné par défaut) et « Loop Region Only (bars 5 – 8) » (région en boucle uniquement, mesures 5 à 8) ; en bas se trouvent « Export » (exporter) et « Cancel » (annuler)</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Option (interface anglaise)</th><th>Équivalent français</th><th>Effet</th></tr></thead>
+        <tbody>
+          <tr><td>Entire Song</td><td>Morceau entier</td><td>Option par défaut. Rend depuis la mesure 1, temps 1, jusqu'à la fin de la dernière mesure, en ignorant la région en boucle.</td></tr>
+          <tr><td>Loop Region Only (bars 5 – 8)</td><td>Région en boucle uniquement (mesures 5 – 8)</td><td>Ne rend que les mesures couvertes par la région en boucle. Les numéros de mesure entre parenthèses <strong>se comptent à partir de 1</strong>, comme d'usage, et incluent les deux mesures limites ; par exemple, une boucle réglée sur les mesures 5–8 en 4/4 exporte 16 temps.</td></tr>
+          <tr><td>Export</td><td>Exporter</td><td>Valide la plage choisie et ouvre la boîte d'enregistrement du fichier.</td></tr>
+          <tr><td>Cancel</td><td>Annuler</td><td>Abandonne cet export sans rien écrire ; vous pouvez aussi appuyer sur <kbd>Esc</kbd> ou fermer la boîte.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="tag">Remarque</span>« Export Range » ne fait que prélever une partie du projet pour cet export : <strong>le projet lui-même n'est pas modifié</strong> ; l'état de la boucle, la région en boucle, le nombre de mesures, les notes et les réglages de mixage restent tels quels. Avec « Loop Region Only », c'est le mixage complet de la région en boucle qui est exporté (y compris les fins de notes et les traînes de réverbération qui dépassent les bornes, prolongées si nécessaire pendant le rendu puis tronquées), avec un très court fondu d'entrée et de sortie aux deux extrémités.
+    </div>
+
+    <h2 id="save">3. Enregistrer le fichier et message de fin</h2>
+    <ol class="steps">
+      <li>(Si la boucle est activée) Dans la boîte « Export Range », choisissez « Entire Song » ou « Loop Region Only », puis cliquez sur <strong>Export</strong> (Exporter).</li>
+      <li>Dans la boîte d'enregistrement, confirmez l'emplacement et le nom du fichier. Le titre de la boîte est « Export WAV », le nom par défaut est « <em>titre du projet</em>.wav » (ou <code>Untitled Project.wav</code> si le projet n'a pas de titre) et le type de fichier est « WAV Audio (*.wav) ». Si vous ne saisissez pas d'extension, FarisMC ajoute automatiquement <code>.wav</code>.</li>
+      <li>Cliquez sur <strong>Enregistrer / Save</strong> pour lancer le rendu. L'export est synchrone : sur un morceau long, l'interface patiente un court instant, puis une boîte apparaît à la fin.</li>
+      <li>En cas de réussite, la barre d'état affiche « Exported <em>name</em> (<em>N</em> s) » (<em>nom</em> exporté, <em>N</em> secondes) et une boîte « Export Complete » (export terminé) s'affiche, avec un contenu semblable à ceci :</li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Contenu de la boîte (interface anglaise)</th><th>Signification</th></tr></thead>
+        <tbody>
+          <tr><td><code>Exported to:<br>/Users/…/Lemon Flavor (Original).wav</code></td><td>Chemin complet du fichier exporté.</td></tr>
+          <tr><td><code>Duration 65.50 s (44.1 kHz · 16-bit · stereo WAV)</code></td><td>Durée d'export (en secondes) et spécifications audio : fréquence d'échantillonnage 44,1 kHz, profondeur 16 bits, WAV stéréo. La durée inclut les 0,05 seconde de silence ajoutées à la fin ; par exemple, un morceau entier de 24 mesures en 88 BPM et 4/4 dure environ 65,50 secondes.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Si l'écriture échoue (par exemple si le dossier de destination n'est pas accessible en écriture ou si le disque est plein), une boîte d'erreur « Export Failed » (échec de l'export) apparaît avec le message « Cannot export WAV: <em>error</em> » (impossible d'exporter le WAV : <em>erreur</em>). FarisMC écrit d'abord un fichier temporaire dans le même dossier, puis remplace le fichier cible en une seule opération en cas de succès : en cas d'échec, aucun WAV tronqué ne subsiste et un ancien fichier du même nom n'est pas endommagé.</p>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/menu-file.png" alt="Menu File de l'interface anglaise : Export WAV (⌘E) est le premier élément sous Recent Files, suivi de Export MIDI… et Import MIDI…">
+      <figcaption><b>Figure 14-3</b>　Dans le menu File (Fichier), « Export WAV » (⌘E) est le premier élément sous le séparateur de Recent Files ; dans la même zone se trouvent aussi « Export MIDI… » (exporter en MIDI…) et « Import MIDI… » (importer un MIDI…)</figcaption>
+    </figure>
+
+    <h2 id="content">4. Contenu exporté et spécifications audio</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Élément</th><th>Spécification / règle</th></tr></thead>
+        <tbody>
+          <tr><td>Format de fichier</td><td>WAV (PCM non compressé, en-tête RIFF), stéréo (2 canaux), échantillons entiers 16 bits little-endian.</td></tr>
+          <tr><td>Fréquence d'échantillonnage</td><td>44,1 kHz (44 100 échantillons / seconde), identique à la qualité utilisée pour la lecture du projet.</td></tr>
+          <tr><td>Plage d'export</td><td>Morceau entier (mesure 1 à la dernière mesure) ou région en boucle (au choix lorsque la boucle est activée), voir section 2.</td></tr>
+          <tr><td>Éléments inclus</td><td>Notes et sonorités de toutes les <strong>pistes audibles</strong> (les pistes en sourdine M sont exclues ; si une ou plusieurs pistes sont en solo S, seules les pistes en solo sont incluses) ; volume, panoramique, effets intégrés à la piste (Delay / Reverb) et leur dosage ; égaliseur 3 bandes, compresseur (y compris sidechain) et courbes d'automatisation de la piste ; envois d'effets (Pre / Post) et pistes de retour (Reverb / Delay) ; égalisation, compression, volume et panoramique des bus (Bus) ; courbes d'automatisation du projet (volume, panoramique, gain EQ, seuil de compression, dosage des effets, volume master) ; volume master ; limiteur de sortie master (lorsqu'il est activé).</td></tr>
+          <tr><td>Éléments exclus</td><td><strong>Le métronome</strong> (que le bouton métronome de la barre d'outils soit activé ou non, l'export ne contient jamais le son du métronome) ; la lecture en boucle elle-même (la boucle ne sert qu'au choix de la plage, elle ne répète pas la région en boucle pour en faire un enchaînement) ; l'état de sélection dans l'éditeur et la position de la tête de lecture.</td></tr>
+          <tr><td>Volume master</td><td>Utilise le volume Master de la barre d'outils / du mixeur (0–100 %) ; si le projet comporte une <a href="automation.html#master-volume">courbe d'automatisation</a> « Master Volume (project) », c'est la courbe qui fait foi et remplace point par point le volume master statique.</td></tr>
+          <tr><td>Limiteur de sortie master</td><td>Lorsqu'il est activé, les crêtes de la sortie master dépassant le seuil (environ −1,9 dBFS) sont compressées en douceur afin que les échantillons ne dépassent pas 0 dBFS, sans écrêtage brutal désagréable ; lorsqu'il est désactivé, aucun limiteur n'est appliqué et les échantillons dépassant ±1,0 sont tronqués à l'écriture en 16 bits.</td></tr>
+          <tr><td>Fondus et fin</td><td>L'extrait exporté comporte un fondu d'entrée d'environ 3 ms au début et un fondu de sortie d'environ 15 ms à la fin, pour éviter les « clics » au point de départ et de fin ; 0,05 seconde de silence est ensuite ajoutée à la fin (pour éviter que le lecteur ne coupe la fin des sons).</td></tr>
+          <tr><td>Durée du résultat</td><td>Durée (secondes) = nombre de temps de la plage choisie × 60 ÷ BPM + 0,05 s. Par exemple en 4/4 à 88 BPM, 1 mesure = 4 temps ≈ 2,73 s ; un morceau entier de 24 mesures ≈ 65,45 + 0,05 = 65,50 s.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip">
+      <span class="tag">Astuce</span>Pour « écouter une fois le résultat final » avant d'exporter, appuyez simplement sur <kbd>Espace</kbd> pour lancer la lecture (ou sur <kbd>L</kbd> pour activer la boucle et répéter un passage) ; ce que vous entendez pendant la lecture est le mixage qui sera exporté (hormis le métronome). Une fois l'export terminé, FarisMC n'ouvre pas automatiquement le fichier produit et ne change pas l'état « non enregistré » du projet : exporter n'est pas enregistrer, pensez à enregistrer le projet avec <kbd>⌘S</kbd>.
+    </div>
+
+    <h2 id="example">5. Exemple complet : exporter une région en boucle</h2>
+    <p>Prenons le projet d'exemple fourni (24 mesures, 88 BPM, 4/4) et exportons uniquement le refrain, mesures 5 à 8 :</p>
+    <ol class="steps">
+      <li>Ouvrez le projet d'exemple et cliquez sur « Settings… » (paramètres) pour vérifier que les mesures 5–8 correspondent bien au passage souhaité (vous pouvez aussi ne rien changer : la boucle est désactivée par défaut).</li>
+      <li>Appuyez sur <kbd>L</kbd> ou cliquez sur le bouton de boucle de la barre d'outils pour activer la boucle, puis réglez la région en boucle sur les mesures 5–8 dans « Settings… ».</li>
+      <li>Appuyez sur <kbd>⌘E</kbd> (ou cliquez sur l'icône de téléchargement de la barre d'outils). Comme la boucle est activée, la boîte « Export Range » (plage d'export) apparaît d'abord.</li>
+      <li>Sélectionnez « Loop Region Only (bars 5 – 8) » (région en boucle uniquement, mesures 5 – 8), puis cliquez sur « Export » (exporter).</li>
+      <li>Renommez le fichier en <code>Lemon Flavor (Original) - bars 5-8.wav</code> et cliquez sur Enregistrer. La boîte « Export Complete » (export terminé) apparaît, avec une durée de <strong>10,96 secondes</strong> (16 temps × 60 ÷ 88 ≈ 10,91 s, plus 0,05 s de silence final).</li>
+      <li>Pour exporter le morceau entier (65,50 s), appuyez de nouveau sur <kbd>⌘E</kbd> et conservez l'option par défaut « Entire Song » (morceau entier) dans la boîte, ou désactivez d'abord la boucle (<kbd>L</kbd>) puis exportez : lorsque la boucle est désactivée, la plage n'est plus demandée.</li>
+    </ol>
+
+    <div class="note">
+      <span class="tag">Remarque</span>L'export d'une région en boucle contient le mixage complet de cette région ; les mesures situées hors de la région n'apparaissent pas dans le fichier, mais les longues fins de notes et les traînes d'effets qui franchissent les bornes sont rendues correctement et conservées dans le fondu de sortie en fin d'extrait.
+    </div>
+
+    <h2 id="faq">6. Questions fréquentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symptôme / problème</th><th>Cause et solution</th></tr></thead>
+        <tbody>
+          <tr><td>J'ai appuyé sur ⌘E et la boîte « Export Range » s'est ouverte</td><td>La boucle du projet est activée (le bouton de boucle de la barre d'outils est en surbrillance). Choisissez « Entire Song » (morceau entier) dans la boîte pour exporter tout le morceau, ou appuyez d'abord sur <kbd>L</kbd> pour désactiver la boucle avant de réexporter.</td></tr>
+          <tr><td>Le WAV exporté ne contient pas le son du métronome</td><td>C'est voulu : le métronome ne retentit qu'à la lecture et n'est jamais exporté.</td></tr>
+          <tr><td>Une piste ne produit aucun son</td><td>Vérifiez si la piste est en sourdine (M), ou si une autre piste est en solo (S) : dès qu'une piste est en solo, les pistes qui ne le sont pas sont exclues de l'export ; vérifiez aussi que le volume de la piste, le volume master et les courbes d'automatisation ne l'abaissent pas.</td></tr>
+          <tr><td>La durée exportée dépasse l'attendu de 0,05 seconde</td><td>C'est normal : 0,05 seconde de silence est toujours ajoutée à la fin, pour éviter que le lecteur ne coupe la fin des sons. La durée indiquée dans la boîte inclut ces 0,05 seconde.</td></tr>
+          <tr><td>Le fichier WAV est plus volumineux que prévu</td><td>En stéréo 16 bits 44,1 kHz non compressé, comptez environ 10 Mo par minute (176 400 octets par seconde). Pour un fichier plus léger, convertissez-le dans un autre outil en MP3 / AAC ou en un autre format avec perte.</td></tr>
+          <tr><td>Message « Export Failed: Cannot export WAV: … »</td><td>Les causes courantes sont un dossier de destination non accessible en écriture, un espace disque insuffisant ou un fichier utilisé par un autre programme. Réessayez avec un autre dossier ou un autre nom de fichier.</td></tr>
+          <tr><td>Le son présente de légers « clics » ou des crêtes un peu faibles</td><td>Les 3 ms de fondu d'entrée / 15 ms de fondu de sortie servent à éviter les claquements ; lorsque le limiteur de sortie master est activé, il compresse en douceur les crêtes dépassant −1,9 dBFS pour éviter l'écrêtage brutal. Pour conserver les crêtes d'origine, désactivez le limiteur de sortie master dans le mixeur.</td></tr>
+          <tr><td>Après l'export, la boucle / la tête de lecture du projet ont changé</td><td>L'export ne modifie pas le projet ; si vous constatez un changement, c'est sans doute que la boucle ou les réglages ont été ajustés avant l'export. Pensez à enregistrer le projet avec <kbd>⌘S</kbd> après l'export.</td></tr>
+          <tr><td>Après l'export, je veux modifier le mixage</td><td>Le WAV est de l'audio final et ne permet pas de retrouver les informations d'édition. Conservez le fichier de projet <code>.fmc</code> (ou exportez un <a href="midi.html#export">MIDI</a> pour sauvegarder les notes), modifiez le mixage puis exportez de nouveau.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="midi.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Import, export MIDI &amp; clavier externe</span></a>
+      <a class="next" href="appearance.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Apparence, langue &amp; raccourcis</span></a>
+    </nav>
+    <div class="site-foot">Guide FarisMC · Valable pour FarisMC v0.6.0 · Captures d'écran en interface anglaise</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

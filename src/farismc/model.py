@@ -1,0 +1,2543 @@
+"""FarisMC 数据模型与工程文件读写（.fmc，JSON 文本格式）。"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import tempfile
+import uuid
+from dataclasses import dataclass, field
+from typing import Any
+
+from .i18n import t
+
+PROJECT_FORMAT = "farismc-project"
+PROJECT_VERSION = 3
+PROJECT_EXT = ".fmc"
+
+MIDI_MIN = 24  # C1
+MIDI_MAX = 96  # C7
+LYRIC_MAX_LEN = 24
+MAX_TRACKS = 16
+MIN_BARS = 1
+MAX_BARS = 64
+DEFAULT_BARS = 8
+MIN_BPM = 40
+MAX_BPM = 240
+DEFAULT_VELOCITY = 100
+
+MELODIC_INSTRUMENTS: list[tuple[str, str]] = [
+    ("epiano", "电钢琴"),
+    ("lead", "合成主音"),
+    ("bass", "贝斯"),
+    ("pad", "铺底 Pad"),
+    ("pluck", "拨弦 Pluck"),
+    ("bell", "钟声 Bell"),
+    ("organ", "风琴"),
+    ("distlead", "失真主音"),
+    ("vocal", "人声 Vocal"),
+    ("vocal_male", "男声 Vocal"),
+    # 管弦乐 · 弦乐
+    ("violin", "小提琴"),
+    ("viola", "中提琴"),
+    ("cello", "大提琴"),
+    ("contrabass", "低音提琴"),
+    ("strings", "弦乐合奏"),
+    ("pizzicato", "弦乐拨奏"),
+    ("harp", "竖琴"),
+    # 管弦乐 · 木管
+    ("flute", "长笛"),
+    ("piccolo", "短笛"),
+    ("oboe", "双簧管"),
+    ("clarinet", "单簧管"),
+    ("bassoon", "大管"),
+    ("sax", "萨克斯"),
+    # 管弦乐 · 铜管
+    ("trumpet", "小号"),
+    ("horn", "圆号"),
+    ("trombone", "长号"),
+    ("tuba", "大号"),
+    # 键盘
+    ("piano", "原声钢琴"),
+    ("harpsichord", "羽管键琴"),
+    # 有音高的打击乐
+    ("timpani", "定音鼓"),
+    ("marimba", "马林巴"),
+    ("xylophone", "木琴"),
+    ("glockenspiel", "钟琴"),
+    ("tubular_bells", "管钟"),
+]
+# 每轨内置效果：(键, 中文名)，"none" 表示关闭
+TRACK_EFFECTS: list[tuple[str, str]] = [
+    ("none", "无"),
+    ("delay", "延迟"),
+    ("reverb", "混响"),
+]
+DRUM_INSTRUMENT = "drumkit"
+# (MIDI 鼓位, 中文名)，顺序即鼓机界面从上到下的行顺序
+DRUM_LANES: list[tuple[int, str]] = [
+    (36, "底鼓"),
+    (38, "军鼓"),
+    (42, "闭镲"),
+    (46, "开镲"),
+    (39, "拍手"),
+    (45, "桶鼓"),
+    (41, "大落地鼓"),
+    (47, "中桶鼓"),
+    (50, "高桶鼓"),
+    (37, "鼓边"),
+    (40, "电子军鼓"),
+    (44, "踩镲踏板"),
+    (49, "吊镲"),
+    (55, "水镲"),
+    (52, "中国镲"),
+    (51, "叮叮镲"),
+    (53, "叮叮镲铃"),
+    (54, "铃鼓"),
+    (56, "牛铃"),
+    (75, "响棒"),
+    (76, "木鱼"),
+    (70, "沙锤"),
+    (82, "沙筒"),
+    (81, "三角铁"),
+]
+DRUM_PITCH_TO_NAME = dict(DRUM_LANES)
+TIME_SIGNATURES: list[list[int]] = [[4, 4], [3, 4], [2, 4], [5, 4], [6, 4]]
+MAX_TEMPO_NODES = 8
+MAX_SIG_NODES = 8
+MIN_CLIP_BEATS = 0.25
+SECTION_KINDS: list[tuple[str, str]] = [
+    ("verse", "主歌"),
+    ("chorus", "副歌"),
+    ("bridge", "桥段"),
+    ("interlude", "间奏"),
+    ("outro", "尾奏"),
+    ("custom", "自定义"),
+]
+_SECTION_KEYS = {key for key, _ in SECTION_KINDS}
+_HEX_COLOR_RE = re.compile(r"^#[0-9a-f]{6}$")
+_MELODIC_KEYS = {key for key, _ in MELODIC_INSTRUMENTS}
+_EFFECT_KEYS = {key for key, _ in TRACK_EFFECTS}
+
+
+def new_id() -> str:
+    return uuid.uuid4().hex
+
+
+VOCAL_INSTRUMENTS = {"vocal", "vocal_male"}  # 会按歌词音节演唱的人声音色（女声合唱 / 男声）
+
+
+def is_vocal_instrument(name: str) -> bool:
+    return name in VOCAL_INSTRUMENTS
+
+
+_BACKING_PAIRS = {"(": ")", "（": "）", "[": "]", "【": "】"}
+
+
+def lyric_is_background(lyric: str) -> bool:
+    """括号包起来的歌词（如 (ooh)、（啊））表示背景和声，唱得更轻。"""
+    text = (lyric or "").strip()
+    return len(text) >= 2 and _BACKING_PAIRS.get(text[0]) == text[-1]
+
+
+def lyric_text(lyric: str) -> str:
+    """去掉背景和声括号后的实际演唱音节。"""
+    text = (lyric or "").strip()
+    if lyric_is_background(text):
+        return text[1:-1].strip()
+    return text
+
+
+def instrument_display_name(name: str) -> str:
+    for key, label in MELODIC_INSTRUMENTS:
+        if key == name:
+            return label
+    return "鼓组" if name == DRUM_INSTRUMENT else name
+
+
+def _as_float(value: Any, default: float) -> float:
+    try:
+        result = float(value)
+    except (TypeError, ValueError):
+        return default
+    if result != result or result in (float("inf"), float("-inf")):
+        return default
+    return result
+
+
+def _as_int(value: Any, default: int) -> int:
+    try:
+        return int(round(float(value)))
+    except (TypeError, ValueError):
+        return default
+
+
+def _clamp(value: float, lo: float, hi: float) -> float:
+    return lo if value < lo else hi if value > hi else value
+
+
+def _as_bool(value: Any, default: bool) -> bool:
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return default
+    if isinstance(value, (int, float)):
+        return bool(value)
+    text = str(value).strip().lower()
+    if text in ("1", "true", "yes", "on"):
+        return True
+    if text in ("0", "false", "no", "off", ""):
+        return False
+    return default
+
+
+EQ_GAIN_RANGE = (-18.0, 18.0)
+EQ_LOW_FREQ_RANGE = (40.0, 500.0)
+EQ_MID_FREQ_RANGE = (200.0, 8000.0)
+EQ_MID_Q_RANGE = (0.3, 4.0)
+EQ_HIGH_FREQ_RANGE = (2000.0, 12000.0)
+COMP_THRESHOLD_RANGE = (-48.0, 0.0)
+COMP_RATIO_RANGE = (1.0, 20.0)
+COMP_ATTACK_RANGE = (0.001, 0.2)
+COMP_RELEASE_RANGE = (0.02, 1.0)
+COMP_MAKEUP_RANGE = (0.0, 24.0)
+SIDECHAIN_HP_RANGE = (0.0, 300.0)  # 0 = 关闭，否则 80–300 Hz
+SIDECHAIN_HP_MIN = 80.0
+MAX_BUSES = 8
+RETURN_IDS = ("reverb", "delay")  # 两条固定返回轨：混响 / 延迟
+DEFAULT_RETURN_LEVEL = 0.8
+AUTOMATION_MODES = ("linear", "hold")
+# 可自动化的参数：(参数键, 中文名, 最小值, 最大值, 默认值)
+AUTOMATION_PARAMS: list[tuple[str, str, float, float, float]] = [
+    ("volume", "音量", 0.0, 1.0, 0.8),
+    ("pan", "声像", -1.0, 1.0, 0.0),
+    ("eq.low_gain", "低架增益", *EQ_GAIN_RANGE, 0.0),
+    ("eq.mid_gain", "中频增益", *EQ_GAIN_RANGE, 0.0),
+    ("eq.high_gain", "高架增益", *EQ_GAIN_RANGE, 0.0),
+    ("comp.threshold", "压缩阈值", *COMP_THRESHOLD_RANGE, -18.0),
+    ("effect_mix", "效果干湿", 0.0, 1.0, 1.0),
+]
+MASTER_AUTOMATION_PARAMS: list[tuple[str, str, float, float, float]] = [
+    ("master_volume", "主音量", 0.0, 1.0, 0.8),
+]
+AUTOMATION_SPECS: dict[str, tuple[str, str, float, float, float]] = {
+    spec[0]: spec for spec in AUTOMATION_PARAMS + MASTER_AUTOMATION_PARAMS
+}
+
+
+@dataclass(eq=False)
+class EQSettings:
+    """每轨三段均衡：低架 + 中频峰值 + 高架。"""
+
+    enabled: bool = False
+    low_gain: float = 0.0  # dB
+    low_freq: float = 120.0  # Hz
+    mid_gain: float = 0.0  # dB
+    mid_freq: float = 1000.0  # Hz
+    mid_q: float = 1.0
+    high_gain: float = 0.0  # dB
+    high_freq: float = 6000.0  # Hz
+
+    def to_dict(self) -> dict:
+        return {
+            "enabled": bool(self.enabled),
+            "low_gain": round(float(self.low_gain), 3),
+            "low_freq": round(float(self.low_freq), 2),
+            "mid_gain": round(float(self.mid_gain), 3),
+            "mid_freq": round(float(self.mid_freq), 2),
+            "mid_q": round(float(self.mid_q), 3),
+            "high_gain": round(float(self.high_gain), 3),
+            "high_freq": round(float(self.high_freq), 2),
+        }
+
+    def is_default(self) -> bool:
+        return self.to_dict() == EQSettings().to_dict()
+
+    def copy(self) -> "EQSettings":
+        return EQSettings(**self.to_dict())
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "EQSettings":
+        if not isinstance(data, dict):
+            return cls()
+
+        def read(key: str, default: float, lo: float, hi: float, digits: int) -> float:
+            return round(_clamp(_as_float(data.get(key), default), lo, hi), digits)
+
+        return cls(
+            enabled=_as_bool(data.get("enabled"), False),
+            low_gain=read("low_gain", 0.0, *EQ_GAIN_RANGE, 3),
+            low_freq=read("low_freq", 120.0, *EQ_LOW_FREQ_RANGE, 2),
+            mid_gain=read("mid_gain", 0.0, *EQ_GAIN_RANGE, 3),
+            mid_freq=read("mid_freq", 1000.0, *EQ_MID_FREQ_RANGE, 2),
+            mid_q=read("mid_q", 1.0, *EQ_MID_Q_RANGE, 3),
+            high_gain=read("high_gain", 0.0, *EQ_GAIN_RANGE, 3),
+            high_freq=read("high_freq", 6000.0, *EQ_HIGH_FREQ_RANGE, 2),
+        )
+
+
+@dataclass(eq=False)
+class CompSettings:
+    """每轨压缩器：阈值 / 压缩比 / 启动 / 释放 / 补偿增益（6 dB 软拐点）。"""
+
+    enabled: bool = False
+    threshold: float = -18.0  # dB
+    ratio: float = 4.0  # 1–20
+    attack: float = 0.01  # 秒
+    release: float = 0.15  # 秒
+    makeup: float = 0.0  # dB
+    sidechain: str = ""  # 侧链源轨道 id（空 = 用自身信号检测）
+    sidechain_hp: float = 0.0  # 侧链高通滤波（Hz，0 = 关闭，否则 80–300）
+
+    def to_dict(self) -> dict:
+        return {
+            "enabled": bool(self.enabled),
+            "threshold": round(float(self.threshold), 2),
+            "ratio": round(float(self.ratio), 3),
+            "attack": round(float(self.attack), 4),
+            "release": round(float(self.release), 4),
+            "makeup": round(float(self.makeup), 2),
+            "sidechain": self.sidechain,
+            "sidechain_hp": round(float(self.sidechain_hp), 1),
+        }
+
+    def is_default(self) -> bool:
+        return self.to_dict() == CompSettings().to_dict()
+
+    def copy(self) -> "CompSettings":
+        return CompSettings(**self.to_dict())
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "CompSettings":
+        if not isinstance(data, dict):
+            return cls()
+
+        def read(key: str, default: float, lo: float, hi: float, digits: int) -> float:
+            return round(_clamp(_as_float(data.get(key), default), lo, hi), digits)
+
+        sidechain = data.get("sidechain")
+        sidechain = sidechain.strip()[:64] if isinstance(sidechain, str) else ""
+        hp = read("sidechain_hp", 0.0, *SIDECHAIN_HP_RANGE, 1)
+        if 0.0 < hp < SIDECHAIN_HP_MIN:
+            hp = SIDECHAIN_HP_MIN
+        return cls(
+            enabled=_as_bool(data.get("enabled"), False),
+            threshold=read("threshold", -18.0, *COMP_THRESHOLD_RANGE, 2),
+            ratio=read("ratio", 4.0, *COMP_RATIO_RANGE, 3),
+            attack=read("attack", 0.01, *COMP_ATTACK_RANGE, 4),
+            release=read("release", 0.15, *COMP_RELEASE_RANGE, 4),
+            makeup=read("makeup", 0.0, *COMP_MAKEUP_RANGE, 2),
+            sidechain=sidechain,
+            sidechain_hp=hp,
+        )
+
+
+def _clamp_automation_points(param: str, raw: Any) -> list[list[float]]:
+    """把任意传入的自动化节点整理成按拍排序、数值钳位后的 [[beat, value], ...]。"""
+    spec = AUTOMATION_SPECS.get(param)
+    if spec is None or not isinstance(raw, (list, tuple)):
+        return []
+    _key, _label, lo, hi, _default = spec
+    by_beat: dict[float, float] = {}
+    for item in raw:
+        if isinstance(item, (list, tuple)) and len(item) >= 2:
+            beat, value = item[0], item[1]
+        elif isinstance(item, dict):
+            beat, value = item.get("beat"), item.get("value")
+        else:
+            continue
+        if isinstance(beat, bool) or isinstance(value, bool):
+            continue
+        try:
+            b = float(beat)
+            v = float(value)
+        except (TypeError, ValueError):
+            continue
+        if not (math.isfinite(b) and math.isfinite(v)):
+            continue
+        by_beat[round(max(0.0, b), 4)] = round(_clamp(v, lo, hi), 4)
+    return [[b, by_beat[b]] for b in sorted(by_beat)]
+
+
+@dataclass(eq=False)
+class AutomationLane:
+    """单个参数的自动化曲线：points 为 [拍, 数值] 列表，线性或保持插值。"""
+
+    param: str
+    points: list[list[float]] = field(default_factory=list)
+    mode: str = "linear"  # "linear" | "hold"
+
+    def to_dict(self) -> dict:
+        return {
+            "param": self.param,
+            "mode": self.mode if self.mode in AUTOMATION_MODES else "linear",
+            "points": [[round(float(b), 4), round(float(v), 4)] for b, v in self.points],
+        }
+
+    def copy(self) -> "AutomationLane":
+        return AutomationLane(self.param, [[float(b), float(v)] for b, v in self.points], self.mode)
+
+    def default_value(self) -> float:
+        spec = AUTOMATION_SPECS.get(self.param)
+        return spec[4] if spec is not None else 0.0
+
+    def value_at(self, beat: float) -> float:
+        default = self.default_value()
+        if not self.points:
+            return default
+        if beat <= self.points[0][0]:
+            return float(self.points[0][1])
+        if beat >= self.points[-1][0]:
+            return float(self.points[-1][1])
+        for i in range(1, len(self.points)):
+            b1, v1 = self.points[i]
+            if beat <= b1:
+                b0, v0 = self.points[i - 1]
+                if self.mode == "hold" or b1 <= b0:
+                    return float(v0)
+                return float(v0 + (v1 - v0) * (beat - b0) / (b1 - b0))
+        return float(self.points[-1][1])
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "AutomationLane | None":
+        if not isinstance(data, dict):
+            return None
+        param = data.get("param")
+        if not isinstance(param, str) or param not in AUTOMATION_SPECS:
+            return None
+        points = _clamp_automation_points(param, data.get("points"))
+        if not points:
+            return None
+        mode = data.get("mode")
+        if mode not in AUTOMATION_MODES:
+            mode = "linear"
+        return cls(param=param, points=points, mode=mode)
+
+
+def get_lane(holder: Any, param: str) -> AutomationLane | None:
+    for lane in getattr(holder, "automation", None) or []:
+        if lane.param == param and lane.points:
+            return lane
+    return None
+
+
+def set_lane(holder: Any, param: str, points: Any, mode: str | None = None) -> AutomationLane | None:
+    """设置 holder（Track / Project）上某参数的自动化曲线；points 为空表示删除。"""
+    if param not in AUTOMATION_SPECS:
+        return None
+    lanes: list[AutomationLane] = holder.automation
+    existing = next((lane for lane in lanes if lane.param == param), None)
+    clean = _clamp_automation_points(param, points)
+    if not clean:
+        if existing is not None:
+            lanes.remove(existing)
+        return None
+    chosen = mode if mode in AUTOMATION_MODES else (existing.mode if existing is not None else "linear")
+    lane = AutomationLane(param=param, points=clean, mode=chosen)
+    if existing is not None:
+        lanes[lanes.index(existing)] = lane
+    else:
+        lanes.append(lane)
+    return lane
+
+
+@dataclass(eq=False)
+class Send:
+    """轨道到返回轨的发送：level 0..1（0 = −∞ dB，1 = 0 dB），pre = 推子前。"""
+
+    to: str  # "reverb" | "delay"
+    level: float = 0.0
+    pre: bool = False
+
+    def to_dict(self) -> dict:
+        return {"to": self.to, "level": round(float(self.level), 4), "pre": bool(self.pre)}
+
+    def copy(self) -> "Send":
+        return Send(to=self.to, level=self.level, pre=self.pre)
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "Send | None":
+        if not isinstance(data, dict):
+            return None
+        to = data.get("to")
+        if to not in RETURN_IDS:
+            return None
+        level = _clamp(_as_float(data.get("level"), 0.0), 0.0, 1.0)
+        if level <= 1e-6:
+            return None
+        return cls(to=to, level=round(level, 4), pre=_as_bool(data.get("pre"), False))
+
+
+def get_send(track: "Track", to: str) -> Send | None:
+    for send in track.sends:
+        if send.to == to:
+            return send
+    return None
+
+
+def set_send(track: "Track", to: str, level: float, pre: bool | None = None) -> None:
+    """设置轨道到返回轨的发送电平（0 表示移除该发送）。"""
+    if to not in RETURN_IDS:
+        return
+    level = _clamp(_as_float(level, 0.0), 0.0, 1.0)
+    if level <= 1e-6:
+        track.sends = [s for s in track.sends if s.to != to]
+        return
+    send = get_send(track, to)
+    if send is None:
+        track.sends.append(Send(to=to, level=round(level, 4), pre=bool(pre)))
+        track.sends.sort(key=lambda s: RETURN_IDS.index(s.to))
+    else:
+        send.level = round(level, 4)
+        if pre is not None:
+            send.pre = bool(pre)
+
+
+@dataclass(eq=False)
+class Note:
+    pitch: int
+    start: float  # 拍（四分音符 = 1）
+    length: float  # 拍
+    velocity: int = DEFAULT_VELOCITY
+    lyric: str = ""  # 音节歌词（人声轨按音节演唱，空字符串表示不唱词）
+
+    def to_dict(self) -> dict:
+        data = {
+            "pitch": int(self.pitch),
+            "start": round(float(self.start), 6),
+            "length": round(float(self.length), 6),
+            "velocity": int(self.velocity),
+        }
+        if self.lyric:
+            data["lyric"] = self.lyric
+        return data
+
+    @classmethod
+    def from_dict(cls, data: Any, *, drum: bool = False) -> "Note | None":
+        if not isinstance(data, dict):
+            return None
+        pitch = _as_int(data.get("pitch"), -1)
+        if drum:
+            if pitch not in DRUM_PITCH_TO_NAME:
+                return None
+        else:
+            pitch = int(_clamp(pitch, MIDI_MIN, MIDI_MAX))
+        start = max(0.0, _as_float(data.get("start"), 0.0))
+        length = max(0.05, _as_float(data.get("length"), 0.25))
+        velocity = int(_clamp(_as_int(data.get("velocity"), DEFAULT_VELOCITY), 1, 127))
+        lyric = ""
+        if not drum:
+            raw_lyric = data.get("lyric")
+            if isinstance(raw_lyric, str):
+                lyric = " ".join(raw_lyric.split())[:LYRIC_MAX_LEN]
+        return cls(pitch=pitch, start=start, length=length, velocity=velocity, lyric=lyric)
+
+
+@dataclass(eq=False)
+class Track:
+    id: str
+    name: str
+    kind: str = "melody"  # "melody" | "drum"
+    instrument: str = "epiano"
+    volume: float = 0.8
+    pan: float = 0.0
+    mute: bool = False
+    solo: bool = False
+    notes: list[Note] = field(default_factory=list)
+    effect: str = "none"  # "none" | "delay" | "reverb"
+    translation: dict[str, str] = field(default_factory=dict)  # 小节序号 -> 该句翻译
+    eq: EQSettings = field(default_factory=EQSettings)
+    comp: CompSettings = field(default_factory=CompSettings)
+    bus: str = ""  # 路由到的总线 id（空 = 主输出）
+    effect_mix: float = 1.0  # 轨道效果干湿（0 = 纯干声，1 = 默认湿度）
+    sends: list[Send] = field(default_factory=list)  # 发送到返回轨（混响 / 延迟）
+    automation: list[AutomationLane] = field(default_factory=list)
+    clips: list["Clip"] = field(default_factory=list)  # 片段（区域）；空 = 按小节自动推断
+
+    def to_dict(self) -> dict:
+        data = {
+            "id": self.id,
+            "name": self.name,
+            "kind": self.kind,
+            "instrument": self.instrument,
+            "volume": round(float(self.volume), 4),
+            "pan": round(float(self.pan), 4),
+            "mute": bool(self.mute),
+            "solo": bool(self.solo),
+            "effect": self.effect,
+            "notes": [note.to_dict() for note in self.notes],
+        }
+        if self.clips:
+            data["clips"] = [clip.to_dict() for clip in sorted(self.clips, key=lambda c: c.start)]
+        if self.translation:
+            data["translation"] = {str(k): v for k, v in sorted(self.translation.items(), key=lambda kv: int(kv[0]))}
+        if not self.eq.is_default():
+            data["eq"] = self.eq.to_dict()
+        if not self.comp.is_default():
+            data["comp"] = self.comp.to_dict()
+        if self.bus:
+            data["bus"] = self.bus
+        if abs(float(self.effect_mix) - 1.0) > 1e-9:
+            data["effect_mix"] = round(float(self.effect_mix), 4)
+        if self.sends:
+            data["sends"] = [
+                send.to_dict()
+                for send in sorted(self.sends, key=lambda x: RETURN_IDS.index(x.to) if x.to in RETURN_IDS else 99)
+                if send.level > 0
+            ]
+        if self.automation:
+            lanes = [lane.to_dict() for lane in sorted(self.automation, key=lambda x: x.param) if lane.points]
+            if lanes:
+                data["automation"] = lanes
+        return data
+
+    @classmethod
+    def from_dict(cls, data: dict, index: int = 0, version: int = PROJECT_VERSION) -> "Track":
+        kind = data.get("kind")
+        if kind not in ("melody", "drum"):
+            kind = "melody"
+        default_name = t("旋律") if kind == "melody" else t("鼓组")
+        name = str(data.get("name") or f"{default_name} {index + 1}").strip() or f"{default_name} {index + 1}"
+        if kind == "drum":
+            instrument = DRUM_INSTRUMENT
+        else:
+            instrument = data.get("instrument")
+            if instrument not in _MELODIC_KEYS:
+                instrument = "epiano"
+        volume = _clamp(_as_float(data.get("volume"), 0.8), 0.0, 1.0)
+        pan = _clamp(_as_float(data.get("pan"), 0.0), -1.0, 1.0)
+        effect = data.get("effect")
+        if effect not in _EFFECT_KEYS:
+            effect = "none"
+        notes: list[Note] = []
+        raw_notes = data.get("notes")
+        if isinstance(raw_notes, list):
+            for raw in raw_notes:
+                note = Note.from_dict(raw, drum=kind == "drum")
+                if note is not None:
+                    notes.append(note)
+        translation: dict[str, str] = {}
+        raw_translation = data.get("translation")
+        if isinstance(raw_translation, dict):
+            for key, value in raw_translation.items():
+                bar = _as_int(key, -1)
+                line = " ".join(str(value or "").split())[:120]
+                if bar >= 0 and line:
+                    translation[str(bar)] = line
+        sends: list[Send] = []
+        raw_sends = data.get("sends")
+        if isinstance(raw_sends, list):
+            seen_to: set[str] = set()
+            for item in raw_sends:
+                send = Send.from_dict(item)
+                if send is not None and send.to not in seen_to:
+                    seen_to.add(send.to)
+                    sends.append(send)
+            sends.sort(key=lambda x: RETURN_IDS.index(x.to))
+        automation: list[AutomationLane] = []
+        raw_auto = data.get("automation")
+        if isinstance(raw_auto, list):
+            seen_params: set[str] = set()
+            for item in raw_auto:
+                lane = AutomationLane.from_dict(item)
+                if lane is not None and lane.param != "master_volume" and lane.param not in seen_params:
+                    seen_params.add(lane.param)
+                    automation.append(lane)
+        bus = data.get("bus")
+        bus = bus.strip()[:64] if isinstance(bus, str) else ""
+        effect_mix = round(_clamp(_as_float(data.get("effect_mix"), 1.0), 0.0, 1.0), 4)
+        clips: list["Clip"] = []
+        raw_clips = data.get("clips")
+        if isinstance(raw_clips, list) and version >= 3:
+            seen_clip: set[str] = set()
+            for raw in raw_clips[:64]:
+                clip = Clip.from_dict(raw)
+                if clip is None:
+                    continue
+                if clip.id in seen_clip:
+                    clip.id = new_id()
+                seen_clip.add(clip.id)
+                clips.append(clip)
+            clips.sort(key=lambda c: c.start)
+        return cls(
+            id=str(data.get("id") or new_id()),
+            name=name,
+            kind=kind,
+            instrument=instrument,
+            volume=volume,
+            pan=pan,
+            mute=bool(data.get("mute", False)),
+            solo=bool(data.get("solo", False)),
+            notes=notes,
+            effect=effect,
+            translation=translation,
+            eq=EQSettings.from_dict(data.get("eq")),
+            comp=CompSettings.from_dict(data.get("comp")),
+            bus=bus,
+            effect_mix=effect_mix,
+            sends=sends,
+            automation=automation,
+            clips=clips,
+        )
+
+
+@dataclass(eq=False)
+class Bus:
+    """总线（Bus）轨：把多条轨道编组到同一条总线上统一处理（音量 / 声像 / EQ / 压缩 / 效果）。"""
+
+    id: str = field(default_factory=new_id)
+    name: str = ""
+    volume: float = 0.8
+    pan: float = 0.0
+    effect: str = "none"
+    eq: EQSettings = field(default_factory=EQSettings)
+    comp: CompSettings = field(default_factory=CompSettings)
+
+    def to_dict(self) -> dict:
+        data = {
+            "id": self.id,
+            "name": self.name,
+            "volume": round(float(self.volume), 4),
+            "pan": round(float(self.pan), 4),
+            "effect": self.effect,
+        }
+        if not self.eq.is_default():
+            data["eq"] = self.eq.to_dict()
+        if not self.comp.is_default():
+            data["comp"] = self.comp.to_dict()
+        return data
+
+    def copy(self) -> "Bus":
+        return Bus(
+            id=self.id,
+            name=self.name,
+            volume=self.volume,
+            pan=self.pan,
+            effect=self.effect,
+            eq=self.eq.copy(),
+            comp=self.comp.copy(),
+        )
+
+    @classmethod
+    def from_dict(cls, data: Any, index: int = 0) -> "Bus | None":
+        if not isinstance(data, dict):
+            return None
+        effect = data.get("effect")
+        if effect not in _EFFECT_KEYS:
+            effect = "none"
+        default_name = t("总线 {n}", n=index + 1)
+        name = str(data.get("name") or default_name).strip()[:40] or default_name
+        return cls(
+            id=str(data.get("id") or new_id()),
+            name=name,
+            volume=round(_clamp(_as_float(data.get("volume"), 0.8), 0.0, 1.0), 4),
+            pan=round(_clamp(_as_float(data.get("pan"), 0.0), -1.0, 1.0), 4),
+            effect=effect,
+            eq=EQSettings.from_dict(data.get("eq")),
+            comp=CompSettings.from_dict(data.get("comp")),
+        )
+
+
+@dataclass(eq=False)
+class ReturnTrack:
+    """发送返回轨：只接受发送信号，输出经混响 / 延迟处理后的湿声（level 控制返回电平）。"""
+
+    id: str = "reverb"  # "reverb" | "delay"
+    effect: str = "reverb"
+    level: float = DEFAULT_RETURN_LEVEL
+
+    def to_dict(self) -> dict:
+        return {"id": self.id, "effect": self.effect, "level": round(float(self.level), 4)}
+
+    def copy(self) -> "ReturnTrack":
+        return ReturnTrack(id=self.id, effect=self.effect, level=self.level)
+
+    @classmethod
+    def from_dict(cls, data: Any, default_id: str = "reverb") -> "ReturnTrack":
+        rid = default_id if default_id in RETURN_IDS else "reverb"
+        level = DEFAULT_RETURN_LEVEL
+        if isinstance(data, dict):
+            level = round(_clamp(_as_float(data.get("level"), DEFAULT_RETURN_LEVEL), 0.0, 1.0), 3)
+        return cls(id=rid, effect=rid, level=level)
+
+
+def default_returns() -> list[ReturnTrack]:
+    return [ReturnTrack(id=rid, effect=rid) for rid in RETURN_IDS]
+
+
+@dataclass(eq=False)
+class Loop:
+    enabled: bool = False
+    start_bar: int = 0  # 含
+    end_bar: int = DEFAULT_BARS  # 不含
+
+    def to_dict(self) -> dict:
+        return {
+            "enabled": bool(self.enabled),
+            "start_bar": int(self.start_bar),
+            "end_bar": int(self.end_bar),
+        }
+
+    @classmethod
+    def from_dict(cls, data: Any, bars: int) -> "Loop":
+        if not isinstance(data, dict):
+            return cls(enabled=False, start_bar=0, end_bar=bars)
+        start = int(_clamp(_as_int(data.get("start_bar"), 0), 0, bars - 1))
+        end = int(_clamp(_as_int(data.get("end_bar"), bars), start + 1, bars))
+        return cls(enabled=bool(data.get("enabled", False)), start_bar=start, end_bar=end)
+
+
+def _valid_hex_color(color: str) -> bool:
+    return bool(_HEX_COLOR_RE.match(color or ""))
+
+
+@dataclass(eq=False)
+class Clip:
+    """轨道上的片段（区域）。start / length 为拍；loop=True 时把开头 loop_len 拍的内容重复填满整个片段。"""
+
+    id: str = field(default_factory=new_id)
+    name: str = ""
+    start: float = 0.0
+    length: float = 4.0
+    color: str = ""
+    loop: bool = False
+    loop_len: float = 4.0
+
+    def end(self) -> float:
+        return self.start + self.length
+
+    def pattern_length(self) -> float:
+        length = max(MIN_CLIP_BEATS, float(self.length))
+        if self.loop:
+            return max(MIN_CLIP_BEATS, min(float(self.loop_len), length))
+        return length
+
+    def to_dict(self) -> dict:
+        data = {
+            "id": self.id,
+            "start": round(float(self.start), 4),
+            "length": round(float(self.length), 4),
+        }
+        if self.name:
+            data["name"] = self.name
+        if self.color:
+            data["color"] = self.color
+        if self.loop:
+            data["loop"] = True
+            data["loop_len"] = round(float(self.loop_len), 4)
+        return data
+
+    def copy(self) -> "Clip":
+        return Clip(
+            id=self.id,
+            name=self.name,
+            start=self.start,
+            length=self.length,
+            color=self.color,
+            loop=self.loop,
+            loop_len=self.loop_len,
+        )
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "Clip | None":
+        if not isinstance(data, dict):
+            return None
+        start = max(0.0, _as_float(data.get("start"), 0.0))
+        length = max(MIN_CLIP_BEATS, _as_float(data.get("length"), 4.0))
+        name = " ".join(str(data.get("name") or "").split())[:40]
+        color = str(data.get("color") or "").strip().lower()
+        if not _valid_hex_color(color):
+            color = ""
+        loop = _as_bool(data.get("loop"), False)
+        loop_len = _as_float(data.get("loop_len"), length)
+        if loop:
+            loop_len = max(MIN_CLIP_BEATS, min(length, loop_len))
+        else:
+            loop_len = length
+        return cls(
+            id=str(data.get("id") or new_id()),
+            name=name,
+            start=round(start, 4),
+            length=round(length, 4),
+            color=color,
+            loop=loop,
+            loop_len=round(loop_len, 4),
+        )
+
+
+@dataclass(eq=False)
+class Section:
+    """段落标记（按小节，bar 从 0 起）。"""
+
+    id: str = field(default_factory=new_id)
+    bar: int = 0
+    kind: str = "verse"
+    name: str = ""
+
+    def display_name(self) -> str:
+        return self.name or section_kind_label(self.kind)
+
+    def copy(self) -> "Section":
+        return Section(id=self.id, bar=self.bar, kind=self.kind, name=self.name)
+
+    def to_dict(self) -> dict:
+        data = {"id": self.id, "bar": int(self.bar), "kind": self.kind}
+        if self.name:
+            data["name"] = self.name
+        return data
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "Section | None":
+        if not isinstance(data, dict):
+            return None
+        kind = data.get("kind")
+        if kind not in _SECTION_KEYS:
+            kind = "custom"
+        raw_bar = data.get("bar")
+        if isinstance(raw_bar, bool):
+            return None
+        bar = _as_int(raw_bar, -1)
+        if bar < 0:
+            return None
+        name = " ".join(str(data.get("name") or "").split())[:40]
+        return cls(id=str(data.get("id") or new_id()), bar=min(bar, MAX_BARS - 1), kind=kind, name=name)
+
+
+def section_kind_label(kind: str) -> str:
+    for key, label in SECTION_KINDS:
+        if key == kind:
+            return t(label)
+    return t("自定义")
+
+
+@dataclass(eq=False)
+class TempoNode:
+    """速度节点：从 beat（拍）开始使用 bpm。"""
+
+    beat: float = 0.0
+    bpm: float = 120.0
+
+    def to_dict(self) -> dict:
+        return {"beat": round(float(self.beat), 4), "bpm": round(float(self.bpm), 2)}
+
+    def copy(self) -> "TempoNode":
+        return TempoNode(beat=self.beat, bpm=self.bpm)
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "TempoNode | None":
+        if isinstance(data, dict):
+            beat, bpm = data.get("beat"), data.get("bpm")
+        elif isinstance(data, (list, tuple)) and len(data) >= 2:
+            beat, bpm = data[0], data[1]
+        else:
+            return None
+        if isinstance(beat, bool) or isinstance(bpm, bool):
+            return None
+        try:
+            b = float(beat)
+            v = float(bpm)
+        except (TypeError, ValueError):
+            return None
+        if not (math.isfinite(b) and math.isfinite(v)):
+            return None
+        return cls(beat=round(max(0.0, b), 4), bpm=round(_clamp(v, MIN_BPM, MAX_BPM), 2))
+
+
+@dataclass(eq=False)
+class TimeSigNode:
+    """拍号变化节点：从 bar（小节，从 0 起）开始使用指定拍号。"""
+
+    bar: int = 1
+    numerator: int = 4
+    denominator: int = 4
+
+    def signature(self) -> list[int]:
+        return [int(self.numerator), int(self.denominator)]
+
+    def to_dict(self) -> dict:
+        return {"bar": int(self.bar), "numerator": int(self.numerator), "denominator": int(self.denominator)}
+
+    def copy(self) -> "TimeSigNode":
+        return TimeSigNode(bar=self.bar, numerator=self.numerator, denominator=self.denominator)
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "TimeSigNode | None":
+        if not isinstance(data, dict):
+            return None
+        bar = _as_int(data.get("bar"), -1)
+        if bar < 0:
+            return None
+        num = _as_int(data.get("numerator"), 4)
+        den = _as_int(data.get("denominator"), 4)
+        if [num, den] not in TIME_SIGNATURES:
+            return None
+        return cls(bar=min(bar, MAX_BARS - 1), numerator=num, denominator=den)
+
+
+# ---------- 片段（Clip）操作 ----------
+
+
+def find_clip(track: Track, clip_id: str) -> Clip | None:
+    for clip in track.clips:
+        if clip.id == clip_id:
+            return clip
+    return None
+
+
+def clip_source_notes(track: Track, clip: Clip) -> list[Note]:
+    """片段的源音符：普通片段为整段范围内的音符；循环片段为开头 loop_len 拍内的音符。"""
+    end = clip.start + clip.pattern_length()
+    return [n for n in track.notes if clip.start - 1e-9 <= n.start < end - 1e-9]
+
+
+def clip_region_notes(track: Track, clip: Clip) -> list[Note]:
+    end = clip.start + clip.length
+    return [n for n in track.notes if clip.start - 1e-9 <= n.start < end - 1e-9]
+
+
+def expand_clip(track: Track, clip: Clip) -> list[Note]:
+    """片段实际发声的音符（副本）：循环片段把模式重复填满整个片段，末尾不足一轮的部分截断。"""
+    if clip.length <= 0:
+        return []
+    src = clip_source_notes(track, clip)
+    clip_end = clip.start + clip.length
+    out: list[Note] = []
+    if not clip.loop:
+        for n in src:
+            out.append(Note(pitch=n.pitch, start=n.start, length=n.length, velocity=n.velocity, lyric=n.lyric))
+        return out
+    pattern = clip.pattern_length()
+    repeat_start = clip.start
+    guard = 0
+    while repeat_start < clip_end - 1e-9 and guard < 512:
+        guard += 1
+        offset = repeat_start - clip.start
+        for n in src:
+            start = n.start + offset
+            if start >= clip_end - 1e-9:
+                continue
+            length = min(n.length, clip_end - start)
+            if length < 0.05:
+                continue
+            out.append(Note(pitch=n.pitch, start=round(start, 6), length=round(length, 6), velocity=n.velocity, lyric=n.lyric))
+        repeat_start += pattern
+    return out
+
+
+def effective_notes(track: Track) -> list[Note]:
+    """轨道实际发声的音符：各片段展开（含循环重复）+ 片段外的自由音符；无片段时直接返回 track.notes。"""
+    if not track.clips:
+        return list(track.notes)
+    result: list[Note] = []
+    for clip in track.clips:
+        result.extend(expand_clip(track, clip))
+    for n in track.notes:
+        if any(c.length > 0 and c.start - 1e-9 <= n.start < c.start + c.length - 1e-9 for c in track.clips):
+            continue
+        result.append(n)
+    result.sort(key=lambda n: (n.start, n.pitch))
+    return result
+
+
+def _bar_runs(project: "Project", notes: list[Note]) -> list[tuple[float, float]]:
+    occupied: set[int] = set()
+    for n in notes:
+        bar = project.bar_at_beat(n.start)
+        if 0 <= bar < project.bars:
+            occupied.add(bar)
+    total = project.total_beats
+    runs: list[tuple[float, float]] = []
+    bar = 0
+    while bar < project.bars:
+        if bar not in occupied:
+            bar += 1
+            continue
+        run_start = bar
+        while bar < project.bars and bar in occupied:
+            bar += 1
+        start_beat = project.bar_start_beat(run_start)
+        end_beat = project.bar_start_beat(bar) if bar < project.bars else total
+        if end_beat - start_beat >= MIN_CLIP_BEATS:
+            runs.append((round(start_beat, 4), round(end_beat - start_beat, 4)))
+    return runs
+
+
+def visible_clips(project: "Project", track: Track) -> list[Clip]:
+    """编排视图显示的片段：已有片段直接返回；否则按“连续有音符的小节”生成临时片段（不修改轨道）。"""
+    if track.clips:
+        return list(track.clips)
+    if not track.notes:
+        return []
+    return [
+        Clip(id="", start=start, length=length, loop_len=length)
+        for start, length in _bar_runs(project, track.notes)
+    ]
+
+
+def materialize_clips(project: "Project", track: Track) -> list[Clip]:
+    """把隐式片段具体化：轨道没有片段但有音符时，按连续有音符的小节生成普通片段（音符位置不变）。"""
+    if track.clips or not track.notes:
+        return list(track.clips)
+    track.clips = [
+        Clip(id=new_id(), start=start, length=length, loop_len=length)
+        for start, length in _bar_runs(project, track.notes)
+    ]
+    return list(track.clips)
+
+
+def add_clip(
+    project: "Project",
+    track: Track,
+    start: float,
+    length: float,
+    *,
+    name: str = "",
+    color: str = "",
+    loop: bool = False,
+    loop_len: float | None = None,
+) -> Clip | None:
+    total = project.total_beats
+    start = round(max(0.0, min(float(start), total - MIN_CLIP_BEATS)), 4)
+    length = round(max(MIN_CLIP_BEATS, min(float(length), total - start)), 4)
+    if length < MIN_CLIP_BEATS:
+        return None
+    color = str(color or "").strip().lower()
+    if not _valid_hex_color(color):
+        color = ""
+    clip = Clip(
+        id=new_id(),
+        name=" ".join(str(name or "").split())[:40],
+        start=start,
+        length=length,
+        color=color,
+        loop=False,
+        loop_len=length,
+    )
+    if loop:
+        set_clip_loop(clip, loop_len if loop_len is not None else length)
+    track.clips.append(clip)
+    track.clips.sort(key=lambda c: c.start)
+    return clip
+
+
+def move_clip(project: "Project", track: Track, clip: Clip, new_start: float) -> bool:
+    """移动片段（连同片段范围内的音符）到新的起始拍；超出曲长时钳制。"""
+    total = project.total_beats
+    new_start = round(max(0.0, min(float(new_start), total - float(clip.length))), 4)
+    delta = new_start - clip.start
+    if abs(delta) < 1e-9:
+        return False
+    for n in clip_region_notes(track, clip):
+        n.start = round(max(0.0, n.start + delta), 6)
+    clip.start = new_start
+    track.clips.sort(key=lambda c: c.start)
+    return True
+
+
+def duplicate_clip(project: "Project", track: Track, clip: Clip, new_start: float | None = None) -> Clip | None:
+    """复制片段到 new_start（默认紧接在原片段之后）；循环片段会展开为普通片段。"""
+    total = project.total_beats
+    start = clip.start + clip.length if new_start is None else float(new_start)
+    start = round(max(0.0, min(start, total - clip.length)), 4)
+    if abs(start - clip.start) < 1e-9:
+        return None
+    delta = start - clip.start
+    new_clip = Clip(
+        id=new_id(),
+        name=clip.name,
+        start=start,
+        length=clip.length,
+        color=clip.color,
+        loop=False,
+        loop_len=clip.length,
+    )
+    new_end = start + new_clip.length
+    for n in expand_clip(track, clip):
+        if n.start + delta >= new_end - 1e-9:
+            continue
+        length = min(n.length, max(0.05, new_end - (n.start + delta)))
+        track.notes.append(
+            Note(
+                pitch=n.pitch,
+                start=round(n.start + delta, 6),
+                length=round(length, 6),
+                velocity=n.velocity,
+                lyric=n.lyric,
+            )
+        )
+    track.clips.append(new_clip)
+    track.clips.sort(key=lambda c: c.start)
+    return new_clip
+
+
+def trim_clip_right(project: "Project", track: Track, clip: Clip, new_end: float) -> bool:
+    """裁剪片段右边缘到 new_end（拍）。普通片段会删除超出部分的音符并截断跨边界的音符。"""
+    total = project.total_beats
+    new_end = round(max(clip.start + MIN_CLIP_BEATS, min(float(new_end), total)), 4)
+    new_len = round(new_end - clip.start, 4)
+    if abs(new_len - clip.length) < 1e-9:
+        return False
+    old_end = clip.start + clip.length
+    if not clip.loop:
+        kept: list[Note] = []
+        for n in track.notes:
+            if new_end - 1e-9 <= n.start < old_end - 1e-9:
+                continue
+            if clip.start - 1e-9 <= n.start < new_end - 1e-9 and n.start + n.length > new_end + 1e-9:
+                n.length = max(0.05, round(new_end - n.start, 6))
+            kept.append(n)
+        track.notes = kept
+        clip.loop_len = new_len
+    else:
+        clip.loop_len = min(clip.loop_len, new_len)
+    clip.length = new_len
+    return True
+
+
+def trim_clip_left(project: "Project", track: Track, clip: Clip, new_start: float) -> bool:
+    """裁剪片段左边缘到 new_start（拍）。普通片段会删除被裁去范围内的音符。"""
+    total = project.total_beats
+    new_start = round(max(clip.start, min(float(new_start), clip.start + clip.length - MIN_CLIP_BEATS)), 4)
+    delta = new_start - clip.start
+    if delta < 1e-9:
+        return False
+    if clip.loop:
+        return move_clip(project, track, clip, new_start)
+    old_start = clip.start
+    track.notes = [n for n in track.notes if not (old_start - 1e-9 <= n.start < new_start - 1e-9)]
+    clip.start = new_start
+    clip.length = round(clip.length - delta, 4)
+    clip.loop_len = clip.length
+    return True
+
+
+def set_clip_loop(clip: Clip, loop_len: float | None) -> bool:
+    """开启 / 调整循环重复；loop_len 为 None 或 ≤ 0 表示取消循环。"""
+    if loop_len is None or float(loop_len) <= 0:
+        if not clip.loop:
+            return False
+        clip.loop = False
+        clip.loop_len = clip.length
+        return True
+    length = max(MIN_CLIP_BEATS, float(clip.length))
+    loop_len = round(max(MIN_CLIP_BEATS, min(length, float(loop_len))), 4)
+    if clip.loop and abs(clip.loop_len - loop_len) < 1e-9:
+        return False
+    clip.loop = True
+    clip.loop_len = loop_len
+    return True
+
+
+def rename_clip(clip: Clip, name: str) -> bool:
+    clean = " ".join(str(name or "").split())[:40]
+    if clean == clip.name:
+        return False
+    clip.name = clean
+    return True
+
+
+def set_clip_color(clip: Clip, color: str) -> bool:
+    color = str(color or "").strip().lower()
+    if color and not _valid_hex_color(color):
+        return False
+    if color == clip.color:
+        return False
+    clip.color = color
+    return True
+
+
+def delete_clip(track: Track, clip: Clip) -> int:
+    """删除片段及片段范围内的全部音符；返回删除的音符数。"""
+    end = clip.start + clip.length
+    before = len(track.notes)
+    track.notes = [n for n in track.notes if not (clip.start - 1e-9 <= n.start < end - 1e-9)]
+    track.clips = [c for c in track.clips if c.id != clip.id]
+    return before - len(track.notes)
+
+
+@dataclass(eq=False)
+class BarRange:
+    """复制出的一段小节内容（拍 / 小节索引均相对于区间起点）。"""
+
+    start_bar: int = 0
+    bars: int = 0
+    beats: float = 0.0
+    notes: dict[str, list[Note]] = field(default_factory=dict)
+    clips: dict[str, list[Clip]] = field(default_factory=dict)
+    track_auto: dict[str, list[AutomationLane]] = field(default_factory=dict)
+    master_auto: list[AutomationLane] = field(default_factory=list)
+    sections: list[Section] = field(default_factory=list)
+    tempo: list[TempoNode] = field(default_factory=list)
+    sigs: list[TimeSigNode] = field(default_factory=list)
+
+
+@dataclass(eq=False)
+class Project:
+    title: str = "未命名工程"
+    bpm: int = 120
+    time_signature: list[int] = field(default_factory=lambda: [4, 4])
+    bars: int = DEFAULT_BARS
+    loop: Loop = field(default_factory=Loop)
+    master_volume: float = 0.8
+    metronome: bool = False
+    tracks: list[Track] = field(default_factory=list)
+    master_limiter: bool = True
+    buses: list[Bus] = field(default_factory=list)
+    returns: list[ReturnTrack] = field(default_factory=default_returns)
+    automation: list[AutomationLane] = field(default_factory=list)  # 工程级（主音量）自动化
+    sections: list[Section] = field(default_factory=list)  # 段落标记
+    tempo_map: list[TempoNode] = field(default_factory=list)  # 多点速度变化（空 = 固定 bpm）
+    time_signature_map: list[TimeSigNode] = field(default_factory=list)  # 按小节的拍号变化
+
+    @property
+    def beats_per_bar(self) -> int:
+        num, den = self.time_signature
+        return max(1, int(round(num * 4 / den)))
+
+    @property
+    def total_beats(self) -> float:
+        if not self.time_signature_map:
+            return float(self.bars * self.beats_per_bar)
+        return self.bar_start_beat(self.bars)
+
+    # ---------- 拍号 / 小节换算 ----------
+
+    def _sig_beats(self, sig: list[int] | tuple[int, int] | TimeSigNode) -> int:
+        if isinstance(sig, TimeSigNode):
+            num, den = sig.numerator, sig.denominator
+        else:
+            num, den = sig[0], sig[1]
+        return max(1, int(round(num * 4 / den)))
+
+    def time_sig_nodes(self) -> list[TimeSigNode]:
+        """生效的拍号节点（按小节升序，包含 0 号基准节点，去掉连续重复）。"""
+        result = [TimeSigNode(bar=0, numerator=int(self.time_signature[0]), denominator=int(self.time_signature[1]))]
+        for node in sorted(self.time_signature_map, key=lambda n: n.bar):
+            if not (0 < node.bar < self.bars):
+                continue
+            if node.numerator == result[-1].numerator and node.denominator == result[-1].denominator:
+                continue
+            result.append(node)
+        return result
+
+    def signature_at_bar(self, bar: int) -> list[int]:
+        bar = int(bar)
+        active = [int(self.time_signature[0]), int(self.time_signature[1])]
+        if not self.time_signature_map:
+            return active
+        for node in sorted(self.time_signature_map, key=lambda n: n.bar):
+            if node.bar <= bar:
+                active = [node.numerator, node.denominator]
+            else:
+                break
+        return active
+
+    def signature_at_beat(self, beat: float) -> list[int]:
+        return self.signature_at_bar(self.bar_at_beat(beat))
+
+    def bar_beats(self, bar: int) -> int:
+        return self._sig_beats(self.signature_at_bar(bar))
+
+    def bar_start_beat(self, bar: int) -> float:
+        bar = int(_clamp(bar, 0, max(self.bars, 0)))
+        if bar <= 0:
+            return 0.0
+        if not self.time_signature_map:
+            return float(bar * self.beats_per_bar)
+        nodes = self.time_sig_nodes()
+        total = 0
+        for i, node in enumerate(nodes):
+            lo = node.bar
+            hi = nodes[i + 1].bar if i + 1 < len(nodes) else self.bars
+            upto = min(hi, bar)
+            if upto > lo:
+                total += (upto - lo) * self._sig_beats(node)
+            if bar <= hi:
+                break
+        return float(total)
+
+    def bar_at_beat(self, beat: float) -> int:
+        beat = max(0.0, float(beat))
+        if not self.time_signature_map:
+            bpb = max(1, self.beats_per_bar)
+            return int(_clamp(math.floor(beat / bpb + 1e-9), 0, self.bars - 1))
+        lo, hi = 0, self.bars - 1
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if self.bar_start_beat(mid) <= beat + 1e-9:
+                lo = mid
+            else:
+                hi = mid - 1
+        return lo
+
+    def bar_range_beats(self, start_bar: int, end_bar: int) -> tuple[float, float]:
+        start_bar = int(_clamp(start_bar, 0, self.bars))
+        end_bar = int(_clamp(end_bar, 0, self.bars))
+        start_beat = self.bar_start_beat(start_bar)
+        end_beat = self.total_beats if end_bar >= self.bars else self.bar_start_beat(end_bar)
+        return start_beat, end_beat
+
+    # ---------- 速度映射与时间换算 ----------
+
+    def tempo_nodes(self) -> list[TempoNode]:
+        """生效的速度节点（按拍升序，首个节点在 0 拍）。"""
+        base = float(self.bpm)
+        nodes = sorted((n for n in self.tempo_map if n.beat >= -1e-9), key=lambda n: n.beat)
+        result: list[TempoNode] = []
+        for node in nodes:
+            beat = max(0.0, float(node.beat))
+            if result and abs(beat - result[-1].beat) < 1e-9:
+                result[-1] = TempoNode(beat=result[-1].beat, bpm=node.bpm)
+                continue
+            result.append(TempoNode(beat=round(beat, 4), bpm=float(node.bpm)))
+        if not result:
+            return [TempoNode(beat=0.0, bpm=base)]
+        if result[0].beat > 1e-9:
+            result.insert(0, TempoNode(beat=0.0, bpm=base))
+        return result
+
+    def bpm_at_beat(self, beat: float) -> float:
+        bpm = float(self.bpm)
+        for node in self.tempo_nodes():
+            if node.beat <= beat + 1e-9:
+                bpm = float(node.bpm)
+            else:
+                break
+        return bpm
+
+    def beat_to_seconds(self, beat: float) -> float:
+        beat = float(beat)
+        if beat <= 0.0:
+            return 0.0
+        nodes = self.tempo_nodes()
+        seconds = 0.0
+        prev_beat = 0.0
+        prev_bpm = float(nodes[0].bpm)
+        for node in nodes[1:]:
+            if beat <= node.beat + 1e-9:
+                break
+            seconds += (node.beat - prev_beat) * 60.0 / prev_bpm
+            prev_beat = node.beat
+            prev_bpm = float(node.bpm)
+        return seconds + (beat - prev_beat) * 60.0 / prev_bpm
+
+    def seconds_to_beat(self, seconds: float) -> float:
+        seconds = float(seconds)
+        if seconds <= 0.0:
+            return 0.0
+        nodes = self.tempo_nodes()
+        elapsed = 0.0
+        prev_beat = 0.0
+        prev_bpm = float(nodes[0].bpm)
+        for node in nodes[1:]:
+            seg = (node.beat - prev_beat) * 60.0 / prev_bpm
+            if seconds < elapsed + seg - 1e-12:
+                return prev_beat + (seconds - elapsed) * prev_bpm / 60.0
+            elapsed += seg
+            prev_beat = node.beat
+            prev_bpm = float(node.bpm)
+        return prev_beat + (seconds - elapsed) * prev_bpm / 60.0
+
+    def song_seconds(self) -> float:
+        return self.beat_to_seconds(self.total_beats)
+
+    def set_tempo_map(self, nodes: Any) -> bool:
+        """设置速度映射（节点为 (拍, BPM) / TempoNode / dict）；空或仅 0 拍一个节点等价于固定 BPM。"""
+        cleaned: dict[float, float] = {}
+        for item in nodes or []:
+            if isinstance(item, TempoNode):
+                beat, bpm = item.beat, item.bpm
+            elif isinstance(item, (list, tuple)) and len(item) >= 2:
+                beat, bpm = item[0], item[1]
+            elif isinstance(item, dict):
+                beat, bpm = item.get("beat"), item.get("bpm")
+            else:
+                continue
+            if isinstance(beat, bool) or isinstance(bpm, bool):
+                continue
+            try:
+                b = round(max(0.0, float(beat)), 4)
+                v = round(_clamp(float(bpm), MIN_BPM, MAX_BPM), 2)
+            except (TypeError, ValueError):
+                continue
+            if math.isfinite(b) and math.isfinite(v):
+                cleaned[b] = v
+        if not cleaned:
+            changed = bool(self.tempo_map)
+            self.tempo_map = []
+            return changed
+        if 0.0 not in cleaned:
+            cleaned[0.0] = float(self.bpm)
+        ordered = [TempoNode(beat=b, bpm=cleaned[b]) for b in sorted(cleaned)][:MAX_TEMPO_NODES]
+        new_bpm = int(round(ordered[0].bpm))
+        if len(ordered) == 1:
+            changed = bool(self.tempo_map) or new_bpm != int(self.bpm)
+            self.tempo_map = []
+            self.bpm = new_bpm
+            return changed
+        new_map = [TempoNode(beat=n.beat, bpm=n.bpm) for n in ordered]
+        if [n.to_dict() for n in new_map] == [n.to_dict() for n in self.tempo_map] and new_bpm == int(self.bpm):
+            return False
+        self.tempo_map = new_map
+        self.bpm = new_bpm
+        return True
+
+    def set_base_bpm(self, bpm: int) -> bool:
+        """修改基准 BPM（同时也是速度映射 0 拍节点的速度）。"""
+        bpm = int(_clamp(int(bpm), MIN_BPM, MAX_BPM))
+        if self.tempo_map:
+            nodes = self.tempo_nodes()
+            if abs(nodes[0].bpm - bpm) < 1e-9:
+                return False
+            nodes[0].bpm = float(bpm)
+            self.tempo_map = nodes
+            self.bpm = bpm
+            return True
+        if bpm == self.bpm:
+            return False
+        self.bpm = bpm
+        return True
+
+    def set_time_signature_map(self, nodes: Any) -> bool:
+        """设置拍号变化（节点为 (小节, 分子, 分母) / TimeSigNode / dict）；0 小节节点修改基准拍号。"""
+        base = [int(self.time_signature[0]), int(self.time_signature[1])]
+        base_candidate: list[int] | None = None
+        cleaned: dict[int, list[int]] = {}
+        for item in nodes or []:
+            if isinstance(item, TimeSigNode):
+                bar, num, den = item.bar, item.numerator, item.denominator
+            elif isinstance(item, (list, tuple)) and len(item) >= 3:
+                bar, num, den = item[0], item[1], item[2]
+            elif isinstance(item, dict):
+                bar, num, den = item.get("bar"), item.get("numerator"), item.get("denominator")
+            else:
+                continue
+            if isinstance(bar, bool):
+                continue
+            try:
+                b = int(round(float(bar)))
+                sig = [int(round(float(num))), int(round(float(den)))]
+            except (TypeError, ValueError):
+                continue
+            if sig not in TIME_SIGNATURES or b < 0 or b >= self.bars:
+                continue
+            if b == 0:
+                base_candidate = sig
+            else:
+                cleaned[b] = sig
+        new_base = list(base_candidate or base)
+        new_map: list[TimeSigNode] = []
+        prev = new_base
+        for bar in sorted(cleaned)[:MAX_SIG_NODES]:
+            sig = cleaned[bar]
+            if sig == prev:
+                continue
+            new_map.append(TimeSigNode(bar=bar, numerator=sig[0], denominator=sig[1]))
+            prev = sig
+        changed = new_base != base or [n.to_dict() for n in new_map] != [n.to_dict() for n in self.time_signature_map]
+        if not changed:
+            return False
+        self.time_signature = new_base
+        self.time_signature_map = new_map
+        self.trim_notes()
+        self.clamp_loop()
+        return True
+
+    @classmethod
+    def new_default(cls) -> "Project":
+        project = cls(title=t("未命名工程"))
+        project.tracks = [
+            Track(id=new_id(), name=t("钢琴"), kind="melody", instrument="epiano"),
+            Track(id=new_id(), name=t("鼓组"), kind="drum", instrument=DRUM_INSTRUMENT, volume=0.9),
+        ]
+        project.loop = Loop(enabled=False, start_bar=0, end_bar=project.bars)
+        return project
+
+    def next_track_name(self, kind: str) -> str:
+        base = t("旋律") if kind == "melody" else t("鼓组")
+        existing = {t.name for t in self.tracks}
+        number = 1
+        while f"{base} {number}" in existing:
+            number += 1
+        return f"{base} {number}"
+
+    def next_bus_name(self) -> str:
+        existing = {b.name for b in self.buses}
+        number = 1
+        while t("总线 {n}", n=number) in existing:
+            number += 1
+        return t("总线 {n}", n=number)
+
+    def bus_by_id(self, bus_id: str) -> "Bus | None":
+        for bus in self.buses:
+            if bus.id == bus_id:
+                return bus
+        return None
+
+    def bus_tracks(self, bus_id: str) -> list[Track]:
+        return [track for track in self.tracks if track.bus == bus_id]
+
+    def add_bus(self) -> "Bus | None":
+        if len(self.buses) >= MAX_BUSES:
+            return None
+        bus = Bus(id=new_id(), name=self.next_bus_name())
+        self.buses.append(bus)
+        return bus
+
+    def route_track(self, track: Track, bus_id: str) -> bool:
+        """把轨道路由到总线（bus_id 为空表示回到主输出）；未知总线或循环路由返回 False。"""
+        bus_id = str(bus_id or "")
+        if not bus_id:
+            track.bus = ""
+            return True
+        if bus_id == track.id or self.bus_by_id(bus_id) is None:
+            return False
+        track.bus = bus_id
+        return True
+
+    def remove_bus(self, bus_id: str) -> list[Track]:
+        """删除总线，其下轨道回到主输出；返回受影响的轨道。"""
+        self.buses = [b for b in self.buses if b.id != bus_id]
+        affected = [track for track in self.tracks if track.bus == bus_id]
+        for track in affected:
+            track.bus = ""
+        return affected
+
+    def trim_notes(self) -> None:
+        """裁剪超出曲长的音符 / 片段 / 段落 / 映射节点。"""
+        total = self.total_beats
+        for track in self.tracks:
+            kept: list[Note] = []
+            for note in track.notes:
+                if note.start >= total - 1e-9:
+                    continue
+                if note.length > total - note.start:
+                    note.length = max(0.05, total - note.start)
+                kept.append(note)
+            track.notes = kept
+            clips: list[Clip] = []
+            for clip in track.clips:
+                clip.start = round(max(0.0, float(clip.start)), 4)
+                if clip.start >= total - 1e-9:
+                    continue
+                clip.length = round(min(float(clip.length), total - clip.start), 4)
+                if clip.length < MIN_CLIP_BEATS:
+                    continue
+                if clip.loop:
+                    clip.loop_len = round(max(MIN_CLIP_BEATS, min(float(clip.loop_len), clip.length)), 4)
+                else:
+                    clip.loop_len = clip.length
+                clips.append(clip)
+            clips.sort(key=lambda c: c.start)
+            track.clips = clips
+        sections: list[Section] = []
+        seen_bar: set[int] = set()
+        for sec in sorted(self.sections, key=lambda s: s.bar):
+            sec.bar = int(_clamp(sec.bar, 0, self.bars - 1))
+            if sec.bar in seen_bar:
+                continue
+            seen_bar.add(sec.bar)
+            sections.append(sec)
+        self.sections = sections
+        tempo: list[TempoNode] = []
+        for node in sorted(self.tempo_map, key=lambda n: n.beat):
+            beat = round(float(node.beat), 4)
+            if beat < 0 or beat >= total - 1e-9:
+                continue
+            node.beat = beat
+            node.bpm = round(_clamp(float(node.bpm), MIN_BPM, MAX_BPM), 2)
+            if tempo and abs(tempo[-1].beat - beat) < 1e-9:
+                tempo[-1] = node
+            else:
+                tempo.append(node)
+        if len(tempo) == 1 and tempo[0].beat <= 1e-9:
+            self.bpm = int(round(tempo[0].bpm))
+            tempo = []
+        self.tempo_map = tempo
+        sigs: list[TimeSigNode] = []
+        base = [int(self.time_signature[0]), int(self.time_signature[1])]
+        prev = base
+        for node in sorted(self.time_signature_map, key=lambda n: n.bar):
+            if not (0 < node.bar < self.bars):
+                continue
+            sig = [node.numerator, node.denominator]
+            if sig not in TIME_SIGNATURES or sig == prev:
+                continue
+            prev = sig
+            sigs.append(node)
+            if len(sigs) >= MAX_SIG_NODES:
+                break
+        self.time_signature_map = sigs
+
+    def clamp_loop(self) -> None:
+        loop = self.loop
+        loop.start_bar = int(_clamp(loop.start_bar, 0, self.bars - 1))
+        loop.end_bar = int(_clamp(loop.end_bar, loop.start_bar + 1, self.bars))
+
+    # ---------- 段落标记 ----------
+
+    def section_by_id(self, section_id: str) -> Section | None:
+        for sec in self.sections:
+            if sec.id == section_id:
+                return sec
+        return None
+
+    def section_at_bar(self, bar: int) -> Section | None:
+        for sec in self.sections:
+            if sec.bar == int(bar):
+                return sec
+        return None
+
+    def add_section(self, bar: int, kind: str = "verse", name: str = "") -> Section:
+        """在 bar（从 0 起）添加段落标记；该小节已有标记时更新其类型与名称。"""
+        bar = int(_clamp(int(bar), 0, self.bars - 1))
+        if kind not in _SECTION_KEYS:
+            kind = "custom"
+        clean = " ".join(str(name or "").split())[:40]
+        existing = self.section_at_bar(bar)
+        if existing is not None:
+            existing.kind = kind
+            existing.name = clean
+            return existing
+        sec = Section(id=new_id(), bar=bar, kind=kind, name=clean)
+        self.sections.append(sec)
+        self.sections.sort(key=lambda s: s.bar)
+        return sec
+
+    def update_section(self, section_id: str, *, name: str | None = None, kind: str | None = None, bar: int | None = None) -> bool:
+        sec = self.section_by_id(section_id)
+        if sec is None:
+            return False
+        changed = False
+        if kind is not None and kind in _SECTION_KEYS and kind != sec.kind:
+            sec.kind = kind
+            changed = True
+        if name is not None:
+            clean = " ".join(str(name).split())[:40]
+            if clean != sec.name:
+                sec.name = clean
+                changed = True
+        if bar is not None:
+            changed = self._place_section(sec, int(bar)) or changed
+        return changed
+
+    def _place_section(self, sec: Section, new_bar: int) -> bool:
+        new_bar = int(_clamp(int(new_bar), 0, self.bars - 1))
+        if new_bar == sec.bar:
+            return False
+        other = self.section_at_bar(new_bar)
+        if other is not None and other is not sec:
+            other.bar, sec.bar = sec.bar, new_bar
+        else:
+            sec.bar = new_bar
+        self.sections.sort(key=lambda s: s.bar)
+        return True
+
+    def move_section(self, section_id: str, new_bar: int) -> bool:
+        """把段落移动到 new_bar（0 起）；若目标小节已有段落则两者互换。"""
+        sec = self.section_by_id(section_id)
+        if sec is None:
+            return False
+        return self._place_section(sec, int(new_bar))
+
+    def remove_section(self, section_id: str) -> bool:
+        before = len(self.sections)
+        self.sections = [s for s in self.sections if s.id != section_id]
+        return len(self.sections) != before
+
+    def section_span(self, section: Section) -> tuple[int, int]:
+        """段落覆盖的小节范围 [start_bar, end_bar)：到下一个段落（或曲尾）为止。"""
+        end_bar = self.bars
+        for sec in sorted(self.sections, key=lambda s: s.bar):
+            if sec.bar > section.bar:
+                end_bar = sec.bar
+                break
+        return section.bar, end_bar
+
+    def set_loop_to_section(self, section_id: str) -> bool:
+        """把循环区设为该段落的小节范围并开启循环。"""
+        sec = self.section_by_id(section_id)
+        if sec is None:
+            return False
+        start_bar, end_bar = self.section_span(sec)
+        self.loop.start_bar = int(_clamp(start_bar, 0, self.bars - 1))
+        self.loop.end_bar = int(_clamp(max(end_bar, self.loop.start_bar + 1), self.loop.start_bar + 1, self.bars))
+        self.loop.enabled = True
+        return True
+
+    # ---------- 结构操作（复制 / 粘贴 / 插入 / 删除 / 移动 / 加倍 / 减半） ----------
+
+    def _shift_beats(self, at_beat: float, delta: float) -> None:
+        for track in self.tracks:
+            for note in track.notes:
+                if note.start >= at_beat - 1e-9:
+                    note.start = round(note.start + delta, 6)
+            for clip in track.clips:
+                if clip.start >= at_beat - 1e-9:
+                    clip.start = round(clip.start + delta, 4)
+            for lane in track.automation:
+                lane.points = [
+                    [round(b + delta, 4) if b >= at_beat - 1e-9 else b, v] for b, v in lane.points
+                ]
+        for lane in self.automation:
+            lane.points = [
+                [round(b + delta, 4) if b >= at_beat - 1e-9 else b, v] for b, v in lane.points
+            ]
+        for node in self.tempo_map:
+            if node.beat >= at_beat - 1e-9:
+                node.beat = round(node.beat + delta, 4)
+
+    def _shift_bars(self, at_bar: int, delta: int) -> None:
+        for sec in self.sections:
+            if sec.bar >= at_bar:
+                sec.bar += delta
+        for node in self.time_signature_map:
+            if node.bar >= at_bar:
+                node.bar += delta
+
+    @staticmethod
+    def _delete_auto_points(lanes: list[AutomationLane], start: float, end: float, span: float) -> None:
+        for lane in lanes:
+            points: list[list[float]] = []
+            for b, v in lane.points:
+                if start - 1e-9 <= b < end - 1e-9:
+                    continue
+                if b >= end - 1e-9:
+                    points.append([round(b - span, 4), float(v)])
+                else:
+                    points.append([float(b), float(v)])
+            points.sort(key=lambda p: p[0])
+            lane.points = points
+
+    @staticmethod
+    def _merge_lanes(target: Any, incoming: list[AutomationLane]) -> None:
+        for lane in incoming:
+            if not lane.points:
+                continue
+            existing = get_lane(target, lane.param)
+            by_beat: dict[float, float] = {}
+            if existing is not None:
+                for b, v in existing.points:
+                    by_beat[round(float(b), 4)] = float(v)
+            for b, v in lane.points:
+                by_beat[round(float(b), 4)] = float(v)
+            mode = existing.mode if existing is not None else lane.mode
+            set_lane(target, lane.param, [[b, v] for b, v in sorted(by_beat.items())], mode)
+
+    def _apply_tempo_plan(self, nodes: list[TempoNode]) -> None:
+        merged: list[TempoNode] = []
+        for node in sorted(nodes, key=lambda n: n.beat):
+            beat = round(max(0.0, float(node.beat)), 4)
+            bpm = round(_clamp(float(node.bpm), MIN_BPM, MAX_BPM), 2)
+            if merged and abs(merged[-1].beat - beat) < 1e-9:
+                merged[-1] = TempoNode(beat=beat, bpm=bpm)
+            else:
+                merged.append(TempoNode(beat=beat, bpm=bpm))
+        if not merged:
+            return
+        if merged[0].beat > 1e-9:
+            merged.insert(0, TempoNode(beat=0.0, bpm=float(self.bpm)))
+        self.bpm = int(round(merged[0].bpm))
+        if len(merged) == 1:
+            self.tempo_map = []
+        else:
+            self.tempo_map = merged
+
+    def _apply_sig_plan(self, base: list[int], nodes: list[TimeSigNode]) -> None:
+        self.time_signature = [int(base[0]), int(base[1])]
+        prev = self.time_signature
+        result: list[TimeSigNode] = []
+        for node in sorted(nodes, key=lambda n: n.bar):
+            if not (0 < node.bar < self.bars):
+                continue
+            sig = [node.numerator, node.denominator]
+            if sig not in TIME_SIGNATURES or sig == prev:
+                continue
+            prev = sig
+            result.append(TimeSigNode(bar=node.bar, numerator=sig[0], denominator=sig[1]))
+        self.time_signature_map = result
+
+    def copy_bars(self, start_bar: int, end_bar: int) -> BarRange | None:
+        """复制 [start_bar, end_bar) 小节的全部内容（所有轨道 / 片段 / 自动化 / 段落 / 速度与拍号）。"""
+        start_bar = int(start_bar)
+        end_bar = int(end_bar)
+        if start_bar < 0 or end_bar > self.bars or end_bar <= start_bar:
+            return None
+        start_beat, end_beat = self.bar_range_beats(start_bar, end_bar)
+        span = end_beat - start_beat
+        snap = BarRange(start_bar=start_bar, bars=end_bar - start_bar, beats=round(span, 4))
+        for track in self.tracks:
+            notes: list[Note] = []
+            for n in track.notes:
+                if start_beat - 1e-9 <= n.start < end_beat - 1e-9:
+                    notes.append(
+                        Note(
+                            pitch=n.pitch,
+                            start=round(n.start - start_beat, 6),
+                            length=round(min(n.length, end_beat - n.start), 6),
+                            velocity=n.velocity,
+                            lyric=n.lyric,
+                        )
+                    )
+            if notes:
+                snap.notes[track.id] = notes
+            clips: list[Clip] = []
+            for c in track.clips:
+                cs, ce = c.start, c.start + c.length
+                if ce <= start_beat + 1e-9 or cs >= end_beat - 1e-9:
+                    continue
+                rel_start = round(max(cs, start_beat) - start_beat, 4)
+                rel_end = round(min(ce, end_beat) - start_beat, 4)
+                if rel_end - rel_start < MIN_CLIP_BEATS:
+                    continue
+                full = cs >= start_beat - 1e-9 and ce <= end_beat + 1e-9
+                copy_c = Clip(
+                    id=new_id(),
+                    name=c.name,
+                    start=rel_start,
+                    length=round(rel_end - rel_start, 4),
+                    color=c.color,
+                    loop=bool(c.loop and full),
+                    loop_len=round(rel_end - rel_start, 4),
+                )
+                if copy_c.loop:
+                    copy_c.loop_len = round(min(float(c.loop_len), copy_c.length), 4)
+                clips.append(copy_c)
+            if clips:
+                snap.clips[track.id] = clips
+            lanes: list[AutomationLane] = []
+            for lane in track.automation:
+                pts = [
+                    [round(b - start_beat, 4), float(v)]
+                    for b, v in lane.points
+                    if start_beat - 1e-9 <= b < end_beat - 1e-9
+                ]
+                if pts:
+                    lanes.append(AutomationLane(param=lane.param, points=pts, mode=lane.mode))
+            if lanes:
+                snap.track_auto[track.id] = lanes
+        master: list[AutomationLane] = []
+        for lane in self.automation:
+            pts = [
+                [round(b - start_beat, 4), float(v)]
+                for b, v in lane.points
+                if start_beat - 1e-9 <= b < end_beat - 1e-9
+            ]
+            if pts:
+                master.append(AutomationLane(param=lane.param, points=pts, mode=lane.mode))
+        snap.master_auto = master
+        snap.sections = [
+            Section(id=new_id(), bar=s.bar - start_bar, kind=s.kind, name=s.name)
+            for s in self.sections
+            if start_bar <= s.bar < end_bar
+        ]
+        tempo: list[TempoNode] = []
+        for node in self.tempo_nodes():
+            if start_beat - 1e-9 <= node.beat < end_beat - 1e-9:
+                beat = round(node.beat - start_beat, 4)
+                if tempo and abs(tempo[-1].beat - beat) < 1e-9:
+                    tempo[-1] = TempoNode(beat=beat, bpm=node.bpm)
+                else:
+                    tempo.append(TempoNode(beat=beat, bpm=node.bpm))
+        if not tempo or tempo[0].beat > 1e-9:
+            tempo.insert(0, TempoNode(beat=0.0, bpm=self.bpm_at_beat(start_beat)))
+        snap.tempo = tempo
+        sigs: list[TimeSigNode] = []
+        for node in self.time_sig_nodes():
+            if start_bar <= node.bar < end_bar:
+                sigs.append(TimeSigNode(bar=node.bar - start_bar, numerator=node.numerator, denominator=node.denominator))
+        if not sigs or sigs[0].bar > 0:
+            s0 = self.signature_at_bar(start_bar)
+            sigs.insert(0, TimeSigNode(bar=0, numerator=s0[0], denominator=s0[1]))
+        snap.sigs = sigs
+        return snap
+
+    def paste_bars(self, snapshot: BarRange | None, at_bar: int) -> bool:
+        """在 at_bar 前插入复制的小节内容（原位置及之后的内容整体后移）。"""
+        if snapshot is None or snapshot.bars <= 0:
+            return False
+        at_bar = int(_clamp(int(at_bar), 0, self.bars))
+        if self.bars + snapshot.bars > MAX_BARS:
+            return False
+        original_bars = self.bars
+        original_total = self.total_beats
+        at_beat = self.bar_start_beat(at_bar)
+        delta_beats = float(snapshot.beats)
+        delta_bars = int(snapshot.bars)
+        if at_beat > original_total + 1e-9:
+            return False
+        tempo_after = self.bpm_at_beat(at_beat)
+        sig_after = self.signature_at_bar(at_bar) if at_bar < original_bars else None
+        old_base = [int(self.time_signature[0]), int(self.time_signature[1])]
+
+        # 速度映射计划
+        tempo_plan: list[TempoNode] = []
+        for node in self.tempo_nodes():
+            if node.beat >= at_beat - 1e-9:
+                tempo_plan.append(TempoNode(beat=round(node.beat + delta_beats, 4), bpm=node.bpm))
+            else:
+                tempo_plan.append(node.copy())
+        snap_base_bpm = snapshot.tempo[0].bpm if snapshot.tempo else tempo_after
+        tempo_plan.append(TempoNode(beat=round(at_beat, 4), bpm=snap_base_bpm))
+        for node in snapshot.tempo:
+            if node.beat > 1e-9:
+                tempo_plan.append(TempoNode(beat=round(at_beat + node.beat, 4), bpm=node.bpm))
+        if at_bar < original_bars:
+            tempo_plan.append(TempoNode(beat=round(at_beat + delta_beats, 4), bpm=tempo_after))
+        tempo_clean: list[TempoNode] = []
+        for node in sorted(tempo_plan, key=lambda n: n.beat):
+            if tempo_clean and abs(tempo_clean[-1].beat - node.beat) < 1e-9:
+                tempo_clean[-1] = node
+            elif not tempo_clean and node.beat > 1e-9:
+                tempo_clean.append(TempoNode(beat=0.0, bpm=float(self.bpm)))
+                tempo_clean.append(node)
+            else:
+                tempo_clean.append(node)
+        if len(tempo_clean) > MAX_TEMPO_NODES:
+            return False
+
+        # 拍号计划
+        new_base = list(old_base)
+        sig_plan: list[TimeSigNode] = []
+        snap0 = snapshot.sigs[0] if snapshot.sigs else TimeSigNode(bar=0, numerator=old_base[0], denominator=old_base[1])
+        if at_bar == 0 and [snap0.numerator, snap0.denominator] != old_base:
+            new_base = [snap0.numerator, snap0.denominator]
+        for node in self.time_sig_nodes():
+            if node.bar == 0:
+                continue
+            if node.bar >= at_bar:
+                sig_plan.append(TimeSigNode(bar=node.bar + delta_bars, numerator=node.numerator, denominator=node.denominator))
+            else:
+                sig_plan.append(node.copy())
+        prev_sig = new_base
+        for node in snapshot.sigs:
+            bar = at_bar + node.bar
+            sig = [node.numerator, node.denominator]
+            if bar == 0:
+                continue
+            if bar > 0 and sig != prev_sig:
+                sig_plan.append(TimeSigNode(bar=bar, numerator=sig[0], denominator=sig[1]))
+                prev_sig = sig
+        if at_bar < original_bars and sig_after is not None and sig_after != prev_sig:
+            sig_plan.append(TimeSigNode(bar=at_bar + delta_bars, numerator=sig_after[0], denominator=sig_after[1]))
+        new_bars = original_bars + delta_bars
+        sig_clean: list[TimeSigNode] = []
+        for node in sorted(sig_plan, key=lambda n: n.bar):
+            if not (0 < node.bar < new_bars):
+                continue
+            if sig_clean and sig_clean[-1].bar == node.bar:
+                sig_clean[-1] = node
+            else:
+                sig_clean.append(node)
+        if len(sig_clean) > MAX_SIG_NODES:
+            return False
+
+        # 应用
+        self._shift_beats(at_beat, delta_beats)
+        self._shift_bars(at_bar, delta_bars)
+        self.bars = new_bars
+        self._apply_tempo_plan(tempo_clean)
+        self._apply_sig_plan(new_base, sig_clean)
+        for track in self.tracks:
+            for n in snapshot.notes.get(track.id, []):
+                track.notes.append(
+                    Note(
+                        pitch=n.pitch,
+                        start=round(at_beat + n.start, 6),
+                        length=n.length,
+                        velocity=n.velocity,
+                        lyric=n.lyric,
+                    )
+                )
+            for c in snapshot.clips.get(track.id, []):
+                copy_c = c.copy()
+                copy_c.id = new_id()
+                copy_c.start = round(at_beat + c.start, 4)
+                track.clips.append(copy_c)
+            track.clips.sort(key=lambda c: c.start)
+            incoming = snapshot.track_auto.get(track.id, [])
+            if incoming:
+                shifted = [
+                    AutomationLane(
+                        param=lane.param,
+                        points=[[round(at_beat + b, 4), v] for b, v in lane.points],
+                        mode=lane.mode,
+                    )
+                    for lane in incoming
+                ]
+                self._merge_lanes(track, shifted)
+        if snapshot.master_auto:
+            shifted = [
+                AutomationLane(
+                    param=lane.param,
+                    points=[[round(at_beat + b, 4), v] for b, v in lane.points],
+                    mode=lane.mode,
+                )
+                for lane in snapshot.master_auto
+            ]
+            self._merge_lanes(self, shifted)
+        for sec in snapshot.sections:
+            bar = int(_clamp(at_bar + sec.bar, 0, new_bars - 1))
+            if self.section_at_bar(bar) is None:
+                self.sections.append(Section(id=new_id(), bar=bar, kind=sec.kind, name=sec.name))
+        self.sections.sort(key=lambda s: s.bar)
+        if self.loop.enabled:
+            if self.loop.start_bar >= at_bar:
+                self.loop.start_bar += delta_bars
+            if self.loop.end_bar > at_bar:
+                self.loop.end_bar += delta_bars
+        self.trim_notes()
+        self.clamp_loop()
+        return True
+
+    def insert_bars(self, at_bar: int, count: int = 1) -> bool:
+        """在 at_bar 前插入 count 个空白小节（基准拍号，其余轨道内容整体后移）。"""
+        at_bar = int(_clamp(int(at_bar), 0, self.bars))
+        count = int(count)
+        if count < 1 or self.bars + count > MAX_BARS:
+            return False
+        original_bars = self.bars
+        at_beat = self.bar_start_beat(at_bar)
+        delta_beats = float(count * self.beats_per_bar)
+        tempo_at = self.bpm_at_beat(at_beat)
+        sig_after = self.signature_at_bar(at_bar) if at_bar < original_bars else None
+        base = [int(self.time_signature[0]), int(self.time_signature[1])]
+
+        tempo_plan: list[TempoNode] = []
+        for node in self.tempo_nodes():
+            if node.beat >= at_beat - 1e-9:
+                tempo_plan.append(TempoNode(beat=round(node.beat + delta_beats, 4), bpm=node.bpm))
+            else:
+                tempo_plan.append(node.copy())
+        if at_beat > 1e-9 and not any(abs(n.beat - at_beat) < 1e-9 for n in tempo_plan):
+            prev_bpm = self.bpm_at_beat(at_beat - 1e-6)
+            if abs(prev_bpm - tempo_at) > 1e-9:
+                tempo_plan.append(TempoNode(beat=round(at_beat, 4), bpm=tempo_at))
+        tempo_clean: list[TempoNode] = []
+        for node in sorted(tempo_plan, key=lambda n: n.beat):
+            if tempo_clean and abs(tempo_clean[-1].beat - node.beat) < 1e-9:
+                tempo_clean[-1] = node
+            elif not tempo_clean and node.beat > 1e-9:
+                tempo_clean.append(TempoNode(beat=0.0, bpm=float(self.bpm)))
+                tempo_clean.append(node)
+            else:
+                tempo_clean.append(node)
+        if len(tempo_clean) > MAX_TEMPO_NODES:
+            return False
+
+        sig_plan: list[TimeSigNode] = []
+        for node in self.time_sig_nodes():
+            if node.bar == 0:
+                continue
+            if node.bar >= at_bar:
+                sig_plan.append(TimeSigNode(bar=node.bar + count, numerator=node.numerator, denominator=node.denominator))
+            else:
+                sig_plan.append(node.copy())
+        prev_sig = self.signature_at_bar(max(0, at_bar - 1)) if at_bar > 0 else base
+        if at_bar > 0 and base != prev_sig:
+            sig_plan.append(TimeSigNode(bar=at_bar, numerator=base[0], denominator=base[1]))
+        if sig_after is not None and sig_after != base:
+            sig_plan.append(TimeSigNode(bar=at_bar + count, numerator=sig_after[0], denominator=sig_after[1]))
+        new_bars = original_bars + count
+        sig_clean: list[TimeSigNode] = []
+        for node in sorted(sig_plan, key=lambda n: n.bar):
+            if not (0 < node.bar < new_bars):
+                continue
+            if sig_clean and sig_clean[-1].bar == node.bar:
+                sig_clean[-1] = node
+            else:
+                sig_clean.append(node)
+        if len(sig_clean) > MAX_SIG_NODES:
+            return False
+
+        self._shift_beats(at_beat, delta_beats)
+        self._shift_bars(at_bar, count)
+        self.bars = new_bars
+        self._apply_tempo_plan(tempo_clean)
+        self._apply_sig_plan(base, sig_clean)
+        if self.loop.enabled:
+            if self.loop.start_bar >= at_bar:
+                self.loop.start_bar += count
+            if self.loop.end_bar > at_bar:
+                self.loop.end_bar += count
+        self.trim_notes()
+        self.clamp_loop()
+        return True
+
+    def delete_bars(self, start_bar: int, end_bar: int) -> bool:
+        """删除 [start_bar, end_bar) 小节（所有轨道联动），后面的内容前移。"""
+        start_bar = int(_clamp(start_bar, 0, self.bars))
+        end_bar = int(_clamp(end_bar, 0, self.bars))
+        count = end_bar - start_bar
+        if count <= 0 or self.bars - count < MIN_BARS:
+            return False
+        start_beat, end_beat = self.bar_range_beats(start_bar, end_bar)
+        span = end_beat - start_beat
+        tempo_after = self.bpm_at_beat(end_beat)
+        sig_after = self.signature_at_bar(end_bar) if end_bar < self.bars else None
+        old_base = [int(self.time_signature[0]), int(self.time_signature[1])]
+        for track in self.tracks:
+            kept: list[Note] = []
+            for note in track.notes:
+                s, e = note.start, note.start + note.length
+                if start_beat - 1e-9 <= s < end_beat - 1e-9:
+                    continue
+                if s < start_beat - 1e-9:
+                    if e > end_beat + 1e-9:
+                        note.length = round(e - span - s, 6)
+                    elif e > start_beat + 1e-9:
+                        note.length = round(start_beat - s, 6)
+                        if note.length < 0.05:
+                            continue
+                else:
+                    note.start = round(s - span, 6)
+                kept.append(note)
+            track.notes = kept
+            kept_clips: list[Clip] = []
+            for clip in track.clips:
+                cs, ce = clip.start, clip.start + clip.length
+                if ce <= start_beat + 1e-9:
+                    kept_clips.append(clip)
+                elif cs >= end_beat - 1e-9:
+                    clip.start = round(cs - span, 4)
+                    kept_clips.append(clip)
+                elif cs < start_beat - 1e-9 and ce > end_beat + 1e-9:
+                    tail = Clip(
+                        id=new_id(),
+                        name=clip.name,
+                        start=round(start_beat, 4),
+                        length=round(ce - end_beat, 4),
+                        color=clip.color,
+                        loop_len=round(ce - end_beat, 4),
+                    )
+                    clip.length = round(start_beat - cs, 4)
+                    clip.loop = False
+                    clip.loop_len = clip.length
+                    kept_clips.append(clip)
+                    kept_clips.append(tail)
+                elif cs < start_beat - 1e-9:
+                    clip.length = round(start_beat - cs, 4)
+                    clip.loop = False
+                    clip.loop_len = clip.length
+                    if clip.length >= MIN_CLIP_BEATS:
+                        kept_clips.append(clip)
+                else:
+                    new_len = round(ce - end_beat, 4)
+                    if new_len >= MIN_CLIP_BEATS:
+                        clip.start = round(start_beat, 4)
+                        clip.length = new_len
+                        clip.loop = False
+                        clip.loop_len = new_len
+                        kept_clips.append(clip)
+            track.clips = kept_clips
+            self._delete_auto_points(track.automation, start_beat, end_beat, span)
+        self._delete_auto_points(self.automation, start_beat, end_beat, span)
+        self.sections = [s for s in self.sections if not (start_bar <= s.bar < end_bar)]
+        for sec in self.sections:
+            if sec.bar >= end_bar:
+                sec.bar -= count
+        new_bars = self.bars - count
+
+        # 速度计划：区间前的节点保留；区间后的节点前移；删除点处用区间结束时的速度续接
+        tempo_plan: list[TempoNode] = []
+        for node in self.tempo_nodes():
+            if node.beat < start_beat - 1e-9:
+                tempo_plan.append(node.copy())
+            elif node.beat >= end_beat - 1e-9:
+                tempo_plan.append(TempoNode(beat=round(node.beat - span, 4), bpm=node.bpm))
+        if start_beat <= 1e-9:
+            tempo_plan = [n for n in tempo_plan if n.beat > 1e-9]
+            tempo_plan.insert(0, TempoNode(beat=0.0, bpm=tempo_after))
+        elif end_bar < self.bars:
+            tempo_plan.append(TempoNode(beat=round(start_beat, 4), bpm=tempo_after))
+        tempo_clean: list[TempoNode] = []
+        for node in sorted(tempo_plan, key=lambda n: n.beat):
+            if tempo_clean and abs(tempo_clean[-1].beat - node.beat) < 1e-9:
+                tempo_clean[-1] = node
+            elif tempo_clean and abs(tempo_clean[-1].bpm - node.bpm) < 1e-9:
+                continue
+            else:
+                tempo_clean.append(node)
+
+        # 拍号计划
+        new_base = list(old_base)
+        if start_bar == 0 and sig_after is not None:
+            new_base = list(sig_after)
+        sig_plan: list[TimeSigNode] = []
+        for node in self.time_sig_nodes():
+            if node.bar == 0:
+                continue
+            if start_bar <= node.bar < end_bar:
+                continue
+            if node.bar >= end_bar:
+                sig_plan.append(TimeSigNode(bar=node.bar - count, numerator=node.numerator, denominator=node.denominator))
+            else:
+                sig_plan.append(node.copy())
+        if start_bar > 0 and sig_after is not None:
+            sig_plan.append(TimeSigNode(bar=start_bar, numerator=sig_after[0], denominator=sig_after[1]))
+
+        self.bars = new_bars
+        self._apply_tempo_plan(tempo_clean)
+        self._apply_sig_plan(new_base, sig_plan)
+        self.trim_notes()
+        self.clamp_loop()
+        return True
+
+    def move_bars(self, start_bar: int, end_bar: int, to_bar: int) -> bool:
+        """把 [start_bar, end_bar) 小节整体移动到 to_bar（插入到 to_bar 之前）。"""
+        start_bar = int(start_bar)
+        end_bar = int(end_bar)
+        to_bar = int(_clamp(int(to_bar), 0, self.bars))
+        if start_bar < 0 or end_bar > self.bars or end_bar <= start_bar:
+            return False
+        if start_bar <= to_bar <= end_bar:
+            return False
+        snapshot = self.copy_bars(start_bar, end_bar)
+        if snapshot is None:
+            return False
+        count = end_bar - start_bar
+        target = to_bar - count if to_bar > end_bar else to_bar
+        if target == start_bar:
+            return False
+        backup = self.to_dict()
+        if not self.delete_bars(start_bar, end_bar):
+            return False
+        if not self.paste_bars(snapshot, target):
+            self._restore_from(backup)
+            return False
+        return True
+
+    def _restore_from(self, data: dict) -> None:
+        other = Project.from_dict(data)
+        for key in (
+            "title",
+            "bpm",
+            "time_signature",
+            "bars",
+            "loop",
+            "master_volume",
+            "metronome",
+            "tracks",
+            "master_limiter",
+            "buses",
+            "returns",
+            "automation",
+            "sections",
+            "tempo_map",
+            "time_signature_map",
+        ):
+            setattr(self, key, getattr(other, key))
+
+    def double_structure(self) -> bool:
+        """结构加倍：把整首内容复制一份接在后面。"""
+        if self.bars * 2 > MAX_BARS:
+            return False
+        snapshot = self.copy_bars(0, self.bars)
+        if snapshot is None:
+            return False
+        backup = self.to_dict()
+        if not self.paste_bars(snapshot, self.bars):
+            self._restore_from(backup)
+            return False
+        return True
+
+    def halve_structure(self) -> bool:
+        """结构缩短一半：保留前半部分（奇数小节向上取整）。"""
+        keep = max(MIN_BARS, int(math.ceil(self.bars / 2)))
+        if keep >= self.bars:
+            return False
+        return self.delete_bars(keep, self.bars)
+
+    def to_dict(self) -> dict:
+        data = {
+            "format": PROJECT_FORMAT,
+            "version": PROJECT_VERSION,
+            "title": self.title,
+            "bpm": int(self.bpm),
+            "time_signature": [int(self.time_signature[0]), int(self.time_signature[1])],
+            "bars": int(self.bars),
+            "loop": self.loop.to_dict(),
+            "master_volume": round(float(self.master_volume), 4),
+            "metronome": bool(self.metronome),
+            "tracks": [track.to_dict() for track in self.tracks],
+        }
+        if not self.master_limiter:
+            data["master_limiter"] = False
+        if self.buses:
+            data["buses"] = [bus.to_dict() for bus in self.buses[:MAX_BUSES]]
+        if any(abs(float(r.level) - DEFAULT_RETURN_LEVEL) > 1e-9 for r in self.returns):
+            data["returns"] = [r.to_dict() for r in self.returns]
+        if self.automation:
+            lanes = [lane.to_dict() for lane in sorted(self.automation, key=lambda x: x.param) if lane.points]
+            if lanes:
+                data["automation"] = lanes
+        if self.sections:
+            data["sections"] = [sec.to_dict() for sec in sorted(self.sections, key=lambda s: s.bar)]
+        if self.tempo_map:
+            data["tempo_map"] = [node.to_dict() for node in sorted(self.tempo_map, key=lambda n: n.beat)]
+        if self.time_signature_map:
+            data["time_signature_map"] = [node.to_dict() for node in sorted(self.time_signature_map, key=lambda n: n.bar)]
+        return data
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "Project":
+        if not isinstance(data, dict) or data.get("format") != PROJECT_FORMAT:
+            raise ValueError(t("不是有效的 FarisMC 工程文件（缺少 format 标记）"))
+        version = data.get("version", PROJECT_VERSION)
+        if not isinstance(version, int) or version < 1 or version > PROJECT_VERSION:
+            raise ValueError(t("工程文件版本号无效"))
+        raw_tracks = data.get("tracks")
+        if not isinstance(raw_tracks, list) or not raw_tracks:
+            raise ValueError(t("工程文件中没有轨道数据"))
+        ts_raw = data.get("time_signature")
+        ts = [4, 4]
+        if isinstance(ts_raw, (list, tuple)) and len(ts_raw) == 2:
+            candidate = [_as_int(ts_raw[0], 4), _as_int(ts_raw[1], 4)]
+            if candidate in TIME_SIGNATURES:
+                ts = candidate
+        bars = int(_clamp(_as_int(data.get("bars"), DEFAULT_BARS), MIN_BARS, MAX_BARS))
+        bpm = int(_clamp(_as_int(data.get("bpm"), 120), MIN_BPM, MAX_BPM))
+        title = str(data.get("title") or t("未命名工程")).strip() or t("未命名工程")
+        master_volume = _clamp(_as_float(data.get("master_volume"), 0.8), 0.0, 1.0)
+        metronome = bool(data.get("metronome", False))
+        loop = Loop.from_dict(data.get("loop"), bars)
+        tracks: list[Track] = []
+        seen_ids: set[str] = set()
+        for i, raw in enumerate(raw_tracks[:MAX_TRACKS]):
+            if not isinstance(raw, dict):
+                continue
+            track = Track.from_dict(raw, i, version=version)
+            if track.id in seen_ids:
+                track.id = new_id()
+            seen_ids.add(track.id)
+            tracks.append(track)
+        if not tracks:
+            raise ValueError(t("工程文件中没有有效的轨道数据"))
+        buses: list[Bus] = []
+        raw_buses = data.get("buses")
+        if isinstance(raw_buses, list) and version >= 2:
+            seen_bus: set[str] = set()
+            for i, raw in enumerate(raw_buses[:MAX_BUSES]):
+                bus = Bus.from_dict(raw, i)
+                if bus is None:
+                    continue
+                if not bus.id or bus.id in seen_bus:
+                    bus.id = new_id()
+                seen_bus.add(bus.id)
+                buses.append(bus)
+        defaults = default_returns()
+        returns = [r.copy() for r in defaults]
+        raw_returns = data.get("returns")
+        if isinstance(raw_returns, list) and version >= 2:
+            by_id: dict[str, dict] = {}
+            for raw in raw_returns:
+                if isinstance(raw, dict) and raw.get("id") in RETURN_IDS:
+                    by_id[str(raw["id"])] = raw
+            returns = [ReturnTrack.from_dict(by_id.get(r.id), r.id) for r in defaults]
+        automation: list[AutomationLane] = []
+        raw_auto = data.get("automation")
+        if isinstance(raw_auto, list) and version >= 2:
+            for item in raw_auto:
+                lane = AutomationLane.from_dict(item)
+                if lane is not None and lane.param == "master_volume":
+                    automation = [lane]
+                    break
+        sections: list[Section] = []
+        raw_sections = data.get("sections")
+        if isinstance(raw_sections, list) and version >= 3:
+            seen_section: set[int] = set()
+            for raw in raw_sections[:MAX_BARS]:
+                sec = Section.from_dict(raw)
+                if sec is None or sec.bar >= bars or sec.bar in seen_section:
+                    continue
+                seen_section.add(sec.bar)
+                sections.append(sec)
+            sections.sort(key=lambda s: s.bar)
+        tempo_map: list[TempoNode] = []
+        raw_tempo = data.get("tempo_map")
+        if isinstance(raw_tempo, list) and version >= 3:
+            by_beat: dict[float, TempoNode] = {}
+            for raw in raw_tempo[:MAX_TEMPO_NODES * 2]:
+                node = TempoNode.from_dict(raw)
+                if node is not None:
+                    by_beat[round(node.beat, 4)] = node
+            tempo_map = [by_beat[b] for b in sorted(by_beat)][:MAX_TEMPO_NODES]
+            if tempo_map:
+                if tempo_map[0].beat <= 1e-9:
+                    bpm = int(round(tempo_map[0].bpm))
+                else:
+                    tempo_map.insert(0, TempoNode(beat=0.0, bpm=float(bpm)))
+            if len(tempo_map) == 1 and tempo_map[0].beat <= 1e-9:
+                tempo_map = []
+        time_signature_map: list[TimeSigNode] = []
+        raw_sig = data.get("time_signature_map")
+        if isinstance(raw_sig, list) and version >= 3:
+            by_bar: dict[int, TimeSigNode] = {}
+            for raw in raw_sig[:MAX_SIG_NODES * 2]:
+                node = TimeSigNode.from_dict(raw)
+                if node is not None and 0 < node.bar < bars:
+                    by_bar[node.bar] = node
+            time_signature_map = [by_bar[b] for b in sorted(by_bar)][:MAX_SIG_NODES]
+        project = cls(
+            title=title,
+            bpm=bpm,
+            time_signature=ts,
+            bars=bars,
+            loop=loop,
+            master_volume=master_volume,
+            metronome=metronome,
+            tracks=tracks,
+            master_limiter=_as_bool(data.get("master_limiter"), True),
+            buses=buses,
+            returns=returns,
+            automation=automation,
+            sections=sections,
+            tempo_map=tempo_map,
+            time_signature_map=time_signature_map,
+        )
+        bus_ids = {bus.id for bus in buses}
+        track_ids = {track.id for track in tracks}
+        for track in project.tracks:
+            if track.bus and track.bus not in bus_ids:
+                track.bus = ""
+            if track.comp.sidechain and (track.comp.sidechain == track.id or track.comp.sidechain not in track_ids):
+                track.comp.sidechain = ""
+        project.trim_notes()
+        project.clamp_loop()
+        return project
+
+    def save(self, path: str | os.PathLike) -> None:
+        path = os.fspath(path)
+        directory = os.path.dirname(os.path.abspath(path)) or "."
+        fd, tmp = tempfile.mkstemp(prefix=".farismc-", suffix=".tmp", dir=directory)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                json.dump(self.to_dict(), fh, ensure_ascii=False, indent=2)
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(tmp, path)
+        except BaseException:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+            raise
+
+    @classmethod
+    def load(cls, path: str | os.PathLike) -> "Project":
+        path = os.fspath(path)
+        try:
+            with open(path, "r", encoding="utf-8") as fh:
+                text = fh.read()
+        except FileNotFoundError:
+            raise ValueError(t("找不到文件：{path}", path=path)) from None
+        except UnicodeDecodeError:
+            raise ValueError(t("文件内容不是 UTF-8 文本，无法作为工程打开")) from None
+        except OSError as exc:
+            raise ValueError(t("读取文件失败：{error}", error=exc)) from None
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError as exc:
+            raise ValueError(t("文件内容不是有效的 JSON：{error}", error=exc)) from None
+        return cls.from_dict(data)

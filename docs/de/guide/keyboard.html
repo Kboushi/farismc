@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtuelles Klavier, Drum-Pads &amp; Computertastatur · FarisMC Benutzerhandbuch</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Navigation umschalten">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Benutzerhandbuch</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Startseite</a>
+    <details class="lang-menu">
+      <summary lang="de">Deutsch</summary>
+      <div class="lang-list">
+        <a href="../../guide/keyboard.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/keyboard.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/keyboard.html" hreflang="ar" lang="ar">العربية</a>
+        <a class="on" href="keyboard.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/keyboard.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/keyboard.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Erste Schritte</p>
+      <a href="overview.html">Oberfläche &amp; Schnellstart</a>
+      <a href="projects.html">Projektverwaltung</a>
+      <p class="group">Bearbeiten &amp; Erstellen</p>
+      <a href="tracks.html">Spurverwaltung</a>
+      <a href="piano-roll.html">Klavierrollen-Editor (Melodiespuren)</a>
+      <a href="drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
+      <a class="active" href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
+      <a href="recording.html">Aufnahme &amp; Quantisierung</a>
+      <a href="lyrics.html">Gesang &amp; Songtext</a>
+      <p class="group">Klang &amp; Ausgabe</p>
+      <a href="transport.html">Wiedergabe, Loop &amp; Metronom</a>
+      <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
+      <a href="mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
+      <a href="automation.html">Automationskurven</a>
+      <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
+      <a href="export.html">WAV-Export</a>
+      <p class="group">Einstellungen &amp; Referenz</p>
+      <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Dokumentation</a> / Virtuelles Klavier, Drum-Pads &amp; Computertastatur</p>
+    <h1>Virtuelles Klavier, Drum-Pads &amp; Computertastatur</h1>
+    <p class="lead">Das Spielpanel am unteren Fensterrand wechselt automatisch passend zur aktuellen Spur: Ist eine <strong>Melodiespur</strong> ausgewählt, erscheint ein virtuelles Klavier mit zwei Oktaven; ist eine <strong>Drum-Spur</strong> ausgewählt, erscheinen 24 Drum-Pads. Beide Panels können Sie per Mausklick oder direkt über die Computertastatur spielen – so können Sie ohne externe Geräte sofort Probe hören und aufnehmen.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Die Screenshots in diesem Kapitel zeigen die englische Oberfläche; die Bezeichnungen im Text entsprechen den Screenshots. Klicken Sie auf ein Bild, um es zu vergrößern.</span>
+    </div>
+
+    <h2 id="switch">1. Was das Panel wann anzeigt</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Aktuell ausgewählte Spur</th><th>Panel unten</th><th>Hinweiszeile oben im Panel (englische Oberfläche)</th></tr></thead>
+        <tbody>
+          <tr><td>Melodiespur (Melody)</td><td>Virtuelles Klavier (Virtual Piano)</td><td>Virtual Piano · Instrument: Electric Piano · C3 – C5 · Keys A W S E D F T G Y H U J K · Z / X to change octave</td></tr>
+          <tr><td>Drum-Spur (Drum Machine)</td><td>Drum-Pads (Drum Pads)</td><td>Drum Pads · Keys A S D F G H J K / W E T Y U I O P / 1–8 · Or click with the mouse</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Die Angaben zu Instrument (Instrument) und Tonumfang (z. B. C3 – C5) in der Hinweiszeile aktualisieren sich automatisch nach dem aktuell gewählten Klang und der Oktave der Melodiespur. Beim Wechsel der Spur werden gerade gehaltene Töne automatisch freigegeben, damit keine „hängenden Töne“ entstehen.</p>
+
+    <div class="note">
+      <span class="tag">Hinweis</span>Die Vorschautöne von virtuellem Klavier und Drum-Pads verwenden den Klang der aktuellen Spur (den gewählten Klang der Melodiespur bzw. die 24 Drum-Elemente der Drum-Spur). Sie dienen nur zum sofortigen Probehören und Aufnehmen und werden nicht in das Projekt geschrieben.
+    </div>
+
+    <h2 id="piano">2. Virtuelles Klavier (Melodiespuren)</h2>
+    <figure class="shot">
+      <img src="../../images/keyboard-piano.png" alt="Panel des virtuellen Klaviers">
+      <figcaption><b>Abbildung 6-1</b>　Virtuelles Klavier (Klang Electric Piano, Tonumfang C3 – C5): Die weißen Tasten sind mit Buchstaben der Computertastatur und Oktavnamen beschriftet; werden A, D und G gleichzeitig gedrückt, leuchten die drei Tasten blau (Akkorde sind möglich)</figcaption>
+    </figure>
+
+    <h3>2.1 Oberflächenelemente</h3>
+    <ul class="checks">
+      <li><strong>Zwei Oktaven</strong>: Das Panel zeigt vom aktuellen Startton (standardmäßig <strong>C3</strong>) bis zum C zwei Oktaven höher (standardmäßig C3 – C5) insgesamt 25 Tasten.</li>
+      <li><strong>Buchstaben der Computertastatur</strong>: Unter den Tasten, die den 13 Tasten der Computertastatur (A W S E D F T G Y H U J K) entsprechen, steht der jeweilige Buchstabe.</li>
+      <li><strong>Oktavnamen</strong>: Über jeder C-Taste steht der Tonname (C3, C4, C5), der sich mit dem Tonumfang ändert.</li>
+      <li><strong>Hervorhebung beim Drücken</strong>: Gedrückte Tasten leuchten blau; Sie können mehrere Tasten gleichzeitig drücken, um Akkorde zu spielen.</li>
+    </ul>
+
+    <h3>2.2 Mit der Computertastatur spielen</h3>
+    <ol class="steps">
+      <li>Wählen Sie in der Spurenliste eine Melodiespur aus und prüfen Sie, dass unten das virtuelle Klavier angezeigt wird.</li>
+      <li>Drücken Sie die folgenden Tasten auf der Computertastatur, um vom C der aktuellen Oktave an nacheinander 13 Halbtöne zu spielen (eine Oktave plus das hohe C):</li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><th>Computertaste</th><th>A</th><th>W</th><th>S</th><th>E</th><th>D</th><th>F</th><th>T</th><th>G</th><th>Y</th><th>H</th><th>U</th><th>J</th><th>K</th></tr>
+          <tr><th>Relative Tonhöhe<br>(mit C als Ausgangspunkt)</th><td>C</td><td>C♯</td><td>D</td><td>D♯</td><td>E</td><td>F</td><td>F♯</td><td>G</td><td>G♯</td><td>A</td><td>A♯</td><td>B</td><td>hohes C</td></tr>
+          <tr><th>Standardtonhöhe (ab C3)</th><td>C3</td><td>C♯3</td><td>D3</td><td>D♯3</td><td>E3</td><td>F3</td><td>F♯3</td><td>G3</td><td>G♯3</td><td>A3</td><td>A♯3</td><td>B3</td><td>C4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Beim Loslassen einer Taste endet der Ton; wenn keine Taste gehalten wird, bleibt kein Ton hängen.</li>
+      <li>Beim Drücken einer Taste ist die Anschlagstärke fest auf <strong>100</strong> eingestellt.</li>
+      <li>Solange <kbd>⌘</kbd>, <kbd>Control</kbd> oder <kbd>Option</kbd> gehalten wird, spielen die Buchstabentasten nicht (sie bleiben für Menükürzel reserviert, z. B. <kbd>⌘A</kbd> für „Alle Noten auswählen“).</li>
+      <li>Die Auto-Wiederholung (auto-repeat) beim Gedrückthalten löst keine weiteren Noten aus.</li>
+    </ul>
+
+    <h3>2.3 Mit der Maus spielen</h3>
+    <ol class="steps">
+      <li>Bewegen Sie den Mauszeiger auf eine Taste (der Cursor wird zum Handsymbol).</li>
+      <li>Beim Drücken der linken Maustaste erklingt der Ton, beim Loslassen verstummt er.</li>
+      <li><strong>Linke Maustaste gedrückt halten und nach links/rechts fahren</strong>: Beim Überfahren verschiedener Tasten erklingen sie nacheinander (Glissando) – praktisch, um schnell eine Tonleiter durchzuhören.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Tipp</span>Wenn Sie die Maus bei gedrückter Taste aus dem Klavierpanel herausziehen, wird der aktuelle Ton automatisch freigegeben und bleibt nicht hängen.
+    </div>
+
+    <h3>2.4 Oktave umschalten (Z / X)</h3>
+    <ol class="steps">
+      <li>Ist eine Melodiespur ausgewählt, senkt <kbd>Z</kbd> die Oktave um eine Stufe und <kbd>X</kbd> hebt sie um eine Stufe.</li>
+      <li>Der Startton wechselt zyklisch zwischen <strong>C1 → C2 → C3 → C4</strong> (standardmäßig C3); am tiefsten oder höchsten Punkt ändert er sich nicht weiter.</li>
+      <li>Nach erfolgreichem Wechsel meldet die Statusleiste „Oktave gewechselt: ab C4 (Octave changed: starting from C4)“; Hinweiszeile und Tastenbeschriftung werden synchron aktualisiert. Bereits gehaltene Töne werden vorher alle freigegeben.</li>
+    </ol>
+
+    <h2 id="pads">3. Drum-Pads (Drum-Spuren)</h2>
+    <figure class="shot">
+      <img src="../../images/keyboard-pads.png" alt="Panel mit Drum-Pads">
+      <figcaption><b>Abbildung 6-2</b>　Drum-Pad-Panel: 24 Drum-Pads in 3 Reihen × 8 Spalten; jedes Pad zeigt den Namen des Drum-Elements und die zugehörige Computertaste (Key A bis Key 8)</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="../../images/keyboard-pads-active.png" alt="Hervorhebung beim Drücken eines Drum-Pads">
+      <figcaption><b>Abbildung 6-3</b>　Beim Auslösen eines Drum-Pads (im Bild Kick) leuchtet das Pad etwa 0,14 Sekunden lang blau</figcaption>
+    </figure>
+
+    <h3>3.1 Oberflächenelemente</h3>
+    <ul class="checks">
+      <li>Die 24 Drum-Pads sind in 3 Reihen × 8 Spalten angeordnet; die Reihenfolge entspricht genau den 24 Drum-Elementen des Step-Sequenzers (1. Reihe Kick … Snare … Mid Tom, 2. Reihe High Tom … Ride, 3. Reihe Ride Bell … Triangle).</li>
+      <li>Über jedem Drum-Pad steht der Name des Drum-Elements, darunter die zugehörige Computertaste (in der englischen Oberfläche Key A, Key S …).</li>
+      <li>Ein ausgelöstes Drum-Pad leuchtet kurz auf (im Bild wird Kick ausgelöst).</li>
+    </ul>
+
+    <h3>3.2 Drum-Pads mit der Computertastatur auslösen</h3>
+    <p>Ist eine Drum-Spur ausgewählt, entsprechen die Computertasten dem Pad-Raster <strong>von oben nach unten, von links nach rechts</strong>; jede Reihe hat 8 Tasten:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Reihe</th><th>Drum-Pads (von links nach rechts)</th><th>Computertasten</th></tr></thead>
+        <tbody>
+          <tr><td>1. Reihe</td><td>Kick, Snare, Closed Hat, Open Hat, Clap, Tom, Floor Tom, Mid Tom</td><td><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd></td></tr>
+          <tr><td>2. Reihe</td><td>High Tom, Rimshot, Electronic Snare, Pedal Hat, Crash, Splash, China, Ride</td><td><kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>I</kbd> <kbd>O</kbd> <kbd>P</kbd></td></tr>
+          <tr><td>3. Reihe</td><td>Ride Bell, Tambourine, Cowbell, Claves, Woodblock, Shaker, Cabasa, Triangle</td><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Jedes Drücken löst einmal einen Drum-Sound aus; langes Drücken wiederholt nicht (Auto-Repeat wird ignoriert).</li>
+      <li>Bei gehaltenem <kbd>⌘</kbd>, <kbd>Control</kbd> oder <kbd>Option</kbd> wird nichts ausgelöst.</li>
+      <li>Drum-Pads und Step-Sequenzer verwenden denselben Satz von 24 Drum-Sounds; das Spielen dient nur dem Probehören und fügt keine Drum-Noten hinzu.</li>
+    </ul>
+
+    <h3>3.3 Drum-Pads mit der Maus auslösen</h3>
+    <ol class="steps">
+      <li>Bewegen Sie den Mauszeiger auf ein Drum-Pad (der Cursor wird zum Handsymbol).</li>
+      <li>Ein Klick mit der linken Maustaste löst das Pad aus; das Pad leuchtet kurz auf.</li>
+      <li>Anders als beim virtuellen Klavier unterstützen die Drum-Pads kein Gleiten mit gedrückter Maustaste; für wiederholtes Auslösen klicken Sie mehrmals oder nutzen die Computertastatur.</li>
+    </ol>
+
+    <h2 id="record">4. Aufnehmen mit virtuellem Klavier / Drum-Pads</h2>
+    <ul class="checks">
+      <li>Nachdem Sie mit <kbd>R</kbd> (roter Aufnahme-Button in der Werkzeugleiste) die Aufnahme gestartet haben, werden die mit dem virtuellen Klavier (Computertastatur oder Maus) gespielten Noten in die aktuelle Melodiespur aufgenommen und können optional automatisch auf 1/16 quantisiert werden.</li>
+      <li>Die Aufnahme erfasst nur Noten von <strong>Melodiespuren</strong>: Ist eine Drum-Spur ausgewählt, legt FarisMC beim Start der Aufnahme automatisch eine neue Melodiespur namens „Aufnahme N“ an und nimmt dort auf.</li>
+      <li>Drum-Pads und Step-Sequenzer werden derzeit nicht aufgenommen, sondern dienen nur zum Probehören; Drum-Rhythmen tragen Sie bitte durch Klicken in die Raster des Step-Sequenzers ein.</li>
+    </ul>
+    <p>Den vollständigen Ablauf der Aufnahme, den Quantisieren-Schalter und die Meldungen finden Sie unter <a href="recording.html">Aufnahme &amp; Quantisierung</a>.</p>
+
+    <h2 id="ext">5. Externes MIDI-Keyboard verwenden</h2>
+    <p>Wenn Sie ein USB-MIDI-Keyboard besitzen, können Sie im Menü <strong>MIDI</strong> die externe MIDI-Eingabe aktivieren: Bei ausgewählter Melodiespur wird auf dem externen Keyboard gespielt und aufgenommen, bei ausgewählter Drum-Spur werden die Tasten auf Drum-Pads abgebildet. Details finden Sie unter <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>.</p>
+
+    <h2 id="faq">6. Häufige Fragen</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Frage</th><th>Antwort</th></tr></thead>
+        <tbody>
+          <tr><td>Buchstabentasten erzeugen keinen Ton?</td><td>Prüfen Sie, ob das Fenster im Vordergrund ist, der Fokus nicht in einem Texteingabefeld liegt und der Typ der ausgewählten Spur zum Panel passt (Melodiespur: A W S E … für das Klavier; Drum-Spur: A S D F … für die Drum-Pads). Bei gehaltenem ⌘ / Control / Option wird nicht gespielt.</td></tr>
+          <tr><td>Warum höre ich beim Drücken von A einen Drum-Sound statt eines Klaviers?</td><td>Die ausgewählte Spur ist eine Drum-Spur; unten wird das Drum-Pad-Panel angezeigt. Klicken Sie auf eine Melodiespur, um zum virtuellen Klavier zurückzukehren.</td></tr>
+          <tr><td>Warum klingen meine Töne zu hoch / zu tief?</td><td>Schalten Sie mit Z / X die Startoktave des virtuellen Klaviers um; die Hinweiszeile zeigt den aktuellen Tonumfang (z. B. C2 – C4).</td></tr>
+          <tr><td>Der Klangname in der Hinweiszeile ist veraltet?</td><td>Die Hinweiszeile wird nach dem Spuraklang aktualisiert; wenn Sie gerade einen neuen Klang aus Erweiterungen installiert haben, wählen Sie diesen Klang einfach noch einmal aus.</td></tr>
+          <tr><td>Die Töne setzen beim Spielen aus?</td><td>Das virtuelle Klavier klingt über den Synthesizer der aktuellen Spur. Wenn viele Spuren und komplexe Effekte aktiv sind, stoppen Sie die Wiedergabe, bevor Sie Probe hören.</td></tr>
+          <tr><td>Kann ich mit der Maus ein Glissando ziehen?</td><td>Beim virtuellen Klavier ja (linke Maustaste gedrückt halten und nach links/rechts fahren); die Drum-Pads lassen sich nur per Klick auslösen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="drum-machine.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Step-Sequenzer (Drum-Spuren)</span></a>
+      <a class="next" href="recording.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Aufnahme &amp; Quantisierung</span></a>
+    </nav>
+    <div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v0.6.0 · Screenshots in englischer Oberfläche</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano roll (pistes mélodiques) · Guide FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Afficher/masquer la navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guide d'utilisation</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Accueil</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../../guide/piano-roll.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/piano-roll.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/piano-roll.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/piano-roll.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="piano-roll.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/piano-roll.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Démarrage</p>
+      <a href="overview.html">Présentation de l'interface &amp; démarrage rapide</a>
+      <a href="projects.html">Gestion des projets</a>
+      <p class="group">Édition &amp; création</p>
+      <a href="tracks.html">Gestion des pistes</a>
+      <a class="active" href="piano-roll.html">Piano roll (pistes mélodiques)</a>
+      <a href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
+      <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
+      <a href="recording.html">Enregistrement &amp; quantification</a>
+      <a href="lyrics.html">Voix &amp; paroles</a>
+      <p class="group">Son &amp; sortie</p>
+      <a href="transport.html">Lecture, boucle &amp; métronome</a>
+      <a href="instruments.html">Instruments, effets &amp; extensions</a>
+      <a href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
+      <a href="automation.html">Courbes d'automatisation</a>
+      <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
+      <a href="export.html">Export WAV</a>
+      <p class="group">Paramètres &amp; référence</p>
+      <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Documentation</a> / Piano roll (pistes mélodiques)</p>
+    <h1>Piano roll (pistes mélodiques)</h1>
+    <p class="lead">Le piano roll (Piano Roll) est l'éditeur des pistes mélodiques : l'axe vertical représente la hauteur des notes, l'axe horizontal le temps. Vous y créez, déplacez et allongez les notes à la souris, vous dosez la force de chaque note grâce à la piste de vélocité, vous copiez / collez des phrases avec le presse-papiers et vous écrivez les paroles directement sur les notes. Ce chapitre décrit chaque opération dans l'ordre.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1-4-10z"/></svg>
+      <span>Les captures de ce chapitre utilisent l'interface anglaise ; les noms d'interface cités dans le texte correspondent aux captures. Cliquez sur une capture pour l'agrandir.</span>
+    </div>
+
+    <h2 id="open">1. Ouvrir le piano roll</h2>
+    <ol class="steps">
+      <li>Dans la liste des pistes à gauche, cliquez sur une <strong>piste mélodique</strong> (badge de type « Melody », par exemple « Piano Lead » dans le projet d'exemple).</li>
+      <li>La zone d'édition à droite bascule automatiquement sur le piano roll : à gauche le clavier de piano vertical, en haut la règle des mesures, au centre la grille des notes et en bas la piste de vélocité.</li>
+      <li>Si la piste ne contient encore aucune note, un message d'aide s'affiche au centre de la grille : « Click or drag on empty space to add a note » (cliquez ou faites glisser sur une zone vide pour ajouter une note).</li>
+    </ol>
+
+    <h2 id="header">2. Barre de titre de l'éditeur et grille</h2>
+    <p>En haut du piano roll se trouve une barre de titre d'éditeur qui regroupe, de gauche à droite : le titre de la piste, le champ de vélocité, la liste déroulante du magnétisme (snap) et deux boutons de zoom. La zone principale en dessous est la grille du piano roll.</p>
+
+    <figure class="shot">
+      <img src="../../images/pianoroll-editing.png" alt="Interface d'édition du piano roll">
+      <figcaption><b>Figure 4-1</b>　Piano roll (une note est sélectionnée) : barre de titre « Melody Track · Piano Lead » et rappel des commandes, champ de vélocité « Velocity 108 », magnétisme « Snap 1/16 » et boutons de zoom à droite ; en bas, la piste de vélocité</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Zone / contrôle</th><th>Interface anglaise</th><th>Rôle</th></tr></thead>
+        <tbody>
+          <tr><td>Titre de la piste</td><td>Melody Track · Piano Lead</td><td>Affiche le nom de la piste mélodique en cours d'édition, suivi du rappel « Click empty space to add a note, drag to move, Shift+drag to marquee, Delete to remove ».</td></tr>
+          <tr><td>Champ de vélocité</td><td>Velocity</td><td>Affiche et modifie la vélocité des <strong>notes sélectionnées</strong>, de 1 à 127 (108 sur la capture) ; désactivé quand aucune note n'est sélectionnée. Infobulle : « Velocity of the selected notes (1–127): higher is louder » (vélocité des notes sélectionnées : plus la valeur est élevée, plus le son est fort).</td></tr>
+          <tr><td>Magnétisme (Snap)</td><td>Snap 1/16 / 1/8 / 1/4</td><td>Pas de magnétisme de la grille : pas minimal lors de la création, du déplacement ou du redimensionnement d'une note. Par défaut <strong>1/16</strong> (soit 0,25 temps).</td></tr>
+          <tr><td>Zoom arrière / avant</td><td>(loupe − / +)</td><td>Dézoome ou zoome la ligne de temps ; infobulles « Zoom out timeline (⌘-) » et « Zoom in timeline (⌘=) ».</td></tr>
+          <tr><td>Règle des mesures</td><td>1, 2, 3…</td><td>La règle en haut affiche les numéros de mesure. Cliquer sur la règle ou la faire glisser déplace la tête de lecture (voir section 9).</td></tr>
+          <tr><td>Clavier de piano à gauche</td><td>C5, C4…</td><td>Affiche les hauteurs ; cliquez sur une touche pour entendre cette hauteur (vélocité 100).</td></tr>
+          <tr><td>Grille des notes</td><td>—</td><td>Horizontalement le temps (traits verticaux de différentes épaisseurs pour les mesures, les temps et les 1/16), verticalement la hauteur (les lignes des touches noires ont un fond plus sombre).</td></tr>
+          <tr><td>Piste de vélocité</td><td>Velocity lane</td><td>Située en bas de la grille ; chaque barre verticale correspond à la vélocité d'une note et se règle directement en la faisant glisser. On l'affiche ou la masque via View → Show Velocity Lane.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="create">3. Créer des notes</h2>
+    <ol class="steps">
+      <li>Amenez le pointeur sur une zone vide de la grille : le curseur devient une croix.</li>
+      <li><strong>Cliquez</strong> sur la ligne de hauteur souhaitée : une note est ajoutée immédiatement. Son début s'aligne sur la grille de magnétisme (1/16 par défaut), sa longueur vaut un pas de magnétisme, sa vélocité est de <strong>100</strong> par défaut ; la note est sélectionnée et jouée en même temps.</li>
+      <li>Pour une note plus longue, <strong>maintenez le bouton enfoncé et faites glisser vers la droite</strong> pendant l'ajout : la note s'allonge par pas de magnétisme ; relâchez à la longueur voulue.</li>
+      <li>Une note ne peut pas dépasser la fin du morceau : si le point de départ se situe après le dernier temps, le clic ne crée rien ; en faisant glisser, la longueur s'arrête au plus tard à la fin du morceau.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Astuce</span><strong>Double-cliquer</strong> sur une zone vide produit le même effet qu'un simple clic (ajout d'une note) ; double-cliquer sur une note existante ne déclenche ni création ni modification.
+    </div>
+
+    <h2 id="move">4. Sélectionner, déplacer et redimensionner les notes</h2>
+    <h3>4.1 Sélectionner des notes</h3>
+    <ul class="checks">
+      <li><strong>Cliquez</strong> sur une note : elle est sélectionnée et jouée, et les notes précédemment sélectionnées sont désélectionnées.</li>
+      <li><strong>Shift + clic</strong> sur une note : ajoute cette note à la sélection en cours ou l'en retire (sélection multiple).</li>
+      <li><strong>Shift + glisser sur une zone vide</strong> : trace un rectangle de sélection bleu ; toutes les notes qu'il englobe sont sélectionnées (celles déjà sélectionnées le restent).</li>
+      <li><kbd>⌘A</kbd> (Edit → Select All Notes) : sélectionne toutes les notes de la piste en cours.</li>
+      <li><kbd>Esc</kbd> : annule le glisser en cours ou vide la sélection.</li>
+    </ul>
+
+    <h3>4.2 Déplacer des notes</h3>
+    <ol class="steps">
+      <li><strong>Maintenez le bouton enfoncé et faites glisser</strong> une note (le curseur devient une main).</li>
+      <li>Le glisser vertical change la hauteur, le glisser horizontal la position dans le temps ; le temps s'aligne sur la grille de magnétisme.</li>
+      <li>Si plusieurs notes sont sélectionnées, faire glisser l'une d'elles <strong>déplace toutes les notes sélectionnées</strong> ensemble, en conservant leurs positions relatives.</li>
+      <li>Une note ne peut sortir ni des limites du morceau, ni de la plage MIDI (de C-1 au minimum à G8 au maximum, soit 0–127).</li>
+    </ol>
+
+    <h3>4.3 Modifier la longueur d'une note</h3>
+    <ol class="steps">
+      <li>Quand une seule note est sélectionnée, amenez le pointeur sur son <strong>bord droit</strong> : le curseur devient une flèche horizontale.</li>
+      <li>Maintenez le bord droit et faites glisser à gauche ou à droite : la longueur varie par pas de magnétisme (un pas au minimum) et ne dépasse pas la longueur du morceau.</li>
+      <li>Relâchez le bouton pour valider ; tout le glisser compte pour une seule action, annulable avec <kbd>⌘Z</kbd>.</li>
+    </ol>
+
+    <h2 id="velocity">5. Vélocité (Velocity)</h2>
+    <p>La vélocité détermine le volume d'une note, de <strong>1 à 127</strong> : plus la valeur est élevée, plus le son est fort. FarisMC propose trois façons de la régler : la piste de vélocité en bas, le champ de vélocité de la barre de titre et les préréglages du menu contextuel.</p>
+
+    <h3>5.1 Faire glisser dans la piste de vélocité</h3>
+    <ol class="steps">
+      <li>En bas du piano roll se trouve la piste de vélocité : chaque barre correspond aux notes situées au même instant au-dessus. Si vous ne la voyez pas, activez-la avec le menu <strong>View → Show Velocity Lane</strong> (afficher la piste de vélocité).</li>
+      <li><strong>Maintenez et faites glisser verticalement</strong> sur la barre correspondant à une note : sa vélocité suit la position verticale de la souris en temps réel (plus on monte, plus c'est fort).</li>
+      <li>Si plusieurs notes occupent le même instant (un accord), elles changent ensemble ; si une partie seulement est sélectionnée, seules les notes sélectionnées sont ajustées.</li>
+    </ol>
+    <figure class="shot">
+      <img src="../../images/velocity-lane.png" alt="Gros plan sur la piste de vélocité">
+      <figcaption><b>Figure 4-2</b>　Gros plan de la piste de vélocité : la hauteur de chaque barre représente la vélocité de la note correspondante ; faites glisser une barre pour l'ajuster</figcaption>
+    </figure>
+
+    <h3>5.2 Régler précisément avec le champ de vélocité</h3>
+    <ol class="steps">
+      <li>Sélectionnez une ou plusieurs notes dans la grille.</li>
+      <li>Le champ « Velocity » de la barre de titre s'active et affiche la vélocité des notes sélectionnées (avec plusieurs notes, celle de la première note sélectionnée).</li>
+      <li>Cliquez sur les flèches haut / bas ou saisissez directement une valeur entre 1 et 127, puis appuyez sur Entrée : toutes les notes sélectionnées prennent cette vélocité.</li>
+    </ol>
+
+    <h3>5.3 Utiliser les préréglages de vélocité</h3>
+    <ol class="steps">
+      <li><strong>Faites un clic droit</strong> sur une note.</li>
+      <li>Survolez le sous-menu <strong>Velocity</strong> (vélocité).</li>
+      <li>Choisissez un préréglage : <code>pp · 40</code>, <code>p · 60</code>, <code>mp · 80</code>, <code>mf · 100</code>, <code>f · 115</code>, <code>ff · 127</code>. Si plusieurs notes sont sélectionnées, elles reçoivent toutes cette vélocité.</li>
+    </ol>
+
+    <h2 id="snap-zoom">6. Grille de magnétisme et zoom de la ligne de temps</h2>
+    <h3>6.1 Modifier le pas de magnétisme</h3>
+    <ol class="steps">
+      <li>Cliquez sur la liste déroulante <strong>Snap</strong> à droite de la barre de titre.</li>
+      <li>Choisissez <code>1/16</code> (par défaut, doubles croches, idéal pour les rythmes et les mélodies rapides), <code>1/8</code> (croches) ou <code>1/4</code> (noires, idéal pour les longues tenues).</li>
+      <li>La barre d'état affiche « Snap grid: 1/16 » (grille de magnétisme : 1/16). Les créations, déplacements et redimensionnements suivent ensuite le nouveau pas.</li>
+    </ol>
+
+    <h3>6.2 Zoom et défilement</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>Méthode</th></tr></thead>
+        <tbody>
+          <tr><td>Zoom avant de la ligne de temps</td><td>Cliquez sur le bouton Zoom in de la barre de titre ; ou menu View → Zoom In Timeline ; ou <kbd>⌘=</kbd> ; ou maintenez <kbd>Control</kbd> en faisant défiler vers le haut.</td></tr>
+          <tr><td>Zoom arrière de la ligne de temps</td><td>Cliquez sur le bouton Zoom out de la barre de titre ; ou menu View → Zoom Out Timeline ; ou <kbd>⌘-</kbd> ; ou maintenez <kbd>Control</kbd> en faisant défiler vers le bas.</td></tr>
+          <tr><td>Défilement horizontal</td><td>Faites défiler la barre de défilement horizontale ; ou maintenez <kbd>Shift</kbd> en utilisant la molette.</td></tr>
+          <tr><td>Défilement vertical (hauteurs)</td><td>Faites défiler la barre de défilement verticale, ou utilisez directement la molette sur la grille.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="delete">7. Supprimer des notes</h2>
+    <ul class="checks">
+      <li>Après avoir sélectionné des notes, appuyez sur <kbd>Delete</kbd> ou <kbd>Backspace</kbd> : toutes les notes sélectionnées sont supprimées (annulable).</li>
+      <li>Faites un clic droit sur une note et choisissez <strong>Delete Note</strong> (supprimer la note) ; si plusieurs notes sont sélectionnées, le menu affiche « Delete Selected (N) » (supprimer la sélection), ce qui les supprime toutes d'un coup.</li>
+      <li>Menu <strong>Edit → Delete Selected Notes</strong> (supprimer les notes sélectionnées) : équivaut à la touche Delete.</li>
+    </ul>
+
+    <h2 id="clipboard">8. Copier, couper, coller et créer une copie</h2>
+    <p>Le menu <strong>Edit</strong> (édition) de la barre de menus ou ses raccourcis permettent de déplacer une phrase jusqu'à la tête de lecture ou d'en créer une copie juste à sa suite.</p>
+
+    <figure class="shot w-360">
+      <img src="../../images/menu-edit.png" alt="Menu Edit">
+      <figcaption><b>Figure 4-3</b>　Menu « Edit » : Undo (annuler), Redo (rétablir), Select All Notes, Cut (couper), Copy, Paste at Playhead (coller à la tête de lecture), Duplicate (créer une copie), Delete Selected Notes</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>Raccourci</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>Select All Notes (tout sélectionner)</td><td><kbd>⌘A</kbd></td><td>Sélectionne toutes les notes de la piste mélodique en cours ; la barre d'état affiche « N notes sélectionnées ».</td></tr>
+          <tr><td>Copy (copier)</td><td><kbd>⌘C</kbd></td><td>Copie les notes sélectionnées dans le presse-papiers ; la barre d'état affiche « N notes copiées ».</td></tr>
+          <tr><td>Cut (couper)</td><td><kbd>⌘X</kbd></td><td>Copie les notes dans le presse-papiers puis supprime les notes sélectionnées ; la barre d'état affiche « N notes coupées ».</td></tr>
+          <tr><td>Paste at Playhead (coller à la tête de lecture)</td><td><kbd>⌘V</kbd></td><td>Colle les notes du presse-papiers à la position de la tête de lecture (les temps et hauteurs relatifs entre les notes sont conservés).</td></tr>
+          <tr><td>Duplicate (créer une copie)</td><td><kbd>⌘D</kbd></td><td>Copie les notes sélectionnées juste après leur propre fin et sélectionne la nouvelle copie : idéal pour répéter des mesures.</td></tr>
+          <tr><td>Delete Selected Notes (supprimer la sélection)</td><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Supprime les notes sélectionnées.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>8.1 Coller à la tête de lecture</h3>
+    <ol class="steps">
+      <li>Sélectionnez les notes à copier et appuyez sur <kbd>⌘C</kbd>.</li>
+      <li>Placez la tête de lecture à l'endroit voulu : cliquez sur la règle en haut, ou appuyez sur <kbd>Return</kbd> pour revenir au début puis déplacez la tête de lecture (voir section 9).</li>
+      <li>Appuyez sur <kbd>⌘V</kbd>. En cas de succès, la barre d'état affiche « N notes collées (mesure x, temps y) ».</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Remarque</span>Le collage s'applique à la piste mélodique actuellement sélectionnée. Messages courants :
+      <ul>
+        <li>Presse-papiers vide → « Presse-papiers vide : sélectionnez d'abord des notes et copiez-les (⌘C) ».</li>
+        <li>Tête de lecture après la fin du morceau → « La position de collage dépasse la longueur du morceau : collage impossible ».</li>
+        <li>Pas assez de place après les notes pour créer une copie → « Pas assez d'espace après les notes sélectionnées pour créer une copie ».</li>
+      </ul>
+    </div>
+
+    <h3>8.2 Créer une copie (⌘D)</h3>
+    <ol class="steps">
+      <li>Sélectionnez un groupe de notes (par exemple les accords et la mélodie de toute la mesure 1).</li>
+      <li>Appuyez sur <kbd>⌘D</kbd> (ou utilisez le menu Edit → Duplicate).</li>
+      <li>FarisMC place une copie juste après la fin des notes sélectionnées ; les notes d'origine restent en place et la nouvelle copie est sélectionnée. La barre d'état affiche « Copie créée (N notes) ». En appuyant plusieurs fois sur <kbd>⌘D</kbd>, vous remplissez rapidement plusieurs mesures.</li>
+    </ol>
+
+    <h2 id="playhead">9. Tête de lecture, écoute et menu contextuel</h2>
+    <h3>9.1 Positionner la tête de lecture</h3>
+    <ul class="checks">
+      <li>Cliquez ou faites glisser sur la règle des mesures en haut : la tête de lecture suit la souris (elle s'aligne sur la grille et reste dans les limites du morceau) ; le saut est aussi possible en cours de lecture.</li>
+      <li>Appuyez sur <kbd>Return</kbd> : la tête de lecture revient au début du morceau (mesure 1, temps 1).</li>
+      <li>Cliquez sur une touche du clavier vertical à gauche : la hauteur correspondante est jouée.</li>
+    </ul>
+
+    <h3>9.2 Menu contextuel</h3>
+    <p>Un clic droit sur n'importe quelle note (si elle n'était pas sélectionnée, elle le devient) ouvre le menu suivant :</p>
+
+    <figure class="shot w-440">
+      <img src="../../images/pianoroll-note-menu.png" alt="Menu contextuel d'une note">
+      <figcaption><b>Figure 4-4</b>　Menu contextuel d'une note : Edit Lyrics… (modifier les paroles…), Delete Selected (N), Velocity ▸ pp · 40 / p · 60 / mp · 80 / mf · 100 / f · 115 / ff · 127</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Élément du menu</th><th>Rôle</th></tr></thead>
+        <tbody>
+          <tr><td>Edit Lyrics… (modifier les paroles…)</td><td>Ouvre la boîte de dialogue « Edit Lyrics » de la piste en cours (voir <a href="lyrics.html">Voix &amp; paroles</a>).</td></tr>
+          <tr><td>Delete Note (supprimer la note) / Delete Selected (N) (supprimer la sélection)</td><td>Supprime les notes sélectionnées.</td></tr>
+          <tr><td>Velocity ▸ (vélocité)</td><td>Applique aux notes sélectionnées le préréglage choisi (40 / 60 / 80 / 100 / 115 / 127).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="lyrics">10. Afficher les paroles sur les notes</h2>
+    <p>Une fois les paroles saisies pour une piste mélodique, chaque note affiche directement la syllabe correspondante : vous pouvez ainsi retoucher la mélodie en gardant les paroles sous les yeux.</p>
+    <ul class="checks">
+      <li>Les paroles normales s'affichent en caractères <strong>droits</strong> à gauche de la note.</li>
+      <li>Les chœurs entre parenthèses (par exemple <code>(ooh)</code>) s'affichent en <strong>italique, dans une couleur plus claire</strong>, pour les distinguer de la voix principale.</li>
+      <li>Les paroles sont réparties dans l'ordre chronologique des notes, une syllabe par note ; pour les règles détaillées et la méthode d'édition, voir <a href="lyrics.html">Voix &amp; paroles</a>.</li>
+    </ul>
+
+    <figure class="shot">
+      <img src="../../images/lyrics-notes.png" alt="Paroles affichées sur les notes">
+      <figcaption><b>Figure 4-5</b>　Piano roll après saisie des paroles : les paroles principales s'affichent en caractères droits, les chœurs entre parenthèses en italique et en couleur claire</figcaption>
+    </figure>
+
+    <h2 id="undo">11. Annuler et rétablir</h2>
+    <ul class="checks">
+      <li><kbd>⌘Z</kbd> (Edit → Undo) : annule la dernière action, par exemple créer, déplacer, redimensionner, supprimer, modifier la vélocité, coller ou créer une copie. Un glisser compte pour une action.</li>
+      <li><kbd>⇧⌘Z</kbd> (Edit → Redo) : rétablit l'action qui vient d'être annulée.</li>
+      <li>Annuler / Rétablir s'applique à toutes les pistes du projet à la fois ; quand il n'y a plus rien à annuler, l'élément de menu est grisé.</li>
+    </ul>
+
+    <h2 id="faq">12. Questions fréquentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question</th><th>Réponse</th></tr></thead>
+        <tbody>
+          <tr><td>Pourquoi aucun clic sur une zone vide ne crée-t-il de note ?</td><td>Vérifiez que vous ne cliquez pas sur la règle, sur le clavier à gauche ou sur la piste de vélocité en bas ; par ailleurs, on ne peut pas créer de note après le dernier temps du morceau : augmentez le nombre total de mesures dans File → Settings… (fichier → paramètres…).</td></tr>
+          <tr><td>Pourquoi le bord droit d'une note ne se laisse-t-il pas tirer ?</td><td>Le redimensionnement n'est disponible que lorsqu'une seule note est sélectionnée et qu'elle est assez large à l'écran. Cliquez d'abord sur la note (pour désélectionner les autres), puis tirez son bord droit.</td></tr>
+          <tr><td>Pourquoi le champ de vélocité est-il grisé ?</td><td>Le champ de vélocité ne s'active qu'après avoir sélectionné au moins une note ; sans aucune note sélectionnée, il reste visible mais non modifiable.</td></tr>
+          <tr><td>La touche Delete ne fait rien ?</td><td>Vérifiez que le focus est bien dans le piano roll (cliquez une fois sur la grille) et que des notes sont sélectionnées ; vous pouvez aussi faire un clic droit sur une note et choisir Delete Note.</td></tr>
+          <tr><td>Pourquoi les lettres du clavier n'ajoutent-elles pas de notes ?</td><td>Les touches de lettres servent à jouer le piano virtuel ; elles ne déclenchent rien lorsqu'une touche ⌘ / Control / Option est maintenue enfoncée. Voir <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>.</td></tr>
+          <tr><td>La piste de vélocité reste invisible ?</td><td>Cochez View → Show Velocity Lane ; l'état de cette option est mémorisé et conservé au prochain démarrage.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="tracks.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Gestion des pistes</span></a>
+      <a class="next" href="drum-machine.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Séquenceur pas-à-pas (pistes batterie)</span></a>
+    </nav>
+    <div class="site-foot">Guide FarisMC · Valable pour FarisMC v0.6.0 · Captures d'écran en interface anglaise</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

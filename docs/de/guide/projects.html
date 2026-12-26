@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projektverwaltung · FarisMC Benutzerhandbuch</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Navigation umschalten">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Benutzerhandbuch</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Startseite</a>
+    <details class="lang-menu">
+      <summary lang="de">Deutsch</summary>
+      <div class="lang-list">
+        <a href="../../guide/projects.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/projects.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/projects.html" hreflang="ar" lang="ar">العربية</a>
+        <a class="on" href="projects.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/projects.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/projects.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Erste Schritte</p>
+      <a href="overview.html">Oberfläche &amp; Schnellstart</a>
+      <a class="active" href="projects.html">Projektverwaltung</a>
+      <p class="group">Bearbeiten &amp; Erstellen</p>
+      <a href="tracks.html">Spurverwaltung</a>
+      <a href="piano-roll.html">Klavierrollen-Editor (Melodiespuren)</a>
+      <a href="drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
+      <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
+      <a href="recording.html">Aufnahme &amp; Quantisierung</a>
+      <a href="lyrics.html">Gesang &amp; Songtext</a>
+      <p class="group">Klang &amp; Ausgabe</p>
+      <a href="transport.html">Wiedergabe, Loop &amp; Metronom</a>
+      <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
+      <a href="mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
+      <a href="automation.html">Automationskurven</a>
+      <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
+      <a href="export.html">WAV-Export</a>
+      <p class="group">Einstellungen &amp; Referenz</p>
+      <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Dokumentation</a> / Projektverwaltung</p>
+    <h1>Projektverwaltung</h1>
+    <p class="lead">FarisMC-Projekte werden als <code>.fmc</code>-Datei gespeichert und enthalten alle Informationen zum Stück: Spuren, Noten, Songtext und Übersetzungen, Klänge, Lautstärke und Panorama, Effekte, EQ- und Kompressorparameter, den Loop-Bereich und vieles mehr. Dieses Kapitel erklärt, wie Sie Projekte neu anlegen, öffnen, speichern und einrichten, wie Sie andere Projekte zusammenführen und wie automatisches Speichern und Absturzwiederherstellung funktionieren.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Die Screenshots in diesem Kapitel zeigen die englische Oberfläche; im Text werden die englischen Bezeichnungen verwendet und auf Deutsch erläutert. Klicken Sie auf ein Bild, um es zu vergrößern.</span>
+    </div>
+
+    <h2 id="new">1. Neues Projekt anlegen</h2>
+    <p>Um ein ganz neues Stück zu beginnen, können Sie ein neues Projekt anlegen. Sie erhalten ein leeres Projekt mit <strong>8 Takten, 120 BPM und 4/4-Takt</strong>, das bereits eine Melodiespur „Piano“ (Klavier) und eine Drum-Spur „Drums“ (Schlagzeug) enthält.</p>
+    <ol class="steps">
+      <li>Klicken Sie auf das Menü <strong>File (Datei) → New (Neu)</strong> oder drücken Sie <kbd>⌘N</kbd>.</li>
+      <li>Wenn das aktuelle Projekt ungespeicherte Änderungen enthält, erscheint zuerst der Dialog „Unsaved Changes“ (Nicht gespeicherte Änderungen), der Sie fragt, ob Sie speichern möchten (siehe Abbildung unten).</li>
+      <li>Wählen Sie <strong>Save (Speichern)</strong>: Das aktuelle Projekt wird gespeichert, danach wird ein neues leeres Projekt angelegt.</li>
+      <li>Wählen Sie <strong>Don't Save (Nicht speichern)</strong>: Die aktuellen Änderungen werden verworfen und ein neues leeres Projekt angelegt.</li>
+      <li>Wählen Sie <strong>Cancel (Abbrechen)</strong>: Sie kehren zum aktuellen Projekt zurück, ohne etwas zu ändern.</li>
+    </ol>
+    <p>Nach erfolgreichem Anlegen meldet die Statusleiste „New project created“ (Neues Projekt angelegt).</p>
+    <figure class="shot w-620 center">
+      <img src="../../images/dialog-unsaved.png" alt="Bestätigungsdialog für nicht gespeicherte Änderungen">
+      <figcaption><b>Abbildung 2-1</b>　Dialog „Unsaved Changes“ (Nicht gespeicherte Änderungen): Save / Don't Save / Cancel (Speichern / Nicht speichern / Abbrechen)</figcaption>
+    </figure>
+
+    <h2 id="open">2. Projekt öffnen</h2>
+    <h3>2.1 Über den Dialog „Open“ (Öffnen)</h3>
+    <ol class="steps">
+      <li>Klicken Sie auf das Menü <strong>File (Datei) → Open… (Öffnen…)</strong> oder drücken Sie <kbd>⌘O</kbd>.</li>
+      <li>Wählen Sie im Dialog eine <code>.fmc</code>-Projektdatei. Der Dialog filtert standardmäßig auf „FarisMC Project (*.fmc)“; Sie können auch auf „All Files (*)“ (alle Dateien) umschalten.</li>
+      <li>Klicken Sie auf „Open“. Nach erfolgreichem Öffnen zeigt die Statusleiste „Opened <i>Dateiname</i>“ (… geöffnet), und Spurenliste, Klavierrollen-Editor, Songtext-Karte sowie Mix-Parameter werden in den Zustand versetzt, in dem das Projekt gespeichert wurde.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Tipp</span>Im Dialog „Open“ können Sie auch direkt eine <code>.mid</code>- bzw. <code>.midi</code>-Datei auswählen – FarisMC behandelt sie wie „Import MIDI“; Details unter <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>.
+    </div>
+    <p>Ist die Datei beschädigt oder hat sie ein ungültiges Format, erscheint die Meldung „Failed to Open Project“ / „Open Failed“ (Öffnen des Projekts fehlgeschlagen) mit Angabe des Grundes; das aktuelle Projekt bleibt unverändert.</p>
+
+    <h3>2.2 Weitere Möglichkeiten zum Öffnen</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Methode</th><th>Vorgehen</th></tr></thead>
+        <tbody>
+          <tr><td>Zuletzt geöffnet</td><td>Menü <strong>File (Datei) → Recent Files (Zuletzt geöffnet)</strong>; klicken Sie im Untermenü auf das zuletzt geöffnete Projekt.</td></tr>
+          <tr><td>Start über die Kommandozeile</td><td>Führen Sie im Terminal <code>uv run farismc path/to/song.fmc</code> aus; bei einem <code>.mid</code>-Pfad wird die Datei als MIDI-Import behandelt.</td></tr>
+          <tr><td>Start über das App-Symbol</td><td>Führen Sie <code>open FarisMC.app --args path/to/song.fmc</code> aus; Sie können eine <code>.mid</code>-Datei auch auf das FarisMC-Symbol im Dock ziehen, um sie zu öffnen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="save">3. Speichern und Speichern unter</h2>
+    <ol class="steps">
+      <li><strong>Save (Speichern)</strong>: Klicken Sie auf <strong>File (Datei) → Save (Speichern)</strong> oder drücken Sie <kbd>⌘S</kbd>. Wurde das Projekt noch nie gespeichert, erscheint der Dialog „Save As“ (Speichern unter); andernfalls wird die Originaldatei direkt überschrieben und die Statusleiste meldet „Saved to <i>Dateiname</i>“ (gespeichert unter …).</li>
+      <li><strong>Save As… (Speichern unter…)</strong>: Klicken Sie auf <strong>File (Datei) → Save As… (Speichern unter…)</strong> oder drücken Sie <kbd>⇧⌘S</kbd>, geben Sie einen neuen Dateinamen ein und speichern Sie als weitere <code>.fmc</code>-Datei.</li>
+      <li>Schlägt das Speichern fehl (etwa mangels Schreibberechtigung), erscheint „Save Failed“ (Speichern fehlgeschlagen) mit Angabe der Fehlerursache.</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Hinweis</span><code>.fmc</code> ist eine UTF-8-kodierte JSON-Textdatei, die Sie sicher sichern und in einem Texteditor ansehen können. Gespeichert werden: Projektname, Tempo, Taktart, Taktanzahl, Loop-Bereich, Master-Lautstärke, Metronom- und Limiter-Schalter sowie für jede Spur Typ, Klang, Lautstärke, Panorama, Effekt, Songtext, Takt-für-Takt-Übersetzungen sowie EQ- (eq) und Kompressor- (comp) Parameter; Standardwerte werden nicht in die Datei geschrieben, ältere Projektversionen lassen sich direkt öffnen.
+    </div>
+    <figure class="shot w-360 center">
+      <img src="../../images/menu-file.png" alt="Datei-Menü">
+      <figcaption><b>Abbildung 2-2</b>　Menü „File“ (Datei): New, Open, Import Project, Save, Save As, Recent Files, Export WAV / MIDI, Import MIDI, Settings…, Quit (Neu, Öffnen, Projekt importieren, Speichern, Speichern unter, Zuletzt geöffnet, WAV / MIDI exportieren, MIDI importieren, Einstellungen…, Beenden)</figcaption>
+    </figure>
+
+    <h2 id="settings">4. Projekteinstellungen</h2>
+    <p>Mit den „Project Settings“ (Projekteinstellungen) verwalten Sie Projektname, Länge des Stücks und Loop-Bereich zentral.</p>
+    <ol class="steps">
+      <li>Klicken Sie in der Werkzeugleiste ganz rechts auf die Zahnrad-Schaltfläche „Settings…“ (Einstellungen…) oder wählen Sie das Menü <strong>File (Datei) → Settings… (Einstellungen…)</strong>.</li>
+      <li><strong>Project name (Projektname)</strong>: Der Name, der im Fenster und in Speichern-Dialogen angezeigt wird, mit höchstens 60 Zeichen; bleibt das Feld leer, wird „Untitled Project“ (Unbenanntes Projekt) verwendet.</li>
+      <li><strong>Total bars (Taktanzahl)</strong>: Die Länge des Stücks im Bereich von <strong>1–64 Takten</strong>. Wird die Taktanzahl verringert, zieht sich ein zu weit hinten liegendes Loop-Ende automatisch in den neuen Bereich zusammen.</li>
+      <li><strong>Loop start (bar) (Loop-Start, Takt)</strong> und <strong>Loop end (inclusive) (Loop-Ende, inklusive)</strong>: Geben Sie Taktnummern ab 1 ein; das Ende ist eingeschlossen. Bei der Anpassung wird automatisch sichergestellt, dass „Ende ≥ Start“ gilt und beide Werte die Taktanzahl nicht überschreiten.</li>
+      <li>Klicken Sie auf <strong>OK (Bestätigen)</strong>, um zu übernehmen; die Statusleiste zeigt dann „Project settings updated: N bars, loop bars x–y“ (Projekteinstellungen aktualisiert: N Takte, Loop Takte x–y). Mit <strong>Cancel (Abbrechen)</strong> verwerfen Sie die Änderungen.</li>
+    </ol>
+    <figure class="shot w-620 center">
+      <img src="../../images/dialog-song-settings.png" alt="Dialog für Projekteinstellungen">
+      <figcaption><b>Abbildung 2-3</b>　Projekteinstellungen: Projektname, Taktanzahl, Loop-Start und Loop-Ende (inklusive)</figcaption>
+    </figure>
+    <div class="tip">
+      <span class="tag">Tipp</span>Der Loop-Bereich wird hier festgelegt; ob der Loop aktiv ist, schalten Sie dagegen über die Loop-Schaltfläche in der Werkzeugleiste oder die Taste <kbd>L</kbd> um; siehe <a href="transport.html#loop">Loop-Wiedergabe</a>.
+    </div>
+
+    <h2 id="recent">5. Zuletzt geöffnet</h2>
+    <p>FarisMC merkt sich automatisch die <strong>8</strong> zuletzt geöffneten Projekte, damit Sie schnell zu Ihrer früheren Arbeit zurückkehren können:</p>
+    <ul class="checks">
+      <li>Wählen Sie <strong>File (Datei) → Recent Files (Zuletzt geöffnet)</strong>; im Untermenü werden die Projektnamen chronologisch aufgelistet – ein Klick öffnet das Projekt. Gibt es keine Einträge, erscheint „(No recent files)“ (keine Einträge). Auch vor dem Öffnen eines neuen Projekts wird geprüft, ob das aktuelle Projekt ungespeicherte Änderungen enthält.</li>
+      <li>Mit <strong>Clear Recent Files (Liste der zuletzt geöffneten Dateien leeren)</strong> am unteren Ende des Untermenüs leeren Sie die Liste mit einem Klick; die Statusleiste meldet „Recent files cleared“ (Liste der zuletzt geöffneten Dateien geleert).</li>
+    </ul>
+    <figure class="shot w-360 center">
+      <img src="../../images/menu-file.png" alt="Untermenü „Zuletzt geöffnet“ im Datei-Menü">
+      <figcaption><b>Abbildung 2-4</b>　Position des Untermenüs „Recent Files“ (Zuletzt geöffnet) im Menü „File“ (Datei)</figcaption>
+    </figure>
+
+    <h2 id="import">6. Projekt importieren (Spuren zusammenführen)</h2>
+    <p>Wenn Sie die Spuren eines anderen Projekts in das aktuelle Projekt übernehmen möchten, verwenden Sie „Import Project (Merge Tracks)“ (Projekt importieren – Spuren zusammenführen). Tempo und Taktart des aktuellen Projekts bleiben dabei unverändert; es werden nur die Spureninhalte des anderen Projekts übernommen.</p>
+    <ol class="steps">
+      <li>Öffnen Sie zuerst das Projekt, das die Spuren aufnehmen soll (auch ein leeres Projekt ist möglich).</li>
+      <li>Wählen Sie <strong>File (Datei) → Import Project (Merge Tracks)… (Projekt importieren – Spuren zusammenführen…)</strong> oder drücken Sie <kbd>⇧⌘I</kbd>.</li>
+      <li>Wählen Sie im Dialog die zu importierende <code>.fmc</code>-Datei aus und bestätigen Sie.</li>
+      <li>Je nach Zustand des aktuellen Projekts gibt es zwei Ergebnisse:
+        <ul>
+          <li><strong>Das aktuelle Projekt ist leer</strong>: Sämtliche Inhalte des importierten Projekts werden direkt übernommen (einschließlich Name, Tempo, Taktart, Taktanzahl usw.); die Statusleiste meldet „Imported … into the current project“ (… wurde ins aktuelle Projekt importiert).</li>
+          <li><strong>Das aktuelle Projekt enthält bereits Inhalte</strong>: Die Spuren des anderen Projekts werden an das aktuelle Projekt angehängt; die Statusleiste meldet „Imported N tracks from … into the current project (tempo/time signature kept from the current project)“ (N Spuren aus … wurden ins aktuelle Projekt importiert; Tempo und Taktart des aktuellen Projekts bleiben erhalten). Angehängte Spuren behalten ebenfalls Klang, Lautstärke, Panorama, Effekt, Songtext und Mix-Einstellungen.</li>
+        </ul>
+      </li>
+      <li>Würde die Summe die <strong>Obergrenze von 16 Spuren</strong> überschreiten, werden nur so viele Spuren importiert, wie noch Platz haben, und die Meldung nennt die Anzahl der übersprungenen Spuren (bzw. dass wegen der erreichten Obergrenze nicht weiter importiert werden kann).</li>
+      <li>Das Import-Ergebnis lässt sich mit <kbd>⌘Z</kbd> rückgängig machen – wenn Sie es nicht behalten möchten, machen Sie es einfach rückgängig.</li>
+    </ol>
+
+    <h2 id="recovery">7. Automatisches Speichern und Absturzwiederherstellung</h2>
+    <p>Um Verluste durch unerwartetes Beenden zu verringern, speichert FarisMC im Hintergrund eine Wiederherstellungskopie des aktuellen Projekts: Etwa 1,5 Sekunden nach Ende der Bearbeitung wird einmal gespeichert, zusätzlich alle 60 Sekunden. Diese Kopien werden nur nach einem abnormalen Beenden verwendet und verändern Ihre ursprüngliche Projektdatei nicht.</p>
+    <ol class="steps">
+      <li>Wenn Sie ein Projekt normal speichern, ein anderes Projekt anlegen oder öffnen oder FarisMC normal schließen, wird die Wiederherstellungskopie automatisch gelöscht.</li>
+      <li>Wurde FarisMC beim letzten Mal nicht normal beendet (z. B. durch erzwungenes Beenden oder einen Stromausfall), erscheint beim nächsten Start der Dialog „Recover Unsaved Project“ (Nicht gespeichertes Projekt wiederherstellen) mit Projektname und Zeitpunkt der automatischen Speicherung.</li>
+      <li>Klicken Sie auf <strong>Recover (Wiederherstellen)</strong>: FarisMC lädt die automatisch gespeicherte Kopie und die Statusleiste meldet „Recovered unsaved project …“ (zuletzt nicht gespeichertes Projekt wiederhergestellt). Denken Sie bei Bedarf daran, anschließend mit <kbd>⌘S</kbd> in die reguläre Datei zu speichern.</li>
+      <li>Klicken Sie auf <strong>Discard (Verwerfen)</strong>: Die Kopie wird nicht wiederhergestellt und FarisMC startet normal.</li>
+    </ol>
+    <figure class="shot w-620 center">
+      <img src="../../images/dialog-recovery.png" alt="Dialog zur Wiederherstellung eines nicht gespeicherten Projekts">
+      <figcaption><b>Abbildung 2-5</b>　Dialog „Recover Unsaved Project“ (Nicht gespeichertes Projekt wiederherstellen): Recover / Discard (Wiederherstellen / Verwerfen)</figcaption>
+    </figure>
+
+    <h2 id="close">8. Fenster schließen und Bestätigung vor dem Beenden</h2>
+    <ul class="checks">
+      <li>Wenn Sie das Hauptfenster schließen oder <strong>File (Datei) → Quit (Beenden)</strong> (<kbd>⌘Q</kbd>) wählen und das Projekt ungespeicherte Änderungen enthält, erscheint der Dialog „Unsaved Changes“ (siehe Abbildung 2-1): Mit „Save“ wird zuerst gespeichert und dann beendet, mit „Don't Save“ wird direkt beendet, mit „Cancel“ bleiben Sie in FarisMC und bearbeiten weiter.</li>
+      <li>Beim Beenden stoppt FarisMC Wiedergabe und MIDI-Eingabe, gibt alle klingenden Töne frei und entfernt die Wiederherstellungskopie.</li>
+      <li>Wird dasselbe Projekt gerade an anderer Stelle bearbeitet, sollten Sie das doppelte Fenster schließen, bevor Sie speichern, damit sich die beiden Fassungen nicht gegenseitig überschreiben.</li>
+    </ul>
+
+    <h2 id="faq">9. Häufige Fragen</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symptom / Meldung</th><th>Ursache und Abhilfe</th></tr></thead>
+        <tbody>
+          <tr><td>Öffnen fehlgeschlagen: „Invalid project file version“, „No track data in the project file“ / „No valid tracks in the project file“</td><td>Die Datei ist kein gültiges FarisMC-Projekt oder ihr Inhalt ist beschädigt. Prüfen Sie, ob Sie eine <code>.fmc</code>-Datei ausgewählt haben, und stellen Sie sie bei Bedarf aus einer Sicherung wieder her.</td></tr>
+          <tr><td>Beim Import erscheint „The current project already has 16 tracks (the maximum), cannot import more.“</td><td>FarisMC erlaubt höchstens 16 Spuren pro Projekt. Löschen oder kombinieren Sie zuerst einige Spuren und importieren Sie dann erneut.</td></tr>
+          <tr><td>Beim Anlegen / Öffnen erscheint „Unsaved Changes“</td><td>Das aktuelle Projekt enthält noch nicht gespeicherte Änderungen. Wählen Sie „Save“ oder „Don't Save“, um fortzufahren, oder „Cancel“, um zurückzukehren.</td></tr>
+          <tr><td>Es erscheint kein Wiederherstellungshinweis</td><td>FarisMC wurde beim letzten Mal normal beendet oder das Projekt wurde gespeichert; die Wiederherstellungskopie wurde daher gelöscht – das ist normal.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="overview.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Oberfläche &amp; Schnellstart</span></a>
+      <a class="next" href="tracks.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Spurverwaltung</span></a>
+    </nav>
+    <div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v0.6.0 · Screenshots in englischer Oberfläche</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

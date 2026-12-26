@@ -1,0 +1,604 @@
+"""离线渲染与混音：把工程渲染成立体声 PCM 缓冲，并导出 WAV。"""
+from __future__ import annotations
+
+import math
+import os
+import tempfile
+import wave
+
+import numpy as np
+
+from . import mixer, synth
+from .model import VOCAL_INSTRUMENTS, Project, Track, effective_notes, get_lane, lyric_is_background
+
+SAMPLE_RATE = synth.SAMPLE_RATE
+TAIL_SECONDS = 2.0  # 渲染时预留的释放尾音空间
+EXPORT_TAIL_SILENCE = 0.05  # 导出时末尾追加的静音（秒）
+FADE_IN_SECONDS = 0.003
+FADE_OUT_SECONDS = 0.015
+LIMIT_THRESHOLD = 0.8
+METER_WINDOW_SECONDS = 0.04  # 电平表统计时间窗
+MASTER_LANE = "master_volume"
+
+
+def frames_for_beats(beats: float, bpm: float) -> int:
+    return int(round(float(beats) * 60.0 / float(bpm) * SAMPLE_RATE))
+
+
+def frames_for_beat(project: Project, beat: float) -> int:
+    """按工程速度映射把拍换算成采样帧（无速度映射时等价于 frames_for_beats）。"""
+    return int(round(project.beat_to_seconds(beat) * SAMPLE_RATE))
+
+
+def song_frames(project: Project) -> int:
+    return max(1, frames_for_beat(project, project.total_beats))
+
+
+def audible_tracks(project: Project) -> list[Track]:
+    any_solo = any(t.solo for t in project.tracks)
+    result: list[Track] = []
+    for track in project.tracks:
+        if track.mute:
+            continue
+        if any_solo and not track.solo:
+            continue
+        result.append(track)
+    return result
+
+
+def soft_limit(buf: np.ndarray, threshold: float = LIMIT_THRESHOLD) -> np.ndarray:
+    """软限幅：阈值以内保持线性，超出部分用 tanh 平滑压到 1.0 以内。"""
+    t = np.float32(threshold)
+    abs_x = np.abs(buf)
+    over = abs_x > t
+    if not over.any():
+        return buf
+    out = buf.copy()
+    excess = abs_x[over]
+    out[over] = np.sign(buf[over]) * (t + (1.0 - t) * np.tanh((excess - t) / (1.0 - t)))
+    return out
+
+
+def _apply_fades(buf: np.ndarray) -> None:
+    n = len(buf)
+    if n == 0:
+        return
+    n_in = min(n, int(FADE_IN_SECONDS * SAMPLE_RATE))
+    if n_in > 1:
+        buf[:n_in] *= np.linspace(0.0, 1.0, n_in, dtype=np.float32)[:, None]
+    n_out = min(n, int(FADE_OUT_SECONDS * SAMPLE_RATE))
+    if n_out > 1:
+        buf[n - n_out:] *= np.linspace(1.0, 0.0, n_out, dtype=np.float32)[:, None]
+
+
+def _vocal_legato(notes: list, project: Project) -> dict[int, tuple[bool, bool, float]]:
+    """同轨相接（前一个音符结束 == 后一个开始）且同为前景/背景人声的音符串成乐句，
+    返回 {id(note): (legato_in, legato_out, 相对乐句起点秒数)}。"""
+    groups: dict[bool, list] = {}
+    for note in notes:
+        if note.lyric:
+            groups.setdefault(bool(lyric_is_background(note.lyric)), []).append(note)
+    info: dict[int, tuple[bool, bool, float]] = {}
+    for group in groups.values():
+        group.sort(key=lambda n: (n.start, n.pitch))
+        chain_start = 0.0
+        prev = None
+        prev_end = 0.0
+        for note in group:
+            joins = prev is not None and abs(note.start - prev_end) <= 0.02
+            if not joins:
+                chain_start = note.start
+            else:
+                lin, _, poff = info[id(prev)]
+                info[id(prev)] = (lin, True, poff)
+            pos_off = max(0.0, project.beat_to_seconds(note.start) - project.beat_to_seconds(chain_start))
+            info[id(note)] = (joins, False, pos_off)
+            prev = note
+            prev_end = note.start + note.length
+    return info
+
+
+def _render_track_mono(
+    track: Track,
+    project: Project,
+    start_beat: float,
+    end_beat: float,
+    start_frame: int,
+    total_frames: int,
+) -> np.ndarray:
+    mono_buf = np.zeros(total_frames, dtype=np.float32)
+    is_drum = track.kind == "drum"
+    notes = effective_notes(track)
+    legato = _vocal_legato(notes, project) if (not is_drum and track.instrument in VOCAL_INSTRUMENTS) else {}
+    for note in notes:
+        if note.start < start_beat - 1e-9 or note.start >= end_beat:
+            continue
+        if is_drum:
+            mono = synth.render_drum(note.pitch, note.velocity)
+        else:
+            dur_s = max(0.03, project.beat_to_seconds(note.start + note.length) - project.beat_to_seconds(note.start))
+            if track.instrument in VOCAL_INSTRUMENTS and note.lyric:
+                lin, lout, pos_off = legato.get(id(note), (False, False, 0.0))
+                mono = synth.render_vocal_lyric(note.pitch, dur_s, note.velocity, note.lyric, track.instrument,
+                                                legato_in=lin, legato_out=lout, pos_offset_s=pos_off)
+            else:
+                mono = synth.render_melodic(track.instrument, note.pitch, dur_s, note.velocity)
+        if mono.size == 0:
+            continue
+        offset = frames_for_beat(project, note.start) - start_frame
+        if offset < 0:
+            offset = 0
+        n = min(mono.size, total_frames - offset)
+        if n <= 0:
+            continue
+        mono_buf[offset:offset + n] += mono[:n]
+    return mono_buf
+
+
+def _beats_at_frames(start_frame: int, total_frames: int, project: Project) -> np.ndarray:
+    """按速度映射把从 start_frame 开始的每个采样换算成拍位置。"""
+    times = (np.arange(total_frames, dtype=np.float64) + float(start_frame)) / SAMPLE_RATE
+    nodes = project.tempo_nodes()
+    if len(nodes) == 1:
+        return times * (float(nodes[0].bpm) / 60.0)
+    node_beats = np.array([n.beat for n in nodes], dtype=np.float64)
+    node_secs = np.zeros(len(nodes), dtype=np.float64)
+    for i in range(1, len(nodes)):
+        node_secs[i] = node_secs[i - 1] + (nodes[i].beat - nodes[i - 1].beat) * 60.0 / float(nodes[i - 1].bpm)
+    beats = np.interp(times, node_secs, node_beats)
+    last = times > node_secs[-1]
+    if last.any():
+        beats[last] = node_beats[-1] + (times[last] - node_secs[-1]) * float(nodes[-1].bpm) / 60.0
+    return beats
+
+
+def _lane_curve(holder, param: str, project: Project, start_frame: int, total_frames: int, default: float):
+    """holder（Track / Project）上 param 的自动化曲线按样本采样；没有曲线返回 None。"""
+    lane = get_lane(holder, param)
+    if lane is None:
+        return None
+    beats = _beats_at_frames(start_frame, total_frames, project)
+    return mixer.automation_values(lane.points, lane.mode, beats, default)
+
+
+def _process_track(
+    track: Track,
+    project: Project,
+    start_beat: float,
+    end_beat: float,
+    start_frame: int,
+    total_frames: int,
+    raw_for,
+) -> tuple[np.ndarray, np.ndarray | None]:
+    """轨道信号链：合成 → EQ → 压缩（可侧链）→ 声像 / 音量 → 轨道效果。
+
+    返回 (处理后的立体声信号, 推子前立体声信号或 None)；音量 / 声像 / EQ 增益 /
+    压缩阈值 / 效果干湿可由自动化曲线按样本逐点控制。
+    """
+    bpm = project.bpm_at_beat(start_beat)
+    eq = getattr(track, "eq", None)
+    comp = getattr(track, "comp", None)
+    sends = getattr(track, "sends", [])
+    volume = max(0.0, min(1.0, float(track.volume)))
+    pan = max(-1.0, min(1.0, float(track.pan)))
+    vol_curve = _lane_curve(track, "volume", project, start_frame, total_frames, volume)
+    pan_curve = _lane_curve(track, "pan", project, start_frame, total_frames, pan)
+    angle = (pan + 1.0) * (np.pi / 4.0)
+    gl = float(np.cos(angle) * volume)
+    gr = float(np.sin(angle) * volume)
+    has_sends = any(send.level > 0 for send in sends)
+    track_buf = np.zeros((total_frames, 2), dtype=np.float32)
+    if gl == 0.0 and gr == 0.0 and vol_curve is None and not has_sends:
+        return track_buf, None
+    mono = _render_track_mono(track, project, start_beat, end_beat, start_frame, total_frames)
+    if eq is not None:
+        low_c = _lane_curve(track, "eq.low_gain", project, start_frame, total_frames, eq.low_gain)
+        mid_c = _lane_curve(track, "eq.mid_gain", project, start_frame, total_frames, eq.mid_gain)
+        high_c = _lane_curve(track, "eq.high_gain", project, start_frame, total_frames, eq.high_gain)
+        if low_c is not None or mid_c is not None or high_c is not None:
+            mono = mixer.apply_eq_automated(mono, SAMPLE_RATE, eq, low_c, mid_c, high_c)
+        else:
+            mono = mixer.apply_eq(mono, SAMPLE_RATE, eq)
+    if comp is not None:
+        sidechain = raw_for(comp.sidechain) if comp.sidechain else None
+        thr_c = _lane_curve(track, "comp.threshold", project, start_frame, total_frames, comp.threshold)
+        if sidechain is not None or thr_c is not None:
+            mono = mixer.apply_compressor(mono, SAMPLE_RATE, comp, sidechain=sidechain, threshold_curve=thr_c)
+        else:
+            mono = mixer.apply_compressor(mono, SAMPLE_RATE, comp)
+    pre_buf = None
+    if any(send.pre and send.level > 0 for send in sends):
+        pre_buf = np.empty((total_frames, 2), dtype=np.float32)
+        if pan_curve is None:
+            ang_p = (pan + 1.0) * (np.pi / 4.0)
+            pre_buf[:, 0] = mono * np.float32(np.cos(ang_p))
+            pre_buf[:, 1] = mono * np.float32(np.sin(ang_p))
+        else:
+            ang_p = (np.clip(pan_curve, -1.0, 1.0) + 1.0) * (np.pi / 4.0)
+            m32 = mono.astype(np.float32, copy=False)
+            pre_buf[:, 0] = m32 * np.cos(ang_p).astype(np.float32)
+            pre_buf[:, 1] = m32 * np.sin(ang_p).astype(np.float32)
+    if vol_curve is None and pan_curve is None:
+        track_buf[:, 0] += mono * np.float32(gl)
+        track_buf[:, 1] += mono * np.float32(gr)
+    else:
+        vol_arr = np.full(total_frames, volume) if vol_curve is None else np.clip(vol_curve, 0.0, 1.0)
+        pan_arr = np.full(total_frames, pan) if pan_curve is None else np.clip(pan_curve, -1.0, 1.0)
+        ang = (pan_arr + 1.0) * (np.pi / 4.0)
+        m32 = mono.astype(np.float32, copy=False)
+        track_buf[:, 0] = m32 * (np.cos(ang) * vol_arr).astype(np.float32)
+        track_buf[:, 1] = m32 * (np.sin(ang) * vol_arr).astype(np.float32)
+    effect = getattr(track, "effect", "none")
+    if effect in ("delay", "reverb"):
+        mix_base = max(0.0, min(1.0, float(getattr(track, "effect_mix", 1.0))))
+        mix_curve = _lane_curve(track, "effect_mix", project, start_frame, total_frames, mix_base)
+        if effect == "delay":
+            if mix_curve is None:
+                _apply_delay(track_buf, bpm, mix_base)
+            else:
+                _apply_delay_mix(track_buf, bpm, np.clip(mix_curve, 0.0, 1.0))
+        else:
+            if mix_curve is None:
+                _apply_reverb(track_buf, mix_base)
+            else:
+                _apply_reverb_mix(track_buf, np.clip(mix_curve, 0.0, 1.0))
+    return track_buf, pre_buf
+
+
+def _process_bus(bus, buf: np.ndarray, bpm: float) -> np.ndarray:
+    """总线处理：EQ（左右声道分别）→ 压缩（立体声联动）→ 声像 / 音量 → 效果。"""
+    eq = getattr(bus, "eq", None)
+    if eq is not None and eq.enabled and mixer.eq_has_gains(eq):
+        buf[:, 0] = mixer.apply_eq(buf[:, 0], SAMPLE_RATE, eq)
+        buf[:, 1] = mixer.apply_eq(buf[:, 1], SAMPLE_RATE, eq)
+    comp = getattr(bus, "comp", None)
+    if mixer.comp_active(comp):
+        buf = mixer.apply_compressor_stereo(buf, SAMPLE_RATE, comp)
+    volume = max(0.0, min(1.0, float(bus.volume)))
+    pan = max(-1.0, min(1.0, float(bus.pan)))
+    angle = (pan + 1.0) * (np.pi / 4.0)
+    gl = float(np.cos(angle) * volume * math.sqrt(2.0))
+    gr = float(np.sin(angle) * volume * math.sqrt(2.0))
+    if gl != 1.0:
+        buf[:, 0] *= np.float32(gl)
+    if gr != 1.0:
+        buf[:, 1] *= np.float32(gr)
+    effect = getattr(bus, "effect", "none")
+    if effect == "delay":
+        _apply_delay(buf, bpm)
+    elif effect == "reverb":
+        _apply_reverb(buf)
+    return buf
+
+
+DELAY_TAPS = 4
+DELAY_FEEDBACK = 0.48
+DELAY_WET = 0.42
+REVERB_LENGTH_S = 1.1
+REVERB_DECAY_S = 0.26
+REVERB_WET = 0.34
+_REVERB_IR_CACHE: dict[int, np.ndarray] = {}
+
+
+def _delay_wet(dry: np.ndarray, bpm: float) -> np.ndarray:
+    """乒乓延迟的湿声（不含干声）：附点八分音符为一拍间隔（限制在 60–600 ms），奇偶拍左右交替。"""
+    delay_s = max(0.06, min(0.6, 0.75 * 60.0 / max(1.0, float(bpm))))
+    d = int(round(delay_s * SAMPLE_RATE))
+    n = len(dry)
+    wet = np.zeros_like(dry)
+    if d <= 0 or n <= d:
+        return wet
+    mono = (dry[:, 0] + dry[:, 1]) * np.float32(0.5)
+    gain = DELAY_WET
+    for k in range(1, DELAY_TAPS + 1):
+        shift = k * d
+        if shift >= n:
+            break
+        seg = mono[: n - shift] * np.float32(gain * (DELAY_FEEDBACK ** (k - 1)))
+        ch = 1 if k % 2 == 1 else 0
+        wet[shift:, ch] += seg
+    return wet
+
+
+def _apply_delay(buf: np.ndarray, bpm: float, mix: float = 1.0) -> None:
+    """把乒乓延迟混入 buf；mix 为湿声比例（0 = 不处理，1 = 默认湿度）。"""
+    mix = max(0.0, min(1.0, float(mix)))
+    if mix <= 0.0:
+        return
+    if mix < 1.0:
+        buf += _delay_wet(buf, bpm) * np.float32(mix)
+        return
+    delay_s = max(0.06, min(0.6, 0.75 * 60.0 / max(1.0, float(bpm))))
+    d = int(round(delay_s * SAMPLE_RATE))
+    n = len(buf)
+    if d <= 0 or n <= d:
+        return
+    dry = buf.copy()
+    mono = (dry[:, 0] + dry[:, 1]) * np.float32(0.5)
+    gain = DELAY_WET
+    for k in range(1, DELAY_TAPS + 1):
+        shift = k * d
+        if shift >= n:
+            break
+        seg = mono[: n - shift] * np.float32(gain * (DELAY_FEEDBACK ** (k - 1)))
+        ch = 1 if k % 2 == 1 else 0
+        buf[shift:, ch] += seg
+
+
+def _apply_delay_mix(buf: np.ndarray, bpm: float, mix_curve: np.ndarray) -> None:
+    wet = _delay_wet(buf, bpm)
+    buf += wet * mix_curve[: len(buf)].astype(np.float32)[:, None]
+
+
+def _reverb_ir(nfft: int) -> np.ndarray:
+    """合成混响脉冲响应（指数衰减噪声）的 FFT，缓存复用。"""
+    cached = _REVERB_IR_CACHE.get(nfft)
+    if cached is not None:
+        return cached
+    length = int(REVERB_LENGTH_S * SAMPLE_RATE)
+    t = np.arange(length) / SAMPLE_RATE
+    decay = np.exp(-t / REVERB_DECAY_S)
+    ir = np.zeros((2, nfft), dtype=np.float64)
+    for ch in range(2):
+        noise = np.random.default_rng(11 + ch).standard_normal(length)
+        # 一阶低通让混响尾音偏暖、不刺耳
+        warm = np.convolve(noise, np.array([0.35, 0.35, 0.3]), mode="same")
+        impulse = warm * decay
+        energy = float(np.sqrt(np.sum(impulse ** 2))) or 1.0
+        impulse = impulse / energy * 0.5
+        ir[ch, :length] = impulse
+    spec = np.fft.rfft(ir, axis=1)
+    _REVERB_IR_CACHE[nfft] = spec
+    return spec
+
+
+def _reverb_wet(dry: np.ndarray) -> np.ndarray:
+    """轻量混响湿声（不含干声）：与衰减噪声脉冲响应做 FFT 卷积。"""
+    n = len(dry)
+    wet = np.zeros_like(dry)
+    if n == 0:
+        return wet
+    nfft = 1 << (n - 1).bit_length()
+    spec = _reverb_ir(nfft)
+    for ch in range(2):
+        d = dry[:, ch].astype(np.float64)
+        w = np.fft.irfft(np.fft.rfft(d, nfft) * spec[ch], nfft)[:n]
+        wet[:, ch] = (w * REVERB_WET).astype(np.float32)
+    return wet
+
+
+def _apply_reverb(buf: np.ndarray, mix: float = 1.0) -> None:
+    """把混响混入 buf；mix 为湿声比例（0 = 不处理，1 = 默认湿度）。"""
+    mix = max(0.0, min(1.0, float(mix)))
+    if mix <= 0.0:
+        return
+    if mix < 1.0:
+        buf += _reverb_wet(buf) * np.float32(mix)
+        return
+    n = len(buf)
+    if n == 0:
+        return
+    nfft = 1 << (n - 1).bit_length()
+    spec = _reverb_ir(nfft)
+    for ch in range(2):
+        dry = buf[:, ch].astype(np.float64)
+        wet = np.fft.irfft(np.fft.rfft(dry, nfft) * spec[ch], nfft)[:n]
+        buf[:, ch] += (wet * REVERB_WET).astype(np.float32)
+
+
+def _apply_reverb_mix(buf: np.ndarray, mix_curve: np.ndarray) -> None:
+    wet = _reverb_wet(buf)
+    buf += wet * mix_curve[: len(buf)].astype(np.float32)[:, None]
+
+
+def _mix_metronome(
+    buf: np.ndarray,
+    project: Project,
+    start_beat: float,
+    end_beat: float,
+    start_frame: int,
+) -> None:
+    total_frames = len(buf)
+    first = int(np.ceil(start_beat - 1e-9))
+    last = int(np.floor(end_beat - 1e-9))
+    for beat in range(max(0, first), last + 1):
+        bar_start = project.bar_start_beat(project.bar_at_beat(beat))
+        click = synth.render_click(abs(beat - bar_start) < 1e-6)
+        offset = frames_for_beat(project, beat) - start_frame
+        if offset < 0 or offset >= total_frames:
+            continue
+        n = min(click.size, total_frames - offset)
+        seg = click[:n] * np.float32(0.5)
+        buf[offset:offset + n, 0] += seg
+        buf[offset:offset + n, 1] += seg
+
+
+def _has_master_automation(project: Project) -> bool:
+    return get_lane(project, MASTER_LANE) is not None
+
+
+def render_range(
+    project: Project,
+    start_beat: float,
+    end_beat: float,
+    *,
+    master_volume: float = 1.0,
+    include_metronome: bool = False,
+    collect: dict | None = None,
+) -> np.ndarray:
+    """渲染 [start_beat, end_beat) 区间，返回 (frames, 2) float32 立体声。
+
+    信号流：轨道 →（总线）→ 主输出；发送 → 返回轨（混响 / 延迟）→ 主输出；
+    主输出 → 淡入淡出 → 限幅（可选）→ 主音量（存在主音量自动化曲线时以曲线为准）。
+    collect 非空时收集各通道处理后的立体声缓冲（供电平表显示，不影响音频）。
+    """
+    start_beat = float(start_beat)
+    end_beat = float(end_beat)
+    if end_beat <= start_beat:
+        end_beat = start_beat + 0.25
+    start_frame = frames_for_beat(project, start_beat)
+    end_frame = frames_for_beat(project, end_beat)
+    range_frames = max(1, end_frame - start_frame)
+    tail_frames = int(TAIL_SECONDS * SAMPLE_RATE)
+    total_frames = range_frames + tail_frames
+    buf = np.zeros((total_frames, 2), dtype=np.float32)
+    bus_bufs: dict[str, np.ndarray] = {}
+    return_bufs: dict[str, np.ndarray] = {}
+    track_bufs: dict[str, np.ndarray] = {}
+    raw_cache: dict[str, np.ndarray] = {}
+    by_id = {track.id: track for track in project.tracks}
+
+    def raw_for(track_id: str) -> np.ndarray | None:
+        if track_id in raw_cache:
+            return raw_cache[track_id]
+        src = by_id.get(track_id)
+        if src is None:
+            return None
+        mono = _render_track_mono(src, project, start_beat, end_beat, start_frame, total_frames)
+        raw_cache[track_id] = mono
+        return mono
+
+    buses = list(getattr(project, "buses", []) or [])
+    returns = list(getattr(project, "returns", []) or [])
+    bus_ids = {bus.id for bus in buses}
+    return_ids = {ret.id for ret in returns}
+    for track in audible_tracks(project):
+        track_buf, pre_buf = _process_track(track, project, start_beat, end_beat, start_frame, total_frames, raw_for)
+        if collect is not None:
+            track_bufs[track.id] = track_buf
+        for send in getattr(track, "sends", []):
+            if send.level <= 0 or send.to not in return_ids:
+                continue
+            src_buf = pre_buf if send.pre else track_buf
+            if src_buf is None:
+                continue
+            rbuf = return_bufs.get(send.to)
+            if rbuf is None:
+                rbuf = np.zeros((total_frames, 2), dtype=np.float32)
+                return_bufs[send.to] = rbuf
+            rbuf += src_buf * np.float32(send.level)
+        bus_id = getattr(track, "bus", "")
+        if bus_id and bus_id in bus_ids:
+            bbuf = bus_bufs.get(bus_id)
+            if bbuf is None:
+                bbuf = np.zeros((total_frames, 2), dtype=np.float32)
+                bus_bufs[bus_id] = bbuf
+            bbuf += track_buf
+        else:
+            buf += track_buf
+    region_bpm = project.bpm_at_beat(start_beat)
+    for bus in buses:
+        bbuf = bus_bufs.get(bus.id)
+        if bbuf is None:
+            continue
+        out = _process_bus(bus, bbuf, region_bpm)
+        if collect is not None:
+            collect[f"bus:{bus.id}"] = out
+        buf += out
+    for ret in returns:
+        rbuf = return_bufs.get(ret.id)
+        if rbuf is None:
+            continue
+        if ret.effect == "delay":
+            wet = _delay_wet(rbuf, region_bpm)
+        else:
+            wet = _reverb_wet(rbuf)
+        wet *= np.float32(max(0.0, min(1.0, float(ret.level))))
+        if collect is not None:
+            collect[f"return:{ret.id}"] = wet
+        buf += wet
+    if include_metronome:
+        _mix_metronome(buf, project, start_beat, end_beat, start_frame)
+    buf = buf[:range_frames]
+    _apply_fades(buf)
+    if getattr(project, "master_limiter", True):
+        buf = soft_limit(buf)
+    master = max(0.0, min(1.0, float(master_volume)))
+    lane = get_lane(project, MASTER_LANE)
+    if lane is not None:
+        beats = _beats_at_frames(start_frame, range_frames, project)
+        curve = mixer.automation_values(lane.points, lane.mode, beats, master)
+        curve = np.clip(curve, 0.0, 1.0).astype(np.float32)
+        buf = buf * curve[:, None]
+    elif master != 1.0:
+        buf = buf * np.float32(master)
+    result = np.ascontiguousarray(buf, dtype=np.float32)
+    if collect is not None:
+        collect["master"] = result
+        for track_id, tbuf in track_bufs.items():
+            collect[f"track:{track_id}"] = tbuf
+    return result
+
+
+def render_playback(project: Project, collect: dict | None = None) -> np.ndarray:
+    """播放缓冲：整首曲子（含节拍器、不含总音量——总音量由音频引擎实时施加；主音量自动化已烘焙）。"""
+    return render_range(
+        project,
+        0.0,
+        project.total_beats,
+        master_volume=1.0,
+        include_metronome=project.metronome,
+        collect=collect,
+    )
+
+
+def compute_meter_levels(
+    buffers: dict, window_s: float = METER_WINDOW_SECONDS
+) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    """把各通道立体声缓冲按时间窗统计成 (峰值, RMS) 数组，供混音台电平表显示。"""
+    w = max(1, int(round(window_s * SAMPLE_RATE)))
+    levels: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    for key, buf in buffers.items():
+        arr = np.asarray(buf, dtype=np.float32)
+        n = len(arr)
+        if n == 0:
+            levels[key] = (np.zeros(0, dtype=np.float32), np.zeros(0, dtype=np.float32))
+            continue
+        count = (n + w - 1) // w
+        pad = count * w - n
+        if pad:
+            arr = np.concatenate([arr, np.zeros((pad, arr.shape[1]), dtype=np.float32)], axis=0)
+        blocks = arr.reshape(count, w, arr.shape[1])
+        peaks = np.abs(blocks).max(axis=(1, 2)).astype(np.float32)
+        rms = np.sqrt(np.mean(blocks.astype(np.float64) ** 2, axis=(1, 2))).astype(np.float32)
+        levels[key] = (peaks, rms)
+    return levels
+
+
+def export_wav(project: Project, path: str | os.PathLike, *, loop_only: bool = False) -> float:
+    """导出 WAV（44.1kHz / 16-bit / 立体声），返回导出的音频时长（秒）。"""
+    if loop_only:
+        start_beat = float(project.bar_start_beat(project.loop.start_bar))
+        end_beat = float(project.bar_start_beat(project.loop.end_bar))
+    else:
+        start_beat = 0.0
+        end_beat = float(project.total_beats)
+    audio = render_range(
+        project,
+        start_beat,
+        end_beat,
+        master_volume=project.master_volume,
+        include_metronome=False,
+    )
+    tail = np.zeros((int(EXPORT_TAIL_SILENCE * SAMPLE_RATE), 2), dtype=np.float32)
+    audio = np.concatenate([audio, tail], axis=0)
+    pcm = np.clip(audio, -1.0, 1.0)
+    pcm16 = np.round(pcm * 32767.0).astype("<i2")
+    path = os.fspath(path)
+    directory = os.path.dirname(os.path.abspath(path)) or "."
+    fd, tmp = tempfile.mkstemp(prefix=".farismc-export-", suffix=".wav", dir=directory)
+    os.close(fd)
+    try:
+        with wave.open(tmp, "wb") as w:
+            w.setnchannels(2)
+            w.setsampwidth(2)
+            w.setframerate(SAMPLE_RATE)
+            w.writeframes(pcm16.tobytes())
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+    return len(audio) / SAMPLE_RATE

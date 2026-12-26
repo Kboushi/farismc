@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل FarisMC</title>
+<meta name="description" content="دليل استخدام تطبيق FarisMC لصناعة الموسيقى على سطح المكتب: فصول مرتبة حسب الوظائف، مع لقطات شاشة للواجهة الإنجليزية وخطوات عمل مفصّلة.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="إظهار/إخفاء القائمة">☰</button>
+  <a class="brand" href="index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">دليل الاستخدام</span></a>
+  <nav class="topnav">
+    <a href="guide/overview.html">البدء السريع</a>
+    <details class="lang-menu">
+      <summary lang="ar">العربية</summary>
+      <div class="lang-list">
+        <a href="../index.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/index.html" hreflang="zh" lang="zh">简体中文</a>
+        <a class="on" href="index.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/index.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/index.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/index.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">البدء</p>
+      <a href="guide/overview.html">نظرة عامة على الواجهة والبدء السريع</a>
+      <a href="guide/projects.html">إدارة المشاريع</a>
+      <p class="group">التحرير والإنشاء</p>
+      <a href="guide/tracks.html">إدارة المسارات</a>
+      <a href="guide/piano-roll.html">بيانو رول (المسارات اللحنية)</a>
+      <a href="guide/drum-machine.html">مُسلسِل الخطوات (مسارات الطبول)</a>
+      <a href="guide/keyboard.html">البيانو الافتراضي ولوحات الطبول ولوحة مفاتيح الحاسوب</a>
+      <a href="guide/recording.html">التسجيل والتكميم</a>
+      <a href="guide/lyrics.html">الغناء والكلمات</a>
+      <p class="group">الصوت والإخراج</p>
+      <a href="guide/transport.html">التشغيل والتكرار وبندول الإيقاع</a>
+      <a href="guide/instruments.html">الأصوات والمؤثرات والإضافات</a>
+      <a href="guide/mixer.html">المازج: إيكولايزر، ضغط، ناقلات (Bus) وإرسالات</a>
+      <a href="guide/automation.html">منحنيات الأتمتة</a>
+      <a href="guide/midi.html">استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</a>
+      <a href="guide/export.html">تصدير WAV</a>
+      <p class="group">الإعدادات والمراجع</p>
+      <a href="guide/appearance.html">المظهر واللغة والاختصارات</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <section class="hero">
+      <p class="eyebrow">FARISMC v0.6.0 · دليل الاستخدام</p>
+      <h1>دليل FarisMC</h1>
+      <p>FarisMC تطبيق لصناعة الموسيقى على سطح المكتب لنظام macOS. قُسِّم هذا الدليل إلى 15 فصلاً موضوعياً حسب الوظيفة، ولكل ميزة صفحة مستقلة وأقسام فرعية مفصّلة، مع لقطات للواجهة، تأخذك بخطوات «ماذا تفعل أولاً ثم ماذا تفعل بعد ذلك» لإنجاز كل عملية.</p>
+      <div class="hero-tags">
+        <span>المسارات اللحنية · بيانو رول</span>
+        <span>مسارات الطبول · مُسلسِل الخطوات</span>
+        <span>الغناء وتنسيق الكلمات</span>
+        <span>المازج · EQ / ضغط / إرسالات / ناقلات</span>
+        <span>منحنيات الأتمتة</span>
+        <span>التسجيل والتكميم</span>
+        <span>MIDI · تصدير WAV</span>
+      </div>
+    </section>
+
+    <figure class="shot hero-figure">
+      <img src="../images/interface-overview.png" alt="نظرة عامة على الواجهة الرئيسية لـ FarisMC مع 9 علامات مرقّمة">
+      <figcaption><b>نظرة عامة على الواجهة الرئيسية</b>: الأرقام التسعة في الصورة تُشير بالترتيب إلى شريط القوائم، وشريط الأدوات الرئيسي، وقائمة المسارات، وشريط عنوان المحرر، ومنطقة عمل بيانو رول، وشريط القوة (Velocity)، وبطاقة الكلمات، والبيانو الافتراضي / لوحات الطبول، وشريط الحالة ومستوى الإخراج (راجع «نظرة عامة على الواجهة»).</figcaption>
+    </figure>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span><b>حول اللقطات والأسماء</b>: نصّ الدليل مكتوب باللغة العربية، أما اللقطات فتعرض واجهة FarisMC <b>الإنجليزية</b> (View ← Language ← English). وتُذكر أسماء الواجهة في النص بالصيغة «English (المعنى بالعربية)»، مثل «Add Track (إضافة مسار)»، لتسهيل المطابقة أثناء العمل على اللقطات. انقر على أي لقطة لعرضها بحجم أكبر.</span>
+    </div>
+
+    <h2>ابدأ من هنا</h2>
+    <ol class="steps">
+      <li><strong>أنشئ مشروعاً جديداً أو افتح مشروعاً</strong>: عند تشغيل FarisMC تحصل على مشروع فارغ (8 مقاطع، 120 BPM، ومساران فارغان: بيانو + طبول)؛ ويمكنك أيضاً فتح مشروع <code>.fmc</code> موجود أو مشروع تجريبي من «File → Open…» (الملف ← فتح…).</li>
+      <li><strong>اكتب النوتات</strong>: اختر مساراً لحنياً وانقر على مساحة فارغة في بيانو رول لإضافة نوتة؛ أو اختر مسار طبول وانقر على الخلايا في مُسلسِل الخطوات لإضافة ضربات الطبل.</li>
+      <li><strong>استمع وعدّل</strong>: اضغط <kbd>مسافة</kbd> للتشغيل، وبدّل الصوت، واسحب مستوى الصوت / الموضع (Pan)، واضبط التأخير أو الصدى، وانتَقل عند الحاجة إلى المازج لضبط الإيكولايزر والضغط والمحدِّد على الخرج الرئيسي.</li>
+      <li><strong>احفظ وصدّر</strong>: اضغط <kbd>⌘S</kbd> للحفظ كمشروع <code>.fmc</code>؛ ومن قائمة «File» صدّر صوت WAV أو ملف MIDI.</li>
+    </ol>
+
+    <h2>تصفّح حسب الوظيفة</h2>
+
+    <p class="group-title">البدء</p>
+    <div class="card-grid">
+      <a class="card" href="guide/overview.html">
+        <h3><span class="num">01</span>نظرة عامة على الواجهة والبدء السريع</h3>
+        <p>تعرّف على المناطق التسع الرئيسية في الواجهة، وشريط القوائم، واتفاقيات الماوس ولوحة المفاتيح، وأنجز أول مقطع موسيقي في 5 دقائق.</p>
+      </a>
+      <a class="card" href="guide/projects.html">
+        <h3><span class="num">02</span>إدارة المشاريع</h3>
+        <p>مشروع جديد، فتح، حفظ، الملفات الأخيرة، إعدادات المشروع، الاستيراد والدمج، الحفظ التلقائي والاستعادة بعد الأعطال.</p>
+      </a>
+    </div>
+
+    <p class="group-title">التحرير والإنشاء</p>
+    <div class="card-grid">
+      <a class="card" href="guide/tracks.html">
+        <h3><span class="num">03</span>إدارة المسارات</h3>
+        <p>إضافة مسار لحني / مسار طبول، وإعادة التسمية، والصوت، ومستوى الصوت والموضع، والكتم والعزل (Mute / Solo)، والنسخ والنقل والحذف.</p>
+      </a>
+      <a class="card" href="guide/piano-roll.html">
+        <h3><span class="num">04</span>بيانو رول (المسارات اللحنية)</h3>
+        <p>إنشاء النوتات ونقلها وتغيير طولها؛ تحديد متعدد، تحديد بإطار، شريط القوة، الحافظة، التكبير والتصغير، وقائمة النقر بزر الفأرة الأيمن.</p>
+      </a>
+      <a class="card" href="guide/drum-machine.html">
+        <h3><span class="num">05</span>مُسلسِل الخطوات (مسارات الطبول)</h3>
+        <p>شبكة من 24 صفاً للطبول × 16 خطوة؛ انقر أو اسحب لتلوين ضربات الطبل، وانسخ إيقاع المقطع إلى مقاطع أخرى بنقرة واحدة.</p>
+      </a>
+      <a class="card" href="guide/keyboard.html">
+        <h3><span class="num">06</span>البيانو الافتراضي ولوحات الطبول ولوحة مفاتيح الحاسوب</h3>
+        <p>اعزف على البيانو الافتراضي و24 لوحة طبول بالماوس أو بلوحة مفاتيح الحاسوب، وبدّل الأدوات (Octave) بالمفتاحين Z / X.</p>
+      </a>
+      <a class="card" href="guide/recording.html">
+        <h3><span class="num">07</span>التسجيل والتكميم</h3>
+        <p>اضغط R لبدء التسجيل، وسجّل عزفك على البيانو الافتراضي في مسار لحني، مع إمكانية التكميم إلى 1/16.</p>
+      </a>
+      <a class="card" href="guide/lyrics.html">
+        <h3><span class="num">08</span>الغناء والكلمات</h3>
+        <p>لوحة الكلمات، ونافذة التحرير مقطعاً بمقطع، والكورال الخلفي، والأصوات المركّبة، والترجمة مقطعاً بمقطع، واستيراد LRC وتصديره.</p>
+      </a>
+    </div>
+
+    <p class="group-title">الصوت والإخراج</p>
+    <div class="card-grid">
+      <a class="card" href="guide/transport.html">
+        <h3><span class="num">09</span>التشغيل والتكرار وبندول الإيقاع</h3>
+        <p>تشغيل / إيقاف مؤقت / إيقاف، والعودة إلى البداية، ونطاق التكرار، وبندول الإيقاع، والسرعة والتوقيع الزمني.</p>
+      </a>
+      <a class="card" href="guide/instruments.html">
+        <h3><span class="num">10</span>الأصوات والمؤثرات والإضافات</h3>
+        <p>نظرة على 34 صوتاً مدمجاً، والمؤثرات المدمجة في المسار (تأخير / صدى)، وتثبيت حزم الأصوات الغنائية الخارجية وإزالتها.</p>
+      </a>
+      <a class="card" href="guide/mixer.html">
+        <h3><span class="num">11</span>المازج: إيكولايزر، ضغط، ناقلات (Bus) وإرسالات</h3>
+        <p>شرائط القنوات، والإيكولايزر ثلاثي النطاقات، والضغط والـ Sidechain، وإرسالات المؤثرات ومسارات الإرجاع، ومجموعات الناقلات، والمحدِّد على الخرج الرئيسي ومقاييس المستوى.</p>
+      </a>
+      <a class="card" href="guide/automation.html">
+        <h3><span class="num">12</span>منحنيات الأتمتة</h3>
+        <p>رسم منحنيات مستوى الصوت والموضع وكسب EQ وعتبة الضغط وخلط المؤثرات والصوت الرئيسي، والاستيفاء الخطي / الثبات، والمحاذاة (Snap) والتراجع.</p>
+      </a>
+      <a class="card" href="guide/midi.html">
+        <h3><span class="num">13</span>استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</h3>
+        <p>تصدير ملفات SMF، واستيراد ملفات .mid كمسارات، وتفعيل لوحة مفاتيح MIDI خارجية للعزف والتسجيل.</p>
+      </a>
+      <a class="card" href="guide/export.html">
+        <h3><span class="num">14</span>تصدير WAV</h3>
+        <p>تصدير الأغنية كاملة أو نطاق التكرار فقط، مع توليد WAV بتردد 44.1 kHz · 16-bit · ستيريو.</p>
+      </a>
+    </div>
+
+    <p class="group-title">الإعدادات والمراجع</p>
+    <div class="card-grid">
+      <a class="card" href="guide/appearance.html">
+        <h3><span class="num">15</span>المظهر واللغة والاختصارات</h3>
+        <p>سمة داكنة / فاتحة / تلقائية حسب النظام، والتبديل بين واجهة 简体中文 و English، وتشغيل شريط القوة، ومرجع الاختصارات، ومعلومات التطبيق.</p>
+      </a>
+      <a class="card" href="guide/overview.html#menus">
+        <h3><span class="num">ملحق</span>نظرة سريعة على شريط القوائم</h3>
+        <p>جدول كامل بجميع عناصر القوائم السبعة: File و Edit و Play و Tracks و View و MIDI و Help.</p>
+      </a>
+    </div>
+
+    <div class="site-foot">
+      دليل FarisMC · ينطبق على FarisMC v0.6.0 (macOS) · لقطات الشاشة بواجهة إنجليزية · الكود المصدري والملاحظات:
+      <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">github.com/Kboushi/farismc</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

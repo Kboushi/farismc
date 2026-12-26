@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step Sequencer (Drum Tracks) · FarisMC User Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Home</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="drum-machine.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/drum-machine.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/drum-machine.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/drum-machine.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/drum-machine.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/drum-machine.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="projects.html">Project Management</a>
+      <p class="group">Editing &amp; Creation</p>
+      <a href="tracks.html">Track Management</a>
+      <a href="piano-roll.html">Piano Roll (Melody Tracks)</a>
+      <a class="active" href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
+      <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
+      <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <p class="group">Sound &amp; Output</p>
+      <a href="transport.html">Playback, Loop &amp; Metronome</a>
+      <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
+      <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
+      <a href="automation.html">Automation Curves</a>
+      <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
+      <a href="export.html">Export WAV</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Docs Home</a> / Step Sequencer (Drum Tracks)</p>
+    <h1>Step Sequencer (Drum Tracks)</h1>
+    <p class="lead">The step sequencer is where you write the rhythm of drum tracks: the vertical axis shows 24 drum pieces, and the horizontal axis shows 16 sixteenth-note step cells per bar. Just click a cell to add or remove a hit, hold and drag to paint several hits in a row, and right-click to copy an entire bar's rhythm to other bars in one go.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Screenshots in this chapter use the English UI; interface names in the text match the screenshots. Click any screenshot to enlarge.</span>
+    </div>
+
+    <h2 id="open">1. Open the Step Sequencer</h2>
+    <ol class="steps">
+      <li>Click a <strong>drum track</strong> in the track list on the left (its type badge reads “Drum Machine”, such as “Drums · Rap Beat” in the sample project; a new project includes a “Drums” drum track by default).</li>
+      <li>The editing area on the right switches to the step sequencer automatically, and the keyboard area at the bottom switches to 24 <strong>Drum Pads</strong> so you can preview drum pieces directly.</li>
+      <li>When a new drum track is empty, the center of the grid shows a hint: “Click or drag cells to add drum hits”, with a subtitle noting that you can right-click a bar to copy its rhythm.</li>
+    </ol>
+
+    <h2 id="layout">2. Layout</h2>
+    <figure class="shot">
+      <img src="../images/drum-grid.png" alt="Step sequencer interface">
+      <figcaption><b>Figure 5-1</b>　The step sequencer: the header “Drum Track · Drums · Rap Beat” and the operation hint; on the left are the drum piece names and numbers #1–#24; across the top is the bar ruler “Bar 17 / Bar 18 / Bar 19”; colored cells are drum hits; the 24 drum pads are at the bottom</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Area / Control</th><th>English UI</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>Track title</td><td>Drum Track · Drums · Rap Beat</td><td>Shows the name of the drum track being edited, followed by the operation hint “Click/drag to add or remove hits, right-click a bar to copy it, Esc to cancel”.</td></tr>
+          <tr><td>Ruler</td><td>Bar 17, Bar 18…</td><td>The ruler at the top marks positions by bar. Click or drag the ruler to move the playhead.</td></tr>
+          <tr><td>Corner label</td><td>Drum \ Bar</td><td>Indicates that rows are drum pieces and columns are bars.</td></tr>
+          <tr><td>Drum piece column</td><td>Kick, Snare, Closed Hat…</td><td>One drum piece per row, with row numbers #1–#24 on the right. Click a name to preview that drum piece (velocity 110).</td></tr>
+          <tr><td>Step cells</td><td>—</td><td>16 cells per bar (each cell is a 1/16 note). Lit, colored cells mark drum hits; different drum pieces have different colors.</td></tr>
+          <tr><td>Snap dropdown</td><td>Snap 1/16</td><td>Shared with the piano roll, but step sequencer cells are fixed at 1/16 and are not affected by this option.</td></tr>
+          <tr><td>Bottom drum pads</td><td>Drum Pads</td><td>24 drum pads that map one-to-one to the drum pieces and can be triggered with the computer keyboard or the mouse; see <a href="keyboard.html#pads">Drum Pads</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="lanes">3. The 24 Drum Pieces (Top to Bottom)</h2>
+    <p>Each drum piece maps to a standard MIDI drum note and is written to channel 10 when exporting MIDI. The order matches the drum pads at the bottom:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Drum Piece</th><th>Notes</th><th>#</th><th>Drum Piece</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>#1</td><td>Kick</td><td>Bass drum, the low pulse of the beat</td><td>#13</td><td>Crash</td><td>Crash cymbal, for accents</td></tr>
+          <tr><td>#2</td><td>Snare</td><td>Snare drum, the backbeat</td><td>#14</td><td>Splash</td><td>Small splash cymbal</td></tr>
+          <tr><td>#3</td><td>Closed Hat</td><td>Closed hi-hat, short and tight</td><td>#15</td><td>China</td><td>China cymbal, trashy and bright</td></tr>
+          <tr><td>#4</td><td>Open Hat</td><td>Open hi-hat, longer and ringing</td><td>#16</td><td>Ride</td><td>Ride cymbal, steady shimmer</td></tr>
+          <tr><td>#5</td><td>Clap</td><td>Hand clap</td><td>#17</td><td>Ride Bell</td><td>Bell of the ride cymbal</td></tr>
+          <tr><td>#6</td><td>Tom</td><td>Mid-sized tom</td><td>#18</td><td>Tambourine</td><td>Tambourine with jingles</td></tr>
+          <tr><td>#7</td><td>Floor Tom</td><td>Low floor tom</td><td>#19</td><td>Cowbell</td><td>Cowbell</td></tr>
+          <tr><td>#8</td><td>Mid Tom</td><td>Medium tom</td><td>#20</td><td>Claves</td><td>Claves, a pair of wooden sticks</td></tr>
+          <tr><td>#9</td><td>High Tom</td><td>High tom</td><td>#21</td><td>Woodblock</td><td>Woodblock</td></tr>
+          <tr><td>#10</td><td>Rimshot</td><td>Sharp hit on the snare rim</td><td>#22</td><td>Shaker</td><td>Shaker</td></tr>
+          <tr><td>#11</td><td>Electronic Snare</td><td>Electronic snare</td><td>#23</td><td>Cabasa</td><td>Cabasa, a metal-bead shaker</td></tr>
+          <tr><td>#12</td><td>Pedal Hat</td><td>Hi-hat closed with the pedal</td><td>#24</td><td>Triangle</td><td>Triangle</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="add">4. Add and Remove Drum Hits</h2>
+    <h3>4.1 Click to Add / Remove</h3>
+    <ol class="steps">
+      <li><strong>Click</strong> an empty cell at the intersection of a drum piece row and a bar column: a hit is added immediately, the cell lights up, and the drum piece is previewed automatically.</li>
+      <li>The new hit sits at that cell (a 1/16 note), with a fixed length of 1/16 and a velocity of 110.</li>
+      <li><strong>Click</strong> a cell that already has a hit again: the hit is removed (and previewed at the same time).</li>
+    </ol>
+
+    <h3>4.2 Hold and Drag to Paint</h3>
+    <ol class="steps">
+      <li>Hold the left mouse button on an <strong>empty cell</strong> and drag horizontally (or diagonally): every empty cell you pass over is filled with a hit in turn, great for quickly drawing a run of hi-hats or kicks.</li>
+      <li>Hold and drag starting on a cell that <strong>already has a hit</strong>: you enter erase mode, and the hits you pass over are removed in turn.</li>
+      <li>Release the mouse to finish; the whole stroke counts as one operation and can be undone with <kbd>⌘Z</kbd>.</li>
+      <li>Press <kbd>Esc</kbd> during a drag: cancels the stroke and restores the state from before the drag.</li>
+    </ol>
+
+    <h3>4.3 Right-Click to Delete a Single Hit</h3>
+    <ol class="steps">
+      <li><strong>Right-click</strong> a cell that has a hit.</li>
+      <li>Choose <strong>Delete This Hit</strong>: only the hit in that cell is deleted.</li>
+    </ol>
+
+    <h2 id="copy-bar">5. Copy a Bar's Rhythm</h2>
+    <p>The most common drum machine workflow: program one full bar in bar 1 first, then use the right-click menu to copy it to other bars and fill the whole song quickly.</p>
+    <ol class="steps">
+      <li><strong>Right-click</strong> any cell in the <strong>source bar</strong> you want to copy (it can have a hit or be empty).</li>
+      <li>Move the mouse to the <strong>Copy Bar N To</strong> submenu (bar 17 in the screenshot).</li>
+      <li>Click the target bar in the submenu (for example, “Bar 2” or “Bar 18”). The submenu lists every bar except the source bar; if the song has only 1 bar, it shows a grayed-out “(No other bars)”.</li>
+      <li>The target bar's existing hits are <strong>overwritten for the whole bar</strong>: all hits of the source bar in the current drum track (every drum piece row, position, velocity, and length) are copied to the target bar exactly as they are.</li>
+      <li>The operation can be undone with <kbd>⌘Z</kbd> and redone with <kbd>⇧⌘Z</kbd>.</li>
+    </ol>
+
+    <figure class="shot w-520">
+      <img src="../images/drum-bar-menu.png" alt="Step sequencer bar context menu">
+      <figcaption><b>Figure 5-2</b>　The bar context menu: Delete This Hit, Copy Bar 17 To ▸ listing the other bars (Bar 1–Bar 16, Bar 18–Bar 19…)</figcaption>
+    </figure>
+
+    <div class="tip">
+      <span class="tag">Tip</span>Want to expand a one-bar rhythm to 16 bars? Program the rhythm in bar 1 first, then right-click each target bar in turn and choose Copy Bar 1 To → target bar. Copying only affects the currently selected drum track and never touches other drum tracks.
+    </div>
+
+    <h2 id="playhead">6. Playhead, Preview, and Scrolling</h2>
+    <ul class="checks">
+      <li><strong>Move the playhead</strong>: click or drag the bar ruler at the top; press <kbd>Return</kbd> to go back to the start of the song.</li>
+      <li><strong>Preview a drum piece</strong>: click its name on the left, or click the matching drum pad at the bottom (see <a href="keyboard.html#pads">Drum Pads</a> for keyboard and mouse control of the pads).</li>
+      <li><strong>Scrolling</strong>: drag the horizontal scrollbar to see later bars, and drag the vertical scrollbar to see the drum piece rows below (scroll down to reach #13 Crash and beyond).</li>
+      <li><strong>Timeline zoom is not supported</strong>: step sequencer cells are fixed at 16 per bar; clicking the header zoom buttons or pressing <kbd>⌘=</kbd> / <kbd>⌘-</kbd> shows “The step sequencer does not support timeline zooming” in the status bar.</li>
+    </ul>
+
+    <h2 id="time-signature">7. How Time Signature and Bar Count Affect the Grid</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Setting</th><th>Effect in the Drum Machine</th></tr></thead>
+        <tbody>
+          <tr><td>Time signature 4/4</td><td>4 beats per bar, 16 step cells in total (4 cells per beat).</td></tr>
+          <tr><td>Time signature 3/4</td><td>3 beats per bar, 12 step cells in total (4 cells per beat); the ruler and grid become narrower accordingly.</td></tr>
+          <tr><td>Total bars</td><td>Change in File → Settings… (1–64 bars). When you reduce the bar count, hits outside the new range are trimmed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="vs">8. Drum Machine vs. Piano Roll</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Aspect</th><th>Step Sequencer (Drum Tracks)</th><th>Piano Roll (Melody Tracks)</th></tr></thead>
+        <tbody>
+          <tr><td>Rows</td><td>Fixed 24 drum pieces</td><td>MIDI pitches C-1 to G8</td></tr>
+          <tr><td>Columns</td><td>16 cells per bar, fixed at 1/16</td><td>Scales with the timeline; snap selectable 1/16, 1/8, 1/4</td></tr>
+          <tr><td>Hit length / velocity</td><td>Fixed 1/16 length, velocity 110</td><td>Drag to adjust length and velocity (1–127)</td></tr>
+          <tr><td>How to copy</td><td>Right-click a bar → copy to other bars</td><td>Select notes, then ⌘C / ⌘V or ⌘D</td></tr>
+          <tr><td>Timeline zoom</td><td>Not supported</td><td>Supported</td></tr>
+          <tr><td>Lyrics</td><td>Not supported</td><td>Supported</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="faq">9. FAQ</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>Why can't I see all 24 drum pieces?</td><td>Drum machine rows have a fixed height, so you need to drag the vertical scrollbar on the right (or scroll the mouse wheel) to see Crash, Ride, Tambourine, and the other rows after #13.</td></tr>
+          <tr><td>Can I change a drum hit if it is too long or too short?</td><td>Step sequencer hits are fixed at 1/16 length and cannot be adjusted individually; if you need finer rhythmic control, use a melody track.</td></tr>
+          <tr><td>Can I adjust the velocity of a drum hit?</td><td>Not in the drum machine; new hits all use velocity 110. After exporting MIDI, you can fine-tune them in other software.</td></tr>
+          <tr><td>Does copying a bar overwrite other tracks too?</td><td>No. It only overwrites the target bar of the currently selected drum track.</td></tr>
+          <tr><td>Where does the drum sound come from?</td><td>Drum tracks always use the built-in drum kit (24 synthesized drum pieces), and the instrument dropdown cannot be changed. You can adjust the track's volume, pan, and effect, or open the mixer for EQ and compression.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="piano-roll.html"><span class="lbl">← Previous</span><span class="ttl">Piano Roll (Melody Tracks)</span></a>
+      <a class="next" href="keyboard.html"><span class="lbl">Next →</span><span class="ttl">Virtual Piano, Drum Pads &amp; Computer Keyboard</span></a>
+    </nav>
+    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

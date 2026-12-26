@@ -1,0 +1,573 @@
+"""自动化曲线编辑器：参数选择、线性 / 保持插值、网格吸附、节点添加 / 拖动 / 删除。"""
+from __future__ import annotations
+
+import math
+
+from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+
+from ..i18n import t
+from ..model import (
+    AUTOMATION_MODES,
+    AUTOMATION_PARAMS,
+    AUTOMATION_SPECS,
+    MASTER_AUTOMATION_PARAMS,
+    get_lane,
+)
+from . import theme
+
+SNAP_OPTIONS: list[tuple[str, float]] = [
+    ("无吸附", 0.0),
+    ("1/4", 1.0),
+    ("1/8", 0.5),
+    ("1/16", 0.25),
+    ("1/32", 0.125),
+]
+PAD_LEFT = 48.0
+PAD_RIGHT = 12.0
+PAD_TOP = 10.0
+PAD_BOTTOM = 22.0
+HIT_RADIUS = 7.0
+
+
+def format_value(param: str, value: float) -> str:
+    if param in ("volume", "master_volume", "effect_mix"):
+        return f"{value * 100:.0f}%"
+    if param == "pan":
+        return f"{value:+.2f}"
+    if param == "comp.threshold":
+        return f"{value:.1f} dB"
+    return f"{value:+.1f} dB"
+
+
+class AutomationCanvas(QWidget):
+    """自动化曲线画布：网格、曲线、节点与播放头。"""
+
+    changed = Signal()
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("automationCanvas")
+        self.param = "volume"
+        self.mode = "linear"
+        self.points: list[list[float]] = []
+        self.snap = 0.25
+        self.total_beats = 32.0
+        self.playhead = 0.0
+        self.selected = -1
+        self._drag = -1
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setMouseTracking(False)
+        self.setMinimumHeight(160)
+
+    # ---------------- 数据 ----------------
+    def _spec(self) -> tuple[str, str, float, float, float]:
+        return AUTOMATION_SPECS.get(self.param, AUTOMATION_SPECS["volume"])
+
+    def set_data(self, param: str, points, mode: str, total_beats: float) -> None:
+        self.param = param if param in AUTOMATION_SPECS else "volume"
+        self.mode = mode if mode in AUTOMATION_MODES else "linear"
+        self.points = [[round(float(b), 4), round(float(v), 4)] for b, v in points]
+        self.total_beats = max(1.0, float(total_beats))
+        self.selected = -1
+        self._drag = -1
+        self.update()
+
+    def set_param(self, param: str) -> None:
+        if param in AUTOMATION_SPECS:
+            self.param = param
+            self.update()
+
+    def set_mode(self, mode: str) -> None:
+        if mode in AUTOMATION_MODES and mode != self.mode:
+            self.mode = mode
+            self.update()
+
+    def set_snap(self, snap: float) -> None:
+        self.snap = max(0.0, float(snap))
+
+    def set_playhead(self, beats: float) -> None:
+        self.playhead = float(beats)
+        self.update()
+
+    # ---------------- 坐标换算 ----------------
+    def plot_rect(self) -> QRectF:
+        w = max(10.0, self.width() - PAD_LEFT - PAD_RIGHT)
+        h = max(10.0, self.height() - PAD_TOP - PAD_BOTTOM)
+        return QRectF(PAD_LEFT, PAD_TOP, w, h)
+
+    def pos_for(self, beat: float, value: float) -> QPointF:
+        _key, _label, lo, hi, _default = self._spec()
+        r = self.plot_rect()
+        fx = max(0.0, min(1.0, float(beat) / self.total_beats))
+        fy = max(0.0, min(1.0, (float(value) - lo) / (hi - lo))) if hi > lo else 0.0
+        return QPointF(r.left() + fx * r.width(), r.bottom() - fy * r.height())
+
+    def beat_value_at(self, pos: QPointF) -> tuple[float, float]:
+        _key, _label, lo, hi, _default = self._spec()
+        r = self.plot_rect()
+        fx = max(0.0, min(1.0, (pos.x() - r.left()) / r.width()))
+        fy = max(0.0, min(1.0, (r.bottom() - pos.y()) / r.height()))
+        return fx * self.total_beats, lo + fy * (hi - lo)
+
+    def snap_beat(self, beat: float) -> float:
+        beat = max(0.0, min(self.total_beats, float(beat)))
+        if self.snap > 0:
+            beat = round(beat / self.snap) * self.snap
+        return round(max(0.0, min(self.total_beats, beat)), 4)
+
+    def _clamp_value(self, value: float) -> float:
+        _key, _label, lo, hi, _default = self._spec()
+        value = max(lo, min(hi, float(value)))
+        if not math.isfinite(value):
+            value = _default
+        return round(value, 4)
+
+    def point_at(self, pos: QPointF) -> int:
+        best = -1
+        best_d = HIT_RADIUS
+        for i, (b, v) in enumerate(self.points):
+            p = self.pos_for(b, v)
+            d = math.hypot(p.x() - pos.x(), p.y() - pos.y())
+            if d <= best_d:
+                best = i
+                best_d = d
+        return best
+
+    # ---------------- 节点编辑（程序接口） ----------------
+    def select_point(self, index: int) -> None:
+        self.selected = index if 0 <= index < len(self.points) else -1
+        self.update()
+
+    def add_point(self, beat: float, value: float, *, emit: bool = True) -> int:
+        beat = self.snap_beat(beat)
+        value = self._clamp_value(value)
+        for i, p in enumerate(self.points):
+            if abs(p[0] - beat) <= 1e-6:
+                p[1] = value
+                self.selected = i
+                self.update()
+                if emit:
+                    self.changed.emit()
+                return i
+        new_point = [beat, value]
+        pts = [list(p) for p in self.points]
+        pts.append(new_point)
+        pts.sort(key=lambda p: p[0])
+        self.points = pts
+        self.selected = next(i for i, p in enumerate(pts) if p is new_point)
+        self.update()
+        if emit:
+            self.changed.emit()
+        return self.selected
+
+    def move_point(self, index: int, beat: float, value: float, *, emit: bool = True) -> int:
+        if not (0 <= index < len(self.points)):
+            return -1
+        beat = round(max(0.0, min(self.total_beats, float(beat))), 4)
+        value = self._clamp_value(value)
+        old = self.points[index]
+        if abs(old[0] - beat) <= 1e-9 and abs(old[1] - value) <= 1e-9:
+            return index
+        moved = [beat, value]
+        rest = [list(p) for i, p in enumerate(self.points) if i != index and abs(self.points[i][0] - beat) > 1e-6]
+        rest.append(moved)
+        rest.sort(key=lambda p: p[0])
+        self.points = rest
+        self.selected = next(i for i, p in enumerate(rest) if p is moved)
+        self.update()
+        if emit:
+            self.changed.emit()
+        return self.selected
+
+    def delete_point(self, index: int, *, emit: bool = True) -> None:
+        if not (0 <= index < len(self.points)):
+            return
+        self.points.pop(index)
+        if self.selected == index:
+            self.selected = min(index, len(self.points) - 1)
+        elif self.selected > index:
+            self.selected -= 1
+        if self._drag == index:
+            self._drag = -1
+        elif self._drag > index:
+            self._drag -= 1
+        self.update()
+        if emit:
+            self.changed.emit()
+
+    # ---------------- 鼠标 / 键盘 ----------------
+    def mousePressEvent(self, e) -> None:
+        pos = e.position()
+        if e.button() == Qt.MouseButton.LeftButton:
+            self.setFocus(Qt.FocusReason.MouseFocusReason)
+            idx = self.point_at(pos)
+            if idx >= 0:
+                self.select_point(idx)
+                self._drag = idx
+            elif self.plot_rect().contains(pos):
+                beat, value = self.beat_value_at(pos)
+                idx = self.add_point(beat, value)
+                self._drag = idx
+            e.accept()
+        elif e.button() == Qt.MouseButton.RightButton:
+            idx = self.point_at(pos)
+            if idx >= 0:
+                self.delete_point(idx)
+            e.accept()
+        else:
+            super().mousePressEvent(e)
+
+    def mouseMoveEvent(self, e) -> None:
+        if self._drag >= 0 and (e.buttons() & Qt.MouseButton.LeftButton):
+            beat, value = self.beat_value_at(e.position())
+            self._drag = self.move_point(self._drag, self.snap_beat(beat), value)
+            e.accept()
+        else:
+            super().mouseMoveEvent(e)
+
+    def mouseReleaseEvent(self, e) -> None:
+        if e.button() == Qt.MouseButton.LeftButton:
+            self._drag = -1
+            e.accept()
+        else:
+            super().mouseReleaseEvent(e)
+
+    def mouseDoubleClickEvent(self, e) -> None:
+        if e.button() == Qt.MouseButton.LeftButton:
+            idx = self.point_at(e.position())
+            if idx >= 0:
+                self.delete_point(idx)
+            e.accept()
+        else:
+            super().mouseDoubleClickEvent(e)
+
+    def keyPressEvent(self, e) -> None:
+        if e.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace) and 0 <= self.selected < len(self.points):
+            self.delete_point(self.selected)
+            e.accept()
+        else:
+            super().keyPressEvent(e)
+
+    # ---------------- 绘制 ----------------
+    def _curve_path(self) -> QPainterPath:
+        path = QPainterPath()
+        pts = self.points
+        if not pts:
+            return path
+        if self.mode == "hold":
+            path.moveTo(self.pos_for(0.0, pts[0][1]))
+            path.lineTo(self.pos_for(pts[0][0], pts[0][1]))
+            for i in range(len(pts) - 1):
+                v0 = pts[i][1]
+                b1, v1 = pts[i + 1]
+                path.lineTo(self.pos_for(b1, v0))
+                path.lineTo(self.pos_for(b1, v1))
+            path.lineTo(self.pos_for(self.total_beats, pts[-1][1]))
+        else:
+            path.moveTo(self.pos_for(0.0, pts[0][1]))
+            for b, v in pts:
+                path.lineTo(self.pos_for(b, v))
+            path.lineTo(self.pos_for(self.total_beats, pts[-1][1]))
+        return path
+
+    def paintEvent(self, _e) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        p.fillRect(self.rect(), QColor(theme.WINDOW_BG))
+        r = self.plot_rect()
+        p.fillRect(r, QColor(theme.PANEL_BG))
+        spec = self._spec()
+        lo, hi, default = spec[2], spec[3], spec[4]
+
+        small_font = p.font()
+        small_font.setPointSizeF(9.0)
+        p.setFont(small_font)
+
+        # 纵向网格：拍 / 小节 / 吸附细分
+        px_per_beat = r.width() / max(1.0, self.total_beats)
+        fine = self.snap if 0 < self.snap < 1.0 else 0.0
+        if fine > 0 and px_per_beat * fine >= 5.0:
+            p.setPen(QPen(QColor(theme.GRID_FINE), 1.0))
+            n_fine = int(round(self.total_beats / fine))
+            for i in range(n_fine + 1):
+                beat = i * fine
+                if abs(beat - round(beat)) <= 1e-6:
+                    continue
+                x = r.left() + beat * px_per_beat
+                p.drawLine(QPointF(x, r.top()), QPointF(x, r.bottom()))
+        p.setPen(QPen(QColor(theme.GRID_BEAT), 1.0))
+        n_beats = int(math.ceil(self.total_beats))
+        for i in range(n_beats + 1):
+            x = r.left() + i * px_per_beat
+            p.drawLine(QPointF(x, r.top()), QPointF(x, r.bottom()))
+        bar_step = 4
+        bars = max(1, int(math.ceil(self.total_beats / bar_step)))
+        label_every = max(1, int(math.ceil(34.0 / max(1.0, px_per_beat * bar_step))))
+        for b in range(bars + 1):
+            beat = b * bar_step
+            if beat > self.total_beats + 1e-6:
+                break
+            x = r.left() + beat * px_per_beat
+            p.setPen(QPen(QColor(theme.GRID_BAR), 1.0))
+            p.drawLine(QPointF(x, r.top()), QPointF(x, r.bottom()))
+            if b % label_every == 0:
+                p.setPen(QColor(theme.TEXT_DIM))
+                p.drawText(QRectF(x - 14.0, r.bottom() + 2.0, 28.0, 16.0), Qt.AlignmentFlag.AlignCenter, str(b + 1))
+
+        # 横向数值网格与标签
+        for i in range(5):
+            frac = i / 4.0
+            value = lo + frac * (hi - lo)
+            y = r.bottom() - frac * r.height()
+            strong = lo < 0.0 < hi and abs(value) < (hi - lo) * 0.125
+            p.setPen(QPen(QColor(theme.GRID_BAR if strong else theme.GRID_FINE), 1.0))
+            p.drawLine(QPointF(r.left(), y), QPointF(r.right(), y))
+            p.setPen(QColor(theme.TEXT_DIM))
+            p.drawText(QRectF(0.0, y - 8.0, PAD_LEFT - 6.0, 16.0),
+                       Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, format_value(self.param, value))
+
+        p.setPen(QPen(QColor(theme.TRACK_BORDER), 1.0))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawRect(r)
+
+        # 曲线
+        if not self.points:
+            y = self.pos_for(0.0, default).y()
+            pen = QPen(QColor(theme.GRID_BEAT), 1.2, Qt.PenStyle.DashLine)
+            p.setPen(pen)
+            p.drawLine(QPointF(r.left(), y), QPointF(r.right(), y))
+        else:
+            pen = QPen(QColor(theme.ACCENT), 2.0)
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+            p.setPen(pen)
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.save()
+            p.setClipRect(r.adjusted(-1.0, -1.0, 1.0, 1.0))
+            p.drawPath(self._curve_path())
+            p.restore()
+
+        # 播放头
+        if 0.0 <= self.playhead <= self.total_beats:
+            x = self.pos_for(self.playhead, lo).x()
+            p.setPen(QPen(QColor(theme.PLAYHEAD), 1.5))
+            p.drawLine(QPointF(x, r.top()), QPointF(x, r.bottom()))
+
+        # 节点
+        for i, (b, v) in enumerate(self.points):
+            c = self.pos_for(b, v)
+            sel = i == self.selected
+            radius = 5.5 if sel else 4.0
+            p.setPen(QPen(QColor(theme.NOTE_SELECTED_BORDER if sel else theme.ACCENT_BORDER), 1.5))
+            p.setBrush(QColor(theme.NOTE_SELECTED_BG if sel else theme.ACCENT))
+            p.drawEllipse(c, radius, radius)
+        p.end()
+
+
+class AutomationEditor(QWidget):
+    """自动化视图：参数 / 插值 / 吸附选择条 + 曲线画布。"""
+
+    changed = Signal()
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("automationEditor")
+        self.project = None
+        self.track = None
+        self._param = "volume"
+        self._snap = 0.25
+        self._playhead = 0.0
+        self._loading = False
+        self._build_ui()
+        self._load_lane()
+
+    def _build_ui(self) -> None:
+        root = QVBoxLayout(self)
+        root.setContentsMargins(10, 8, 10, 8)
+        root.setSpacing(6)
+
+        bar = QWidget()
+        bar.setObjectName("autoBar")
+        h = QHBoxLayout(bar)
+        h.setContentsMargins(0, 0, 0, 0)
+        h.setSpacing(6)
+        self.title_label = QLabel(t("自动化曲线"))
+        self.title_label.setObjectName("autoTitle")
+        h.addWidget(self.title_label)
+        h.addSpacing(10)
+
+        self.param_label = QLabel(t("参数"))
+        h.addWidget(self.param_label)
+        self.param_combo = QComboBox()
+        self.param_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.param_combo.setMinimumWidth(130)
+        self.param_combo.setToolTip(t("自动化曲线：让音量、声像、EQ 增益、压缩阈值、效果干湿与主音量随时间变化"))
+        for key, label, _lo, _hi, _default in AUTOMATION_PARAMS:
+            self.param_combo.addItem(t(label), key)
+        for key, label, _lo, _hi, _default in MASTER_AUTOMATION_PARAMS:
+            self.param_combo.addItem(t("主音量（工程）"), key)
+        h.addWidget(self.param_combo)
+        h.addSpacing(6)
+
+        self.mode_label = QLabel(t("插值"))
+        h.addWidget(self.mode_label)
+        self.mode_combo = QComboBox()
+        self.mode_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.mode_combo.addItem(t("线性"), "linear")
+        self.mode_combo.addItem(t("保持"), "hold")
+        self.mode_combo.setToolTip(t("插值"))
+        h.addWidget(self.mode_combo)
+        h.addSpacing(6)
+
+        self.snap_label = QLabel(t("吸附"))
+        h.addWidget(self.snap_label)
+        self.snap_combo = QComboBox()
+        self.snap_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        for label, value in SNAP_OPTIONS:
+            self.snap_combo.addItem(t(label) if label == "无吸附" else label, value)
+        snap_idx = self.snap_combo.findData(self._snap)
+        self.snap_combo.setCurrentIndex(snap_idx if snap_idx >= 0 else 0)
+        self.snap_combo.setToolTip(t("参数自动化：单击空白添加节点 · 拖动移动 · 右键 / 双击删除 · Delete 删除选中 · 吸附到网格"))
+        h.addWidget(self.snap_combo)
+        h.addStretch(1)
+        root.addWidget(bar)
+
+        self.hint = QLabel(t("参数自动化：单击空白添加节点 · 拖动移动 · 右键 / 双击删除 · Delete 删除选中 · 吸附到网格"))
+        self.hint.setObjectName("autoHint")
+        root.addWidget(self.hint)
+
+        self.canvas = AutomationCanvas()
+        root.addWidget(self.canvas, 1)
+
+        self.param_combo.currentIndexChanged.connect(self._on_param_changed)
+        self.mode_combo.currentIndexChanged.connect(self._on_mode_changed)
+        self.snap_combo.currentIndexChanged.connect(self._on_snap_changed)
+        self.canvas.changed.connect(self._on_canvas_changed)
+
+    # ---------------- 数据同步 ----------------
+    def _holder(self):
+        if self._param == "master_volume":
+            return self.project
+        return self.track
+
+    def _load_lane(self) -> None:
+        prev = self._loading
+        self._loading = True
+        try:
+            holder = self._holder()
+            lane = get_lane(holder, self._param) if holder is not None else None
+            points = [list(p) for p in lane.points] if lane is not None else []
+            mode = lane.mode if lane is not None else "linear"
+            total = self.project.total_beats if self.project is not None else 32.0
+            self.canvas.set_data(self._param, points, mode, total)
+            self.canvas.set_snap(self._snap)
+            self.canvas.set_playhead(self._playhead)
+            self.param_combo.blockSignals(True)
+            idx = self.param_combo.findData(self._param)
+            self.param_combo.setCurrentIndex(idx if idx >= 0 else 0)
+            self.param_combo.blockSignals(False)
+            self.mode_combo.blockSignals(True)
+            mi = self.mode_combo.findData(mode)
+            self.mode_combo.setCurrentIndex(mi if mi >= 0 else 0)
+            self.mode_combo.blockSignals(False)
+        finally:
+            self._loading = prev
+
+    def set_project(self, project, track, param: str | None = None) -> None:
+        self.project = project
+        self.track = track
+        if param is not None and param in AUTOMATION_SPECS:
+            self._param = param
+        self._load_lane()
+
+    def set_param(self, key: str) -> bool:
+        if key not in AUTOMATION_SPECS:
+            return False
+        self._param = key
+        self._load_lane()
+        return True
+
+    def param(self) -> str:
+        return self._param
+
+    def mode(self) -> str:
+        return self.canvas.mode
+
+    def points(self) -> list[list[float]]:
+        return [[float(b), float(v)] for b, v in self.canvas.points]
+
+    def set_playhead(self, beats: float) -> None:
+        self._playhead = float(beats)
+        self.canvas.set_playhead(self._playhead)
+
+    def ensure_beat_visible(self, beats: float) -> None:
+        """自动化视图始终显示整段工程，无需滚动。"""
+
+    # ---------------- 界面刷新 ----------------
+    def refresh_theme(self) -> None:
+        self.hint.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
+        self.canvas.update()
+
+    def refresh_icons(self) -> None:
+        """自动化视图没有线条图标。"""
+
+    def retranslate(self) -> None:
+        self.title_label.setText(t("自动化曲线"))
+        self.param_label.setText(t("参数"))
+        self.mode_label.setText(t("插值"))
+        self.snap_label.setText(t("吸附"))
+        self.param_combo.setToolTip(
+            t("自动化曲线：让音量、声像、EQ 增益、压缩阈值、效果干湿与主音量随时间变化")
+        )
+        for i in range(self.param_combo.count()):
+            key = self.param_combo.itemData(i)
+            if key == "master_volume":
+                self.param_combo.setItemText(i, t("主音量（工程）"))
+            elif key in AUTOMATION_SPECS:
+                self.param_combo.setItemText(i, t(AUTOMATION_SPECS[key][1]))
+        for i in range(self.mode_combo.count()):
+            data = self.mode_combo.itemData(i)
+            self.mode_combo.setItemText(i, t("线性") if data == "linear" else (t("保持") if data == "hold" else str(data)))
+        self.mode_combo.setToolTip(t("插值"))
+        for i in range(self.snap_combo.count()):
+            if float(self.snap_combo.itemData(i) or 0.0) == 0.0:
+                self.snap_combo.setItemText(i, t("无吸附"))
+        tip = t("参数自动化：单击空白添加节点 · 拖动移动 · 右键 / 双击删除 · Delete 删除选中 · 吸附到网格")
+        self.hint.setText(tip)
+        self.snap_combo.setToolTip(tip)
+        self._load_lane()
+
+    # ---------------- 信号 ----------------
+    def _on_param_changed(self, _idx: int) -> None:
+        if self._loading:
+            return
+        key = self.param_combo.currentData()
+        if key and key != self._param:
+            self._param = key
+            self._load_lane()
+
+    def _on_mode_changed(self, _idx: int) -> None:
+        if self._loading:
+            return
+        mode = self.mode_combo.currentData()
+        if mode not in AUTOMATION_MODES:
+            return
+        self.canvas.set_mode(mode)
+        if self.canvas.points:
+            self.changed.emit()
+
+    def _on_snap_changed(self, _idx: int) -> None:
+        if self._loading:
+            return
+        try:
+            self._snap = float(self.snap_combo.currentData() or 0.0)
+        except (TypeError, ValueError):
+            self._snap = 0.0
+        self.canvas.set_snap(self._snap)
+
+    def _on_canvas_changed(self) -> None:
+        if self._loading:
+            return
+        self.changed.emit()

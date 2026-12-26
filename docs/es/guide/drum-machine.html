@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secuenciador por pasos (pistas de batería) · Guía de FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Mostrar u ocultar navegación">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guía de usuario</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Inicio</a>
+    <details class="lang-menu">
+      <summary lang="es">Español</summary>
+      <div class="lang-list">
+        <a href="../../guide/drum-machine.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/drum-machine.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/drum-machine.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/drum-machine.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/drum-machine.html" hreflang="fr" lang="fr">Français</a>
+        <a class="on" href="drum-machine.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Primeros pasos</p>
+      <a href="overview.html">Descripción de la interfaz e inicio rápido</a>
+      <a href="projects.html">Gestión de proyectos</a>
+      <p class="group">Edición y creación</p>
+      <a href="tracks.html">Gestión de pistas</a>
+      <a href="piano-roll.html">Piano roll (pistas melódicas)</a>
+      <a class="active" href="drum-machine.html">Secuenciador por pasos (pistas de batería)</a>
+      <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>
+      <a href="recording.html">Grabación y cuantización</a>
+      <a href="lyrics.html">Voces y letras</a>
+      <p class="group">Sonido y salida</p>
+      <a href="transport.html">Reproducción, bucle y metrónomo</a>
+      <a href="instruments.html">Instrumentos, efectos y extensiones</a>
+      <a href="mixer.html">Mezclador: EQ, compresión, buses y envíos</a>
+      <a href="automation.html">Curvas de automatización</a>
+      <a href="midi.html">Importación, exportación MIDI y teclado externo</a>
+      <a href="export.html">Exportar WAV</a>
+      <p class="group">Ajustes y referencia</p>
+      <a href="appearance.html">Apariencia, idioma y atajos</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Documentación</a> / Secuenciador por pasos (pistas de batería)</p>
+    <h1>Secuenciador por pasos (pistas de batería)</h1>
+    <p class="lead">El secuenciador por pasos (Step Sequencer) sirve para escribir el ritmo de las pistas de batería: el eje vertical son las 24 piezas de batería y el horizontal, las 16 celdas de paso de semicorchea que tiene cada compás. Basta con hacer clic en una celda para marcar o quitar un golpe; si mantienes pulsado y arrastras, puedes pintar varios seguidos, y con el clic derecho también puedes copiar el ritmo de todo un compás a otros compases.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Las capturas de este capítulo usan la interfaz en inglés; los nombres de la interfaz en el texto coinciden con las capturas. Haz clic en cualquier captura para ampliarla.</span>
+    </div>
+
+    <h2 id="open">1. Abrir el secuenciador por pasos</h2>
+    <ol class="steps">
+      <li>En la lista de pistas de la izquierda, haz clic en una <strong>pista de batería</strong> (con la etiqueta de tipo «Drum Machine», como «Drums · Rap Beat» en el proyecto de ejemplo; un proyecto nuevo incluye por defecto una pista de batería «Drums»).</li>
+      <li>El área de edición de la derecha cambia automáticamente al secuenciador por pasos, y la zona del teclado de abajo cambia a su vez a 24 <strong>pads de batería (Drum Pads)</strong> con los que puedes escuchar cada pieza directamente.</li>
+      <li>Si la pista de batería nueva está vacía, en el centro de la cuadrícula aparece la indicación «Click or drag cells to add drum hits» (haz clic o arrastra en las celdas para añadir golpes de batería), con un subtítulo que recuerda que puedes copiar el ritmo con el clic derecho en un compás.</li>
+    </ol>
+
+    <h2 id="layout">2. Diseño de la interfaz</h2>
+    <figure class="shot">
+      <img src="../../images/drum-grid.png" alt="Interfaz del secuenciador por pasos">
+      <figcaption><b>Figura 5-1</b>　Secuenciador por pasos: barra de título «Drum Track · Drums · Rap Beat» y consejos de uso; a la izquierda, los nombres de las piezas y su número #1–#24; arriba, la regla de compases «Bar 17 / Bar 18 / Bar 19»; las celdas de color son los golpes; abajo, los 24 pads de batería</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Zona / control</th><th>Interfaz en inglés</th><th>Función</th></tr></thead>
+        <tbody>
+          <tr><td>Título de la pista</td><td>Drum Track · Drums · Rap Beat</td><td>Muestra el nombre de la pista de batería que se está editando, seguido de los consejos de uso «Click/drag to add or remove hits, right-click a bar to copy it, Esc to cancel» (haz clic o arrastra para añadir o quitar golpes, clic derecho en un compás para copiarlo, Esc para cancelar).</td></tr>
+          <tr><td>Regla</td><td>Bar 17, Bar 18…</td><td>La regla superior señala la posición por compases. Haz clic o arrastra sobre la regla para mover el cursor de reproducción.</td></tr>
+          <tr><td>Etiqueta de la esquina</td><td>Drum \ Bar</td><td>Indica que las filas son piezas de batería y las columnas, compases.</td></tr>
+          <tr><td>Columna de nombres de piezas</td><td>Kick, Snare, Closed Hat…</td><td>Cada fila es una pieza de batería; a su derecha, #1–#24 son los números de fila. Haz clic en el nombre para escuchar esa pieza (velocidad 110).</td></tr>
+          <tr><td>Celda de paso</td><td>—</td><td>Cada compás tiene 16 celdas (una semicorchea por celda). Las celdas iluminadas de color indican que hay un golpe en esa posición; cada pieza tiene su propio color.</td></tr>
+          <tr><td>Desplegable de ajuste</td><td>Snap 1/16</td><td>Es compartido con el piano roll, pero las celdas del secuenciador por pasos son siempre de 1/16 y no se ven afectadas por esta opción.</td></tr>
+          <tr><td>Pads de batería inferiores</td><td>Drum Pads</td><td>24 pads, uno por pieza, que se pueden tocar con el teclado del ordenador o con el ratón; consulta <a href="keyboard.html#pads">Pads de batería</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="lanes">3. Las 24 piezas de batería (de arriba abajo)</h2>
+    <p>Cada pieza corresponde a una posición estándar de batería MIDI y, al exportar MIDI, se escribe en el canal 10. El orden de las piezas coincide con el de los pads de batería de abajo:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Español</th><th>English</th><th>#</th><th>Español</th><th>English</th></tr></thead>
+        <tbody>
+          <tr><td>#1</td><td>Bombo</td><td>Kick</td><td>#13</td><td>Crash</td><td>Crash</td></tr>
+          <tr><td>#2</td><td>Caja</td><td>Snare</td><td>#14</td><td>Splash</td><td>Splash</td></tr>
+          <tr><td>#3</td><td>Charles cerrado</td><td>Closed Hat</td><td>#15</td><td>China</td><td>China</td></tr>
+          <tr><td>#4</td><td>Charles abierto</td><td>Open Hat</td><td>#16</td><td>Ride</td><td>Ride</td></tr>
+          <tr><td>#5</td><td>Palmas</td><td>Clap</td><td>#17</td><td>Campana de ride</td><td>Ride Bell</td></tr>
+          <tr><td>#6</td><td>Tom</td><td>Tom</td><td>#18</td><td>Pandereta</td><td>Tambourine</td></tr>
+          <tr><td>#7</td><td>Tom de piso</td><td>Floor Tom</td><td>#19</td><td>Cencerro</td><td>Cowbell</td></tr>
+          <tr><td>#8</td><td>Tom medio</td><td>Mid Tom</td><td>#20</td><td>Claves</td><td>Claves</td></tr>
+          <tr><td>#9</td><td>Tom agudo</td><td>High Tom</td><td>#21</td><td>Woodblock</td><td>Woodblock</td></tr>
+          <tr><td>#10</td><td>Aro</td><td>Rimshot</td><td>#22</td><td>Maraca</td><td>Shaker</td></tr>
+          <tr><td>#11</td><td>Caja electrónica</td><td>Electronic Snare</td><td>#23</td><td>Cabasa</td><td>Cabasa</td></tr>
+          <tr><td>#12</td><td>Charles con pedal</td><td>Pedal Hat</td><td>#24</td><td>Triángulo</td><td>Triangle</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="add">4. Añadir y quitar golpes de batería</h2>
+    <h3>4.1 Añadir / quitar con un clic</h3>
+    <ol class="steps">
+      <li>Haz <strong>clic</strong> en una celda vacía, en el cruce de la fila de la pieza y la columna del compás: se añade un golpe al instante, la celda se ilumina y la pieza suena.</li>
+      <li>El nuevo golpe ocupa la celda actual (una semicorchea), con una longitud fija de 1/16 y velocidad 110.</li>
+      <li>Haz <strong>clic</strong> otra vez en una celda que ya tiene un golpe para quitarlo (también se escucha).</li>
+    </ol>
+
+    <h3>4.2 Pintar arrastrando</h3>
+    <ol class="steps">
+      <li>Mantén pulsado el botón izquierdo del ratón en una <strong>celda vacía</strong> y arrastra en horizontal (o en diagonal): las celdas vacías por las que vas pasando se van rellenando con golpes, ideal para dibujar rápido una serie de charles o de bombos.</li>
+      <li>Mantén pulsado y arrastra sobre una celda <strong>con golpe</strong>: entras en modo de borrado y los golpes que encuentras se van eliminando en orden.</li>
+      <li>Suelta el ratón para terminar; todo el pintado cuenta como una sola operación y se puede deshacer con <kbd>⌘Z</kbd>.</li>
+      <li>Pulsa <kbd>Esc</kbd> durante el arrastre: se cancela este pintado y se recupera el estado anterior al arrastre.</li>
+    </ol>
+
+    <h3>4.3 Eliminar un solo golpe con el clic derecho</h3>
+    <ol class="steps">
+      <li>Haz <strong>clic derecho</strong> en una celda que ya tiene un golpe.</li>
+      <li>Elige <strong>Delete This Hit</strong> (eliminar este golpe): solo se borra el golpe de esa celda.</li>
+    </ol>
+
+    <h2 id="copy-bar">5. Copiar el ritmo de un compás</h2>
+    <p>Es la operación más habitual del secuenciador: programa primero un compás completo en el compás 1 y luego cópialo a otros compases con el clic derecho para cubrir rápidamente toda la pieza.</p>
+    <ol class="steps">
+      <li>Haz <strong>clic derecho</strong> en cualquier celda del <strong>compás de origen</strong> que quieres copiar (da igual que tenga golpes o esté vacía).</li>
+      <li>Lleva el ratón al submenú <strong>Copy Bar N To</strong> (copiar el compás N a), que en la imagen es el compás 17.</li>
+      <li>En el submenú, haz clic en el compás de destino (por ejemplo «Bar 2», «Bar 18»). El submenú lista todos los compases menos el de origen; si la pieza tiene un solo compás, muestra en gris «(No other bars)» (no hay otros compases).</li>
+      <li>Los golpes que ya había en el compás de destino se <strong>sustituyen por completo</strong>: todos los golpes del compás de origen en la pista de batería actual (todas las filas de piezas, posiciones, velocidades y longitudes) se copian tal cual al compás de destino.</li>
+      <li>La operación se puede deshacer con <kbd>⌘Z</kbd> y rehacer con <kbd>⇧⌘Z</kbd>.</li>
+    </ol>
+
+    <figure class="shot w-520">
+      <img src="../../images/drum-bar-menu.png" alt="Menú contextual de compás del secuenciador por pasos">
+      <figcaption><b>Figura 5-2</b>　Menú contextual del compás: Delete This Hit y Copy Bar 17 To ▸ con la lista de los demás compases (Bar 1–Bar 16, Bar 18–Bar 19…)</figcaption>
+    </figure>
+
+    <div class="tip">
+      <span class="tag">Truco</span>¿Quieres extender un compás de ritmo a 16 compases? Programa primero el compás 1 y luego, en cada compás correspondiente, haz clic derecho → Copy Bar 1 To → compás de destino. La copia solo afecta a la pista de batería seleccionada y no toca las demás pistas de batería.
+    </div>
+
+    <h2 id="playhead">6. Cursor de reproducción, escucha y desplazamiento</h2>
+    <ul class="checks">
+      <li><strong>Mover el cursor de reproducción</strong>: haz clic o arrastra en la regla de compases superior; pulsa <kbd>Return</kbd> para volver al principio de la pieza.</li>
+      <li><strong>Escuchar una pieza</strong>: haz clic en su nombre a la izquierda, o en el pad correspondiente de abajo (para las operaciones de teclado y ratón con los pads, consulta <a href="keyboard.html#pads">Pads de batería</a>).</li>
+      <li><strong>Desplazamiento</strong>: arrastra la barra de desplazamiento horizontal para ver los compases siguientes y la vertical para ver las filas inferiores de piezas (después de #13, Crash, hay que bajar).</li>
+      <li><strong>No se admite zoom de la línea de tiempo</strong>: las celdas del secuenciador por pasos son siempre 16 por compás; si haces clic en los botones de zoom de la barra de título o pulsas <kbd>⌘=</kbd> / <kbd>⌘-</kbd>, la barra de estado muestra «The step sequencer does not support timeline zooming» (el secuenciador por pasos no admite zoom de la línea de tiempo).</li>
+    </ul>
+
+    <h2 id="time-signature">7. Efecto del compás y del número de compases</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ajuste</th><th>Comportamiento en el secuenciador</th></tr></thead>
+        <tbody>
+          <tr><td>Compás 4/4</td><td>4 tiempos por compás, 16 celdas de paso en total (4 celdas por tiempo).</td></tr>
+          <tr><td>Compás 3/4</td><td>3 tiempos por compás, 12 celdas de paso en total (4 celdas por tiempo); la regla y la cuadrícula se estrechan al mismo tiempo.</td></tr>
+          <tr><td>Número total de compases</td><td>Se cambia en File → Settings… (archivo → ajustes…), de 1 a 64 compases. Al reducir el número de compases, los golpes que quedan fuera se recortan.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="vs">8. Diferencias entre el secuenciador por pasos y el piano roll</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Aspecto</th><th>Secuenciador por pasos (pistas de batería)</th><th>Piano roll (pistas melódicas)</th></tr></thead>
+        <tbody>
+          <tr><td>Filas</td><td>24 piezas de batería fijas</td><td>Alturas MIDI de C-1 a G8</td></tr>
+          <tr><td>Columnas</td><td>16 celdas por compás, siempre 1/16</td><td>Escalable; el ajuste puede ser 1/16, 1/8 o 1/4</td></tr>
+          <tr><td>Longitud / velocidad del golpe</td><td>Longitud fija de 1/16 y velocidad 110</td><td>Longitud y velocidad (1–127) ajustables arrastrando</td></tr>
+          <tr><td>Forma de copiar</td><td>Clic derecho en el compás → copiar a otros compases</td><td>Seleccionar notas y usar ⌘C / ⌘V o ⌘D</td></tr>
+          <tr><td>Zoom de la línea de tiempo</td><td>No</td><td>Sí</td></tr>
+          <tr><td>Letras</td><td>No</td><td>Sí</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="faq">9. Preguntas frecuentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pregunta</th><th>Respuesta</th></tr></thead>
+        <tbody>
+          <tr><td>¿Por qué no veo las 24 piezas de batería?</td><td>La altura de fila del secuenciador es fija; hay que arrastrar hacia abajo la barra de desplazamiento vertical de la derecha (o girar la rueda del ratón) para ver Crash, Ride, la pandereta, etc. a partir de #13.</td></tr>
+          <tr><td>¿Se puede cambiar la longitud de un golpe si es demasiado largo o demasiado corto?</td><td>Los golpes del secuenciador por pasos tienen una longitud fija de 1/16 y no se pueden ajustar individualmente; si necesitas un control rítmico más fino, usa una pista melódica.</td></tr>
+          <tr><td>¿Se puede ajustar la velocidad de un golpe?</td><td>En el secuenciador no: los golpes nuevos tienen siempre velocidad 110; después de exportar a MIDI puedes ajustarla en otro programa.</td></tr>
+          <tr><td>¿Copiar un compás sobrescribe también otras pistas?</td><td>No; solo sobrescribe el compás de destino de la pista de batería actual.</td></tr>
+          <tr><td>¿De dónde sale el sonido de la batería?</td><td>Las pistas de batería usan siempre el instrumento de batería integrado (24 piezas sintetizadas) y el desplegable de instrumento no se puede cambiar; sí puedes ajustar el volumen, el panorama y el efecto de la pista, o entrar en el mezclador para aplicar ecualización y compresión.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="piano-roll.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Piano roll (pistas melódicas)</span></a>
+      <a class="next" href="keyboard.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Piano virtual, pads de batería y teclado del ordenador</span></a>
+    </nav>
+    <div class="site-foot">Guía de FarisMC · Válido para FarisMC v0.6.0 · Capturas con la interfaz en inglés</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>虚拟键盘、鼓垫与电脑键盘 · FarisMC 操作文档</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="../index.html">首页</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/keyboard.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="keyboard.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/keyboard.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/keyboard.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/keyboard.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/keyboard.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="projects.html">工程管理</a>
+      <p class="group">编辑与创作</p>
+      <a href="tracks.html">轨道管理</a>
+      <a href="piano-roll.html">钢琴卷帘（旋律轨）</a>
+      <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
+      <a class="active" href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
+      <a href="recording.html">录音与量化</a>
+      <a href="lyrics.html">人声与歌词编排</a>
+      <p class="group">声音与输出</p>
+      <a href="transport.html">播放、循环与节拍器</a>
+      <a href="instruments.html">音色、效果与扩展</a>
+      <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
+      <a href="automation.html">自动化曲线</a>
+      <a href="midi.html">MIDI 导入、导出与外接键盘</a>
+      <a href="export.html">导出 WAV</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">文档首页</a> / 虚拟键盘、鼓垫与电脑键盘</p>
+    <h1>虚拟键盘、鼓垫与电脑键盘</h1>
+    <p class="lead">窗口底部的演奏面板会随当前轨道自动切换：选中<strong>旋律轨</strong>时显示两个八度的虚拟钢琴，选中<strong>鼓组轨</strong>时显示 24 个鼓垫。两种面板都可以用鼠标点击，也可以直接用电脑键盘弹奏，无需外接设备就能即时试听与录音。</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>本章截图为英文界面，正文以「中文（English）」对照说明。点击截图可放大。</span>
+    </div>
+
+    <h2 id="switch">1. 面板何时显示什么</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>当前选中的轨道</th><th>底部面板</th><th>面板顶部提示行（英文界面）</th></tr></thead>
+        <tbody>
+          <tr><td>旋律轨（Melody）</td><td>虚拟钢琴（Virtual Piano）</td><td>Virtual Piano · Instrument: Electric Piano · C3 – C5 · Keys A W S E D F T G Y H U J K · Z / X to change octave</td></tr>
+          <tr><td>鼓组轨（Drum Machine）</td><td>鼓垫（Drum Pads）</td><td>Drum Pads · Keys A S D F G H J K / W E T Y U I O P / 1–8 · Or click with the mouse</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>提示行中的音色（Instrument）与音域（如 C3 – C5）会跟随旋律轨当前选择的音色和八度自动更新。切换轨道时，正在按下的音会自动释放，避免「卡音」。</p>
+
+    <div class="note">
+      <span class="tag">说明</span>虚拟钢琴与鼓垫发出的预览音使用当前轨道的音色（旋律轨当前选择的音色，或鼓组的 24 个鼓件），只用于即时试听与录音，不会写入工程。
+    </div>
+
+    <h2 id="piano">2. 虚拟钢琴（旋律轨）</h2>
+    <figure class="shot">
+      <img src="../../images/keyboard-piano.png" alt="虚拟钢琴面板">
+      <figcaption><b>图 6-1</b>　虚拟钢琴（音色 Electric Piano，音域 C3 – C5）：白键标有电脑键盘字母与八度名，同时按下 A、D、G 时三个琴键以蓝色高亮（可弹和弦）</figcaption>
+    </figure>
+
+    <h3>2.1 界面元素</h3>
+    <ul class="checks">
+      <li><strong>两个八度</strong>：面板显示从当前起始音（默认 <strong>C3</strong>）到高两个八度的 C（默认 C3 – C5）共 25 个琴键。</li>
+      <li><strong>电脑键盘字母</strong>：13 个键（A W S E D F T G Y H U J K）对应的琴键下方标有字母。</li>
+      <li><strong>八度名</strong>：每个 C 键上方标有音名（C3、C4、C5），随音域变化。</li>
+      <li><strong>按下高亮</strong>：按下的琴键会以蓝色高亮，支持同时按多个键弹和弦。</li>
+    </ul>
+
+    <h3>2.2 用电脑键盘弹奏</h3>
+    <ol class="steps">
+      <li>在轨道列表中选中一条旋律轨，确认底部显示虚拟钢琴。</li>
+      <li>用电脑键盘按下下列按键，从当前八度的 C 开始依次弹出 13 个半音（一个八度加高音 C）：</li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><th>电脑按键</th><th>A</th><th>W</th><th>S</th><th>E</th><th>D</th><th>F</th><th>T</th><th>G</th><th>Y</th><th>H</th><th>U</th><th>J</th><th>K</th></tr>
+          <tr><th>相对音高<br>（以 C 为起点）</th><td>C</td><td>C♯</td><td>D</td><td>D♯</td><td>E</td><td>F</td><td>F♯</td><td>G</td><td>G♯</td><td>A</td><td>A♯</td><td>B</td><td>高音 C</td></tr>
+          <tr><th>默认音高（C3 起）</th><td>C3</td><td>C♯3</td><td>D3</td><td>D♯3</td><td>E3</td><td>F3</td><td>F♯3</td><td>G3</td><td>G♯3</td><td>A3</td><td>A♯3</td><td>B3</td><td>C4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>松开按键即停止发声；没有按住时松开不会留下持续的音。</li>
+      <li>按下按键时力度固定为 <strong>100</strong>。</li>
+      <li>按住 <kbd>⌘</kbd>、<kbd>Control</kbd> 或 <kbd>Option</kbd> 时字母键不会弹奏（保留给菜单快捷键，例如 <kbd>⌘A</kbd> 全选音符）。</li>
+      <li>按住不放产生的自动重复（auto-repeat）不会重复触发音符。</li>
+    </ul>
+
+    <h3>2.3 用鼠标弹奏</h3>
+    <ol class="steps">
+      <li>把鼠标移到某个琴键上（光标变为手形）。</li>
+      <li>按下鼠标左键即发声，松开即停止。</li>
+      <li><strong>按住鼠标左键并左右滑动</strong>：滑过不同琴键时会连续弹奏（滑音），常用于快速试听一段音阶。</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">小技巧</span>鼠标按住时移出键盘面板外会自动松开当前音，不会卡住。
+    </div>
+
+    <h3>2.4 切换八度（Z / X）</h3>
+    <ol class="steps">
+      <li>选中旋律轨时，按 <kbd>Z</kbd> 降低一个八度，按 <kbd>X</kbd> 升高一个八度。</li>
+      <li>起始音在 <strong>C1 → C2 → C3 → C4</strong> 之间循环切换（默认 C3）；到达最低或最高后不再变化。</li>
+      <li>切换成功后状态栏提示「八度已切换：从 C4 起（Octave changed: starting from C4）」，提示行与琴键标签同步更新。已按下的音会先全部释放。</li>
+    </ol>
+
+    <h2 id="pads">3. 鼓垫（鼓组轨）</h2>
+    <figure class="shot">
+      <img src="../../images/keyboard-pads.png" alt="鼓垫面板">
+      <figcaption><b>图 6-2</b>　鼓垫面板：24 个鼓垫排成 3 行 × 8 列，每个鼓垫显示鼓件名称与对应电脑按键（Key A ～ Key 8）</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="../../images/keyboard-pads-active.png" alt="按下鼓垫时的高亮效果">
+      <figcaption><b>图 6-3</b>　触发鼓垫时（如图中 Kick）鼓垫以蓝色高亮约 0.14 秒</figcaption>
+    </figure>
+
+    <h3>3.1 界面元素</h3>
+    <ul class="checks">
+      <li>24 个鼓垫按 3 行 × 8 列排列，顺序与步进鼓机的 24 行鼓件完全一致（第 1 行 Kick … Snare … Mid Tom，第 2 行 High Tom … Ride，第 3 行 Ride Bell … Triangle）。</li>
+      <li>每个鼓垫上方显示鼓件名称，下方显示对应的电脑按键（英文界面为 Key A、Key S…）。</li>
+      <li>被触发的鼓垫会短暂高亮（图中为 Kick 被触发）。</li>
+    </ul>
+
+    <h3>3.2 用电脑键盘触发鼓垫</h3>
+    <p>选中鼓组轨时，电脑键盘按鼓垫网格<strong>从上到下、从左到右</strong>依次对应以下按键，每行 8 个：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>行</th><th>鼓垫（从左到右）</th><th>电脑按键</th></tr></thead>
+        <tbody>
+          <tr><td>第 1 行</td><td>Kick、Snare、Closed Hat、Open Hat、Clap、Tom、Floor Tom、Mid Tom</td><td><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd></td></tr>
+          <tr><td>第 2 行</td><td>High Tom、Rimshot、Electronic Snare、Pedal Hat、Crash、Splash、China、Ride</td><td><kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>I</kbd> <kbd>O</kbd> <kbd>P</kbd></td></tr>
+          <tr><td>第 3 行</td><td>Ride Bell、Tambourine、Cowbell、Claves、Woodblock、Shaker、Cabasa、Triangle</td><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>每按一次触发一次鼓声；长按不会连发（自动重复被忽略）。</li>
+      <li>按住 <kbd>⌘</kbd>、<kbd>Control</kbd> 或 <kbd>Option</kbd> 时不会触发。</li>
+      <li>鼓垫触发与步进鼓机共用同一套 24 件鼓组音色，只是试听，不会添加鼓点。</li>
+    </ul>
+
+    <h3>3.3 用鼠标触发鼓垫</h3>
+    <ol class="steps">
+      <li>把鼠标移到鼓垫上（光标变为手形）。</li>
+      <li>单击鼠标左键即可触发该鼓垫，鼓垫短暂高亮。</li>
+      <li>与虚拟钢琴不同，鼓垫不支持按住鼠标拖动滑奏；需要连续触发时请多次点击或使用电脑键盘。</li>
+    </ol>
+
+    <h2 id="record">4. 用虚拟钢琴 / 鼓垫录音</h2>
+    <ul class="checks">
+      <li>按 <kbd>R</kbd>（工具栏红色录音按钮）开始录音后，用虚拟钢琴（电脑键盘或鼠标）弹奏的音符会被录入当前旋律轨，并可选自动量化到 1/16。</li>
+      <li>录音只能录入<strong>旋律轨</strong>的音符：如果当前选中的是鼓组轨，开始录音会自动新建一条名为「录音 N」的旋律轨并录入其中。</li>
+      <li>鼓垫与步进鼓机目前不参与录音，只用于试听；鼓组节奏请在步进鼓机中点击格子编排。</li>
+    </ul>
+    <p>完整的录音流程、量化开关与提示信息见 <a href="recording.html">录音与量化</a>。</p>
+
+    <h2 id="ext">5. 使用外接 MIDI 键盘</h2>
+    <p>如果你有 USB MIDI 键盘，可以在菜单 <strong>MIDI</strong> 中启用外接 MIDI 输入：选中旋律轨时外接键盘弹奏并录入，选中鼓组轨时映射触发鼓垫。详见 <a href="midi.html">MIDI 导入、导出与外接键盘</a>。</p>
+
+    <h2 id="faq">6. 常见问题</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>问题</th><th>解答</th></tr></thead>
+        <tbody>
+          <tr><td>按字母键没声音？</td><td>请确认窗口处于前台、焦点不在文本输入框内，且当前选中的轨道类型与面板匹配（旋律轨用 A W S E… 弹钢琴；鼓组轨用 A S D F… 触发鼓垫）。按住 ⌘ / Control / Option 时不会弹奏。</td></tr>
+          <tr><td>为什么按 A 键听到的是鼓声而不是钢琴？</td><td>当前选中的是鼓组轨，底部显示的是鼓垫面板。点击一条旋律轨即可切回虚拟钢琴。</td></tr>
+          <tr><td>为什么我弹的音太高 / 太低？</td><td>用 Z / X 切换虚拟钢琴的起始八度，提示行会显示当前音域（如 C2 – C4）。</td></tr>
+          <tr><td>提示行里的音色名是旧的？</td><td>提示行会跟随轨道音色刷新；如果刚从扩展安装了新音色，重新选择一次该音色即可。</td></tr>
+          <tr><td>弹奏时声音断断续续？</td><td>虚拟钢琴通过当前轨道的合成器发声。如果同时打开了很多轨道与复杂效果，建议先停止播放再试听。</td></tr>
+          <tr><td>可以用鼠标拖出滑音吗？</td><td>虚拟钢琴可以（按住左键左右滑动）；鼓垫只能单击触发。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="drum-machine.html"><span class="lbl">← 上一章</span><span class="ttl">步进鼓机（鼓组轨）</span></a>
+      <a class="next" href="recording.html"><span class="lbl">下一章 →</span><span class="ttl">录音与量化</span></a>
+    </nav>
+    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

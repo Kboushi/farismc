@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano Roll (Melody Tracks) · FarisMC User Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Home</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="piano-roll.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/piano-roll.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/piano-roll.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/piano-roll.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/piano-roll.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/piano-roll.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="projects.html">Project Management</a>
+      <p class="group">Editing &amp; Creation</p>
+      <a href="tracks.html">Track Management</a>
+      <a class="active" href="piano-roll.html">Piano Roll (Melody Tracks)</a>
+      <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
+      <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
+      <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <p class="group">Sound &amp; Output</p>
+      <a href="transport.html">Playback, Loop &amp; Metronome</a>
+      <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
+      <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
+      <a href="automation.html">Automation Curves</a>
+      <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
+      <a href="export.html">Export WAV</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Docs Home</a> / Piano Roll (Melody Tracks)</p>
+    <h1>Piano Roll (Melody Tracks)</h1>
+    <p class="lead">The piano roll is where you edit melody tracks: the vertical axis is pitch and the horizontal axis is time. On the grid you can create, drag, and stretch notes with the mouse, control how hard each note is played with the velocity lane, copy and paste phrases through the clipboard, and type lyrics directly onto notes. This chapter walks through each operation step by step.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Screenshots in this chapter use the English UI; interface names in the text match the screenshots. Click any screenshot to enlarge.</span>
+    </div>
+
+    <h2 id="open">1. Open the Piano Roll</h2>
+    <ol class="steps">
+      <li>Click a <strong>melody track</strong> in the track list on the left (one with a “Melody” type badge, such as “Piano Lead” in the sample project).</li>
+      <li>The editing area on the right switches to the piano roll automatically: a vertical piano keyboard on the left, a bar ruler at the top, the note grid in the middle, and the velocity lane at the bottom.</li>
+      <li>If the track has no notes yet, the center of the grid shows a hint: “Click or drag on empty space to add a note”.</li>
+    </ol>
+
+    <h2 id="header">2. Editor Header and Grid</h2>
+    <p>At the top of the piano roll is an editor header containing, from left to right, the track title, the velocity field, the snap dropdown, and two zoom buttons. Below it is the main piano roll grid.</p>
+
+    <figure class="shot">
+      <img src="../images/pianoroll-editing.png" alt="Piano roll editing interface">
+      <figcaption><b>Figure 4-1</b>　The piano roll (with one note selected): the header “Melody Track · Piano Lead” and the operation hint, the velocity field “Velocity 108”, the snap “Snap 1/16” and zoom buttons on the right; the velocity lane is at the bottom</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Area / Control</th><th>English UI</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>Track title</td><td>Melody Track · Piano Lead</td><td>Shows the name of the melody track being edited, followed by the operation hint “Click empty space to add a note, drag to move, Shift+drag to marquee, Delete to remove”.</td></tr>
+          <tr><td>Velocity field</td><td>Velocity</td><td>Shows and changes the velocity of the <strong>selected note</strong>, range 1–127 (108 in the screenshot); it is disabled when no note is selected. The hover tooltip reads “Velocity of selected notes (1–127): higher is louder”.</td></tr>
+          <tr><td>Snap</td><td>Snap 1/16 / 1/8 / 1/4</td><td>Grid snap step: the minimum increment when creating, moving, or resizing notes. The default is <strong>1/16</strong> (0.25 beats).</td></tr>
+          <tr><td>Zoom out / in</td><td>(magnifier − / +)</td><td>Zooms the timeline out or in; hover tooltips read “Zoom out timeline (⌘-)” and “Zoom in timeline (⌘=)”.</td></tr>
+          <tr><td>Bar ruler</td><td>1, 2, 3…</td><td>The ruler at the top shows bar numbers. Click or drag the ruler to move the playhead (see section 9).</td></tr>
+          <tr><td>Left piano keyboard</td><td>C5, C4…</td><td>Shows pitches; click any key to preview that pitch (velocity 100).</td></tr>
+          <tr><td>Note grid</td><td>—</td><td>Time runs horizontally (vertical lines of different weights for bars, beats, and 1/16 notes), and pitch runs vertically (black-key rows have a darker background).</td></tr>
+          <tr><td>Velocity lane</td><td>Velocity lane</td><td>Located at the bottom of the grid; each vertical bar represents one note's velocity and can be dragged directly. Toggle it with View → Show Velocity Lane.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="create">3. Create Notes</h2>
+    <ol class="steps">
+      <li>Move the mouse over an empty spot on the note grid; the cursor becomes a crosshair.</li>
+      <li><strong>Click</strong> on the pitch row you want: a note is added immediately. The note start snaps to the grid (1/16 by default), its length equals one snap step, its velocity defaults to <strong>100</strong>, and it is selected and previewed automatically.</li>
+      <li>For a longer note, <strong>hold and drag to the right</strong> while adding; the note keeps extending in snap steps, and you release at the desired length.</li>
+      <li>Notes cannot go past the end of the song: if the start point is beyond the last beat, clicking creates nothing; when dragging to create, the length extends at most to the end of the song.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Tip</span><strong>Double-clicking</strong> empty space has the same effect as clicking (it creates a note); double-clicking an existing note does not create or change anything.
+    </div>
+
+    <h2 id="move">4. Select, Move, and Resize Notes</h2>
+    <h3>4.1 Select Notes</h3>
+    <ul class="checks">
+      <li><strong>Click</strong> a note: selects it and previews it; any previously selected note is deselected.</li>
+      <li><strong>Shift + click</strong> a note: adds it to or removes it from the current selection (multi-select).</li>
+      <li><strong>Shift + drag on empty space</strong>: draws a blue selection rectangle; all notes inside it are selected (notes that were already selected stay selected).</li>
+      <li><kbd>⌘A</kbd> (Edit → Select All Notes): selects all notes on the current track.</li>
+      <li><kbd>Esc</kbd>: cancels the current drag or clears the selection.</li>
+    </ul>
+
+    <h3>4.2 Move Notes</h3>
+    <ol class="steps">
+      <li><strong>Hold and drag</strong> a note (the cursor becomes a hand).</li>
+      <li>Drag up or down to change pitch, and left or right to change timing; timing snaps to the grid.</li>
+      <li>If several notes are selected, dragging any one of them <strong>moves all selected notes together</strong>, and their relative positions stay the same.</li>
+      <li>Notes cannot be dragged outside the song or beyond the MIDI pitch range (lowest C-1, highest G8, i.e. 0–127).</li>
+    </ol>
+
+    <h3>4.3 Resize Notes</h3>
+    <ol class="steps">
+      <li>With only one note selected, move the mouse to the note's <strong>right edge</strong>; the cursor becomes a left-right arrow.</li>
+      <li>Hold and drag the right edge left or right; the note length changes in snap steps (minimum one snap step) and never exceeds the song length.</li>
+      <li>Release the mouse to finish; the whole drag counts as one operation and can be undone with <kbd>⌘Z</kbd>.</li>
+    </ol>
+
+    <h2 id="velocity">5. Velocity</h2>
+    <p>Velocity determines how loud a note sounds, in the range <strong>1–127</strong>: higher values are louder. FarisMC offers three ways to adjust it: the velocity lane at the bottom, the velocity field in the header, and right-click presets.</p>
+
+    <h3>5.1 Drag in the Velocity Lane</h3>
+    <ol class="steps">
+      <li>At the bottom of the piano roll is the velocity lane; each vertical bar corresponds to the note at the same time position above. If you don't see the velocity lane, turn it on with <strong>View → Show Velocity Lane</strong>.</li>
+      <li><strong>Hold and drag up or down</strong> on the bar for a note; its velocity changes in real time with the mouse's vertical position (higher is louder).</li>
+      <li>If several notes share the same time position (a chord), they change together; if only some of them are selected, only the selected notes are adjusted.</li>
+    </ol>
+    <figure class="shot">
+      <img src="../images/velocity-lane.png" alt="Close-up of the velocity lane">
+      <figcaption><b>Figure 4-2</b>　Close-up of the velocity lane: the height of each bar represents the corresponding note's velocity; drag the bars directly to adjust them</figcaption>
+    </figure>
+
+    <h3>5.2 Set Precisely with the Header Velocity Field</h3>
+    <ol class="steps">
+      <li>Select one or more notes in the grid.</li>
+      <li>The “Velocity” field in the header becomes active and shows the selected notes' velocity (with multiple notes selected, it shows the first selected note's velocity).</li>
+      <li>Click the up / down arrows or type a value between 1 and 127 and press Enter: all selected notes are set to that velocity.</li>
+    </ol>
+
+    <h3>5.3 Use Velocity Presets</h3>
+    <ol class="steps">
+      <li><strong>Right-click</strong> a note.</li>
+      <li>Move the mouse to the <strong>Velocity</strong> submenu.</li>
+      <li>Choose a preset: <code>pp · 40</code>, <code>p · 60</code>, <code>mp · 80</code>, <code>mf · 100</code>, <code>f · 115</code>, <code>ff · 127</code>. If several notes are selected, they are all set to that velocity.</li>
+    </ol>
+
+    <h2 id="snap-zoom">6. Snap Grid and Timeline Zoom</h2>
+    <h3>6.1 Change the Snap Step</h3>
+    <ol class="steps">
+      <li>Click the <strong>Snap</strong> dropdown on the right side of the header.</li>
+      <li>Choose <code>1/16</code> (default, sixteenth notes, good for drum hits and fast melodies), <code>1/8</code> (eighth notes), or <code>1/4</code> (quarter notes, good for long sustained passages).</li>
+      <li>The status bar shows “Snap grid: 1/16”. From then on, creating, moving, and resizing notes all snap to the new step.</li>
+    </ol>
+
+    <h3>6.2 Zoom and Scroll</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>How</th></tr></thead>
+        <tbody>
+          <tr><td>Zoom in timeline</td><td>Click the zoom-in button in the header; or menu View → Zoom In Timeline; or <kbd>⌘=</kbd>; or hold <kbd>Control</kbd> and scroll up.</td></tr>
+          <tr><td>Zoom out timeline</td><td>Click the zoom-out button in the header; or menu View → Zoom Out Timeline; or <kbd>⌘-</kbd>; or hold <kbd>Control</kbd> and scroll down.</td></tr>
+          <tr><td>Scroll left / right</td><td>Drag the horizontal scrollbar directly; or hold <kbd>Shift</kbd> and scroll the mouse wheel.</td></tr>
+          <tr><td>Scroll up / down (pitch)</td><td>Drag the vertical scrollbar, or scroll the mouse wheel directly over the grid.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="delete">7. Delete Notes</h2>
+    <ul class="checks">
+      <li>With notes selected, press <kbd>Delete</kbd> or <kbd>Backspace</kbd>: deletes all selected notes (undoable).</li>
+      <li>Right-click a note and choose <strong>Delete Note</strong>; if several notes are selected, the menu shows “Delete Selected (N)”, which deletes them all at once.</li>
+      <li>Menu <strong>Edit → Delete Selected Notes</strong>: the same as pressing Delete.</li>
+    </ul>
+
+    <h2 id="clipboard">8. Copy, Cut, Paste, and Duplicate</h2>
+    <p>Use the <strong>Edit</strong> menu on the menu bar or its shortcuts to move a phrase to the playhead position or duplicate it right after itself.</p>
+
+    <figure class="shot w-360">
+      <img src="../images/menu-edit.png" alt="Edit menu">
+      <figcaption><b>Figure 4-3</b>　The “Edit” menu: Undo, Redo, Select All Notes, Cut, Copy, Paste at Playhead, Duplicate, Delete Selected Notes</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>Shortcut</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>Select All Notes</td><td><kbd>⌘A</kbd></td><td>Selects all notes on the current melody track; the status bar shows “N notes selected”.</td></tr>
+          <tr><td>Copy</td><td><kbd>⌘C</kbd></td><td>Copies the selected notes to the clipboard; the status bar shows “N notes copied”.</td></tr>
+          <tr><td>Cut</td><td><kbd>⌘X</kbd></td><td>Copies the selected notes to the clipboard and deletes them; the status bar shows “N notes cut”.</td></tr>
+          <tr><td>Paste at Playhead</td><td><kbd>⌘V</kbd></td><td>Pastes the clipboard notes at the current playhead position (keeping the relative timing and pitch between notes).</td></tr>
+          <tr><td>Duplicate</td><td><kbd>⌘D</kbd></td><td>Copies the selected notes immediately after the end of the selection and selects the new copy; handy for repeating bars.</td></tr>
+          <tr><td>Delete Selected Notes</td><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Deletes the selected notes.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>8.1 Steps for Paste at Playhead</h3>
+    <ol class="steps">
+      <li>Select the notes you want to copy and press <kbd>⌘C</kbd>.</li>
+      <li>Move the playhead to the target position: click on the bar ruler at the top, or press <kbd>Return</kbd> to go back to the start and then move the playhead (see section 9).</li>
+      <li>Press <kbd>⌘V</kbd>. After a successful paste, the status bar shows “N notes pasted (position: bar x, beat y)”.</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Note</span>Pasting applies to the currently selected melody track. Common messages:
+      <ul>
+        <li>Clipboard is empty → “Clipboard is empty: select notes and copy them first (⌘C)”.</li>
+        <li>Playhead is past the end of the song → “Paste position is beyond the end of the song; cannot paste”.</li>
+        <li>Not enough space after the selection when duplicating → “Not enough space after the selected notes to create a copy”.</li>
+      </ul>
+    </div>
+
+    <h3>8.2 Steps for Duplicate (⌘D)</h3>
+    <ol class="steps">
+      <li>Select a group of notes (for example, the chords and melody of the whole first bar).</li>
+      <li>Press <kbd>⌘D</kbd> (or menu Edit → Duplicate).</li>
+      <li>FarisMC places a copy right where the selected notes end, leaves the original notes untouched, selects the new copy, and shows “Copy created (N notes)” in the status bar. Press <kbd>⌘D</kbd> repeatedly to fill several bars quickly.</li>
+    </ol>
+
+    <h2 id="playhead">9. Playhead, Preview, and Context Menu</h2>
+    <h3>9.1 Position the Playhead</h3>
+    <ul class="checks">
+      <li>Click or drag the bar ruler at the top: the playhead follows the mouse (snapping to the grid and staying within the song), and you can jump in real time during playback.</li>
+      <li>Press <kbd>Return</kbd>: returns the playhead to the start of the song (bar 1, beat 1).</li>
+      <li>Click a key on the vertical piano keyboard on the left: previews that pitch.</li>
+    </ul>
+
+    <h3>9.2 Context Menu</h3>
+    <p>Right-click any note (if that note is not selected, it is selected first) to open a menu:</p>
+
+    <figure class="shot w-440">
+      <img src="../images/pianoroll-note-menu.png" alt="Note context menu">
+      <figcaption><b>Figure 4-4</b>　The note context menu: Edit Lyrics…, Delete Selected (N), Velocity ▸ pp · 40 / p · 60 / mp · 80 / mf · 100 / f · 115 / ff · 127</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Menu Item</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>Edit Lyrics…</td><td>Opens the “Edit Lyrics” dialog for the current track (see <a href="lyrics.html">Vocals &amp; Lyrics</a>).</td></tr>
+          <tr><td>Delete Note / Delete Selected (N)</td><td>Deletes the selected notes.</td></tr>
+          <tr><td>Velocity ▸</td><td>Sets the selected notes' velocity to the chosen preset (40 / 60 / 80 / 100 / 115 / 127).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="lyrics">10. Show Lyrics on Notes</h2>
+    <p>After you enter lyrics for a melody track, each note displays its syllable inside the note, so you can edit the melody while reading the lyrics.</p>
+    <ul class="checks">
+      <li>Regular lyrics are shown on the left side of the note in <strong>upright type</strong>.</li>
+      <li>Backing vocals wrapped in parentheses (for example, <code>(ooh)</code>) are shown in <strong>italics and a lighter color</strong> to distinguish them from the lead vocal.</li>
+      <li>Lyrics are assigned in note time order, one syllable per note; see <a href="lyrics.html">Vocals &amp; Lyrics</a> for the detailed rules and editing methods.</li>
+    </ul>
+
+    <figure class="shot">
+      <img src="../images/lyrics-notes.png" alt="Lyrics displayed on notes">
+      <figcaption><b>Figure 4-5</b>　The piano roll after entering lyrics: lead lyrics in upright type, backing vocals in parentheses in italic, lighter type</figcaption>
+    </figure>
+
+    <h2 id="undo">11. Undo and Redo</h2>
+    <ul class="checks">
+      <li><kbd>⌘Z</kbd> (Edit → Undo): undoes the last operation, such as creating, moving, resizing, or deleting notes, changing velocity, pasting, or duplicating. One drag counts as one step.</li>
+      <li><kbd>⇧⌘Z</kbd> (Edit → Redo): restores the operation you just undid.</li>
+      <li>Undo / redo apply to all tracks in the project at once; when there is nothing to undo, the menu item is grayed out.</li>
+    </ul>
+
+    <h2 id="faq">12. FAQ</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>Why doesn't a note appear when I click on empty space?</td><td>Check that you are clicking on the note grid and not on the ruler, the left piano keyboard, or the bottom velocity lane. Also, new notes cannot be created after the last beat of the song; you can increase the total number of bars in File → Settings….</td></tr>
+          <tr><td>Why can't I drag the right edge of a note?</td><td>Resizing is only available when exactly one note is selected and the note is wide enough on screen. Click the note first (clearing other selections), then drag its right edge.</td></tr>
+          <tr><td>Why is the velocity field grayed out?</td><td>The velocity field only becomes active after at least one note is selected; with no selection it is visible but not editable.</td></tr>
+          <tr><td>Pressing Delete does nothing?</td><td>Make sure the focus is inside the piano roll (click once on the grid) and that notes are selected; you can also right-click a note and choose “Delete Note”.</td></tr>
+          <tr><td>Why don't the letter keys on my keyboard enter notes?</td><td>Letter keys play the virtual piano and do not trigger while you hold ⌘ / Control / Option; see <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a> for details.</td></tr>
+          <tr><td>I can't see the velocity lane?</td><td>Turn it on under menu View → Show Velocity Lane; the on/off state is remembered and kept the next time you launch the app.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="tracks.html"><span class="lbl">← Previous</span><span class="ttl">Track Management</span></a>
+      <a class="next" href="drum-machine.html"><span class="lbl">Next →</span><span class="ttl">Step Sequencer (Drum Tracks)</span></a>
+    </nav>
+    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

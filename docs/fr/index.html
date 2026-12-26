@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide FarisMC</title>
+<meta name="description" content="Guide d'utilisation de l'application de production musicale FarisMC pour ordinateur : chapitres organisés par fonction, avec captures d'écran de l'interface anglaise et procédures pas à pas.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Afficher/masquer la navigation">☰</button>
+  <a class="brand" href="index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guide d'utilisation</span></a>
+  <nav class="topnav">
+    <a href="guide/overview.html">Démarrage rapide</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../index.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/index.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/index.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/index.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="index.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/index.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Démarrage</p>
+      <a href="guide/overview.html">Présentation de l'interface &amp; démarrage rapide</a>
+      <a href="guide/projects.html">Gestion des projets</a>
+      <p class="group">Édition &amp; création</p>
+      <a href="guide/tracks.html">Gestion des pistes</a>
+      <a href="guide/piano-roll.html">Piano roll (pistes mélodiques)</a>
+      <a href="guide/drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
+      <a href="guide/keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
+      <a href="guide/recording.html">Enregistrement &amp; quantification</a>
+      <a href="guide/lyrics.html">Voix &amp; paroles</a>
+      <p class="group">Son &amp; sortie</p>
+      <a href="guide/transport.html">Lecture, boucle &amp; métronome</a>
+      <a href="guide/instruments.html">Instruments, effets &amp; extensions</a>
+      <a href="guide/mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
+      <a href="guide/automation.html">Courbes d'automatisation</a>
+      <a href="guide/midi.html">Import, export MIDI &amp; clavier externe</a>
+      <a href="guide/export.html">Export WAV</a>
+      <p class="group">Paramètres &amp; référence</p>
+      <a href="guide/appearance.html">Apparence, langue &amp; raccourcis</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <section class="hero">
+      <p class="eyebrow">FARISMC v0.6.0 · GUIDE FARISMC</p>
+      <h1>Guide FarisMC</h1>
+      <p>FarisMC est une application de production musicale pour ordinateur, conçue pour macOS. Ce manuel est réparti en 15 chapitres thématiques par fonction : chaque fonction dispose de sa propre page et de sous-sections détaillées, accompagnées de captures d'écran, qui vous guident pas à pas dans chaque opération selon la logique « ce que vous faites d'abord, puis ce que vous faites ensuite ».</p>
+      <div class="hero-tags">
+        <span>Pistes mélodiques · Piano roll</span>
+        <span>Pistes batterie · Séquenceur pas-à-pas</span>
+        <span>Voix &amp; paroles</span>
+        <span>Mixeur · EQ / compression / envois / bus</span>
+        <span>Courbes d'automatisation</span>
+        <span>Enregistrement &amp; quantification</span>
+        <span>MIDI · Export WAV</span>
+      </div>
+    </section>
+
+    <figure class="shot hero-figure">
+      <img src="../images/interface-overview.png" alt="Vue d'ensemble de l'interface principale de FarisMC, avec 9 repères numérotés">
+      <figcaption><b>Vue d'ensemble de l'interface principale</b> : les 9 numéros de l'image correspondent dans l'ordre à la barre de menus, à la barre d'outils principale, à la liste des pistes, à la barre de titre de l'éditeur, à la zone de travail du piano roll, à la bande de vélocité, à la carte des paroles, au piano virtuel / pads de batterie, et à la barre d'état et au niveau de sortie (voir « Présentation de l'interface »).</figcaption>
+    </figure>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span><b>À propos des captures et des noms</b> : le texte du guide est en français ; les captures utilisent toutes l'<b>interface anglaise</b> de FarisMC (View → Language → English). Dans le texte, les noms d'interface sont donnés en anglais, avec leur traduction française entre parenthèses lors de la première mention, par exemple « Add Track » (ajouter une piste), pour faciliter le suivi sur les captures. Cliquez sur n'importe quelle capture pour l'agrandir.</span>
+    </div>
+
+    <h2>Pour commencer</h2>
+    <ol class="steps">
+      <li><strong>Créer ou ouvrir un projet</strong> : au lancement, FarisMC vous fournit un projet vide (8 mesures, 120 BPM, deux pistes vides : piano + batterie) ; vous pouvez aussi ouvrir un projet <code>.fmc</code> existant ou un projet d'exemple via File (Fichier) → Open… (Ouvrir…).</li>
+      <li><strong>Écrire des notes</strong> : sélectionnez une piste mélodique et cliquez dans une zone vide du piano roll pour ajouter une note ; sélectionnez une piste batterie et cliquez sur les cases du séquenceur pas-à-pas pour ajouter des frappes.</li>
+      <li><strong>Écouter et ajuster</strong> : appuyez sur <kbd>Espace</kbd> pour lire, changez d'instrument, déplacez les réglages de volume / pan, réglez le délai ou la réverbération, et si nécessaire ouvrez le mixeur (Mixer) pour ajuster l'égalisation, la compression et le limiteur de sortie master.</li>
+      <li><strong>Enregistrer et exporter</strong> : appuyez sur <kbd>⌘S</kbd> pour enregistrer le projet <code>.fmc</code> ; dans le menu File, exportez l'audio en WAV ou un fichier MIDI.</li>
+    </ol>
+
+    <h2>Parcourir par fonction</h2>
+
+    <p class="group-title">Démarrage</p>
+    <div class="card-grid">
+      <a class="card" href="guide/overview.html">
+        <h3><span class="num">01</span>Présentation de l'interface &amp; démarrage rapide</h3>
+        <p>Découvrez les 9 grandes zones de l'interface principale, la barre de menus et les conventions souris / clavier, et créez votre premier morceau en 5 minutes.</p>
+      </a>
+      <a class="card" href="guide/projects.html">
+        <h3><span class="num">02</span>Gestion des projets</h3>
+        <p>Créer, ouvrir, enregistrer, fichiers récents, paramètres du projet, import avec fusion, enregistrement automatique et récupération après crash.</p>
+      </a>
+    </div>
+
+    <p class="group-title">Édition &amp; création</p>
+    <div class="card-grid">
+      <a class="card" href="guide/tracks.html">
+        <h3><span class="num">03</span>Gestion des pistes</h3>
+        <p>Ajouter une piste mélodique / batterie, renommer, instrument, volume et pan, mute / solo, dupliquer, déplacer, supprimer.</p>
+      </a>
+      <a class="card" href="guide/piano-roll.html">
+        <h3><span class="num">04</span>Piano roll (pistes mélodiques)</h3>
+        <p>Créer, déplacer et redimensionner des notes ; sélection multiple, sélection au lasso, bande de vélocité, presse-papiers, zoom et menu contextuel.</p>
+      </a>
+      <a class="card" href="guide/drum-machine.html">
+        <h3><span class="num">05</span>Séquenceur pas-à-pas (pistes batterie)</h3>
+        <p>Grille de 24 rangées d'éléments de batterie × 16 pas ; cliquez ou faites glisser pour peindre des frappes, et copiez le rythme d'une mesure vers d'autres en un clic.</p>
+      </a>
+      <a class="card" href="guide/keyboard.html">
+        <h3><span class="num">06</span>Piano virtuel, pads de batterie &amp; clavier d'ordinateur</h3>
+        <p>Jouez le piano virtuel et les 24 pads de batterie à la souris ou au clavier de l'ordinateur ; Z / X changent d'octave.</p>
+      </a>
+      <a class="card" href="guide/recording.html">
+        <h3><span class="num">07</span>Enregistrement &amp; quantification</h3>
+        <p>Appuyez sur R pour lancer l'enregistrement, saisissez au clavier virtuel dans la piste mélodique, avec quantification optionnelle sur 1/16.</p>
+      </a>
+      <a class="card" href="guide/lyrics.html">
+        <h3><span class="num">08</span>Voix &amp; paroles</h3>
+        <p>Panneau de paroles, boîte de dialogue d'édition mesure par mesure, chœurs, voix composites, traduction mesure par mesure et import / export LRC.</p>
+      </a>
+    </div>
+
+    <p class="group-title">Son &amp; sortie</p>
+    <div class="card-grid">
+      <a class="card" href="guide/transport.html">
+        <h3><span class="num">09</span>Lecture, boucle &amp; métronome</h3>
+        <p>Lecture / pause / arrêt, retour au début, région de boucle, métronome, tempo et signature rythmique.</p>
+      </a>
+      <a class="card" href="guide/instruments.html">
+        <h3><span class="num">10</span>Instruments, effets &amp; extensions</h3>
+        <p>Aperçu des 34 instruments intégrés, effets intégrés aux pistes (délai / réverbération) et installation ou désinstallation des extensions vocales externes.</p>
+      </a>
+      <a class="card" href="guide/mixer.html">
+        <h3><span class="num">11</span>Mixeur : EQ, compression, bus &amp; envois</h3>
+        <p>Tranches de canal, égaliseur 3 bandes, compression et sidechain, envois d'effets et pistes de retour, groupes de bus, limiteur de sortie master et vumètres.</p>
+      </a>
+      <a class="card" href="guide/automation.html">
+        <h3><span class="num">12</span>Courbes d'automatisation</h3>
+        <p>Tracé des courbes de volume, pan, gain EQ, seuil de compression, dry / wet des effets et volume master ; interpolation linéaire / maintenue, aimantation et annulation.</p>
+      </a>
+      <a class="card" href="guide/midi.html">
+        <h3><span class="num">13</span>Import, export MIDI &amp; clavier externe</h3>
+        <p>Exporter un fichier SMF, importer un fichier .mid comme pistes, activer un clavier MIDI externe pour jouer et enregistrer.</p>
+      </a>
+      <a class="card" href="guide/export.html">
+        <h3><span class="num">14</span>Export WAV</h3>
+        <p>Exporter le morceau entier ou seulement la région de boucle, en WAV 44.1 kHz · 16 bits · stéréo.</p>
+      </a>
+    </div>
+
+    <p class="group-title">Paramètres &amp; référence</p>
+    <div class="card-grid">
+      <a class="card" href="guide/appearance.html">
+        <h3><span class="num">15</span>Apparence, langue &amp; raccourcis</h3>
+        <p>Thème sombre / clair / suivre le système, bascule de l'interface entre 简体中文 et English, affichage de la bande de vélocité, aide-mémoire des raccourcis et À propos.</p>
+      </a>
+      <a class="card" href="guide/overview.html#menus">
+        <h3><span class="num">Annexe</span>La barre de menus en un coup d'œil</h3>
+        <p>Tableau récapitulatif de toutes les entrées des 7 menus File, Edit, Play, Tracks, View, MIDI et Help.</p>
+      </a>
+    </div>
+
+    <div class="site-foot">
+      Guide FarisMC · Valable pour FarisMC v0.6.0 (macOS) · Captures d'écran en interface anglaise · Code source et retours :
+      <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">github.com/Kboushi/farismc</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

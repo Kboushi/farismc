@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIDI-Import, -Export &amp; externes Keyboard · FarisMC Benutzerhandbuch</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Navigation umschalten">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Benutzerhandbuch</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Startseite</a>
+    <details class="lang-menu">
+      <summary lang="de">Deutsch</summary>
+      <div class="lang-list">
+        <a href="../../guide/midi.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/midi.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/midi.html" hreflang="ar" lang="ar">العربية</a>
+        <a class="on" href="midi.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/midi.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/midi.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Erste Schritte</p>
+      <a href="overview.html">Oberfläche &amp; Schnellstart</a>
+      <a href="projects.html">Projektverwaltung</a>
+      <p class="group">Bearbeiten &amp; Erstellen</p>
+      <a href="tracks.html">Spurverwaltung</a>
+      <a href="piano-roll.html">Klavierrollen-Editor (Melodiespuren)</a>
+      <a href="drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
+      <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
+      <a href="recording.html">Aufnahme &amp; Quantisierung</a>
+      <a href="lyrics.html">Gesang &amp; Songtext</a>
+      <p class="group">Klang &amp; Ausgabe</p>
+      <a href="transport.html">Wiedergabe, Loop &amp; Metronom</a>
+      <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
+      <a href="mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
+      <a href="automation.html">Automationskurven</a>
+      <a class="active" href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
+      <a href="export.html">WAV-Export</a>
+      <p class="group">Einstellungen &amp; Referenz</p>
+      <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Dokumentation</a> / MIDI-Import, -Export &amp; externes Keyboard</p>
+    <h1>MIDI-Import, -Export &amp; externes Keyboard</h1>
+    <p class="lead">MIDI ist die gemeinsame „Notenschrift“ zwischen Musikprogrammen: Es speichert die Tonhöhe, Position, Länge und Anschlagstärke jedes Tons sowie Tempo, Taktart und Klangnummer, aber nicht den Klang selbst. FarisMC kann das gesamte Projekt <strong>als <code>.mid</code>-Datei exportieren</strong> und <code>.mid</code>- bzw. <code>.midi</code>-Dateien <strong>als Spuren importieren</strong>; mit einem angeschlossenen USB-MIDI-Keyboard können Sie außerdem mit echten Tasten direkt <strong>spielen, aufnehmen und Drum-Pads auslösen</strong>. Dieses Kapitel erklärt das in drei Teilen: „Exportieren → Importieren → externes Keyboard“.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Die Screenshots in diesem Kapitel zeigen die englische Oberfläche; die Bezeichnungen im Text entsprechen den Screenshots. Klicken Sie auf ein Bild, um es zu vergrößern.</span>
+    </div>
+
+    <h2 id="export">1. MIDI exportieren</h2>
+    <p>Beim MIDI-Export entsteht eine Standard-MIDI-Datei (<strong>SMF Type 1</strong>), die Sie in jeder MIDI-fähigen Software wie Logic Pro, GarageBand, FL Studio oder Cubase öffnen können, um Klänge zu wechseln, weiter zu arrangieren oder Noten zu setzen. Der Befehl für den MIDI-Export in FarisMC liegt unter <strong>File (Datei) → Export MIDI… (MIDI exportieren…)</strong>; der Tooltip des Menüpunkts lautet „Export as a MIDI file (one channel per track, opens in other music software)“ (Als MIDI-Datei exportieren – ein Kanal pro Spur, öffnet sich in anderen Musikprogrammen).</p>
+
+    <h3>1.1 Schritte für den Export</h3>
+    <ol class="steps">
+      <li>Prüfen Sie, ob das aktuelle Projekt den Inhalt enthält, den Sie exportieren möchten (exportiert wird <strong>das gesamte Projekt mit allen Spuren</strong>, nicht nur die ausgewählte Spur).</li>
+      <li>Öffnen Sie das Menü <strong>File (Datei) → Export MIDI… (MIDI exportieren…)</strong>.</li>
+      <li>Bestätigen Sie im Speicherdialog Ort und Dateinamen. Der Dialog trägt den Titel „Export MIDI“ (MIDI exportieren), der Standarddateiname ist „<em>Projekttitel</em>.mid“ (z. B. <code>Lemon Flavor (Original).mid</code>), der Dateityp „MIDI File (*.mid *.midi)“. Wenn Sie keine Dateiendung angeben, ergänzt FarisMC automatisch <code>.mid</code>.</li>
+      <li>Klicken Sie auf <strong>Speichern / Save</strong>. Bei Erfolg zeigt die Statusleiste „Exported MIDI: <em>name</em> (<em>N</em> tracks)“ (MIDI exportiert: <em>Dateiname</em>, <em>N</em> Spuren), und ein Fenster mit dem Titel „MIDI Export Complete“ (MIDI-Export abgeschlossen) erscheint. Es enthält Exportpfad, Format, Spurenzahl und Auflösung, zum Beispiel:</li>
+    </ol>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Dialoginhalt (englische Oberfläche)</th><th>Bedeutung</th></tr></thead>
+        <tbody>
+          <tr><td><code>Exported to:<br>/Users/…/Lemon Flavor (Original).mid</code></td><td>Der vollständige Exportpfad.</td></tr>
+          <tr><td><code>Format: SMF Type 1 · 7 tracks · one channel per track · 480 PPQ</code></td><td>Standard-MIDI-Datei vom Typ 1; das Projekt umfasst 7 Spuren, jede Spur belegt einen MIDI-Kanal; Zeitauflösung 480 PPQ (480 Ticks pro Schlag).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Schlägt das Schreiben fehl (z. B. weil der Zielordner nicht beschreibbar ist), erscheint das Fehlerfenster „MIDI Export Failed“ (MIDI-Export fehlgeschlagen) mit dem Text „Cannot export MIDI: <em>error</em>“ (MIDI kann nicht exportiert werden: <em>Fehlermeldung</em>).</p>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/menu-file.png" alt="File-Menü in der englischen Oberfläche: New, Open…, Import Project (Merge Tracks)…, Save, Save As…, Recent Files, nach der Trennlinie Export WAV (⌘E), Export MIDI…, Import MIDI…, Settings…, Quit">
+      <figcaption><b>Abbildung 13-1</b>　Datei-Menü (File): Unterhalb der Trennlinie stehen nacheinander „Export WAV“ (WAV exportieren, ⌘E), „Export MIDI…“ (MIDI exportieren…) und „Import MIDI…“ (MIDI importieren…); Abschnitt 1 dieses Kapitels nutzt Export MIDI…, Abschnitt 2 nutzt Import MIDI…</figcaption>
+    </figure>
+
+    <h3>1.2 Was exportiert wird</h3>
+    <p>Die exportierte <code>.mid</code>-Datei besteht aus „1 Tempospur + 1 Spurblock pro Spur“. Die Tempospur steht immer am Anfang der Datei und enthält nur Taktart und Tempo; deshalb sehen Sie in anderen Programmen eine Gesamtzahl von „Projektspuren + 1“, während <code>tracks</code> im Dialog weiterhin die Spurenzahl des Projekts angibt.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Element</th><th>Schreibregel</th></tr></thead>
+        <tbody>
+          <tr><td>Dateiformat</td><td>SMF Type 1 (Mehrspurformat), Auflösung 480 PPQ; jedes Event nutzt eine variable Längenangabe (VLQ) für das Zeitintervall.</td></tr>
+          <tr><td>Tempo (BPM)</td><td>Schreibt ein Set-Tempo-Meta-Event in die Tempospur (Mikrosekunden pro Schlag = 60.000.000 ÷ BPM); der aktuelle BPM-Wert bleibt erhalten.</td></tr>
+          <tr><td>Taktart</td><td>Schreibt ein Time-Signature-Meta-Event in die Tempospur und übernimmt die Taktart des aktuellen Projekts (FarisMC unterstützt 4/4, 3/4, 2/4, 5/4, 6/4).</td></tr>
+          <tr><td>Spur</td><td>Jede Spur des Projekts (Melodie- und Drum-Spuren) erzeugt einen MIDI-Spurblock. Busse und Returns dienen nur dem Mixing und werden nicht exportiert.</td></tr>
+          <tr><td>Spurname</td><td>Der Spurname wird als Track-Name-Meta-Event geschrieben (UTF-8, höchstens 127 Bytes), zum Beispiel <code>Vocal</code> oder <code>Drums · Rap Beat</code>.</td></tr>
+          <tr><td>Kanalzuweisung</td><td>Ein Kanal pro Spur: Melodiespuren nutzen in Listenreihenfolge die Kanäle 1–9 und 11–16 (Kanal 10 wird übersprungen; ab der 16. Melodiespur beginnt die Vergabe wieder von vorn); Drum-Spuren nutzen fest <strong>Kanal 10</strong> (GM-Perkussionskanal).</td></tr>
+          <tr><td>Klang</td><td>Melodiespuren erhalten am Spuranfang ein Program-Change-Event mit der GM-Klangnummer des aktuellen Spurenklangs (z. B. Electric Piano = 4); Drum-Spuren erhalten kein Program Change.</td></tr>
+          <tr><td>Noten</td><td>Jeder Ton wird als Note On (Anschlagstärke 1–127 bleibt erhalten) und passendes Note Off geschrieben; Start und Ende werden über „Schläge × 480“ in Ticks umgerechnet, extrem kurze Töne dauern mindestens 1 Tick.</td></tr>
+          <tr><td>Nicht exportiert</td><td>Lautstärke, Panorama, Stumm/Solo, EQ, Kompressor, Sidechain, Effekte und Sends, Bus-Routing, Automationskurven, Gesangstext und Übersetzungen, Metronom-Schalter, Loop-Bereich.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="tag">Hinweis</span>MIDI speichert nur „Noten-Events“. Lautstärkefader, EQ, Kompression, Effekte, Sends, Busse und <a href="automation.html">Automationskurven</a> werden nicht in die <code>.mid</code>-Datei geschrieben, ebenso wenig der Gesangstext; deshalb klingt ein exportiertes MIDI in anderer Software anders als in FarisMC. Wenn Sie den vollständigen Mischklang erhalten möchten, exportieren Sie <a href="export.html">WAV-Audio</a>. Außerdem lässt sich nichts exportieren, wenn das Projekt keine Spur enthält: Dann erscheint „No tracks in the project — cannot export MIDI“ (Keine Spuren im Projekt – MIDI kann nicht exportiert werden) – das Standardprojekt hat mindestens 1 Spur, sodass Sie darauf normalerweise nicht stoßen.
+    </div>
+
+    <h2 id="import">2. MIDI importieren</h2>
+    <p>Beim MIDI-Import liest FarisMC <code>.mid</code>- bzw. <code>.midi</code>-Dateien und wandelt die Kanäle mit Noten in Melodiespuren oder Drum-Spuren um. FarisMC unterstützt Standard-MIDI-Dateien im <strong>Format 0 und Format 1</strong>, erkennt Running Status und behandelt Note On mit Anschlagstärke 0 wie Note Off. Pitch Bend, Control Change (CC), Aftertouch und andere Events werden ignoriert.</p>
+
+    <h3>2.1 Schritte für den Import</h3>
+    <ol class="steps">
+      <li>Öffnen Sie das Menü <strong>File (Datei) → Import MIDI… (MIDI importieren…)</strong>.</li>
+      <li>Wählen Sie im Dialog „Import MIDI“ (MIDI importieren) eine <code>.mid</code>- oder <code>.midi</code>-Datei (Dateityp „MIDI File (*.mid *.midi)“) und klicken Sie auf <strong>Öffnen / Open</strong>.</li>
+      <li>FarisMC analysiert die Datei und entscheidet über die Art des Imports: Ist das aktuelle Projekt ein <strong>leeres Standardprojekt</strong>, wird es direkt aus dem Dateiinhalt erzeugt; andernfalls werden die Spuren der Datei <strong>an das aktuelle Projekt angehängt</strong> (siehe 2.2 und 2.3).</li>
+      <li>Lesen Sie die Meldung in der Statusleiste und prüfen Sie, wie viele Spuren importiert und ob Noten ignoriert wurden.</li>
+    </ol>
+
+    <div class="tip">
+      <span class="tag">Tipp</span>Sie können auch über <strong>File (Datei) → Open… (Öffnen…, ⌘O)</strong> gehen: Wählen Sie im Öffnen-Dialog den Dateityp „All Files“ (Alle Dateien), markieren Sie die <code>.mid</code>- bzw. <code>.midi</code>-Datei und drücken Sie die Eingabetaste – FarisMC behandelt sie dann automatisch als MIDI-Datei (genau derselbe Ablauf wie bei „Import MIDI…“). „Import Project (Merge Tracks)…“ (Projekt importieren, Spuren zusammenführen, ⇧⌘I) ist dagegen nur für <code>.fmc</code>-Projektdateien gedacht und öffnet keine MIDI-Dateien.
+    </div>
+
+    <h3>2.2 Leeres Projekt: vollständiger Ersatz</h3>
+    <ul class="checks">
+      <li>Wenn das aktuelle Projekt noch ein <strong>unverändertes leeres Standardprojekt</strong> ist (keine Noten, Spuren oder Einstellungen geändert), <strong>ersetzt</strong> der MIDI-Import es vollständig: Tempo, Taktart, Taktanzahl, Spuren und Noten stammen alle aus der MIDI-Datei, der Projekttitel ist der Dateiname ohne Endung.</li>
+      <li>Die Wiedergabe wird vor dem Import gestoppt, der Abspielkopf springt auf Takt 1 zurück; die Undo-/Redo-Historie wird geleert, daher können Sie den Import nicht mit <kbd>⌘Z</kbd> rückgängig machen.</li>
+      <li>Der Loop-Bereich wird auf „Aus“ gesetzt und reicht von Takt 1 bis zum letzten Takt (Sie können ihn in „Settings…“ wieder aktivieren, siehe <a href="transport.html#loop">Loop-Bereich</a>).</li>
+      <li>Die Statusleiste zeigt „Imported MIDI: <em>name</em> (<em>N</em> tracks)“ (MIDI importiert: <em>Dateiname</em>, <em>N</em> Spuren); wurden Noten ignoriert, folgt am Ende „(<em>K</em> out-of-range or unknown notes ignored)“ (<em>K</em> Noten außerhalb des Tonumfangs oder unbekannt, ignoriert).</li>
+    </ul>
+
+    <h3>2.3 Projekt mit Inhalt: Spuren anhängen</h3>
+    <ul class="checks">
+      <li>Sobald das aktuelle Projekt irgendeine Änderung aufweist (selbst ein geänderter Titel oder ein verschobener Fader), <strong>hängt</strong> der MIDI-Import nur noch <strong>Spuren an</strong>: Die Spuren der Datei werden der Spurenliste der Reihe nach hinzugefügt; vorhandene Spuren, Tempo und Taktart bleiben unverändert.</li>
+      <li><strong>Höchstens 16 Spuren</strong>: Enthält das aktuelle Projekt bereits 16 Spuren, erscheint das Fehlerfenster „MIDI Import Failed“ (MIDI-Import fehlgeschlagen) mit „The current project already has 16 tracks (the maximum), cannot import more.“ (Das aktuelle Projekt hat bereits 16 Spuren (das Maximum); es können keine weiteren importiert werden.). Reicht der freie Platz nicht aus, werden nur die vorderen Spuren importiert; die Statusleiste nennt dann „Imported <em>N</em> tracks (16 is the maximum; <em>K</em> skipped)…“ (<em>N</em> Spuren importiert, 16 ist das Maximum, <em>K</em> übersprungen)….</li>
+      <li><strong>Tempo und Taktart bleiben aus dem aktuellen Projekt</strong>: Weichen Tempo oder Taktart der MIDI-Datei vom aktuellen Projekt ab, hängt die Statusleiste „(tempo/time signature kept from the current project)“ (Tempo/Taktart aus dem aktuellen Projekt übernommen) an. Wenn Tempo und Taktart der Datei gelten sollen, legen Sie zuerst ein neues leeres Projekt an und importieren dann.</li>
+      <li><strong>Taktanzahl wird automatisch erweitert</strong>: Liegen importierte Noten hinter dem Ende des aktuellen Projekts, wächst die Taktanzahl automatisch, um sie aufzunehmen (höchstens 64 Takte, mindestens 1 Takt); der Loop-Bereich wird entsprechend verkleinert. Die Taktanzahl wird nie automatisch verkürzt.</li>
+      <li>Nach dem Import wechselt der Bearbeitungsbereich zur ersten neu hinzugefügten Spur; den gesamten Import können Sie mit <kbd>⌘Z</kbd> in einem Schritt rückgängig machen.</li>
+      <li>Die Statusleiste zeigt „Imported <em>N</em> tracks from “<em>name</em>” into the current project“ (<em>N</em> Spuren aus „<em>Dateiname</em>“ in das aktuelle Projekt importiert); dahinter können wie beschrieben Hinweise zu Tempo/Taktart und zu ignorierten Noten folgen.</li>
+    </ul>
+
+    <h3>2.4 Wie eine Datei in Spuren umgewandelt wird</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Umwandlung</th><th>Regel</th></tr></thead>
+        <tbody>
+          <tr><td>Formatunterstützung</td><td>SMF-Format 0 (Einzelspur) und Format 1 (Mehrspur). Format 2 und SMPTE-Zeitcode-Format werden nicht unterstützt und führen zu einer Fehlermeldung (siehe Abschnitt 4).</td></tr>
+          <tr><td>Kanal → Spur</td><td>Zusammenfassung nach MIDI-Kanal: Noten auf <strong>Kanal 10</strong> (GM-Perkussionskanal) ergeben 1 Drum-Spur; jeder andere Kanal mit Noten ergibt 1 Melodiespur; Kanäle ohne Noten werden ignoriert. Mehrere MIDI-Spuren, die denselben Kanal nutzen, werden in FarisMC zu einer Spur zusammengeführt.</td></tr>
+          <tr><td>Spurname</td><td>Vorrangig wird der Track Name der MIDI-Spur verwendet, zu der der Kanal gehört; fehlt ein Name, wird „Klangname + Nummer“ (z. B. <code>Electric Piano 1</code>) oder bei Drums <code>Drums 2</code> verwendet.</td></tr>
+          <tr><td>Klang der Melodiespuren</td><td>Gelesen wird die erste Program-Change-Nummer auf dem Kanal; über die eingebauten GM-Klangbereiche wird sie dem nächstliegenden eingebauten Klang zugeordnet (z. B. 0–3 → Piano, 4–5 → Electric Piano, 32–39 → Bass). Gibt es keine Entsprechung, wird der Standardklang Electric Piano verwendet. Nach dem Import können Sie in der Spurenkarte jederzeit jeden eingebauten Klang wählen.</td></tr>
+          <tr><td>Drum-Spuren</td><td>Noten auf Kanal 10 werden über ihre MIDI-Tonhöhe (GM-Drum-Key) den 24 Drum-Pads von FarisMC zugeordnet; nicht passende Noten werden ignoriert und zur Zahl der ignorierten Noten gezählt.</td></tr>
+          <tr><td>Tonumfang der Melodien</td><td>Melodienoten müssen im Bereich <strong>C1–C7 (MIDI-Nummern 24–96)</strong> liegen; Noten außerhalb dieses Bereichs werden ignoriert und mitgezählt.</td></tr>
+          <tr><td>Anschlagstärke</td><td>Die ursprüngliche Anschlagstärke (1–127) bleibt erhalten und kann im Velocity-Bereich des Klavierrollen-Editors weiter bearbeitet werden (siehe <a href="piano-roll.html">Klavierrollen-Editor</a>).</td></tr>
+          <tr><td>Länge und Position</td><td>Ticks werden anhand der Auflösung der Datei (PPQ) in „Schläge“ umgerechnet; Noten sind mindestens 0,05 Schläge lang.</td></tr>
+          <tr><td>Tempo und Taktart</td><td>Übernommen werden das erste Set Tempo und die erste unterstützte Taktart (eine von 4/4, 3/4, 2/4, 5/4, 6/4, sonst 4/4). Es gilt nur der erste Tempowert; spätere Tempowechsel in der Datei werden nicht importiert. Wirksam wird dies nur beim vollständigen Ersatz eines leeren Projekts.</td></tr>
+          <tr><td>Taktanzahl</td><td>Beim vollständigen Ersatz wird „Endposition der letzten Note ÷ Schläge pro Takt“ aufgerundet und auf 1–64 Takte begrenzt; beim Anhängen wird die Taktanzahl des aktuellen Projekts nur erweitert (höchstens 64 Takte).</td></tr>
+          <tr><td>Unverändert übernommene Spureinstellungen</td><td>Neu importierte Spuren nutzen die Standard-Mixparameter (Melodiespur Lautstärke 80 %, Drum-Spur 90 %, Panorama mittig, keine Effekte, kein EQ, keine Automation) und übernehmen keinerlei Lautstärke-, Panorama- oder Effektinformationen aus der MIDI-Datei.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="tag">Hinweis</span>Der Import verändert die vorhandenen Spuren des aktuellen Projekts nicht und ändert auch vorhandenen Gesangstext, Mixing und Automation nicht. Weichen Spuren- oder Notenzahl nach dem Import von Ihren Erwartungen ab, prüfen Sie zuerst die Hinweise „<em>K</em> Noten ignoriert“ und „maximal 16“ in der Statusleiste und vergleichen Sie dann mit den Umwandlungsregeln in der Tabelle oben.
+    </div>
+
+    <h2 id="ext"><span id="device"></span>3. Externes MIDI-Keyboard</h2>
+    <p>macOS bringt das CoreMIDI-Framework mit; darüber liest FarisMC die Tastenereignisse externer MIDI-Keyboards, <strong>ohne zusätzliche Treiber oder Abhängigkeiten</strong>. Das Spielen mit einem externen Keyboard funktioniert wie beim virtuellen Klavier: Ist eine Melodiespur ausgewählt, spielen und nehmen Sie damit auf (mit echter Anschlagstärke); ist eine Drum-Spur ausgewählt, lösen Sie damit die Drum-Pads aus. Die zugehörigen Einstellungen finden Sie im Menü <strong>MIDI (MIDI-Eingang)</strong> der Menüleiste.</p>
+
+    <h3>3.1 Anschließen und aktivieren</h3>
+    <ol class="steps">
+      <li>Schließen Sie ein USB-MIDI-Keyboard an den Mac an (Bluetooth-MIDI-Keyboards müssen zuerst in den macOS-Einstellungen „Audio-MIDI-Setup“ gekoppelt und verbunden werden).</li>
+      <li>Öffnen Sie FarisMC. Der externe MIDI-Eingang ist <strong>standardmäßig eingeschaltet</strong>; der letzte Schalterzustand wird gespeichert und beim nächsten Start automatisch wiederhergestellt.</li>
+      <li>Klicken Sie in der Menüleiste auf <strong>MIDI</strong> (MIDI-Eingang) und prüfen Sie, ob „Enable External MIDI Input“ (Externen MIDI-Eingang aktivieren) <strong>angehakt</strong> ist. Die graue Zeile ganz unten im Menü zeigt die erkannten Gerätenamen: „External MIDI devices: <em>names</em>“ (Externe MIDI-Geräte: <em>Namen</em>); ohne Geräte steht dort „No MIDI input devices detected“ (Keine MIDI-Eingabegeräte erkannt).</li>
+      <li>Wird ein Gerät gerade erst angesteckt, erkennt FarisMC es automatisch und meldet in der Statusleiste „MIDI input connected: <em>names</em>“ (MIDI-Eingang verbunden: <em>Namen</em>). Erscheint kein Gerätename im Menü, klicken Sie auf „Refresh MIDI Devices“ (MIDI-Geräte aktualisieren), um erneut zu suchen; bei Erfolg zeigt die Statusleiste „MIDI devices refreshed: <em>names</em>“ (MIDI-Geräte aktualisiert: <em>Namen</em>), ohne gefundene Geräte „No MIDI input devices detected“ (Keine MIDI-Eingabegeräte erkannt).</li>
+      <li>Wählen Sie in der Spurenliste eine <strong>Melodiespur</strong> aus (z. B. Piano Lead oder Vocal) und drücken Sie eine Taste auf dem externen Keyboard: Sie hören den aktuellen Klang, und die entsprechende Taste des virtuellen Klaviers leuchtet synchron auf (siehe Abbildung 13-3).</li>
+    </ol>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/menu-midi.png" alt="MIDI-Eingangsmenü in der englischen Oberfläche: Enable External MIDI Input (angehakt), Refresh MIDI Devices, unter der Trennlinie grau No MIDI input devices detected">
+      <figcaption><b>Abbildung 13-2</b>　Menü MIDI-Eingang (MIDI Input): Der erste Punkt „Enable External MIDI Input“ (Externen MIDI-Eingang aktivieren) hat ein Kontrollkästchen; der zweite Punkt „Refresh MIDI Devices“ (MIDI-Geräte aktualisieren) ist nur anklickbar, solange der Eingang aktiv ist; die graue Zeile „No MIDI input devices detected“ (Keine MIDI-Eingabegeräte erkannt) unter der Trennlinie ist eine schreibgeschützte Statuszeile (in der Screenshot-Umgebung war kein Gerät verbunden)</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Menüpunkt (englische Oberfläche)</th><th>Deutsche Bezeichnung</th><th>Beschreibung</th></tr></thead>
+        <tbody>
+          <tr><td>Enable External MIDI Input</td><td>Externen MIDI-Eingang aktivieren</td><td>Nach dem Anhaken hört FarisMC das externe MIDI-Keyboard ab und merkt sich diese Einstellung; nach dem Abwählen endet das Abhören, und die Statusleiste meldet „MIDI input: off“ (MIDI-Eingang: aus). Beim Anhaken meldet sie „MIDI input: on (external MIDI keyboards can play and record)“ (MIDI-Eingang: ein – externe MIDI-Keyboards können spielen und aufnehmen); wird MIDI vom System nicht unterstützt oder startet der Eingang nicht, steht dort „MIDI input unavailable“ (MIDI-Eingang nicht verfügbar). In Umgebungen ohne MIDI-Unterstützung ist dieser Punkt grau und nicht wählbar.</td></tr>
+          <tr><td>Refresh MIDI Devices</td><td>MIDI-Geräte aktualisieren</td><td>Sucht erneut nach angeschlossenen MIDI-Eingabegeräten; nur anklickbar, solange der Eingang aktiv (also im Abhörbetrieb) ist. Nutzen Sie dies, wenn nach einem Hotplug kein Gerätename im Menü erscheint.</td></tr>
+          <tr><td>No MIDI input devices detected / External MIDI devices: …</td><td>Keine MIDI-Eingabegeräte erkannt / Externe MIDI-Geräte: …</td><td>Graue, schreibgeschützte Statuszeile, die die aktuell verbundenen Gerätenamen in Echtzeit anzeigt (mehrere Geräte durch Komma getrennt).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3.2 Mit dem externen Keyboard spielen, aufnehmen und Drum-Pads auslösen</h3>
+    <ul class="checks">
+      <li><strong>Bei ausgewählter Melodiespur</strong>: Bei jedem Tastendruck (Note On) auf dem externen Keyboard wird die entsprechende Taste des virtuellen Klaviers gedrückt und klingt mit der echten Anschlagstärke des Keyboards (1–127); beim Loslassen (Note Off) hebt sich die Taste. Starten Sie die Aufnahme mit <kbd>R</kbd>, wird das Spiel auf dem externen Keyboard mit echter Anschlagstärke in die aktuelle Melodiespur aufgenommen (es gilt derselbe Aufnahmeablauf wie für Computertastatur und Maus, siehe <a href="recording.html#ext">Aufnahme &amp; Quantisierung</a>).</li>
+      <li><strong>Bei ausgewählter Drum-Spur</strong>: Tasten des externen Keyboards, deren Tonhöhe auf einem der 24 Drum-Pad-Keys liegt, lösen das entsprechende Pad aus (z. B. Kick auf MIDI 36 / C2, Snare auf 38 / D2); Tonhöhen außerhalb der Pad-Keys werden ignoriert. Drum-Pads werden nur einmalig ausgelöst; das Loslassen der Taste bewirkt nichts weiter.</li>
+      <li>Vom externen Keyboard werden nur <strong>Note On / Note Off</strong> ausgewertet: Pitch-Bend-Rad, Modulationsrad, Control Change (CC), Aftertouch, Program Change, SysEx und Ähnliches werden ignoriert.</li>
+      <li>Solange der Eingang eingeschaltet ist, wirken die Tasten des externen Keyboards auf die <strong>aktuell ausgewählte Spur</strong>: Mit dem Spurwechsel wechselt auch das Spielziel, ohne dass Sie das Gerät neu verbinden oder aktualisieren müssen.</li>
+    </ul>
+
+    <figure class="shot w-720">
+      <img src="../../images/keyboard-piano.png" alt="Screenshot des virtuellen Klaviers (Virtual Piano): In der Titelleiste steht Instrument: Electric Piano · C3 – C5 · Keys A W S E D F T G Y H U J K · Z / X to change octave; die drei Tasten C3, D3 und G3 werden blau gedrückt dargestellt">
+      <figcaption><b>Abbildung 13-3</b>　Virtuelles Klavier (Virtual Piano): Wenn Sie auf dem externen MIDI-Keyboard eine Taste drücken, leuchtet wie beim Spielen mit Computertastatur oder Maus die entsprechende Taste blau auf (im Bild sind C3, D3 und G3 gedrückt). <code>Instrument: Electric Piano</code> in der Titelleiste zeigt den Klang der aktuellen Melodiespur; <code>C3 – C5</code> und <code>Keys A W S E D F T G Y H U J K</code> sind Tonumfang und Tastenhinweis für die Computertastatur – für das externe MIDI-Keyboard gilt diese Beschränkung nicht</figcaption>
+    </figure>
+
+    <div class="tip">
+      <span class="tag">Tipp</span>Mit der Umgebungsvariablen <code>FARISMC_DISABLE_MIDI=1</code> können Sie die MIDI-Eingabefunktion beim Start vollständig abschalten (zur Fehlersuche oder für automatisierte Tests); im normalen Betrieb müssen Sie sie nicht setzen. Auch ohne externes Keyboard können Sie das virtuelle Klavier mit der Computertastatur spielen (A W S E D F T G Y H U J K, Z / X wechselt die Oktave), siehe <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>.
+    </div>
+
+    <h2 id="faq">4. Häufige Fragen</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symptom / Problem</th><th>Ursache und Lösung</th></tr></thead>
+        <tbody>
+          <tr><td>Das exportierte MIDI klingt in anderer Software anders als in FarisMC</td><td>Das ist normal: Eine <code>.mid</code>-Datei enthält nur Noten, Klangnummern, Tempo und Taktart, aber keine Lautstärke, keinen EQ, keine Kompression, keine Effekte, Sends, Busse und Automation. Wenn der Klang erhalten bleiben soll, exportieren Sie <a href="export.html">WAV</a>.</td></tr>
+          <tr><td>Meldung „No tracks in the project — cannot export MIDI“ (Keine Spuren im Projekt – MIDI kann nicht exportiert werden)</td><td>Das Projekt enthält keine Spur. Fügen Sie mindestens eine Spur hinzu und exportieren Sie dann erneut.</td></tr>
+          <tr><td>In anderer Software ist die Spurenzahl um 1 höher als im Dialog</td><td>Der erste Block der Datei ist die „Tempospur“, die nur Tempo und Taktart enthält; das gehört zur Standardstruktur von SMF Type 1. Die Spurenzahl im Dialog entspricht den Spuren des Projekts.</td></tr>
+          <tr><td>Warum nutzen exportierte Melodiespuren nicht Kanal 10?</td><td>Kanal 10 ist der GM-Perkussionskanal und fest für Drum-Spuren reserviert; Melodiespuren nutzen nacheinander die übrigen 15 Kanäle (ab der 16. Spur wiederholen sie sich).</td></tr>
+          <tr><td>Nach dem Import klingt der Klang anders als in der Originaldatei</td><td>FarisMC ordnet GM-Klangnummern dem nächstliegenden eingebauten Klang zu (die 34 eingebauten Klänge finden Sie unter <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>); eine 1:1-Entsprechung gibt es nicht. Wählen Sie nach dem Import einfach im Klang-Auswahlfeld der Spurenkarte einen passenden Klang.</td></tr>
+          <tr><td>Nach dem Import haben sich Tempo / Taktart nicht geändert</td><td>Tempo und Taktart der Datei werden nur beim Import in ein <strong>leeres Standardprojekt</strong> übernommen; beim Anhängen bleiben die des aktuellen Projekts bestehen (ein Hinweis erscheint in der Statusleiste). Wenn Sie Tempo / Taktart der Datei nutzen möchten, legen Sie zuerst ein neues Projekt an und importieren dann.</td></tr>
+          <tr><td>Nach dem Import gibt es weniger Spuren als in der Datei</td><td>Mehrere MIDI-Spuren mit demselben Kanal werden zu einer Spur zusammengeführt; Kanäle ohne Noten werden ignoriert; reicht der freie Platz im aktuellen Projekt nicht bis 16 Spuren, werden nur die vorderen Spuren importiert (die Statusleiste nennt die übersprungene Anzahl).</td></tr>
+          <tr><td>Statusleiste meldet „<em>K</em> Noten außerhalb des Tonumfangs oder unbekannt wurden ignoriert“</td><td>Melodienoten lagen außerhalb von C1–C7 (MIDI 24–96), oder auf Kanal 10 gab es Tonhöhen, die zu keinem der 24 Drum-Pad-Keys von FarisMC gehören. Diese Noten werden nicht importiert, alle übrigen dagegen normal.</td></tr>
+          <tr><td>Import schlägt fehl: keine gültige MIDI-Datei (MThd-Header fehlt)</td><td>Die Datei ist kein Standard-MIDI (oder beschädigt). FarisMC kann außerdem Meldungen wie „The MIDI file has no importable notes“ (Keine importierbaren Noten in der MIDI-Datei), „SMPTE time-code MIDI files are not supported“ (MIDI-Dateien im SMPTE-Zeitcode-Format werden nicht unterstützt), „Unsupported MIDI format (format 2)“ (Nicht unterstütztes MIDI-Format (Format 2)), „The MIDI file has no tracks“ (Keine Spuren in der MIDI-Datei) und „Invalid MIDI division“ (Ungültige MIDI-Auflösung) anzeigen; sie stehen jeweils für Dateiinhalte, die nicht den Anforderungen entsprechen.</td></tr>
+          <tr><td>Das MIDI-Menü zeigt dauerhaft „No MIDI input devices detected“</td><td>Prüfen Sie, ob das Keyboard angeschlossen und in macOS erkannt ist (Bluetooth-MIDI-Keyboards zuerst im „Audio-MIDI-Setup“ verbinden); wählen Sie dann im MIDI-Menü „Refresh MIDI Devices“ (MIDI-Geräte aktualisieren). Prüfen Sie außerdem, ob „Enable External MIDI Input“ angehakt ist – ohne aktiven Eingang werden Geräte nicht abgehört.</td></tr>
+          <tr><td>Beim Drücken der Tasten am externen Keyboard passiert nichts</td><td>Prüfen Sie der Reihe nach: ① Ist „Enable External MIDI Input“ angehakt und wird im Menü ein Gerätename aufgeführt? ② Ist eine Melodiespur ausgewählt (bei einer Drum-Spur lösen nur Tonhöhen der 24 Drum-Pad-Keys ein Pad aus)? ③ Steht die Lautstärke der Spur auf 0, ist sie stummgeschaltet (M) oder ist die Master-Lautstärke ganz nach unten gezogen?</td></tr>
+          <tr><td>Beim Spielen einer Drum-Spur reagieren manche Tasten nicht</td><td>Nur Tonhöhen, die auf den 24 Drum-Pad-Keys liegen, lösen ein Pad aus; alle anderen Tonhöhen werden ignoriert. Die Hinweise der virtuellen Drum-Pads oder der Step-Sequenzer zeigen die Tastenbelegung der einzelnen Drum-Elemente.</td></tr>
+          <tr><td>Die Anschlagstärke am externen Keyboard unterscheidet sich von der Computertastatur</td><td>Ein externes MIDI-Keyboard nutzt die echte Anschlagstärke der Tasten (1–127), Computertastatur und Maus arbeiten mit fester Anschlagstärke; bei der Aufnahme wird in beiden Fällen die Anschlagstärke in die Noten geschrieben und lässt sich im Velocity-Bereich anpassen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="automation.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Automationskurven</span></a>
+      <a class="next" href="export.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">WAV-Export</span></a>
+    </nav>
+    <div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v0.6.0 · Screenshots in englischer Oberfläche</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

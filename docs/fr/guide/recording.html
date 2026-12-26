@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enregistrement &amp; quantification · Guide FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Afficher/masquer la navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guide d'utilisation</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Accueil</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../../guide/recording.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/recording.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/recording.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/recording.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="recording.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/recording.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Démarrage</p>
+      <a href="overview.html">Présentation de l'interface &amp; démarrage rapide</a>
+      <a href="projects.html">Gestion des projets</a>
+      <p class="group">Édition &amp; création</p>
+      <a href="tracks.html">Gestion des pistes</a>
+      <a href="piano-roll.html">Piano roll (pistes mélodiques)</a>
+      <a href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
+      <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
+      <a class="active" href="recording.html">Enregistrement &amp; quantification</a>
+      <a href="lyrics.html">Voix &amp; paroles</a>
+      <p class="group">Son &amp; sortie</p>
+      <a href="transport.html">Lecture, boucle &amp; métronome</a>
+      <a href="instruments.html">Instruments, effets &amp; extensions</a>
+      <a href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
+      <a href="automation.html">Courbes d'automatisation</a>
+      <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
+      <a href="export.html">Export WAV</a>
+      <p class="group">Paramètres &amp; référence</p>
+      <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Documentation</a> / Enregistrement &amp; quantification</p>
+    <h1>Enregistrement &amp; quantification</h1>
+    <p class="lead">Dans FarisMC, enregistrer ne consiste pas à capturer le son d'un microphone : vous jouez des notes avec le piano virtuel (clavier de l'ordinateur, souris) ou un clavier MIDI externe et elles sont <strong>enregistrées en temps réel dans une piste mélodique</strong>. Après avoir appuyé sur <kbd>R</kbd>, le morceau démarre ; à l'arrêt, les notes que vous venez de jouer apparaissent dans le piano roll au bon moment. Avec « Quantize 1/16 » (quantification 1/16) activé, les notes s'alignent automatiquement sur la grille : même un jeu légèrement imprécis tombe sur les bons temps.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Les captures de ce chapitre utilisent l'interface anglaise ; les noms d'interface cités dans le texte correspondent aux captures. Cliquez sur une capture pour l'agrandir.</span>
+    </div>
+
+    <h2 id="controls">1. Commandes liées à l'enregistrement</h2>
+    <p>Les commandes liées à l'enregistrement se trouvent dans la barre d'outils principale et dans le menu <strong>Play</strong> (Lecture).</p>
+
+    <figure class="shot">
+      <img src="../../images/toolbar.png" alt="Barre d'outils principale">
+      <figcaption><b>Figure 7-1</b>　Barre d'outils principale (mode icônes) : Play ▶, Stop ■, Record ● (point rouge), Loop, BPM, Time Signature, Metronome, Quantize 1/16 (icône aimant, en surbrillance lorsqu'elle est activée), Mixer, Automation, Position, Master, Export, Settings</figcaption>
+    </figure>
+
+    <figure class="shot w-300">
+      <img src="../../images/menu-play.png" alt="Menu Play">
+      <figcaption><b>Figure 7-2</b>　Menu « Play » (Lecture) : Play (Space), Stop, Record (R), Go to Start (↵), Loop (L), Metronome (M), Quantize 1/16</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Commande</th><th>Emplacement</th><th>Raccourci</th><th>Rôle</th></tr></thead>
+        <tbody>
+          <tr><td>Record (Enregistrer)</td><td>Point rouge de la barre d'outils / menu Play</td><td><kbd>R</kbd></td><td>Démarre / arrête l'enregistrement. Pendant l'enregistrement, le bouton devient rouge en surbrillance avec le libellé « Stop Recording » (arrêter l'enregistrement) ; l'élément de menu devient lui aussi « Stop Recording ».</td></tr>
+          <tr><td>Quantize 1/16 (quantification 1/16)</td><td>Icône aimant de la barre d'outils (cochable) / menu Play</td><td>—</td><td>Activée <strong>par défaut</strong>. Lorsqu'elle est activée, le début et la fin des notes enregistrées sont alignés sur la grille de 1/16 de note ; désactivée, les durées d'origine sont conservées.</td></tr>
+          <tr><td>Play (lecture / pause)</td><td>▶ de la barre d'outils / menu Play</td><td><kbd>Space</kbd></td><td>Pendant l'enregistrement, la barre d'espace arrête l'enregistrement et met la lecture en pause.</td></tr>
+          <tr><td>Stop (arrêter)</td><td>■ de la barre d'outils / menu Play</td><td>—</td><td>Pendant l'enregistrement, Stop arrête l'enregistrement et revient au début du morceau.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Les infobulles des boutons sont : « Record : lire et enregistrer dans la piste mélodique en cours avec le clavier virtuel (R) » et « Record quantize : lorsqu'elle est activée, aligne les notes enregistrées sur la grille de 1/16 de note ».</p>
+
+    <h2 id="quantize">2. Choisir d'activer ou non la quantification</h2>
+    <ol class="steps">
+      <li>Avant l'enregistrement (ou en cours d'enregistrement), cliquez sur l'<strong>icône aimant</strong> de la barre d'outils ou choisissez <strong>Play → Quantize 1/16</strong> dans le menu pour activer ou désactiver la quantification.</li>
+      <li>La barre d'état indique l'état actuel :
+        <ul>
+          <li>activée : « Record quantize: on (snap to 1/16-note grid) » (quantification d'enregistrement : activée, alignement sur la grille de 1/16 de note) ;</li>
+          <li>désactivée : « Record quantize: off (keep original timing) » (quantification d'enregistrement : désactivée, les durées d'origine sont conservées).</li>
+        </ul>
+      </li>
+      <li>Règle de quantification : le début et la fin de chaque note sont arrondis séparément au <strong>1/16 de note (0.25 temps)</strong> le plus proche ; si la longueur devient nulle après quantification, elle est automatiquement portée à la durée d'un 1/16 de note. Sans quantification, le début d'une note prend la position rythmique réelle au moment de l'appui, avec une longueur minimale de 0.05 temps.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Astuce</span>Quand vous débutez au clavier d'ordinateur, gardez la quantification activée : vous obtenez directement une grille 1/16 bien régulière. Désactivez-la pour enregistrer un piano expressif (ralentis, syncopes, ornements).
+    </div>
+
+    <h2 id="start">3. Lancer l'enregistrement</h2>
+    <ol class="steps">
+      <li>Choisissez d'abord la piste dans laquelle enregistrer :
+        <ul>
+          <li><strong>Sélectionnez une piste mélodique</strong> dans la liste des pistes à gauche : les notes sont enregistrées dans cette piste (les notes existantes sont conservées, les nouvelles s'ajoutent à la suite).</li>
+          <li>Si la piste sélectionnée est une <strong>piste batterie</strong> (ou si aucune piste mélodique n'est sélectionnée) : après <kbd>R</kbd>, FarisMC crée automatiquement une piste mélodique « Recording 1 » (Enregistrement 1) (timbre par défaut Electric Piano, volume 80 %) et la sélectionne comme cible d'enregistrement. Si une piste du même nom existe déjà, les suivantes s'appellent « Recording 2 », « Recording 3 », etc.</li>
+        </ul>
+      </li>
+      <li>Appuyez sur <kbd>R</kbd>, cliquez sur le point d'enregistrement rouge de la barre d'outils, ou choisissez <strong>Play → Record</strong> dans le menu.</li>
+      <li>Si le morceau n'est pas en cours de lecture, FarisMC démarre la lecture à partir de la position actuelle de la tête de lecture ; s'il est déjà en lecture, l'enregistrement commence directement à cet endroit.</li>
+      <li>Le bouton d'enregistrement de la barre d'outils devient rouge en surbrillance et la barre d'état affiche « Recording (nom de la piste)… Play the virtual piano, then press R or Space to stop » (enregistrement de (nom de la piste)… jouez sur le piano virtuel, puis appuyez sur R ou sur la barre d'espace pour arrêter).</li>
+    </ol>
+    <div class="warn">
+      <span class="tag">Attention</span>Si rien ne se passe après avoir appuyé sur <kbd>R</kbd>, consultez le message de la barre d'état :
+      <ul>
+        <li>« No tracks, cannot record » (aucune piste, impossible d'enregistrer) : le projet ne contient aucune piste.</li>
+        <li>« Maximum 16 tracks reached, cannot create recording track » (16 pistes au maximum, impossible de créer une piste d'enregistrement) : une piste batterie est sélectionnée et le projet compte déjà 16 pistes. Sélectionnez d'abord une piste mélodique existante pour enregistrer, ou supprimez quelques pistes.</li>
+      </ul>
+    </div>
+
+    <h2 id="play">4. Jouer pendant l'enregistrement</h2>
+    <p>Une fois l'enregistrement lancé, le panneau inférieur passe au piano virtuel (ou conserve le panneau de la piste mélodique en cours) ; toutes les façons de jouer sont alors enregistrées :</p>
+
+    <figure class="shot">
+      <img src="../../images/keyboard-piano.png" alt="Jouer sur le piano virtuel pendant l'enregistrement">
+      <figcaption><b>Figure 7-3</b>　Pendant l'enregistrement, jouez sur le piano virtuel inférieur avec le clavier de l'ordinateur ou la souris (sur l'image, A, D et G sont enfoncées ensemble pour jouer l'accord C–E–G) ; la durée d'appui correspond à la durée de la note enregistrée</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Mode de jeu</th><th>Action</th><th>Vélocité enregistrée</th></tr></thead>
+        <tbody>
+          <tr><td>Clavier d'ordinateur</td><td>Appuyez sur A W S E D F T G Y H U J K pour jouer, Z / X pour changer d'octave</td><td>100</td></tr>
+          <tr><td>Souris</td><td>Maintenez / faites glisser sur les touches du piano virtuel</td><td>100</td></tr>
+          <tr><td><span id="ext"></span>Clavier MIDI externe</td><td>Activez d'abord l'entrée MIDI externe dans le menu MIDI (voir <a href="midi.html#ext">clavier MIDI externe</a>)</td><td>Vélocité réelle transmise par l'appareil (1–127) ; le déroulement de l'enregistrement est le même qu'avec le clavier d'ordinateur ou la souris</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="checks">
+      <li><strong>Début et fin des notes</strong> : l'instant où vous appuyez sur une touche est le début de la note, l'instant où vous la relâchez en est la fin ; si vous maintenez la touche jusqu'à la fin de l'enregistrement, la note se termine à l'instant d'arrêt.</li>
+      <li><strong>Accords</strong> : vous pouvez enfoncer plusieurs touches à la fois ; chaque hauteur est enregistrée comme une note distincte.</li>
+      <li><strong>Au-delà de la fin du morceau</strong> : les notes dont le début dépasse la longueur du morceau (nombre total de mesures) ne sont pas enregistrées ; une note qui dépasse la fin du morceau est tronquée à la fin de celui-ci.</li>
+      <li><strong>Quantification</strong> : lorsqu'elle est activée, les notes s'alignent sur la grille 1/16 au relâchement ou à l'arrêt (voir section 2).</li>
+      <li><strong>Écoute et enregistrement simultanés</strong> : pendant que vous jouez, vous entendez le timbre de la piste en cours et les autres pistes du morceau continuent de se lire normalement, ce qui facilite le jeu sur l'accompagnement.</li>
+    </ul>
+    <div class="tip">
+      <span class="tag">Astuce</span>Vous voulez n'enregistrer qu'une seule mesure ? Activez la boucle (<kbd>L</kbd>) et réglez la zone de boucle sur cette mesure : après <kbd>R</kbd>, l'enregistrement tourne en boucle dans cette zone et ajoute des notes à chaque passage, jusqu'à ce que vous arrêtiez manuellement l'enregistrement.
+    </div>
+
+    <h2 id="stop">5. Arrêter l'enregistrement</h2>
+    <p>N'importe laquelle des méthodes suivantes arrête l'enregistrement :</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Méthode d'arrêt</th><th>Position de lecture</th><th>Message de la barre d'état</th></tr></thead>
+        <tbody>
+          <tr><td>Appuyer à nouveau sur <kbd>R</kbd> / cliquer sur le bouton d'enregistrement rouge en surbrillance / menu Stop Recording</td><td>S'arrête à la position actuelle (la lecture continue)</td><td>Enregistrement terminé : N notes enregistrées (quantifiées au 1/16)</td></tr>
+          <tr><td>Appuyer sur <kbd>Space</kbd> (pause)</td><td>S'arrête à la position actuelle</td><td>Idem</td></tr>
+          <tr><td>Cliquer sur Stop ■ de la barre d'outils (ou menu Play → Stop)</td><td>Revient au début du morceau</td><td>Idem</td></tr>
+          <tr><td>Boucle désactivée et lecture arrivée à la fin du morceau</td><td>S'arrête automatiquement et revient au début</td><td>Enregistrement terminé : N notes enregistrées, retour au début de la boucle</td></tr>
+          <tr><td>Arrêter l'enregistrement sans avoir joué une seule note</td><td>Idem</td><td>Si une piste d'enregistrement a été créée cette fois : « Enregistrement terminé : aucune note enregistrée (la nouvelle piste d'enregistrement est conservée) » ; sinon « Enregistrement terminé »</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Les notes encore maintenues au moment de l'arrêt sont automatiquement terminées à l'instant d'arrêt.</li>
+      <li>Dès qu'au moins une note a été enregistrée, l'ensemble de l'enregistrement est validé comme <strong>une seule opération</strong> : <kbd>⌘Z</kbd> annule en une fois toutes les notes de cet enregistrement.</li>
+      <li>Après l'arrêt, le bouton d'enregistrement redevient un point rouge « Record », l'éditeur revient en mode d'édition normal et les notes qui viennent d'être enregistrées apparaissent dans le piano roll, où vous pouvez les déplacer, ajuster leur vélocité ou les supprimer.</li>
+    </ul>
+
+    <h2 id="example">6. Exemple complet : enregistrer une mélodie</h2>
+    <ol class="steps">
+      <li>Créez un projet et, dans la liste des pistes, sélectionnez la première piste mélodique « Piano » (ou sélectionnez la piste batterie « Drums » : FarisMC créera automatiquement « Recording 1 »).</li>
+      <li>Vérifiez que l'icône aimant de la barre d'outils (Quantize 1/16) est en surbrillance, donc activée.</li>
+      <li>Appuyez sur <kbd>Return</kbd> pour amener la tête de lecture au début (vous pouvez aussi cliquer sur la règle pour aller à l'endroit souhaité).</li>
+      <li>Appuyez sur <kbd>R</kbd> pour lancer l'enregistrement ; la barre d'état affiche « Recording… » (enregistrement en cours…).</li>
+      <li>En suivant le tempo, jouez une mélodie au clavier de l'ordinateur, par exemple <kbd>A</kbd> <kbd>D</kbd> <kbd>G</kbd> (C–E–G) ; pour des notes plus graves ou plus aiguës, changez d'octave avec <kbd>Z</kbd> / <kbd>X</kbd>.</li>
+      <li>Une fois le jeu terminé, appuyez sur <kbd>R</kbd> ou <kbd>Space</kbd> pour arrêter ; la barre d'état affiche « Enregistrement terminé : N notes enregistrées (quantifiées au 1/16) ».</li>
+      <li>Vérifiez les notes enregistrées dans le piano roll : déplacez-les, tirez sur le bord droit pour modifier leur longueur, ajustez leur intensité sur la barre de vélocité, puis enregistrez avec <kbd>⌘S</kbd>.</li>
+    </ol>
+
+    <h2 id="faq">7. Questions fréquentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symptôme / question</th><th>Cause et solution</th></tr></thead>
+        <tbody>
+          <tr><td>Après R, je n'ai rien joué mais une piste « Recording N » a été créée</td><td>Une piste batterie était sélectionnée au départ et FarisMC a automatiquement créé une piste mélodique comme cible d'enregistrement. L'enregistrement ne peut se faire que dans une piste mélodique. Supprimez cette piste si vous n'en avez pas besoin.</td></tr>
+          <tr><td>Les notes enregistrées sont plus régulières que ce que j'ai joué / leur position a bougé</td><td>La quantification 1/16 est activée et les notes ont été alignées sur la grille. Désactivez l'icône aimant avant d'enregistrer pour conserver les durées d'origine.</td></tr>
+          <tr><td>Les notes jouées n'ont pas été enregistrées</td><td>Vérifiez : avez-vous commencé à jouer après avoir appuyé sur R ; avez-vous joué au-delà de la longueur du morceau (augmentez le nombre total de mesures si besoin) ; avez-vous choisi un clavier MIDI externe sans l'activer dans le menu MIDI ; le focus de l'interface est-il bien dans la fenêtre FarisMC.</td></tr>
+          <tr><td>J'ai enregistré une erreur et je veux recommencer</td><td>Appuyez une fois sur <kbd>⌘Z</kbd> pour annuler tout l'enregistrement ; ou appuyez de nouveau sur R pour réenregistrer (les nouvelles notes s'ajoutent sur la piste d'origine ; supprimez les anciennes au besoin).</td></tr>
+          <tr><td>Peut-on enregistrer une piste batterie ?</td><td>Pas pour le moment. Programmez la rythmique de batterie dans le séquenceur pas-à-pas ; les pads servent uniquement à l'écoute.</td></tr>
+          <tr><td>Pendant l'enregistrement, le son n'est pas le même qu'à la lecture ?</td><td>Pendant que vous jouez, vous entendez le son de préécoute du piano virtuel (le timbre de la piste lui-même, sans les traitements de volume / panoramique / effets / EQ / compression). Après l'arrêt de l'enregistrement, lancez la lecture pour entendre le rendu mixé.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="keyboard.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</span></a>
+      <a class="next" href="lyrics.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Voix &amp; paroles</span></a>
+    </nav>
+    <div class="site-foot">Guide FarisMC · Valable pour FarisMC v0.6.0 · Captures d'écran en interface anglaise</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

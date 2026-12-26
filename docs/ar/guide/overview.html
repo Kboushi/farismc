@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظرة عامة على الواجهة والبدء السريع · دليل FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="إظهار/إخفاء القائمة">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">دليل الاستخدام</span></a>
+  <nav class="topnav">
+    <a href="../index.html">الرئيسية</a>
+    <details class="lang-menu">
+      <summary lang="ar">العربية</summary>
+      <div class="lang-list">
+        <a href="../../guide/overview.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/overview.html" hreflang="zh" lang="zh">简体中文</a>
+        <a class="on" href="overview.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/overview.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/overview.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/overview.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">البدء</p>
+      <a class="active" href="overview.html">نظرة عامة على الواجهة والبدء السريع</a>
+      <a href="projects.html">إدارة المشاريع</a>
+      <p class="group">التحرير والإنشاء</p>
+      <a href="tracks.html">إدارة المسارات</a>
+      <a href="piano-roll.html">بيانو رول (المسارات اللحنية)</a>
+      <a href="drum-machine.html">مُسلسِل الخطوات (مسارات الطبول)</a>
+      <a href="keyboard.html">البيانو الافتراضي ولوحات الطبول ولوحة مفاتيح الحاسوب</a>
+      <a href="recording.html">التسجيل والتكميم</a>
+      <a href="lyrics.html">الغناء والكلمات</a>
+      <p class="group">الصوت والإخراج</p>
+      <a href="transport.html">التشغيل والتكرار وبندول الإيقاع</a>
+      <a href="instruments.html">الأصوات والمؤثرات والإضافات</a>
+      <a href="mixer.html">المازج: إيكولايزر، ضغط، ناقلات (Bus) وإرسالات</a>
+      <a href="automation.html">منحنيات الأتمتة</a>
+      <a href="midi.html">استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</a>
+      <a href="export.html">تصدير WAV</a>
+      <p class="group">الإعدادات والمراجع</p>
+      <a href="appearance.html">المظهر واللغة والاختصارات</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">التوثيق</a> / نظرة عامة على الواجهة والبدء السريع</p>
+    <h1>نظرة عامة على الواجهة والبدء السريع</h1>
+    <p class="lead">يُعرّفك هذا الفصل أولاً بالواجهة الرئيسية لـ FarisMC: ماذا تفعل كل منطقة من المناطق التسع، وما الذي تحتويه القوائم السبع، وكيف تنجز في بضع دقائق العملية الكاملة «كتابة النوتات ← إضافة ضربات الطبول ← التشغيل ← التصدير». وتتناول الفصول التالية كل وظيفة على حدة.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>تعرض لقطات هذا الفصل الواجهة الإنجليزية؛ وأسماء الواجهة في النص مطابقة لما يظهر في اللقطات. انقر على أي لقطة لتكبيرها.</span>
+    </div>
+
+    <h2 id="launch">1. التشغيل وفتح مشروع</h2>
+    <p>يُجهّز لك FarisMC عند التشغيل مشروعاً فارغاً افتراضياً. وحسب عادتك، يمكنك فتح مشروع موجود بإحدى الطرق التالية:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الإجراء</th><th>الطريقة</th><th>الملاحظة</th></tr></thead>
+        <tbody>
+          <tr><td>الفتح من الواجهة</td><td>File → Open… (الملف ← فتح…)، أو اضغط <kbd>⌘O</kbd></td><td>اختر ملف مشروع <code>.fmc</code> من نافذة الحوار؛ ويمكنك أيضاً اختيار ملف <code>.mid</code> مباشرة، وهو ما يعادل «Import MIDI (استيراد MIDI)».</td></tr>
+          <tr><td>تحديد المشروع عند التشغيل</td><td>نفّذ في الطرفية <code>uv run farismc path/to/song.fmc</code></td><td>يُفتح المشروع المحدد مباشرةً بعد التشغيل؛ وإذا مرّرت مسار <code>.mid</code> فيُعالج كاستيراد MIDI.</td></tr>
+          <tr><td>التشغيل بأيقونة التطبيق</td><td><code>open FarisMC.app --args path/to/song.fmc</code></td><td>تظهر أيقونة تطبيق FarisMC في الـ Dock وشريط القوائم؛ ويمكنك أيضاً سحب ملف <code>.mid</code> وإفلاته على أيقونة التطبيق لفتحه.</td></tr>
+          <tr><td>استخدام الملفات الأخيرة</td><td>File → Recent Files (الملف ← الملفات الأخيرة)</td><td>يعرض آخر 8 مشاريع فُتحت، انقر على أيٍّ منها لفتحه.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="layout">2. نظرة عامة على الواجهة الرئيسية</h2>
+    <p>تُشير الصورة التالية للواجهة الرئيسية بعلامات زرقاء مرقّمة (9 علامات) إلى مناطق FarisMC الرئيسية (المشروع التجريبي يضم 7 مسارات، والمسار الثاني «Vocal» هو المحدد حالياً).</p>
+
+    <figure class="shot">
+      <img src="../../images/interface-overview.png" alt="نظرة عامة على الواجهة الرئيسية لـ FarisMC مع 9 علامات مرقّمة">
+      <figcaption><b>الشكل 1-1</b>　نظرة عامة على الواجهة الرئيسية: الأرقام 1–9 تقابل مناطق الجدول التالي التسع (واجهة إنجليزية، سمة داكنة)</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الرقم</th><th>المنطقة</th><th>اسم الواجهة بالإنجليزية</th><th>الوظيفة</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>شريط القوائم</td><td>File / Edit / Play / Tracks / View / MIDI / Help</td><td>مدخل جميع الوظائف: جديد وفتح وحفظ، تراجع وإعادة، إعدادات التشغيل، عمليات المسارات، العرض والسمة واللغة، إدخال MIDI، والمساعدة.</td></tr>
+          <tr><td>2</td><td>شريط الأدوات الرئيسي</td><td>Play / Stop / Record / Loop، BPM، Time Signature، Metronome، Quantize، Mixer، Automation، Position، مستوى Master، Export WAV، Settings</td><td>وصول بنقرة واحدة إلى العمليات الأكثر استخداماً، راجع الجدول التالي.</td></tr>
+          <tr><td>3</td><td>قائمة المسارات</td><td>Tracks</td><td>تعرض بطاقات جميع المسارات: الرقم، والاسم، والنوع، وM / S، والصوت، ومستوى الصوت، والموضع (Pan)، والمؤثر؛ وفي الأسفل «+ Add Track (إضافة مسار)».</td></tr>
+          <tr><td>4</td><td>شريط عنوان المحرر</td><td>Melody Track · Vocal / Drum Track · … / Mixer · 7 tracks / Automation · Vocal</td><td>يعرض اسم المحرر الحالي وتلميحات العمل؛ وفي وضعي بيانو رول ومُسلسِل الخطوات يعرض أيضاً قوة النوتة المحددة (Velocity) وشبكة المحاذاة (Snap) وأزرار تكبير المخطط الزمني وتصغيره (تصبح هذه العناصر رمادية ومعطّلة في وضعي المازج والأتمتة).</td></tr>
+          <tr><td>5</td><td>منطقة عمل التحرير</td><td>Piano Roll / Step Sequencer / Mixer / Automation</td><td>تتغيّر حسب المسار المحدد والعرض: يعرض المسار اللحني بيانو رول (لوحة بيانو في اليسار، ومسطرة المقاطع في الأعلى، ونوتات زرقاء في الشبكة)، ويعرض مسار الطبول مُسلسِل الخطوات؛ وعند النقر على «Mixer (المازج)» أو «Automation (الأتمتة)» في شريط الأدوات تتحوّل هذه المنطقة إلى المازج أو محرر منحنيات الأتمتة على التوالي.</td></tr>
+          <tr><td>6</td><td>شريط القوة</td><td>Velocity</td><td>منطقة تحرير القوة أسفل بيانو رول؛ اسحب الأعمدة الرأسية لضبط قوة النوتة المقابلة (يمكن إظهاره أو إخفاؤه من View ← Show Velocity Lane، أي العرض ← إظهار شريط القوة).</td></tr>
+          <tr><td>7</td><td>بطاقة الكلمات</td><td>Lyrics</td><td>لوحة الكلمات الثابتة أسفل المحرر: تعرض تقدّم المقاطع، والجملة السابقة / الجملة الحالية / الجملة التالية، والكورال الخلفي، والترجمة مقطعاً بمقطع، والأصوات المركّبة، وفي أعلى اليمين زر «Edit Lyrics… (تحرير الكلمات…)». تختفي عند تحديد مسار طبول.</td></tr>
+          <tr><td>8</td><td>البيانو الافتراضي / لوحات الطبول</td><td>Virtual Piano / Drum Pads</td><td>يعرض البيانو الافتراضي (C3–C5، ويدعم العزف بلوحة مفاتيح الحاسوب) عند تحديد مسار لحني؛ ويعرض 24 لوحة طبول عند تحديد مسار طبول.</td></tr>
+          <tr><td>9</td><td>شريط الحالة ومستوى الإخراج</td><td>Status bar &amp; Output Level</td><td>يعرض في الجانب الأيسر تلميح نتيجة آخر عملية، وفي الجانب الأيمن مقياس مستوى الإخراج (Level Meter).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>أزرار شريط الأدوات الرئيسي (من اليسار إلى اليمين)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الزر (الاسم على الواجهة)</th><th>الاختصار</th><th>الوظيفة</th></tr></thead>
+        <tbody>
+          <tr><td>Play / Pause (تشغيل / إيقاف مؤقت)</td><td><kbd>مسافة</kbd></td><td>التبديل بين التشغيل والإيقاف المؤقت؛ يواصل مؤشر التشغيل من الموضع الحالي.</td></tr>
+          <tr><td>Stop (إيقاف)</td><td>—</td><td>الإيقاف والعودة إلى نقطة البداية.</td></tr>
+          <tr><td>Record / Stop Recording (تسجيل / إيقاف التسجيل)</td><td><kbd>R</kbd></td><td>بدء التشغيل وتسجيل ما تعزفه على البيانو الافتراضي؛ يتوهّج الزر أثناء التسجيل.</td></tr>
+          <tr><td>Loop (التكرار)</td><td><kbd>L</kbd></td><td>تشغيل نطاق التكرار الحالي بشكل متكرر (يُعدَّل النطاق في «Settings» أي الإعدادات).</td></tr>
+          <tr><td>BPM</td><td>—</td><td>السرعة من 40 إلى 240 نبضة في الدقيقة.</td></tr>
+          <tr><td>Time Signature (التوقيع الزمني)</td><td>—</td><td>اختيار 4/4 أو 3/4.</td></tr>
+          <tr><td>Metronome (بندول الإيقاع)</td><td><kbd>M</kbd></td><td>يصدر نقرة إيقاعية أثناء التشغيل، ولا تُسجَّل في الملف المصدَّر.</td></tr>
+          <tr><td>Quantize 1/16 (التكميم 1/16)</td><td>—</td><td>محاذاة النوتات المسجَّلة إلى شبكة 1/16 أثناء التسجيل (قابل للتفعيل والإيقاف).</td></tr>
+          <tr><td>Mixer (المازج)</td><td>—</td><td>يحوّل منطقة التحرير إلى عرض المازج: شرائط القنوات والناقلات ومسارات الإرجاع وشريط الخرج الرئيسي (قابل للتحديد؛ والنقر مرة أخرى يعيدك إلى تحرير النوتات).</td></tr>
+          <tr><td>Automation (الأتمتة)</td><td>—</td><td>يحوّل منطقة التحرير إلى محرر منحنيات الأتمتة، لتتغيّر مع الوقت: مستوى الصوت، والموضع، وكسب EQ، وعتبة الضغط، وخلط المؤثرات، والصوت الرئيسي (لا يجتمع مع عرض المازج؛ والنقر مرة أخرى يعيدك إلى تحرير النوتات).</td></tr>
+          <tr><td>Position (الموضع)</td><td>—</td><td>يعرض موضع مؤشر التشغيل لحظياً (مقطع:نبضة:سُدس عشر).</td></tr>
+          <tr><td>شريط تمرير Master</td><td>—</td><td>مستوى الصوت الرئيسي 0–100%، متزامن مع مُنزلق الخرج الرئيسي في المازج.</td></tr>
+          <tr><td>Export WAV (تصدير WAV)</td><td><kbd>⌘E</kbd></td><td>يصدّر الأغنية إلى ملف صوتي WAV.</td></tr>
+          <tr><td>Settings… (الإعدادات…)</td><td>—</td><td>يفتح إعدادات المشروع: اسم المشروع، وعدد المقاطع، ونطاق التكرار.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="empty">3. شكل المشروع الفارغ</h2>
+    <p>عند التشغيل لأول مرة (أو تنفيذ «File → New» أي الملف ← جديد) يُنشئ FarisMC مشروعاً فارغاً: <strong>8 مقاطع</strong>، وسرعة <strong>120 BPM</strong>، وتوقيع زمني <strong>4/4</strong>، ومعه مساران فارغان — المسار 1 «Piano (بيانو)» مسار لحني، والمسار 2 «Drums (طبول)» مسار طبول.</p>
+
+    <figure class="shot">
+      <img src="../../images/main-empty.png" alt="الواجهة الرئيسية لـ FarisMC مع مشروع فارغ">
+      <figcaption><b>الشكل 1-2</b>　مشروع فارغ: عند تحديد المسار الأول «Piano» يكون بيانو رول فارغاً تماماً، وتظهر في الوسط رسالة «انقر أو اسحب على مساحة فارغة لإضافة نوتة»؛ وتعرض بطاقة الكلمات «لا توجد كلمات بعد»</figcaption>
+    </figure>
+
+    <ul class="checks">
+      <li><strong>بيانو رول</strong>: في اليسار لوحة بيانو C3–C6، وفي الأعلى مسطرة المقاطع (1، 2، 3…)، وكل خلية في الشبكة تساوي خطوة محاذاة واحدة؛ انقر على مساحة فارغة لإنشاء نوتة جديدة.</li>
+      <li><strong>بطاقة الكلمات</strong>: عندما يكون الصوت الحالي غير صوت غنائي، تظهر في أعلى اليمين رسالة «Switch to Vocal to hear them» (بدّل إلى Vocal لتسمعها)، أي أنه يمكنك كتابة الكلمات، لكن الصوت الغنائي فقط هو الذي سيغنيها.</li>
+      <li><strong>البيانو الافتراضي</strong>: يعرض في الأسفل مفاتيح أوكتافين (C3–C5) مع حروف لوحة مفاتيح الحاسوب؛ وعندما لا توجد نوتات في الصف المحدد يكون العزف مجرد معاينة سمعية.</li>
+    </ul>
+
+    <h2 id="first-song">4. أنجز أول مقطع موسيقي في خمس دقائق</h2>
+    <p>نعرض أدناه بالاعتماد على المشروع التجريبي مساراً كاملاً «يمكن سماعه وتعديله وتصديره» (الشكل 1-3 يوضح حالة المشروع التجريبي بعد إنجازه):</p>
+
+    <ol class="steps">
+      <li><strong>اضبط البيانات الأساسية للأغنية</strong>: انقر على زر الترس «Settings… (الإعدادات…)» في شريط الأدوات، واملأ اسم المشروع وعدد المقاطع (1–64)، واختر بداية التكرار ونهايته، ثم انقر «OK (موافق)». ويمكنك أيضاً تغيير BPM والتوقيع الزمني مباشرة من شريط الأدوات.</li>
+      <li><strong>اكتب نوتات المسار اللحني</strong>: انقر على المسار الأول «Piano» في اليسار، ثم <strong>انقر نقرة واحدة</strong> على مساحة فارغة في بيانو رول لإضافة نوتة؛ و<strong>اضغط واسحب</strong> لتمديد النوتة دفعة واحدة؛ و<strong>اسحب النوتة الزرقاء الموجودة</strong> لتغيير درجتها وموضعها، و<strong>اسحب الحافة اليمنى للنوتة</strong> لتعديل طولها.</li>
+      <li><strong>أضف ضربات الطبول إلى مسار الطبول</strong>: انقر على المسار الثاني «Drums» ليتحوّل المحرر إلى مُسلسِل الخطوات؛ <strong>انقر نقرة واحدة</strong> على خلايا كل صف من صفوف الأدوات (Kick و Snare و Closed Hat…) لإضافة ضربة أو حذفها، و<strong>اضغط واسحب</strong> لتلوين عدة خلايا متتابعة. ويمكنك النقر بزر الفأرة الأيمن على أي مقطع لنسخ إيقاعه إلى مقاطع أخرى.</li>
+      <li><strong>استمع وكرّر</strong>: اضغط <kbd>مسافة</kbd> للتشغيل / الإيقاف المؤقت؛ واضغط <kbd>L</kbd> لتفعيل التكرار والتشغيل المتكرر داخل نطاق التكرار فقط؛ واضغط <kbd>Return</kbd> للعودة إلى البداية؛ واضغط <kbd>M</kbd> لتشغيل بندول الإيقاع أو إيقافه.</li>
+      <li><strong>اضبط الصوت والمزج</strong>: اختر الصوت من بطاقة المسار، واسحب «Volume (مستوى الصوت)» و«Pan (الموضع)»، واختر «Effect (المؤثر)»؛ ولمزيد من الضبط الدقيق انقر «Mixer (المازج)» في شريط الأدوات، واضبط للمسار الإيكولايزر (EQ) والضاغط (Compressor مع الإعدادات المسبقة والـ Sidechain) والإرسال (Send) والناقل (Bus)، ثم اضبط الصوت الرئيسي ومفتاح المحدِّد. وإذا أردت أن يتغيّر أي معامل تلقائياً مع المقاطع، فانتقل إلى «Automation (الأتمتة)» في شريط الأدوات وارسم المنحنى.</li>
+      <li><strong>أضف غناءً وكلمات (اختياري)</strong>: اضبط صوت أحد المسارات اللحنية على «Vocal (صوت غنائي)» أو «Male Vocal (صوت غنائي رجالي)»، وانقر «Edit Lyrics… (تحرير الكلمات…)» في بطاقة الكلمات لملء الكلمات والترجمة مقطعاً بمقطع.</li>
+      <li><strong>التصدير</strong>: اضغط <kbd>⌘E</kbd> أو انقر أيقونة التصدير في شريط الأدوات لتصدير WAV؛ ومن قائمة «File» يمكنك أيضاً تصدير ملف <code>.mid</code>.</li>
+      <li><strong>حفظ المشروع</strong>: اضغط <kbd>⌘S</kbd> للحفظ في ملف <code>.fmc</code>. وعند مواصلة التحرير لاحقاً يحفظ FarisMC تلقائياً ويعرض اقتراحاً للاستعادة بعد الخروج غير الطبيعي.</li>
+    </ol>
+
+    <figure class="shot">
+      <img src="../../images/main-window.png" alt="الواجهة الرئيسية لـ FarisMC بعد فتح المشروع التجريبي">
+      <figcaption><b>الشكل 1-3</b>　المشروع التجريبي بعد الإنجاز: 7 مسارات و24 مقطعاً؛ يعرض بيانو رول كلمات المسار الغنائي، وتعرض بطاقة الكلمات الجملة الحالية والترجمة والكورال الخلفي بشكل متزامن</figcaption>
+    </figure>
+
+    <h2 id="menus">5. نظرة سريعة على شريط القوائم</h2>
+    <p>يحتوي شريط القوائم أعلى FarisMC على 7 قوائم، وتجد فيها مدخل كل عملية تقريباً. ويسرد الجدول التالي جميع العناصر حسب القائمة:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>القائمة</th><th>عناصر القائمة</th><th>الملاحظة</th></tr></thead>
+        <tbody>
+          <tr>
+            <td rowspan="3"><strong>File (ملف)</strong></td>
+            <td>New (جديد) <kbd>⌘N</kbd>، وOpen… (فتح…) <kbd>⌘O</kbd>، وImport Project (Merge Tracks)… (استيراد مشروع (دمج المسارات)…) <kbd>⇧⌘I</kbd>، وSave (حفظ) <kbd>⌘S</kbd>، وSave As… (حفظ باسم…) <kbd>⇧⌘S</kbd>، وRecent Files (الملفات الأخيرة)، وQuit (خروج) <kbd>⌘Q</kbd></td>
+            <td>فتح ملفات المشاريع وحفظها ودمجها، راجع <a href="projects.html">إدارة المشاريع</a>.</td>
+          </tr>
+          <tr>
+            <td>Export WAV (تصدير WAV) <kbd>⌘E</kbd>، وExport MIDI… (تصدير MIDI…)، وImport MIDI… (استيراد MIDI…)</td>
+            <td>تصدير الصوت / MIDI واستيراد MIDI، راجع <a href="export.html">تصدير WAV</a> و<a href="midi.html">MIDI</a>.</td>
+          </tr>
+          <tr>
+            <td>Settings… (الإعدادات…)</td>
+            <td>اسم المشروع وعدد المقاطع ونطاق التكرار، راجع <a href="projects.html#settings">إعدادات المشروع</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>Edit (تحرير)</strong></td>
+            <td>Undo <kbd>⌘Z</kbd>، وRedo <kbd>⇧⌘Z</kbd>؛ وSelect All Notes <kbd>⌘A</kbd>، وCopy <kbd>⌘C</kbd>، وCut <kbd>⌘X</kbd>، وPaste at Playhead <kbd>⌘V</kbd>، وDuplicate <kbd>⌘D</kbd>؛ وحذف النوتات المحددة</td>
+            <td>تخصّ النوتات في بيانو رول، راجع <a href="piano-roll.html#clipboard">الحافظة والتراجع</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>Play (تشغيل)</strong></td>
+            <td>Play / Pause <kbd>مسافة</kbd>، وStop، وRecord <kbd>R</kbd>، وGo to Start <kbd>Return</kbd>؛ وLoop <kbd>L</kbd>، وMetronome <kbd>M</kbd>، وQuantize 1/16</td>
+            <td>التشغيل والتكرار وبندول الإيقاع وتكميم التسجيل، راجع <a href="transport.html">التشغيل والتكرار وبندول الإيقاع</a> و<a href="recording.html">التسجيل والتكميم</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>Tracks (مسارات)</strong></td>
+            <td>Add Melody Track، وAdd Drum Track، وAdd Bus Track (Bus)؛ وRename Current Track…، وEdit Lyrics…، وMixer Channel (EQ / Compressor)…، وReset Track Mix Settings؛ وDuplicate Current Track، وMove Current Track Up، وMove Current Track Down، وDelete Current Track</td>
+            <td>جميع عمليات قائمة المسارات، راجع <a href="tracks.html">إدارة المسارات</a> و<a href="lyrics.html">الكلمات</a> و<a href="mixer.html">المازج</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>View (عرض)</strong></td>
+            <td>Zoom In Timeline <kbd>⌘=</kbd>، وZoom Out Timeline <kbd>⌘−</kbd>؛ وShow Velocity Lane؛ وMixer؛ وAutomation؛ وTheme ▸ (السمة: حسب النظام / فاتحة / داكنة)؛ وLanguage ▸ (اللغة: 简体中文 / English)</td>
+            <td>التكبير، وشريط القوة، وعرضا المازج والأتمتة، والسمة واللغة، راجع <a href="appearance.html">المظهر واللغة والاختصارات</a> و<a href="mixer.html">المازج</a> و<a href="automation.html">منحنيات الأتمتة</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>MIDI</strong></td>
+            <td>Enable External MIDI Input، وRefresh MIDI Devices، وقائمة الأجهزة (تظهر «No MIDI input device detected» عند عدم العثور على جهاز إدخال MIDI)</td>
+            <td>تشغيل لوحة مفاتيح MIDI خارجية وتحديث الأجهزة، راجع <a href="midi.html#device">لوحة مفاتيح MIDI الخارجية</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>Help (مساعدة)</strong></td>
+            <td>Keyboard Shortcuts، وAbout FarisMC</td>
+            <td>يفتح نافذة الاختصارات ونافذة «حول التطبيق»، راجع <a href="appearance.html#shortcuts">مرجع الاختصارات</a>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="conventions">6. اتفاقيات الماوس ولوحة المفاتيح</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الإجراء</th><th>النتيجة</th><th>موضع التطبيق</th></tr></thead>
+        <tbody>
+          <tr><td>نقرة واحدة</td><td>تحديد مسار، أو تحديد نوتة، أو تبديل ضربة طبل، أو تحديد موضع مؤشر التشغيل (بالنقر على المسطرة)</td><td>عام / بيانو رول / مُسلسِل الخطوات</td></tr>
+          <tr><td>نقرة مزدوجة</td><td>المسار: إعادة التسمية؛ شريط قناة المازج: فتح إعدادات الإيكولايزر والضغط؛ منحنى الأتمتة: حذف نقطة؛ بيانو رول: لا شيء</td><td>قائمة المسارات / المازج / الأتمتة</td></tr>
+          <tr><td>السحب</td><td>نقل النوتات، وتعديل الطول، وتلوين ضربات الطبول، وسحب أعمدة القوة، وسحب المنزلقات والمقابض</td><td>بيانو رول / مُسلسِل الخطوات / المازج</td></tr>
+          <tr><td>النقر بزر الفأرة الأيمن</td><td>فتح القائمة السياقية (نوتة، ضربة / مقطع طبول، بطاقة مسار)؛ وفي منحنى الأتمتة: حذف نقطة</td><td>بيانو رول / مُسلسِل الخطوات / قائمة المسارات / الأتمتة</td></tr>
+          <tr><td><kbd>Shift</kbd> + نقرة / سحب</td><td>إضافة / إلغاء تحديد النوتات؛ والسحب على مساحة فارغة لتحديد عدة نوتات بإطار</td><td>بيانو رول</td></tr>
+          <tr><td><kbd>⌘</kbd> (زر Command في macOS)</td><td>الرمز ⌘ الظاهر في القوائم يعني زر Command؛ و<kbd>⌘</kbd> + عجلة الماوس / لوحة التتبع لتكبير المخطط الزمني</td><td>بيانو رول</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>حذف النوتات المحددة</td><td>بيانو رول</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>إلغاء السحب / التلوين الحالي، أو إلغاء التحديد</td><td>بيانو رول / مُسلسِل الخطوات</td></tr>
+          <tr><td>حروف لوحة مفاتيح الحاسوب</td><td>العزف على البيانو الافتراضي أو تفعيل لوحات الطبول (عند تحديد مسار لحني / مسار طبول)</td><td>عام (عندما لا يكون التركيز في حقل إدخال)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">7. الخطوة التالية</h2>
+    <ul class="checks">
+      <li>تريد معرفة كيفية إدارة ملفات المشاريع والاستعادة بعد الخروج غير المقصود؟ راجع <a href="projects.html">إدارة المشاريع</a>.</li>
+      <li>تريد البدء فوراً بكتابة لحن أو ضربات طبول؟ راجع <a href="piano-roll.html">بيانو رول</a> و<a href="drum-machine.html">مُسلسِل الخطوات</a>.</li>
+      <li>تريد أن يغني الصوت الغنائي الكلمات؟ راجع <a href="lyrics.html">الغناء والكلمات</a>.</li>
+      <li>تريد أن تكون الأغنية أغنى وأكثر توازناً؟ راجع <a href="mixer.html">المازج</a> و<a href="automation.html">منحنيات الأتمتة</a>.</li>
+      <li>تريد تصدير عملك كملف صوتي أو MIDI؟ راجع <a href="export.html">تصدير WAV</a> و<a href="midi.html">MIDI</a>.</li>
+    </ul>
+
+    <nav class="pager">
+      <a class="prev" href="../index.html"><span class="lbl">→ رجوع</span><span class="ttl">التوثيق</span></a>
+      <a class="next" href="projects.html"><span class="lbl">الفصل التالي ←</span><span class="ttl">إدارة المشاريع</span></a>
+    </nav>
+    <div class="site-foot">دليل FarisMC · ينطبق على FarisMC v0.6.0 · لقطات الشاشة بواجهة إنجليزية</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

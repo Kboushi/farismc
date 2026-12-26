@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>录音与量化 · FarisMC 操作文档</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="../index.html">首页</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/recording.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="recording.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/recording.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/recording.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/recording.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/recording.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="projects.html">工程管理</a>
+      <p class="group">编辑与创作</p>
+      <a href="tracks.html">轨道管理</a>
+      <a href="piano-roll.html">钢琴卷帘（旋律轨）</a>
+      <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
+      <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
+      <a class="active" href="recording.html">录音与量化</a>
+      <a href="lyrics.html">人声与歌词编排</a>
+      <p class="group">声音与输出</p>
+      <a href="transport.html">播放、循环与节拍器</a>
+      <a href="instruments.html">音色、效果与扩展</a>
+      <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
+      <a href="automation.html">自动化曲线</a>
+      <a href="midi.html">MIDI 导入、导出与外接键盘</a>
+      <a href="export.html">导出 WAV</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">文档首页</a> / 录音与量化</p>
+    <h1>录音与量化</h1>
+    <p class="lead">FarisMC 的录音不是录制麦克风声音，而是把你用虚拟钢琴（电脑键盘、鼠标）或外接 MIDI 键盘弹出的音<strong>实时录入旋律轨</strong>：按下 <kbd>R</kbd> 后乐曲开始播放，停止时刚才弹奏的音符就会按时间出现在钢琴卷帘里。开启「量化 1/16」可以自动把音符对齐到网格，弹得稍微不准也能落在正确的拍子上。</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>本章截图为英文界面，正文以「中文（English）」对照说明。点击截图可放大。</span>
+    </div>
+
+    <h2 id="controls">1. 录音相关控件</h2>
+    <p>录音相关控件分布在主工具栏和「播放（Play）」菜单里。</p>
+
+    <figure class="shot">
+      <img src="../../images/toolbar.png" alt="主工具栏">
+      <figcaption><b>图 7-1</b>　主工具栏（图标模式）：播放 ▶、停止 ■、录音 ●（红色圆点）、循环、BPM、拍号、节拍器、量化 1/16（磁铁图标，处于开启状态时高亮）、混音台、自动化、位置、Master、导出、设置</figcaption>
+    </figure>
+
+    <figure class="shot w-300">
+      <img src="../../images/menu-play.png" alt="播放菜单">
+      <figcaption><b>图 7-2</b>　「播放（Play）」菜单：Play（Space）、Stop、Record（R）、Go to Start（↵）、Loop（L）、Metronome（M）、Quantize 1/16</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>控件</th><th>位置</th><th>快捷键</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>录音（Record）</td><td>工具栏红色圆点 / 播放菜单</td><td><kbd>R</kbd></td><td>开始 / 结束录音。录音中按钮变为红色高亮的「停止录音（Stop Recording）」，菜单项文字同样变为「Stop Recording」。</td></tr>
+          <tr><td>量化 1/16（Quantize 1/16）</td><td>工具栏磁铁图标（可勾选）/ 播放菜单</td><td>—</td><td>默认<strong>开启</strong>。开启时录入的音符起止时间对齐到 1/16 音符网格；关闭时保留原始时值。</td></tr>
+          <tr><td>播放 / 暂停（Play）</td><td>工具栏 ▶ / 播放菜单</td><td><kbd>Space</kbd></td><td>录音中按空格会结束录音并暂停。</td></tr>
+          <tr><td>停止（Stop）</td><td>工具栏 ■ / 播放菜单</td><td>—</td><td>录音中按停止会结束录音，并回到乐曲开头。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>各按钮的工具提示为：「录音：播放并用虚拟键盘录入当前旋律轨（R）」「录音量化：开启时把录入的音符对齐到 1/16 音符网格」。</p>
+
+    <h2 id="quantize">2. 选择是否量化</h2>
+    <ol class="steps">
+      <li>录音前（或录音中途）点击工具栏的<strong>磁铁图标</strong>，或菜单 <strong>播放（Play）→ 量化 1/16（Quantize 1/16）</strong>，可切换量化开关。</li>
+      <li>状态栏会提示当前状态：
+        <ul>
+          <li>开启：「录音量化：开（对齐到 1/16 音符网格）（Record quantize: on (snap to 1/16-note grid)）」</li>
+          <li>关闭：「录音量化：关（保留原始时值）（Record quantize: off (keep original timing)）」</li>
+        </ul>
+      </li>
+      <li>量化规则：每个音符的起点与终点分别四舍五入到最近的 <strong>1/16 音符（0.25 拍）</strong>；若量化后长度变为 0，则自动补足为 1 个 1/16 音符的长度。关闭量化时，音符起点取按下时的实际拍位，长度最短 0.05 拍。</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">小技巧</span>刚开始用电脑键盘弹奏时建议保持量化开启，录完就是整齐的 1/16 网格；录制有表情的钢琴演奏（渐慢、切分、装饰音）时再关闭量化。
+    </div>
+
+    <h2 id="start">3. 开始录音</h2>
+    <ol class="steps">
+      <li>先决定要录进哪条轨道：
+        <ul>
+          <li>在左侧轨道列表中<strong>选中一条旋律轨</strong>：音符会录入这条轨道（原有音符保留，新音符追加在后面）。</li>
+          <li>如果当前选中的是<strong>鼓组轨</strong>（或没有选中旋律轨）：按 <kbd>R</kbd> 后 FarisMC 会自动新建一条旋律轨「录音 1（Recording 1）」（默认音色 Electric Piano、音量 80%），并自动选中它作为录音目标。已有同名轨道时依次取名「录音 2」「录音 3」…。</li>
+        </ul>
+      </li>
+      <li>按 <kbd>R</kbd>，或点击工具栏的红色录音圆点，或选择菜单 <strong>播放 → 录音（Record）</strong>。</li>
+      <li>如果乐曲没有在播放，FarisMC 会从当前播放头位置开始播放；如果已经在播放，则从当前位置直接开始录入。</li>
+      <li>工具栏录音按钮变为红色高亮，状态栏提示「录音中（轨道名）… 用虚拟钢琴弹奏，再按 R 或空格结束（Recording (name)… Play the virtual piano, then press R or Space to stop）」。</li>
+    </ol>
+    <div class="warn">
+      <span class="tag">注意</span>如果按 <kbd>R</kbd> 后没有开始录音，请看状态栏提示：
+      <ul>
+        <li>「没有轨道，无法录音」：工程里没有任何轨道。</li>
+        <li>「最多只能有 16 条轨道，无法新建录音轨」：当前选中鼓组轨且轨道已满 16 条。请先选中一条已有的旋律轨再录，或删除一些轨道。</li>
+      </ul>
+    </div>
+
+    <h2 id="play">4. 录音中弹奏</h2>
+    <p>录音开始后，底部面板切换为虚拟钢琴（或保持已有的旋律轨面板），此时用任意一种方式弹奏都会录入：</p>
+
+    <figure class="shot">
+      <img src="../../images/keyboard-piano.png" alt="录音时用虚拟钢琴弹奏">
+      <figcaption><b>图 7-3</b>　录音中用电脑键盘或鼠标弹奏底部虚拟钢琴（图中同时按下 A、D、G 弹出 C–E–G 和弦）；按住多久，录下的音符就多长</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>弹奏方式</th><th>操作</th><th>录入的力度</th></tr></thead>
+        <tbody>
+          <tr><td>电脑键盘</td><td>按 A W S E D F T G Y H U J K 弹奏，Z / X 切换八度</td><td>100</td></tr>
+          <tr><td>鼠标</td><td>在虚拟钢琴琴键上按住 / 滑动</td><td>100</td></tr>
+          <tr><td><span id="ext"></span>外接 MIDI 键盘</td><td>需先在 MIDI 菜单中启用外接 MIDI 输入（见 <a href="midi.html#ext">外接 MIDI 键盘</a>）</td><td>设备传来的实际力度（1–127）；录音流程与电脑键盘、鼠标相同</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="checks">
+      <li><strong>音符的起止</strong>：按下琴键的那一刻是音符起点，松开琴键是终点；按住不放直到录音结束，该音符的终点为结束时刻。</li>
+      <li><strong>和弦</strong>：可以同时按下多个琴键，每个音高都会单独录成一个音符。</li>
+      <li><strong>超出乐曲末尾</strong>：起点超出乐曲长度（小节总数）的音符不会被录入；长度如果超出乐曲末尾会被截断到结尾。</li>
+      <li><strong>量化</strong>：量化开启时，音符会在松开或结束时对齐到 1/16 网格（见第 2 节）。</li>
+      <li><strong>试听与录音同时进行</strong>：弹奏时能听到当前轨道的音色，同时乐曲中其他轨道照常播放，方便跟着伴奏弹。</li>
+    </ul>
+    <div class="tip">
+      <span class="tag">小技巧</span>想只录某一小节？打开循环（<kbd>L</kbd>）并把循环区间设置为那一小节，按 <kbd>R</kbd> 后录音会在循环区间内循环播放，每次经过都会继续追加音符，直到你手动结束录音。
+    </div>
+
+    <h2 id="stop">5. 结束录音</h2>
+    <p>以下任意一种方式都可以结束录音：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>结束方式</th><th>播放位置</th><th>状态栏提示</th></tr></thead>
+        <tbody>
+          <tr><td>再按一次 <kbd>R</kbd> / 点击红色高亮的录音按钮 / 菜单 停止录音</td><td>停在当前位置（继续播放）</td><td>录音结束：录入 N 个音符（已量化到 1/16）</td></tr>
+          <tr><td>按 <kbd>Space</kbd>（暂停）</td><td>停在当前位置</td><td>同上</td></tr>
+          <tr><td>点击工具栏停止 ■（或菜单 播放 → 停止）</td><td>回到乐曲开头</td><td>同上</td></tr>
+          <tr><td>未开启循环且播放到乐曲末尾</td><td>自动停止并回到起点</td><td>录音结束：录入 N 个音符，已回到循环起点</td></tr>
+          <tr><td>结束录音但一个音都没弹</td><td>同上</td><td>若本次新建了录音轨：「录音结束：未录入音符（新建的录音轨已保留）」；否则「录音结束」</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>结束时仍按住的音符会自动以结束时刻作为终点完成录入。</li>
+      <li>只要录入了至少一个音符，整次录音会作为<strong>一步操作</strong>提交：按 <kbd>⌘Z</kbd> 可一次撤销本次录入的全部音符。</li>
+      <li>录音结束后录音按钮恢复为红色圆点的「录音（Record）」，编辑器回到普通编辑状态，刚录入的音符出现在钢琴卷帘中，可继续移动、调力度或删除。</li>
+    </ul>
+
+    <h2 id="example">6. 完整示例：录一段旋律</h2>
+    <ol class="steps">
+      <li>新建工程，在轨道列表中选中第一条旋律轨「Piano」（或选中鼓组轨「Drums」，FarisMC 会自动新建「录音 1」）。</li>
+      <li>确认工具栏磁铁图标（量化 1/16）为高亮开启状态。</li>
+      <li>按 <kbd>Return</kbd> 把播放头移到开头（也可以点击标尺移到想开始的位置）。</li>
+      <li>按 <kbd>R</kbd> 开始录音，状态栏显示「录音中…」。</li>
+      <li>跟着节拍用电脑键盘弹出旋律，例如 <kbd>A</kbd> <kbd>D</kbd> <kbd>G</kbd>（C–E–G），需要低音或高音时按 <kbd>Z</kbd> / <kbd>X</kbd> 切换八度。</li>
+      <li>弹完后按 <kbd>R</kbd> 或 <kbd>Space</kbd> 结束，状态栏提示「录音结束：录入 N 个音符（已量化到 1/16）」。</li>
+      <li>在钢琴卷帘中检查录下的音符：移动位置、拖右边缘改长度、在力度条上调整轻重，然后按 <kbd>⌘S</kbd> 保存。</li>
+    </ol>
+
+    <h2 id="faq">7. 常见问题</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>现象 / 问题</th><th>原因与处理</th></tr></thead>
+        <tbody>
+          <tr><td>按 R 后没有弹，却新建了一条「录音 N」轨道</td><td>开始时选中的是鼓组轨，FarisMC 自动新建了旋律轨作为录音目标。录音只能录入旋律轨。不需要时删除该轨道即可。</td></tr>
+          <tr><td>录下的音符比弹的更整齐 / 位置被挪动了</td><td>量化 1/16 处于开启状态，音符被对齐到了网格。关闭磁铁图标后再录，即可保留原始时值。</td></tr>
+          <tr><td>弹的音符没有录进去</td><td>请检查：是否在按 R 之后才开始弹；是否弹在乐曲长度之外（可增加小节总数）；是否选择了外接 MIDI 键盘但未在 MIDI 菜单中启用；界面焦点是否在 FarisMC 窗口内。</td></tr>
+          <tr><td>录错了想重来</td><td>按一次 <kbd>⌘Z</kbd> 撤销整次录音；或重新按 R 再录一遍（新音符会追加在原轨道上，可按需删除旧的）。</td></tr>
+          <tr><td>可以录鼓组轨吗？</td><td>暂时不能。鼓组节奏请在步进鼓机中编排；鼓垫只用于试听。</td></tr>
+          <tr><td>录音时声音听起来和播放时不一样？</td><td>弹奏时听到的是虚拟钢琴的试听音（轨道音色本身，不经过音量 / 声像 / 效果 / 均衡 / 压缩处理）。录音结束后播放即可听到混音后的效果。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="keyboard.html"><span class="lbl">← 上一章</span><span class="ttl">虚拟键盘、鼓垫与电脑键盘</span></a>
+      <a class="next" href="lyrics.html"><span class="lbl">下一章 →</span><span class="ttl">人声与歌词编排</span></a>
+    </nav>
+    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playback, Loop &amp; Metronome · FarisMC User Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Home</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="transport.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/transport.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/transport.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/transport.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/transport.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/transport.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="projects.html">Project Management</a>
+      <p class="group">Editing &amp; Creation</p>
+      <a href="tracks.html">Track Management</a>
+      <a href="piano-roll.html">Piano Roll (Melody Tracks)</a>
+      <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
+      <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
+      <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <p class="group">Sound &amp; Output</p>
+      <a class="active" href="transport.html">Playback, Loop &amp; Metronome</a>
+      <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
+      <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
+      <a href="automation.html">Automation Curves</a>
+      <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
+      <a href="export.html">Export WAV</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Docs Home</a> / Playback, Loop &amp; Metronome</p>
+    <h1>Playback, Loop &amp; Metronome</h1>
+    <p class="lead">The controls in the middle of the main toolbar handle the song's "transport": Play / Pause, Stop, Go to Start, Loop, tempo (BPM), time signature, metronome, position display and master volume. This chapter goes through each control in turn, explaining how to use it, what the status bar shows, and how it affects playback and export.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Screenshots in this chapter use the English UI; interface names in the text match the screenshots. Click any screenshot to enlarge.</span>
+    </div>
+
+    <h2 id="overview">1. Playback Controls at a Glance</h2>
+    <p>All playback-related controls are in the main toolbar; Play, Stop, Go to Start, Loop and Metronome also appear in the Play menu.</p>
+
+    <figure class="shot">
+      <img src="../images/toolbar.png" alt="Main toolbar">
+      <figcaption><b>Figure 9-1</b>　Main toolbar (icon mode): Play ▶, Stop ■, Record ●, Loop, BPM 88, time signature 4/4, metronome, quantize, mixer, automation, position, Master, export, settings</figcaption>
+    </figure>
+
+    <figure class="shot w-300">
+      <img src="../images/menu-play.png" alt="Play menu">
+      <figcaption><b>Figure 9-2</b>　The Play menu: Play (Space), Stop, Record (R), Go to Start (↵), Loop (L), Metronome (M), Quantize 1/16</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Control</th><th>Toolbar icon</th><th>Shortcut</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Play / Pause</td><td>▶ (changes to ⏸ while playing)</td><td><kbd>Space</kbd></td><td>Starts playback from the current playhead position; press again while playing to pause and stay at the current position.</td></tr>
+          <tr><td>Stop</td><td>■</td><td>—</td><td>Stops playback and moves the playhead back to the start of the song (1:1:1).</td></tr>
+          <tr><td>Go to Start</td><td>— (Play menu only)</td><td><kbd>Return</kbd></td><td>Moves the playhead back to the start of the song; if the song is playing, playback continues from the start.</td></tr>
+          <tr><td>Loop</td><td>Loop arrows (can be checked)</td><td><kbd>L</kbd></td><td>Plays the loop region over and over; the region is changed in Settings.</td></tr>
+          <tr><td>Tempo (BPM)</td><td>Number field</td><td>—</td><td>Sets the tempo in beats per minute (40–240).</td></tr>
+          <tr><td>Time Signature</td><td>Drop-down: 4/4, 3/4</td><td>—</td><td>Sets the number of beats per bar.</td></tr>
+          <tr><td>Metronome</td><td>Metronome icon (can be checked)</td><td><kbd>M</kbd></td><td>Plays a regular click while playing; it is never recorded into exported files.</td></tr>
+          <tr><td>Position</td><td>Text Position 1:1:1</td><td>—</td><td>Shows the playhead position in real time: bar : beat : sixteenth.</td></tr>
+          <tr><td>Master</td><td>Master slider</td><td>—</td><td>Controls the overall output volume (0–100%); stays in sync with the master fader in the mixer.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="play">2. Play and Pause</h2>
+    <ol class="steps">
+      <li>Move the playhead to where you want to start (click the ruler, or press <kbd>Return</kbd> to go back to the start).</li>
+      <li>Press <kbd>Space</kbd>, or click the ▶ button in the toolbar, or choose <strong>Play → Play</strong> from the menu.</li>
+      <li>While playing, the ▶ in the toolbar changes to ⏸ (the tooltip becomes "Pause (Space)"), and the menu item text changes to "Pause" at the same time.</li>
+      <li>Press <kbd>Space</kbd> again to pause: playback stops at the current position, the playhead and the position display stay where they are, and playing again continues from here.</li>
+    </ol>
+
+    <ul class="checks">
+      <li><strong>The view follows automatically</strong>: during playback the playhead moves in sync in the piano roll, the step sequencer and the lyric card, and the editing area scrolls automatically to keep the playhead visible.</li>
+      <li><strong>The first playback</strong>: if the project contains vocal tracks that need rendering, rendering is completed before the first playback, and while it runs the status bar shows "Rendering vocals, playback will start automatically…"; pressing Play again at this point cancels auto-play and shows "Auto-play cancelled".</li>
+      <li><strong>Reaching the end</strong>: when Loop is off, playback stops automatically at the end of the song and returns to the start, and the status bar shows "Playback finished". If Loop is on, playback keeps cycling inside the loop region and does not stop automatically.</li>
+      <li><strong>After changing the project</strong>: editing notes, instruments, effects, BPM and so on triggers a background re-render; once rendering has finished, play again to hear the latest result.</li>
+    </ul>
+
+    <h2 id="stop">3. Stop and Go to Start</h2>
+    <ol class="steps">
+      <li><strong>Stop</strong>: click ■ in the toolbar, or choose <strong>Play → Stop</strong> from the menu. Playback stops immediately and the playhead returns to <strong>1:1:1</strong>. The tooltip is "Stop and return to start".</li>
+      <li><strong>Go to Start</strong>: press <kbd>Return</kbd>, or choose <strong>Play → Go to Start</strong> from the menu. While paused, the playhead jumps straight to the start; when pressed during playback, the song restarts from the beginning. The tooltip is "Go to Start".</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Note</span>The difference between the two: Stop <strong>stops playback and returns to the start</strong>; Go to Start only moves the playhead (and during playback it jumps back to the start and keeps playing). If you want to start playing from somewhere in the middle, just click that point on the ruler (see section 9).
+    </div>
+
+    <h2 id="bpm">4. Tempo (BPM)</h2>
+    <ol class="steps">
+      <li>Click the BPM number box in the toolbar and type a value directly, or use the up/down arrows on its right / the Up and Down arrow keys on your keyboard to fine-tune it.</li>
+      <li>Press <kbd>Return</kbd> or click elsewhere to apply the value (it does not take effect while you are still typing). The range is <strong>40–240</strong>; new projects default to 120.</li>
+      <li>After you change the BPM, the song's playback speed, the time each bar occupies, vocal rendering and later exports are all updated to the new tempo; the change is recorded in the undo history (<kbd>⌘Z</kbd> undoes it).</li>
+    </ol>
+    <p>The tooltip of the BPM field is "Tempo: beats per minute (40–240)".</p>
+
+    <h2 id="ts">5. Time Signature</h2>
+    <ol class="steps">
+      <li>Click the time signature drop-down in the toolbar (tooltip "Time Signature") and choose between <strong>4/4</strong> and <strong>3/4</strong>.</li>
+      <li>The change takes effect immediately and can be undone with <kbd>⌘Z</kbd>.</li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time signature</th><th>Beats per bar</th><th>Sixteenth-note steps per bar</th><th>Step sequencer cells per bar</th></tr></thead>
+        <tbody>
+          <tr><td>4/4</td><td>4 beats</td><td>16</td><td>16 cells</td></tr>
+          <tr><td>3/4</td><td>3 beats</td><td>12</td><td>12 cells</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warn">
+      <span class="tag">Caution</span>Changing the time signature changes the total length of the song. Notes and drum hits beyond the new length <strong>are trimmed</strong>, the loop region is pulled back into the valid range, and the position display is recalculated for the new time signature. It is best to settle on the time signature before you start writing a song.
+    </div>
+
+    <h2 id="loop">6. Loop Playback</h2>
+    <p>Looping lets you listen to a few bars over and over (for example the 4-bar section you are editing), and when combined with recording it also lets you play in extra notes repeatedly inside the same region.</p>
+    <h3>6.1 Setting the loop region</h3>
+    <ol class="steps">
+      <li>Choose <strong>File → Settings…</strong> from the menu to open the "Project Settings" dialog.</li>
+      <li>Enter the region in "Loop start (bar):" and "Loop end (inclusive):"; both range from 1 to the total number of bars. The end is always kept greater than or equal to the start automatically.</li>
+      <li>Click "OK"; the status bar shows "Project settings updated: 24 bars, loop bars 1–8".</li>
+    </ol>
+
+    <figure class="shot w-720">
+      <img src="../images/dialog-song-settings.png" alt="Project Settings dialog">
+      <figcaption><b>Figure 9-3</b>　The Project Settings dialog: Project name, Total bars, Loop start (bar), Loop end (inclusive)</figcaption>
+    </figure>
+
+    <h3>6.2 Turning looping on and off</h3>
+    <ol class="steps">
+      <li>Press <kbd>L</kbd>, or click the loop icon in the toolbar, or choose <strong>Play → Loop</strong> from the menu. When the button is checked, looping is on.</li>
+      <li>Once looping is on, the status bar shows "Looping bars 1–8 (edit the region in Settings)". The tooltip is "Loop the current loop region (L); edit the region in Settings".</li>
+      <li>Press <kbd>L</kbd> again to turn looping off; the status bar shows "Loop: off".</li>
+    </ol>
+
+    <ul class="checks">
+      <li>With looping on, playback jumps back to the start of the region when it reaches the end and keeps playing; the title area and the status bar do not change.</li>
+      <li>The loop region is measured in <strong>bars</strong> and includes both the start and the end (for example, bars 1–8 means from the start of bar 1 to the end of bar 8).</li>
+      <li>If the playhead is outside the loop region, pressing Play starts playback from the beginning of the loop region automatically.</li>
+      <li>The loop on/off state and the region are saved with the project and remain in effect the next time you open it.</li>
+      <li>When looping is on, exporting to WAV first asks for the export range (the whole song or just the loop region); see <a href="export.html#range">Export range</a>.</li>
+    </ul>
+
+    <h2 id="metronome">7. Metronome</h2>
+    <ol class="steps">
+      <li>Press <kbd>M</kbd>, or click the metronome icon in the toolbar, or choose <strong>Play → Metronome</strong> from the menu.</li>
+      <li>When it is on, the status bar shows "Metronome: on (playback only, not in exports)"; when it is off, "Metronome: off".</li>
+      <li>Press Play to hear a click on every beat: the first beat of each bar is higher and more prominent, while the other beats are lower, so you can easily hear the bar's accent.</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Note</span>The metronome is only audible during playback (including playback while recording) and <strong>is not written into exported WAV files</strong>; its on/off state is saved in the project. The tooltip is "Metronome (M): audible during playback only, not included in exports".
+    </div>
+
+    <h2 id="position">8. Position Display (Bar : Beat : Sixteenth)</h2>
+    <ul class="checks">
+      <li>The "Position 1:1:1" indicator in the toolbar shows the playhead position in real time, in the format <strong>bar : beat : sixteenth</strong> (tooltip "Bar : Beat : Sixteenth").</li>
+      <li>All three numbers start counting at <strong>1</strong>: <code>1:1:1</code> is the first sixteenth note of beat 1 of bar 1; in 4/4 there are 16 sixteenth notes per bar, so <code>1:4:4</code> is followed by <code>2:1:1</code>; in 3/4 there are 12 sixteenth notes per bar, so <code>1:3:4</code> is followed by <code>2:1:1</code>.</li>
+      <li>The position display updates when you pause, drag the ruler or play; status messages for actions such as pasting notes also show the position in the same format.</li>
+    </ul>
+
+    <h2 id="master">9. Master Volume</h2>
+    <ol class="steps">
+      <li>Drag the <strong>Master</strong> slider on the right side of the toolbar (0–100%, tooltip "Master volume 0–100%") to adjust the overall volume.</li>
+      <li>The change takes effect immediately (you do not have to wait for re-rendering), the status bar shows no extra message, and the new volume is saved with the project.</li>
+      <li>The toolbar's Master and the master volume fader at the bottom of the mixer are <strong>synchronized in both directions</strong>: drag one and the other follows (see <a href="mixer.html#master">Master channel and limiter</a>).</li>
+    </ol>
+    <p>Master volume applies to playback and to WAV export (the final mix is multiplied by the master volume); an exported WAV is always rendered at the master volume in effect at the time of export. If you have drawn an automation curve for master volume in the mixer, playback and export follow the curve (see the <a href="mixer.html">mixer</a> and the automation curves chapter).</p>
+
+    <h2 id="seek">10. Moving the Playhead</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Method</th><th>Action</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>Click the ruler</td><td>Single-click the bar ruler at the top of the piano roll / step sequencer</td><td>The playhead jumps to that position (snapped to the grid)</td></tr>
+          <tr><td>Drag the ruler</td><td>Press and drag left or right on the ruler</td><td>The playhead moves continuously, for quick scrubbing</td></tr>
+          <tr><td>Go to Start</td><td>Press <kbd>Return</kbd></td><td>The playhead returns to 1:1:1</td></tr>
+          <tr><td>Stop</td><td>Click ■ in the toolbar</td><td>Stops playback and returns to 1:1:1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>If you move the playhead during playback, playback continues from the new position. The playhead position is shared across the whole project: the piano roll, the step sequencer, the lyric card and the automation editor always show the same position.</p>
+
+    <h2 id="example">11. Complete Example: Loop-auditioning Bars 1–4</h2>
+    <ol class="steps">
+      <li>Open <strong>File → Settings…</strong>, set "Loop start (bar)" to 1 and "Loop end (inclusive)" to 4, then click "OK".</li>
+      <li>Press <kbd>L</kbd> to turn looping on; the status bar shows "Looping bars 1–4 (edit the region in Settings)".</li>
+      <li>Press <kbd>M</kbd> to turn the metronome on (optional), then press <kbd>Space</kbd> to play: the song repeats between bars 1 and 4, and the position display in the toolbar cycles between <code>1:1:1</code> and <code>4:4:4</code>.</li>
+      <li>Press <kbd>Space</kbd> to pause, or press ■ to stop and return to the start.</li>
+      <li>When you have finished editing this section, press <kbd>L</kbd> to turn looping off; playing again then plays the whole song to the end and shows "Playback finished".</li>
+    </ol>
+
+    <h2 id="faq">12. Frequently Asked Questions</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Symptom / Question</th><th>Cause and fix</th></tr></thead>
+        <tbody>
+          <tr><td>Pressing Space to play does nothing</td><td>Make sure the focus is not in the BPM field or in a dialog; the first time you play a project that contains vocals, wait for rendering to finish (the status bar shows "Rendering vocals, playback will start automatically…").</td></tr>
+          <tr><td>Playback stops partway through / keeps looping</td><td>Check whether Loop is on (whether the loop icon in the toolbar is highlighted): when it is on, playback keeps repeating inside the loop region. Press <kbd>L</kbd> to turn it off and play the whole song.</td></tr>
+          <tr><td>No metronome in the exported file</td><td>This is by design: the metronome is only audible during playback and recording and is not written into exported WAV or MIDI files.</td></tr>
+          <tr><td>I changed the BPM but the tempo did not change</td><td>The BPM field only takes effect after you press Return or it loses focus; also make sure the playhead is not sitting outside the loop region.</td></tr>
+          <tr><td>After switching to 3/4, the notes at the end are gone</td><td>Changing the time signature makes the song shorter, and notes beyond the new length are trimmed. Press <kbd>⌘Z</kbd> to undo the time signature change.</td></tr>
+          <tr><td>The position display is not what I expected</td><td>The position format is "bar : beat : sixteenth": all three numbers start counting at 1, and it depends on the current time signature (16 steps per bar in 4/4, 12 steps per bar in 3/4).</td></tr>
+          <tr><td>The exported file is quieter after I moved the Master slider</td><td>Master volume is applied to the export. Set it back to 100% or export again.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="lyrics.html"><span class="lbl">← Previous</span><span class="ttl">Vocals &amp; Lyrics</span></a>
+      <a class="next" href="instruments.html"><span class="lbl">Next →</span><span class="ttl">Instruments, Effects &amp; Extensions</span></a>
+    </nav>
+    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

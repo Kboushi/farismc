@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>步进鼓机（鼓组轨） · FarisMC 操作文档</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="../index.html">首页</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/drum-machine.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="drum-machine.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/drum-machine.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/drum-machine.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/drum-machine.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/drum-machine.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="projects.html">工程管理</a>
+      <p class="group">编辑与创作</p>
+      <a href="tracks.html">轨道管理</a>
+      <a href="piano-roll.html">钢琴卷帘（旋律轨）</a>
+      <a class="active" href="drum-machine.html">步进鼓机（鼓组轨）</a>
+      <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
+      <a href="recording.html">录音与量化</a>
+      <a href="lyrics.html">人声与歌词编排</a>
+      <p class="group">声音与输出</p>
+      <a href="transport.html">播放、循环与节拍器</a>
+      <a href="instruments.html">音色、效果与扩展</a>
+      <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
+      <a href="automation.html">自动化曲线</a>
+      <a href="midi.html">MIDI 导入、导出与外接键盘</a>
+      <a href="export.html">导出 WAV</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">文档首页</a> / 步进鼓机（鼓组轨）</p>
+    <h1>步进鼓机（鼓组轨）</h1>
+    <p class="lead">步进鼓机（Step Sequencer）用来编写鼓组轨的节奏：纵轴是 24 种鼓件，横轴是每小节 16 个十六分音符步进格。你只需点击格子即可打上或取消鼓点，按住拖动可以连续涂抹，右键还能把整个小节的节奏一键复制到其他小节。</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>本章截图为英文界面，正文以「中文（English）」对照说明。点击截图可放大。</span>
+    </div>
+
+    <h2 id="open">1. 打开步进鼓机</h2>
+    <ol class="steps">
+      <li>在左侧轨道列表中点击一条<strong>鼓组轨</strong>（类型标签为「Drum Machine」，如示例工程中的「Drums · Rap Beat」；新建工程默认自带一条「Drums」鼓组轨）。</li>
+      <li>右侧编辑区自动切换为步进鼓机；底部键盘区同步切换为 24 个<strong>鼓垫（Drum Pads）</strong>，可以直接试听鼓件。</li>
+      <li>新建的鼓组轨为空时，网格中央会显示引导提示：「点击或拖动格子添加鼓点（Click or drag cells to add drum hits）」，副标题提示可以右键小节复制节奏。</li>
+    </ol>
+
+    <h2 id="layout">2. 界面布局</h2>
+    <figure class="shot">
+      <img src="../../images/drum-grid.png" alt="步进鼓机界面">
+      <figcaption><b>图 5-1</b>　步进鼓机：标题栏「Drum Track · Drums · Rap Beat」与操作提示；左侧为鼓件名称与序号 #1–#24，上方为小节标尺「Bar 17 / Bar 18 / Bar 19」，彩色格子为鼓点；底部为 24 个鼓垫</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>区域 / 控件</th><th>英文界面</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>轨道标题</td><td>Drum Track · Drums · Rap Beat</td><td>显示当前编辑的鼓组轨名称，后面跟随操作提示「Click/drag to add or remove hits, right-click a bar to copy it, Esc to cancel」。</td></tr>
+          <tr><td>标尺</td><td>Bar 17、Bar 18…</td><td>顶部标尺按小节标示位置。点击或拖动标尺可移动播放头。</td></tr>
+          <tr><td>角落标签</td><td>Drum \ Bar</td><td>提示行是鼓件、列是小节。</td></tr>
+          <tr><td>鼓件名称列</td><td>Kick、Snare、Closed Hat…</td><td>每行一种鼓件，右侧 #1–#24 为行序号。点击名称可试听该鼓件（力度 110）。</td></tr>
+          <tr><td>步进格</td><td>—</td><td>每小节 16 格（每格 1/16 音符）。亮起的彩色格子表示该位置有鼓点；不同鼓件有不同颜色。</td></tr>
+          <tr><td>吸附下拉框</td><td>Snap 1/16</td><td>与钢琴卷帘共用，但步进鼓机的格子固定为 1/16，不受该选项影响。</td></tr>
+          <tr><td>底部鼓垫</td><td>Drum Pads</td><td>24 个鼓垫，与鼓件一一对应，可用电脑键盘或鼠标触发，详见 <a href="keyboard.html#pads">鼓垫</a>。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="lanes">3. 24 种鼓件（从上到下）</h2>
+    <p>每个鼓件对应一个标准 MIDI 鼓位，导出 MIDI 时会写入第 10 通道。鼓件顺序与底部鼓垫顺序一致：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>中文</th><th>English</th><th>#</th><th>中文</th><th>English</th></tr></thead>
+        <tbody>
+          <tr><td>#1</td><td>底鼓</td><td>Kick</td><td>#13</td><td>吊镲</td><td>Crash</td></tr>
+          <tr><td>#2</td><td>军鼓</td><td>Snare</td><td>#14</td><td>水镲</td><td>Splash</td></tr>
+          <tr><td>#3</td><td>闭镲</td><td>Closed Hat</td><td>#15</td><td>中国镲</td><td>China</td></tr>
+          <tr><td>#4</td><td>开镲</td><td>Open Hat</td><td>#16</td><td>叮叮镲</td><td>Ride</td></tr>
+          <tr><td>#5</td><td>拍手</td><td>Clap</td><td>#17</td><td>叮叮镲铃</td><td>Ride Bell</td></tr>
+          <tr><td>#6</td><td>桶鼓</td><td>Tom</td><td>#18</td><td>铃鼓</td><td>Tambourine</td></tr>
+          <tr><td>#7</td><td>大落地鼓</td><td>Floor Tom</td><td>#19</td><td>牛铃</td><td>Cowbell</td></tr>
+          <tr><td>#8</td><td>中桶鼓</td><td>Mid Tom</td><td>#20</td><td>响棒</td><td>Claves</td></tr>
+          <tr><td>#9</td><td>高桶鼓</td><td>High Tom</td><td>#21</td><td>木鱼</td><td>Woodblock</td></tr>
+          <tr><td>#10</td><td>鼓边</td><td>Rimshot</td><td>#22</td><td>沙锤</td><td>Shaker</td></tr>
+          <tr><td>#11</td><td>电子军鼓</td><td>Electronic Snare</td><td>#23</td><td>沙筒</td><td>Cabasa</td></tr>
+          <tr><td>#12</td><td>踩镲踏板</td><td>Pedal Hat</td><td>#24</td><td>三角铁</td><td>Triangle</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="add">4. 添加与删除鼓点</h2>
+    <h3>4.1 单击添加 / 取消</h3>
+    <ol class="steps">
+      <li>在鼓件行与小节列的交叉格上<strong>单击</strong>空白格：立即添加一个鼓点，格子亮起并自动试听该鼓件。</li>
+      <li>新鼓点的位置为当前格（1/16 音符），长度固定为 1/16，力度为 110。</li>
+      <li>再次<strong>单击</strong>已有鼓点的格子：取消该鼓点（同时试听）。</li>
+    </ol>
+
+    <h3>4.2 按住拖动连续涂抹</h3>
+    <ol class="steps">
+      <li>在某个<strong>空白格</strong>上按住鼠标左键并水平（或斜向）拖动：经过的空白格都会依次被填上鼓点，适合快速画一段连续的踩镲或底鼓。</li>
+      <li>在某个<strong>已有鼓点</strong>的格子上按住并拖动：进入擦除模式，经过的已有鼓点会被依次删除。</li>
+      <li>松开鼠标完成操作，整次涂抹算作一步，可按 <kbd>⌘Z</kbd> 撤销。</li>
+      <li>拖动途中按 <kbd>Esc</kbd>：取消本次涂抹，恢复拖动前的状态。</li>
+    </ol>
+
+    <h3>4.3 右键删除单个鼓点</h3>
+    <ol class="steps">
+      <li>在已有鼓点的格子上<strong>右键</strong>。</li>
+      <li>选择 <strong>删除此击打（Delete This Hit）</strong>：只删除该格子里的鼓点。</li>
+    </ol>
+
+    <h2 id="copy-bar">5. 复制小节节奏</h2>
+    <p>鼓机最常用的操作：先在第 1 小节排好一整小节节奏，然后用右键把它复制到其他小节，快速铺满整首乐曲。</p>
+    <ol class="steps">
+      <li>在要复制的<strong>源小节</strong>的任意格子（有鼓点或空白都可以）上<strong>右键</strong>。</li>
+      <li>把鼠标移到 <strong>复制第 N 小节到（Copy Bar N To）</strong> 子菜单（图中为第 17 小节）。</li>
+      <li>在子菜单里点击目标小节（如「Bar 2」「Bar 18」）。子菜单列出除源小节外的所有小节；乐曲只有 1 个小节时显示灰色的「（没有其他小节）（(No other bars)）」。</li>
+      <li>目标小节原来的鼓点会被<strong>整小节覆盖</strong>：源小节在当前鼓组轨里的全部鼓点（所有鼓件行、位置、力度、长度）原样复制到目标小节。</li>
+      <li>操作可以 <kbd>⌘Z</kbd> 撤销，也可 <kbd>⇧⌘Z</kbd> 重做。</li>
+    </ol>
+
+    <figure class="shot w-520">
+      <img src="../../images/drum-bar-menu.png" alt="步进鼓机小节右键菜单">
+      <figcaption><b>图 5-2</b>　小节右键菜单：Delete This Hit、Copy Bar 17 To ▸ 列出其他小节（Bar 1–Bar 16、Bar 18–Bar 19…）</figcaption>
+    </figure>
+
+    <div class="tip">
+      <span class="tag">小技巧</span>想把一小节节奏扩展到 16 小节？先排好第 1 小节的节奏，再依次在对应小节右键 → 复制第 1 小节到 → 目标小节。复制只作用于当前选中的鼓组轨，不会影响其他鼓组轨。
+    </div>
+
+    <h2 id="playhead">6. 播放头、提示音与滚动</h2>
+    <ul class="checks">
+      <li><strong>移动播放头</strong>：点击或拖动顶部小节标尺；按 <kbd>Return</kbd> 回到乐曲开头。</li>
+      <li><strong>试听鼓件</strong>：点击左侧鼓件名称；或点击底部对应的鼓垫（鼓垫的键盘与鼠标操作见 <a href="keyboard.html#pads">鼓垫</a>）。</li>
+      <li><strong>滚动</strong>：拖动横向滚动条查看后面的小节，拖动纵向滚动条查看下面几行鼓件（#13 吊镲之后需向下滚动）。</li>
+      <li><strong>不支持时间轴缩放</strong>：步进鼓机的格子固定为每小节 16 格，点击标题栏缩放按钮或 <kbd>⌘=</kbd> / <kbd>⌘-</kbd> 时状态栏会提示「步进鼓机不支持缩放时间轴（The step sequencer does not support timeline zooming）」。</li>
+    </ul>
+
+    <h2 id="time-signature">7. 拍号与小节数的影响</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>设置</th><th>鼓机中的表现</th></tr></thead>
+        <tbody>
+          <tr><td>拍号 4/4</td><td>每小节 4 拍，共 16 个步进格（每拍 4 格）。</td></tr>
+          <tr><td>拍号 3/4</td><td>每小节 3 拍，共 12 个步进格（每拍 4 格），标尺与网格同步变窄。</td></tr>
+          <tr><td>小节总数</td><td>在 文件 → 设置… 中修改（1–64 小节）。减少小节数时，超出范围的鼓点会被裁掉。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="vs">8. 鼓机与钢琴卷帘的区别</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方面</th><th>步进鼓机（鼓组轨）</th><th>钢琴卷帘（旋律轨）</th></tr></thead>
+        <tbody>
+          <tr><td>行</td><td>固定 24 种鼓件</td><td>MIDI 音高 C-1 ～ G8</td></tr>
+          <tr><td>列</td><td>每小节 16 格，固定 1/16</td><td>按帧缩放，吸附可选 1/16、1/8、1/4</td></tr>
+          <tr><td>鼓点长度 / 力度</td><td>固定 1/16 长度、力度 110</td><td>可拖动调整长度与力度（1–127）</td></tr>
+          <tr><td>复制方式</td><td>右键小节 → 复制到其他小节</td><td>选中音符后 ⌘C / ⌘V 或 ⌘D</td></tr>
+          <tr><td>缩放时间轴</td><td>不支持</td><td>支持</td></tr>
+          <tr><td>歌词</td><td>不支持</td><td>支持</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="faq">9. 常见问题</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>问题</th><th>解答</th></tr></thead>
+        <tbody>
+          <tr><td>为什么我看不到全部 24 种鼓件？</td><td>鼓机行高固定，需要向下拖动右侧纵向滚动条（或滚动滚轮）查看 #13 之后的吊镲、叮叮镲、铃鼓等。</td></tr>
+          <tr><td>鼓点太长或太短可以改吗？</td><td>步进鼓机的鼓点固定为 1/16 长度，不能单独调整；需要更细的节奏控制请使用旋律轨。</td></tr>
+          <tr><td>可以给鼓点调力度吗？</td><td>鼓机里不能，新鼓点统一为力度 110；导出 MIDI 后可在其他软件中微调。</td></tr>
+          <tr><td>复制小节会把别的轨道也覆盖吗？</td><td>不会，只覆盖当前鼓组轨的目标小节。</td></tr>
+          <tr><td>鼓声从哪里来？</td><td>鼓组轨固定使用内置鼓组音色（24 个合成鼓件），音色下拉框不可更改；可以调整轨道音量、声像、效果，或进入混音台做均衡与压缩。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="piano-roll.html"><span class="lbl">← 上一章</span><span class="ttl">钢琴卷帘（旋律轨）</span></a>
+      <a class="next" href="keyboard.html"><span class="lbl">下一章 →</span><span class="ttl">虚拟键盘、鼓垫与电脑键盘</span></a>
+    </nav>
+    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

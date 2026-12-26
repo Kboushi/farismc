@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reproducción, bucle y metrónomo · Guía de FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Mostrar u ocultar navegación">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guía de usuario</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Inicio</a>
+    <details class="lang-menu">
+      <summary lang="es">Español</summary>
+      <div class="lang-list">
+        <a href="../../guide/transport.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/transport.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/transport.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/transport.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/transport.html" hreflang="fr" lang="fr">Français</a>
+        <a class="on" href="transport.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Primeros pasos</p>
+      <a href="overview.html">Descripción de la interfaz e inicio rápido</a>
+      <a href="projects.html">Gestión de proyectos</a>
+      <p class="group">Edición y creación</p>
+      <a href="tracks.html">Gestión de pistas</a>
+      <a href="piano-roll.html">Piano roll (pistas melódicas)</a>
+      <a href="drum-machine.html">Secuenciador por pasos (pistas de batería)</a>
+      <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>
+      <a href="recording.html">Grabación y cuantización</a>
+      <a href="lyrics.html">Voces y letras</a>
+      <p class="group">Sonido y salida</p>
+      <a class="active" href="transport.html">Reproducción, bucle y metrónomo</a>
+      <a href="instruments.html">Instrumentos, efectos y extensiones</a>
+      <a href="mixer.html">Mezclador: EQ, compresión, buses y envíos</a>
+      <a href="automation.html">Curvas de automatización</a>
+      <a href="midi.html">Importación, exportación MIDI y teclado externo</a>
+      <a href="export.html">Exportar WAV</a>
+      <p class="group">Ajustes y referencia</p>
+      <a href="appearance.html">Apariencia, idioma y atajos</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Documentación</a> / Reproducción, bucle y metrónomo</p>
+    <h1>Reproducción, bucle y metrónomo</h1>
+    <p class="lead">Los controles de la zona central de la barra de herramientas principal gobiernan la «locomoción» de la pieza: reproducir / pausar, detener, volver al inicio, bucle, tempo (BPM), compás, metrónomo, indicación de posición y volumen general. Este capítulo explica uno por uno cómo se usa cada control, los mensajes de la barra de estado y su efecto en la reproducción y en la exportación.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Las capturas de este capítulo usan la interfaz en inglés; los nombres de la interfaz en el texto coinciden con las capturas. Haz clic en cualquier captura para ampliarla.</span>
+    </div>
+
+    <h2 id="overview">1. Vista general de los controles de reproducción</h2>
+    <p>Los controles relacionados con la reproducción están todos en la barra de herramientas principal; además, reproducir / detener / volver al inicio / bucle / metrónomo aparecen también en el menú «Play» (reproducir).</p>
+
+    <figure class="shot">
+      <img src="../../images/toolbar.png" alt="Barra de herramientas principal">
+      <figcaption><b>Figura 9-1</b>　Barra de herramientas principal (modo de iconos): reproducir ▶, detener ■, grabar ●, bucle, BPM 88, compás 4/4, metrónomo, cuantizar, mezclador, automatización, posición, Master, exportar, ajustes</figcaption>
+    </figure>
+
+    <figure class="shot w-300">
+      <img src="../../images/menu-play.png" alt="Menú Play">
+      <figcaption><b>Figura 9-2</b>　Menú «Play» (reproducir): Play (Space), Stop, Record (R), Go to Start (↵), Loop (L), Metronome (M), Quantize 1/16</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Control</th><th>Icono en la barra de herramientas</th><th>Atajo</th><th>Función</th></tr></thead>
+        <tbody>
+          <tr><td>Reproducir / pausar (Play / Pause)</td><td>▶ (pasa a ⏸ durante la reproducción)</td><td><kbd>Espacio</kbd></td><td>Empieza a reproducir desde la posición actual del cursor de reproducción; si vuelves a pulsarlo mientras suena, se pausa y se queda en ese mismo lugar.</td></tr>
+          <tr><td>Detener (Stop)</td><td>■</td><td>—</td><td>Detiene la reproducción y devuelve el cursor de reproducción al inicio de la pieza (1:1:1).</td></tr>
+          <tr><td>Volver al inicio (Go to Start)</td><td>— (solo en el menú «Play»)</td><td><kbd>Return</kbd></td><td>Devuelve el cursor de reproducción al inicio de la pieza; si está sonando, sigue reproduciendo desde el principio.</td></tr>
+          <tr><td>Bucle (Loop)</td><td>Flechas de bucle (se puede marcar)</td><td><kbd>L</kbd></td><td>Reproduce una y otra vez dentro de la región de bucle; la región se modifica en «Settings» (ajustes).</td></tr>
+          <tr><td>Tempo (BPM)</td><td>Campo numérico</td><td>—</td><td>Fija los pulsos por minuto (40–240).</td></tr>
+          <tr><td>Compás (Time Signature)</td><td>Desplegable 4/4, 3/4</td><td>—</td><td>Fija cuántos tiempos tiene cada compás.</td></tr>
+          <tr><td>Metrónomo (Metronome)</td><td>Icono de metrónomo (se puede marcar)</td><td><kbd>M</kbd></td><td>Emite un «tic» regular durante la reproducción; no se graba en el archivo exportado.</td></tr>
+          <tr><td>Posición (Position)</td><td>Texto Position 1:1:1</td><td>—</td><td>Muestra en tiempo real la posición del cursor de reproducción: compás : tiempo : semicorchea.</td></tr>
+          <tr><td>Volumen general (Master)</td><td>Deslizador Master</td><td>—</td><td>Controla el volumen general de salida (0–100 %), sincronizado con el fader de volumen general del mezclador.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="play">2. Reproducir y pausar</h2>
+    <ol class="steps">
+      <li>Lleva el cursor de reproducción al lugar donde quieras empezar (haz clic en la regla o pulsa <kbd>Return</kbd> para volver al inicio).</li>
+      <li>Pulsa <kbd>Espacio</kbd>, haz clic en el botón ▶ de la barra de herramientas o elige el menú <strong>Play (reproducir) → Play (reproducir)</strong>.</li>
+      <li>Durante la reproducción, el ▶ de la barra de herramientas pasa a ser ⏸ (el consejo emergente cambia a «Pause (Space)», pausar con la barra espaciadora) y el texto del elemento del menú también cambia a «Pause» (pausar).</li>
+      <li>Pulsa <kbd>Espacio</kbd> otra vez para pausar: la reproducción se detiene en la posición actual, el cursor de reproducción y la indicación de posición se quedan donde están, y al volver a reproducir continuará desde ese punto.</li>
+    </ol>
+
+    <ul class="checks">
+      <li><strong>La vista sigue automáticamente</strong>: durante la reproducción, el cursor de reproducción del piano roll, del secuenciador por pasos y de la tarjeta de letras se mueve al mismo tiempo, y el área de edición se desplaza sola para que el cursor siga visible.</li>
+      <li><strong>Primera reproducción</strong>: si el proyecto incluye pistas de voz que hay que renderizar, antes de la primera reproducción se completa el renderizado y mientras tanto la barra de estado muestra «Rendering vocals, playback will start automatically…» (renderizando las voces; la reproducción empezará automáticamente…). Si en ese momento vuelves a pulsar reproducir, se cancela la reproducción automática y aparece «Auto-play cancelled» (reproducción automática cancelada).</li>
+      <li><strong>Al llegar al final</strong>: si el bucle no está activado, al llegar al final de la pieza la reproducción se detiene sola y vuelve al inicio, y la barra de estado muestra «Playback finished» (reproducción terminada). Si el bucle está activado, en cambio, se repite sin cesar dentro de la región de bucle y no se detiene automáticamente.</li>
+      <li><strong>Después de modificar el proyecto</strong>: cambiar notas, instrumentos, efectos, BPM, etc., provoca un nuevo renderizado en segundo plano; cuando termine, vuelve a reproducir para oír el resultado más reciente.</li>
+    </ul>
+
+    <h2 id="stop">3. Detener y volver al inicio</h2>
+    <ol class="steps">
+      <li><strong>Detener (Stop)</strong>: haz clic en ■ de la barra de herramientas o elige el menú <strong>Play → Stop (detener)</strong>. La reproducción se detiene de inmediato y el cursor de reproducción vuelve a <strong>1:1:1</strong>. El consejo emergente es «Stop and return to start» (detener y volver al inicio).</li>
+      <li><strong>Volver al inicio (Go to Start)</strong>: pulsa <kbd>Return</kbd> o elige el menú <strong>Play → Go to Start (volver al inicio)</strong>. En pausa, el cursor de reproducción salta directamente al inicio; si lo pulsas mientras suena, la reproducción empieza de nuevo desde el principio. El consejo emergente es «Go to Start» (volver al inicio).</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Nota</span>Diferencia entre las dos operaciones: detener <strong>para la reproducción y vuelve al inicio</strong>; volver al inicio solo mueve el cursor de reproducción (si está sonando, salta al principio y sigue reproduciendo). Si quieres empezar a reproducir en un punto intermedio, basta con hacer clic en esa posición de la regla (consulta la sección 9).
+    </div>
+
+    <h2 id="bpm">4. Tempo (BPM)</h2>
+    <ol class="steps">
+      <li>Haz clic en el campo numérico BPM de la barra de herramientas y escribe el valor directamente, o usa las flechas hacia arriba y hacia abajo de su derecha / las flechas arriba y abajo del teclado para ajustarlo con precisión.</li>
+      <li>Cuando termines de escribir, pulsa <kbd>Return</kbd> o haz clic en otro sitio para aplicarlo (mientras escribes no surte efecto antes de tiempo). El rango disponible es <strong>40–240</strong>; un proyecto nuevo empieza en 120.</li>
+      <li>Al cambiar el BPM se actualizan con el nuevo tempo la velocidad de reproducción de la pieza, el tiempo que corresponde a cada compás, el renderizado de las voces y las exportaciones posteriores; el cambio queda en el historial de deshacer (<kbd>⌘Z</kbd> lo deshace).</li>
+    </ol>
+    <p>El consejo emergente del campo BPM es «Tempo: beats per minute (40–240)» (tempo: pulsos por minuto, 40–240).</p>
+
+    <h2 id="ts">5. Compás (Time Signature)</h2>
+    <ol class="steps">
+      <li>Haz clic en el desplegable de compás de la barra de herramientas (consejo emergente «Time Signature», compás) y elige entre <strong>4/4</strong> y <strong>3/4</strong>.</li>
+      <li>El cambio surte efecto de inmediato y se puede deshacer con <kbd>⌘Z</kbd>.</li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Compás</th><th>Tiempos por compás</th><th>Pasos de semicorchea por compás</th><th>Celdas por compás en el secuenciador por pasos</th></tr></thead>
+        <tbody>
+          <tr><td>4/4</td><td>4 tiempos</td><td>16</td><td>16 celdas</td></tr>
+          <tr><td>3/4</td><td>3 tiempos</td><td>12</td><td>12 celdas</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warn">
+      <span class="tag">Atención</span>Cambiar el compás modifica la longitud total de la pieza. Las notas y los golpes de batería que quedan fuera de la nueva longitud <strong>se recortan</strong>, la región de bucle también se ajusta al rango válido y la indicación de posición se recalcula según el nuevo compás. Conviene decidir el compás antes de empezar a componer.
+    </div>
+
+    <h2 id="loop">6. Reproducción en bucle</h2>
+    <p>El bucle te permite escuchar una y otra vez unos cuantos compases (por ejemplo, el fragmento de 4 compases que estás editando); si además estás grabando, puedes tocar varias veces dentro de esa misma región para ir añadiendo notas.</p>
+    <h3>6.1 Configurar la región de bucle</h3>
+    <ol class="steps">
+      <li>Elige el menú <strong>File (archivo) → Settings… (ajustes…)</strong> para abrir el diálogo «Project Settings» (ajustes del proyecto).</li>
+      <li>Rellena la región en «Loop start (bar):» (inicio del bucle, compás) y «Loop end (inclusive):» (final del bucle, incluido); ambos valores van de 1 al número total de compases. El final se mantiene siempre automáticamente igual o mayor que el inicio.</li>
+      <li>Haz clic en «OK» (aceptar); la barra de estado muestra «Project settings updated: 24 bars, loop bars 1–8» (ajustes del proyecto actualizados: 24 compases, bucle del compás 1 al 8).</li>
+    </ol>
+
+    <figure class="shot w-720">
+      <img src="../../images/dialog-song-settings.png" alt="Diálogo Project Settings">
+      <figcaption><b>Figura 9-3</b>　Diálogo «Project Settings» (ajustes del proyecto): Project name, Total bars, Loop start (bar), Loop end (inclusive)</figcaption>
+    </figure>
+
+    <h3>6.2 Activar y desactivar el bucle</h3>
+    <ol class="steps">
+      <li>Pulsa <kbd>L</kbd>, haz clic en el icono de bucle de la barra de herramientas o elige el menú <strong>Play → Loop (bucle)</strong>. Cuando el botón aparece marcado, el bucle está activado.</li>
+      <li>Al activarlo, la barra de estado muestra «Looping bars 1–8 (edit the region in Settings)» (bucle en los compases 1–8; edita la región en Settings). El consejo emergente es «Loop the current loop region (L); edit the region in Settings» (reproducir en bucle la región actual con L; edita la región en Settings).</li>
+      <li>Pulsa <kbd>L</kbd> otra vez para desactivar el bucle; la barra de estado muestra «Loop: off» (bucle: desactivado).</li>
+    </ol>
+
+    <ul class="checks">
+      <li>Con el bucle activado, al llegar al final de la región la reproducción salta sola al principio de la región y continúa; la barra de título y la barra de estado no cambian.</li>
+      <li>La región de bucle se mide en <strong>compases</strong> y tanto el inicio como el final están incluidos (por ejemplo, compases 1–8 significa desde el comienzo del compás 1 hasta el final del compás 8).</li>
+      <li>Si el cursor de reproducción está fuera de la región de bucle, al pulsar reproducir empezará automáticamente desde el principio de la región.</li>
+      <li>El estado del bucle y la región se guardan junto con el proyecto y siguen siendo válidos la próxima vez que lo abras.</li>
+      <li>Si el bucle está activado, al exportar a WAV primero se pregunta el rango de exportación (toda la pieza o solo la región de bucle); consulta <a href="export.html#range">Rango de exportación</a>.</li>
+    </ul>
+
+    <h2 id="metronome">7. Metrónomo</h2>
+    <ol class="steps">
+      <li>Pulsa <kbd>M</kbd>, haz clic en el icono de metrónomo de la barra de herramientas o elige el menú <strong>Play → Metronome (metrónomo)</strong>.</li>
+      <li>Al activarlo, la barra de estado muestra «Metronome: on (playback only, not in exports)» (metrónomo: activado; solo suena durante la reproducción y no aparece en las exportaciones); al desactivarlo, «Metronome: off» (metrónomo: desactivado).</li>
+      <li>Pulsa reproducir y oirás un «tic» en cada tiempo: el primer tiempo de cada compás suena más agudo y destacado, y los demás tiempos más graves, para que reconozcas fácilmente el acento del compás.</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Nota</span>El metrónomo solo suena durante la reproducción (incluida la reproducción mientras grabas) y <strong>no se escribe en el archivo WAV exportado</strong>; su estado se guarda en el proyecto. El consejo emergente es «Metronome (M): audible during playback only, not included in exports» (metrónomo con M: solo se oye durante la reproducción, no se incluye en los archivos exportados).
+    </div>
+
+    <h2 id="position">8. Indicación de posición (Bar : Beat : Sixteenth)</h2>
+    <ul class="checks">
+      <li>El «Position 1:1:1» (posición 1:1:1) de la barra de herramientas muestra en tiempo real dónde está el cursor de reproducción, con el formato <strong>compás : tiempo : semicorchea</strong> (consejo emergente «Bar : Beat : Sixteenth»).</li>
+      <li>Los tres números empiezan a contar en <strong>1</strong>: <code>1:1:1</code> es la primera semicorchea del primer tiempo del compás 1; en 4/4 cada compás tiene 16 semicorcheas, así que después de <code>1:4:4</code> viene <code>2:1:1</code>; en 3/4 cada compás tiene 12 semicorcheas, así que después de <code>1:3:4</code> viene <code>2:1:1</code>.</li>
+      <li>La indicación de posición se actualiza al pausar, al arrastrar la regla o durante la reproducción; los avisos de estado de operaciones como pegar notas también muestran la posición con este mismo formato.</li>
+    </ul>
+
+    <h2 id="master">9. Volumen general (Master)</h2>
+    <ol class="steps">
+      <li>Arrastra el deslizador <strong>Master</strong> de la parte derecha de la barra de herramientas (0–100 %; consejo emergente «Master volume 0–100 %», volumen general 0–100 %) para ajustar el volumen global.</li>
+      <li>El ajuste surte efecto al instante (no hace falta esperar a un nuevo renderizado) y la barra de estado no muestra ningún aviso adicional; el nuevo volumen se guarda con el proyecto.</li>
+      <li>El volumen general de la barra de herramientas y el fader de volumen principal de la parte inferior del mezclador están <strong>sincronizados en ambos sentidos</strong>: si arrastras uno, el otro cambia a la vez (consulta <a href="mixer.html#master">Canal principal y limitador</a>).</li>
+    </ol>
+    <p>El volumen general actúa tanto en la reproducción como en la exportación a WAV (la mezcla final se multiplica por el volumen general); el WAV exportado se renderiza siempre con el volumen general que haya en el momento de exportar. Si has dibujado una curva de automatización para el volumen general en el mezclador, la reproducción y la exportación seguirán esa curva (consulta <a href="mixer.html">Mezclador</a> y el contenido sobre curvas de automatización).</p>
+
+    <h2 id="seek">10. Mover el cursor de reproducción</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Forma</th><th>Acción</th><th>Resultado</th></tr></thead>
+        <tbody>
+          <tr><td>Hacer clic en la regla</td><td>Haz clic en la regla de compases de la parte superior del piano roll / del secuenciador por pasos</td><td>El cursor de reproducción salta a esa posición (ajustada a la cuadrícula)</td></tr>
+          <tr><td>Arrastrar en la regla</td><td>Mantén pulsado y arrastra a izquierda o derecha sobre la regla</td><td>El cursor de reproducción se mueve de forma continua; puedes escuchar rápidamente distintos puntos</td></tr>
+          <tr><td>Volver al inicio</td><td>Pulsa <kbd>Return</kbd></td><td>El cursor de reproducción vuelve a 1:1:1</td></tr>
+          <tr><td>Detener</td><td>Haz clic en ■ de la barra de herramientas</td><td>Detiene la reproducción y vuelve a 1:1:1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Si mueves el cursor de reproducción mientras suena, la reproducción continúa desde la nueva posición. La posición del cursor es común a todo el proyecto: el piano roll, el secuenciador por pasos, la tarjeta de letras y el editor de automatización muestran siempre la misma posición.</p>
+
+    <h2 id="example">11. Ejemplo completo: escuchar en bucle los compases 1–4</h2>
+    <ol class="steps">
+      <li>Menú <strong>File → Settings…</strong>: pon «Loop start (bar)» en 1 y «Loop end (inclusive)» en 4, y haz clic en «OK».</li>
+      <li>Pulsa <kbd>L</kbd> para activar el bucle; la barra de estado muestra «Looping bars 1–4 (edit the region in Settings)» (bucle en los compases 1–4; edita la región en Settings).</li>
+      <li>Pulsa <kbd>M</kbd> para activar el metrónomo (opcional) y pulsa <kbd>Espacio</kbd> para reproducir: la pieza se repite entre los compases 1 y 4, y la indicación de posición de la barra de herramientas va en bucle de <code>1:1:1</code> a <code>4:4:4</code>.</li>
+      <li>Pulsa <kbd>Espacio</kbd> para pausar, o pulsa ■ para detener y volver al inicio.</li>
+      <li>Cuando termines de editar este fragmento, pulsa <kbd>L</kbd> para desactivar el bucle; al reproducir de nuevo, sonará toda la pieza hasta el final y aparecerá «Playback finished» (reproducción terminada).</li>
+    </ol>
+
+    <h2 id="faq">12. Preguntas frecuentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Síntoma / problema</th><th>Causa y solución</th></tr></thead>
+        <tbody>
+          <tr><td>Al pulsar la barra espaciadora no pasa nada</td><td>Comprueba que el foco no está en el campo BPM ni en una ventana emergente; la primera vez que reproduces un proyecto con voces hay que esperar a que termine el renderizado (la barra de estado muestra «Rendering vocals, playback will start automatically…»).</td></tr>
+          <tr><td>Se para a mitad de la canción / se repite siempre</td><td>Comprueba si el bucle está activado (si el icono de bucle de la barra de herramientas está resaltado): con el bucle activado se repite sin cesar dentro de la región de bucle. Pulsa <kbd>L</kbd> para desactivarlo y reproducir la pieza entera.</td></tr>
+          <tr><td>No se oye el metrónomo en la exportación</td><td>Es el comportamiento previsto: el metrónomo solo suena al reproducir y al grabar, y no se escribe en el WAV ni en el MIDI exportados.</td></tr>
+          <tr><td>Cambié el BPM pero la velocidad no cambia</td><td>El campo BPM solo se aplica al pulsar Return o al perder el foco; además, comprueba que el cursor de reproducción no está fuera de la región de bucle.</td></tr>
+          <tr><td>Al pasar a 3/4 desaparecen notas del final</td><td>Al cambiar el compás la pieza se acorta y las notas que quedan fuera de la nueva longitud se recortan. Puedes deshacer el cambio de compás con <kbd>⌘Z</kbd>.</td></tr>
+          <tr><td>La indicación de posición no es lo que esperaba</td><td>El formato de posición es «compás : tiempo : semicorchea»; los tres números empiezan a contar en 1 y dependen del compás actual (en 4/4 hay 16 pasos por compás y en 3/4, 12 pasos).</td></tr>
+          <tr><td>Después de mover el deslizador Master, el archivo exportado suena más bajo</td><td>El volumen general actúa sobre el resultado de la exportación. Vuelve a ponerlo al 100 % o exporta de nuevo.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="lyrics.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Voces y letras</span></a>
+      <a class="next" href="instruments.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Instrumentos, efectos y extensiones</span></a>
+    </nav>
+    <div class="site-foot">Guía de FarisMC · Válido para FarisMC v0.6.0 · Capturas con la interfaz en inglés</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>钢琴卷帘（旋律轨） · FarisMC 操作文档</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="../index.html">首页</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/piano-roll.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="piano-roll.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/piano-roll.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/piano-roll.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/piano-roll.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/piano-roll.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="projects.html">工程管理</a>
+      <p class="group">编辑与创作</p>
+      <a href="tracks.html">轨道管理</a>
+      <a class="active" href="piano-roll.html">钢琴卷帘（旋律轨）</a>
+      <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
+      <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
+      <a href="recording.html">录音与量化</a>
+      <a href="lyrics.html">人声与歌词编排</a>
+      <p class="group">声音与输出</p>
+      <a href="transport.html">播放、循环与节拍器</a>
+      <a href="instruments.html">音色、效果与扩展</a>
+      <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
+      <a href="automation.html">自动化曲线</a>
+      <a href="midi.html">MIDI 导入、导出与外接键盘</a>
+      <a href="export.html">导出 WAV</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">文档首页</a> / 钢琴卷帘（旋律轨）</p>
+    <h1>钢琴卷帘（旋律轨）</h1>
+    <p class="lead">钢琴卷帘（Piano Roll）是编辑旋律轨的地方：纵轴是音高，横轴是时间。你可以在网格上用鼠标创建、拖动、拉长音符，用力度条控制每个音的轻重，用剪贴板复制 / 粘贴乐句，并把歌词直接写在音符上。本章按操作流程逐一说明。</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>本章截图为英文界面，正文以「中文（English）」对照说明。点击截图可放大。</span>
+    </div>
+
+    <h2 id="open">1. 打开钢琴卷帘</h2>
+    <ol class="steps">
+      <li>在左侧轨道列表中点击一条<strong>旋律轨</strong>（带「Melody」类型标签，如示例工程中的「Piano Lead」）。</li>
+      <li>右侧编辑区会自动切换为钢琴卷帘：左边是竖排钢琴键盘，顶部是小节标尺，中间是音符网格，底部是力度条。</li>
+      <li>如果轨道还没有音符，网格中央会显示引导提示：「点击或拖动空白处添加音符（Click or drag on empty space to add a note）」。</li>
+    </ol>
+
+    <h2 id="header">2. 编辑器标题栏与网格</h2>
+    <p>钢琴卷帘顶部是一条编辑器标题栏，从左到右依次是轨道标题、力度数值框、吸附网格下拉框和两个缩放按钮。下面主要区域是卷帘网格。</p>
+
+    <figure class="shot">
+      <img src="../../images/pianoroll-editing.png" alt="钢琴卷帘编辑界面">
+      <figcaption><b>图 4-1</b>　钢琴卷帘（当前选中一个音符）：标题栏「Melody Track · Piano Lead」与操作提示、力度框「Velocity 108」、右侧吸附「Snap 1/16」与缩放按钮；底部为力度条</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>区域 / 控件</th><th>英文界面</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>轨道标题</td><td>Melody Track · Piano Lead</td><td>显示当前编辑的旋律轨名称，后面跟随操作提示「Click empty space to add a note, drag to move, Shift+drag to marquee, Delete to remove」。</td></tr>
+          <tr><td>力度框</td><td>Velocity</td><td>显示并修改<strong>选中音符</strong>的力度，范围 1–127（图中为 108）；没有选中音符时不可用。鼠标悬停提示「所选音符的力度（1–127）：越大越响」。</td></tr>
+          <tr><td>吸附（Snap）</td><td>Snap 1/16 / 1/8 / 1/4</td><td>网格吸附步长：新建、移动、调整长度时的最小步长。默认 <strong>1/16</strong>（即 0.25 拍）。</td></tr>
+          <tr><td>缩小 / 放大</td><td>（放大镜 － / ＋）</td><td>缩小或放大时间轴；悬停提示「缩小时间轴（⌘-）」「放大时间轴（⌘=）」。</td></tr>
+          <tr><td>小节标尺</td><td>1、2、3…</td><td>顶部标尺显示小节编号。点击或拖动标尺可以移动播放头（见第 9 节）。</td></tr>
+          <tr><td>左侧钢琴键盘</td><td>C5、C4…</td><td>显示音高；点击任意琴键可试听该音高（力度 100）。</td></tr>
+          <tr><td>音符网格</td><td>—</td><td>横向为时间（每小节、每拍、1/16 有不同粗细的竖线），纵向为音高（黑键行带深色底）。</td></tr>
+          <tr><td>力度条</td><td>Velocity lane</td><td>位于网格底部，每根竖条对应一个音符的力度，可直接拖动调整。可通过「视图 → 显示力度条」开关。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="create">3. 创建音符</h2>
+    <ol class="steps">
+      <li>把鼠标移到音符网格的空白处，光标变为十字形。</li>
+      <li>在想要的音高行上<strong>单击</strong>：立即添加一个音符。音符起点自动对齐到吸附网格（默认 1/16），长度等于一个吸附步长，力度默认 <strong>100</strong>，并自动选中该音符同时试听。</li>
+      <li>想要更长的音符：在添加的同时<strong>按住并向右拖动</strong>，音符会按吸附网格不断加长，拖到目标长度后松开。</li>
+      <li>音符不能超过乐曲末尾：如果起点已在最后一拍之外，单击不会创建音符；拖动创建时长度最长到乐曲结尾。</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">小技巧</span>空白处<strong>双击</strong>与单击效果相同（创建音符）；在已有音符上双击不会触发创建或修改。
+    </div>
+
+    <h2 id="move">4. 选择、移动与调整长度</h2>
+    <h3>4.1 选择音符</h3>
+    <ul class="checks">
+      <li><strong>单击</strong>音符：选中它并试听，之前选中的音符取消选中。</li>
+      <li><strong>Shift + 单击</strong>音符：把该音符加入或移出当前选择（多选）。</li>
+      <li><strong>Shift + 在空白处拖动</strong>：画一个蓝色框选矩形，框到的音符全部选中（原本已选中的保持选中）。</li>
+      <li><kbd>⌘A</kbd>（编辑 → 全选音符）：选中当前轨道的所有音符。</li>
+      <li><kbd>Esc</kbd>：取消当前拖动，或清除选择。</li>
+    </ul>
+
+    <h3>4.2 移动音符</h3>
+    <ol class="steps">
+      <li>在音符上<strong>按住并拖动</strong>（光标显示为手形）。</li>
+      <li>上下拖动改变音高，左右拖动改变时间位置；时间按吸附网格对齐。</li>
+      <li>如果同时选中了多个音符，拖动其中任意一个，<strong>所有选中的音符一起移动</strong>，相对位置保持不变。</li>
+      <li>音符不会被拖出乐曲范围，也不会超出 MIDI 音域（最低 C-1、最高 G8，即 0–127）。</li>
+    </ol>
+
+    <h3>4.3 调整音符长度</h3>
+    <ol class="steps">
+      <li>只选中一个音符时，把鼠标移到音符<strong>右边缘</strong>，光标变为左右箭头。</li>
+      <li>按住右边缘向左或向右拖动，音符长度按吸附网格变化（最短一拍吸附步长），且不会超过乐曲长度。</li>
+      <li>松开鼠标完成修改，整个拖动过程算作一步操作，可用 <kbd>⌘Z</kbd> 撤销。</li>
+    </ol>
+
+    <h2 id="velocity">5. 力度（Velocity）</h2>
+    <p>力度决定音符的响度，范围 <strong>1–127</strong>：数值越大越响。FarisMC 提供三种调整方式：底部力度条、标题栏力度框、右键菜单预设。</p>
+
+    <h3>5.1 在力度条上拖动</h3>
+    <ol class="steps">
+      <li>钢琴卷帘底部是力度条，每根柱子对应上方同一时间位置的音符。如果没有看到力度条，请选择菜单 <strong>视图（View）→ 显示力度条（Show Velocity Lane）</strong> 打开它。</li>
+      <li>在某个音符对应的力度柱上<strong>按住并上下拖动</strong>，音符力度随鼠标的垂直位置实时改变（越往上越大）。</li>
+      <li>如果同一时间位置有多个音符（和弦），它们会一起改变；如果其中一部分处于选中状态，则只调整选中的那些音符。</li>
+    </ol>
+    <figure class="shot">
+      <img src="../../images/velocity-lane.png" alt="力度条特写">
+      <figcaption><b>图 4-2</b>　力度条特写：每根竖条的高度代表对应音符的力度，可在条上直接拖动调整</figcaption>
+    </figure>
+
+    <h3>5.2 用标题栏力度框精确设置</h3>
+    <ol class="steps">
+      <li>在网格中选中一个或多个音符。</li>
+      <li>标题栏「Velocity」数值框变为可用，显示所选音符的力度（多选时显示第一个所选音符的力度）。</li>
+      <li>点击上 / 下箭头或直接输入 1–127 之间的数值，按回车：所有选中音符都会设为该力度。</li>
+    </ol>
+
+    <h3>5.3 使用力度预设</h3>
+    <ol class="steps">
+      <li>在音符上<strong>右键</strong>。</li>
+      <li>把鼠标移到 <strong>力度（Velocity）</strong> 子菜单。</li>
+      <li>选择一个预设：<code>pp · 40</code>、<code>p · 60</code>、<code>mp · 80</code>、<code>mf · 100</code>、<code>f · 115</code>、<code>ff · 127</code>。若选中了多个音符，它们会一起设为该力度。</li>
+    </ol>
+
+    <h2 id="snap-zoom">6. 吸附网格与时间轴缩放</h2>
+    <h3>6.1 修改吸附步长</h3>
+    <ol class="steps">
+      <li>点击标题栏右侧的 <strong>Snap</strong> 下拉框。</li>
+      <li>选择 <code>1/16</code>（默认，十六分音符，适合鼓点与快速旋律）、<code>1/8</code>（八分音符）或 <code>1/4</code>（四分音符，适合大段长音）。</li>
+      <li>状态栏会提示「吸附网格：1/16（Snap grid: 1/16）」。之后新建、移动、调整长度都以新的步长对齐。</li>
+    </ol>
+
+    <h3>6.2 缩放与滚动</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>操作</th><th>方法</th></tr></thead>
+        <tbody>
+          <tr><td>放大时间轴</td><td>点击标题栏放大按钮；或菜单 视图 → 放大时间轴；或 <kbd>⌘=</kbd>；或按住 <kbd>Control</kbd> 向上滚轮。</td></tr>
+          <tr><td>缩小时间轴</td><td>点击标题栏缩小按钮；或菜单 视图 → 缩小时间轴；或 <kbd>⌘-</kbd>；或按住 <kbd>Control</kbd> 向下滚轮。</td></tr>
+          <tr><td>左右滚动</td><td>直接滚动横向滚动条；或按住 <kbd>Shift</kbd> 滚动滚轮。</td></tr>
+          <tr><td>上下滚动（音高）</td><td>滚动纵向滚动条，或在网格上直接滚动滚轮。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="delete">7. 删除音符</h2>
+    <ul class="checks">
+      <li>选中音符后按 <kbd>Delete</kbd> 或 <kbd>Backspace</kbd>：删除所有选中的音符（可撤销）。</li>
+      <li>右键点击音符，选择 <strong>删除音符（Delete Note）</strong>；若选中了多个音符，菜单会显示「删除所选（N）（Delete Selected (N)）」，一次删除全部所选。</li>
+      <li>菜单 <strong>编辑（Edit）→ 删除选中音符（Delete Selected Notes）</strong>：与按 Delete 等效。</li>
+    </ul>
+
+    <h2 id="clipboard">8. 复制、剪切、粘贴与创建副本</h2>
+    <p>使用菜单栏的 <strong>编辑（Edit）</strong> 菜单或其快捷键，可以把乐句搬运到播放头位置，或紧接在后面复制一份。</p>
+
+    <figure class="shot w-360">
+      <img src="../../images/menu-edit.png" alt="编辑菜单">
+      <figcaption><b>图 4-3</b>　「编辑（Edit）」菜单：撤销、重做、全选音符、剪切、复制、粘贴到播放头、创建副本、删除选中音符</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>操作</th><th>快捷键</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>全选音符（Select All Notes）</td><td><kbd>⌘A</kbd></td><td>选中当前旋律轨的全部音符，状态栏提示「已全选 N 个音符」。</td></tr>
+          <tr><td>复制（Copy）</td><td><kbd>⌘C</kbd></td><td>把选中的音符复制到剪贴板，状态栏提示「已复制 N 个音符」。</td></tr>
+          <tr><td>剪切（Cut）</td><td><kbd>⌘X</kbd></td><td>复制到剪贴板并删除选中的音符，状态栏提示「已剪切 N 个音符」。</td></tr>
+          <tr><td>粘贴到播放头（Paste at Playhead）</td><td><kbd>⌘V</kbd></td><td>把剪贴板中的音符粘贴到当前播放头位置（保持音符之间的相对时间与音高）。</td></tr>
+          <tr><td>创建副本（Duplicate）</td><td><kbd>⌘D</kbd></td><td>把选中的音符紧接在它们自身末尾之后复制一份，并选中新副本，适合重复小节。</td></tr>
+          <tr><td>删除选中音符（Delete Selected Notes）</td><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>删除选中的音符。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>8.1 粘贴到播放头的步骤</h3>
+    <ol class="steps">
+      <li>选中要复制的音符，按 <kbd>⌘C</kbd>。</li>
+      <li>把播放头移到目标位置：在顶部标尺上点击，或按 <kbd>Return</kbd> 回到开头后再移动播放头（见第 9 节）。</li>
+      <li>按 <kbd>⌘V</kbd>。粘贴成功后状态栏提示「已粘贴 N 个音符（位置 x 小节 y 拍）」。</li>
+    </ol>
+    <div class="note">
+      <span class="tag">说明</span>粘贴是针对当前选中的旋律轨进行的。常见提示：
+      <ul>
+        <li>剪贴板为空 → 「剪贴板为空：先选中音符并复制（⌘C）」。</li>
+        <li>播放头在乐曲末尾之后 → 「粘贴位置超出乐曲长度，无法粘贴」。</li>
+        <li>创建副本时后面空间不够 → 「所选音符之后没有足够空间创建副本」。</li>
+      </ul>
+    </div>
+
+    <h3>8.2 创建副本（⌘D）的步骤</h3>
+    <ol class="steps">
+      <li>选中一段音符（例如第 1 小节整小节的和弦与旋律）。</li>
+      <li>按 <kbd>⌘D</kbd>（或菜单 编辑 → 创建副本）。</li>
+      <li>FarisMC 在选中音符结束的位置紧接着放一份副本，原音符保持不动，新副本被选中，状态栏提示「已创建副本（N 个音符）」。反复按 <kbd>⌘D</kbd> 可快速铺满多个小节。</li>
+    </ol>
+
+    <h2 id="playhead">9. 播放头、试听与右键菜单</h2>
+    <h3>9.1 定位播放头</h3>
+    <ul class="checks">
+      <li>点击或拖动顶部的小节标尺：播放头会跟随鼠标移动（吸附到网格并在乐曲范围内），播放中也可以实时跳转。</li>
+      <li>按 <kbd>Return</kbd>：把播放头移回乐曲开头（1 小节 1 拍）。</li>
+      <li>点击左侧竖排钢琴键盘上的琴键：试听对应音高。</li>
+    </ul>
+
+    <h3>9.2 右键菜单</h3>
+    <p>在任意音符上点击右键（若该音符未被选中，会先被选中），弹出菜单：</p>
+
+    <figure class="shot w-440">
+      <img src="../../images/pianoroll-note-menu.png" alt="音符右键菜单">
+      <figcaption><b>图 4-4</b>　音符右键菜单：编辑歌词…、删除所选 (N)、力度 ▸ pp · 40 / p · 60 / mp · 80 / mf · 100 / f · 115 / ff · 127</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>菜单项</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>编辑歌词…（Edit Lyrics…）</td><td>打开当前轨道的「编辑歌词」对话框（见 <a href="lyrics.html">人声与歌词编排</a>）。</td></tr>
+          <tr><td>删除音符（Delete Note）/ 删除所选 (N)（Delete Selected (N)）</td><td>删除所选音符。</td></tr>
+          <tr><td>力度 ▸（Velocity ▸）</td><td>把所选音符的力度设为所选预设值（40 / 60 / 80 / 100 / 115 / 127）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="lyrics">10. 在音符上显示歌词</h2>
+    <p>给旋律轨填写歌词后，每个音符内部会直接显示对应的音节，方便一边看歌词一边改旋律。</p>
+    <ul class="checks">
+      <li>普通歌词以<strong>正体</strong>显示在音符左侧。</li>
+      <li>用圆括号包起来的背景和声（例如 <code>(ooh)</code>）以<strong>斜体、较淡的颜色</strong>显示，与主唱区分。</li>
+      <li>歌词按音符的时间顺序分配，一个音符唱一个音节；详细规则与编辑方法见 <a href="lyrics.html">人声与歌词编排</a>。</li>
+    </ul>
+
+    <figure class="shot">
+      <img src="../../images/lyrics-notes.png" alt="音符上的歌词显示">
+      <figcaption><b>图 4-5</b>　填写歌词后的钢琴卷帘：主歌词正体显示，括号中的背景和声以斜体淡色显示</figcaption>
+    </figure>
+
+    <h2 id="undo">11. 撤销与重做</h2>
+    <ul class="checks">
+      <li><kbd>⌘Z</kbd>（编辑 → 撤销 / Undo）：撤销上一步操作，例如新建、移动、调整长度、删除、修改力度、粘贴、创建副本等。一次拖动算一步。</li>
+      <li><kbd>⇧⌘Z</kbd>（编辑 → 重做 / Redo）：恢复刚被撤销的操作。</li>
+      <li>撤销 / 重做对工程内所有轨道同时生效；没有可撤销的步骤时菜单项为灰色。</li>
+    </ul>
+
+    <h2 id="faq">12. 常见问题</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>问题</th><th>解答</th></tr></thead>
+        <tbody>
+          <tr><td>为什么点空白处没有出现音符？</td><td>请检查是否点击在标尺、左侧钢琴键盘或底部力度条上；另外乐曲最后一拍之后不能再创建新音符，可在 文件 → 设置… 中增加小节总数。</td></tr>
+          <tr><td>为什么拖不动音符的右边缘？</td><td>调整长度仅在只选中一个音符、且音符在屏幕上足够宽时可用。请先单击该音符（取消其他选择）再拖右边缘。</td></tr>
+          <tr><td>为什么力度框是灰色的？</td><td>力度框在选中至少一个音符后才可用；未选中任何音符时显示但不可编辑。</td></tr>
+          <tr><td>按 Delete 没反应？</td><td>请确认焦点在钢琴卷帘内（先在网格上单击一下）并已选中音符；也可以右键音符选择「删除音符」。</td></tr>
+          <tr><td>为什么键盘上的字母键没有输入音符？</td><td>字母键用于弹奏虚拟钢琴，按住 ⌘ / Control / Option 时不会触发弹奏；详见 <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>。</td></tr>
+          <tr><td>看不到力度条？</td><td>在菜单 视图 → 显示力度条 中勾选；开关状态会被记住，下次启动保持。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="tracks.html"><span class="lbl">← 上一章</span><span class="ttl">轨道管理</span></a>
+      <a class="next" href="drum-machine.html"><span class="lbl">下一章 →</span><span class="ttl">步进鼓机（鼓组轨）</span></a>
+    </nav>
+    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

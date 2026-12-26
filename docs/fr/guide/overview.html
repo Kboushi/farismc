@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Présentation de l'interface &amp; démarrage rapide · Guide FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Afficher/masquer la navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guide d'utilisation</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Accueil</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../../guide/overview.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/overview.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/overview.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/overview.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="overview.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/overview.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Démarrage</p>
+      <a class="active" href="overview.html">Présentation de l'interface &amp; démarrage rapide</a>
+      <a href="projects.html">Gestion des projets</a>
+      <p class="group">Édition &amp; création</p>
+      <a href="tracks.html">Gestion des pistes</a>
+      <a href="piano-roll.html">Piano roll (pistes mélodiques)</a>
+      <a href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
+      <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
+      <a href="recording.html">Enregistrement &amp; quantification</a>
+      <a href="lyrics.html">Voix &amp; paroles</a>
+      <p class="group">Son &amp; sortie</p>
+      <a href="transport.html">Lecture, boucle &amp; métronome</a>
+      <a href="instruments.html">Instruments, effets &amp; extensions</a>
+      <a href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
+      <a href="automation.html">Courbes d'automatisation</a>
+      <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
+      <a href="export.html">Export WAV</a>
+      <p class="group">Paramètres &amp; référence</p>
+      <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Documentation</a> / Présentation de l'interface &amp; démarrage rapide</p>
+    <h1>Présentation de l'interface &amp; démarrage rapide</h1>
+    <p class="lead">Ce chapitre vous fait d'abord découvrir l'interface principale de FarisMC : à quoi servent les 9 zones, ce que contiennent les 7 menus, et comment réaliser en quelques minutes le parcours complet « écrire des notes → ajouter des frappes → lire → exporter ». Les chapitres suivants détaillent ensuite chaque fonction une à une.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Les captures de ce chapitre et de tout le site montrent l'<b>interface anglaise</b> de FarisMC ; le texte indique le nom anglais suivi de sa traduction française. Le morceau d'exemple utilisé dans le texte est la copie au nom anglais du projet d'exemple « Lemon Flavor (Original) » (saveur citron, morceau de piano original). Cliquez sur une capture pour l'agrandir.</span>
+    </div>
+
+    <h2 id="launch">1. Lancer FarisMC et ouvrir un projet</h2>
+    <p>Au démarrage, FarisMC vous prépare par défaut un projet vide. Selon vos habitudes, vous pouvez ouvrir un projet existant de l'une des manières suivantes :</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>Procédure</th><th>Explication</th></tr></thead>
+        <tbody>
+          <tr><td>Ouvrir depuis l'interface</td><td>File (Fichier) → Open… (Ouvrir…), ou appuyez sur <kbd>⌘O</kbd></td><td>Choisissez un fichier de projet <code>.fmc</code> dans la boîte de dialogue ; vous pouvez aussi sélectionner directement un fichier <code>.mid</code>, ce qui équivaut à « Import MIDI » (importer un MIDI).</td></tr>
+          <tr><td>Indiquer un projet au démarrage</td><td>Exécutez <code>uv run farismc path/to/song.fmc</code> dans le Terminal</td><td>Ouvre directement le projet indiqué au démarrage ; si vous passez un chemin <code>.mid</code>, il est importé comme MIDI.</td></tr>
+          <tr><td>Lancer par l'icône de l'application</td><td><code>open FarisMC.app --args path/to/song.fmc</code></td><td>Le Dock et la barre de menus affichent l'icône de l'application FarisMC ; vous pouvez aussi glisser un fichier <code>.mid</code> sur l'icône de l'application pour l'ouvrir.</td></tr>
+          <tr><td>Utiliser les fichiers récents</td><td>File (Fichier) → Recent Files (Fichiers récents)</td><td>Liste les 8 projets ouverts récemment ; cliquez sur l'un d'eux pour l'ouvrir.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="layout">2. Vue d'ensemble de l'interface principale</h2>
+    <p>L'aperçu de l'interface principale ci-dessous repère par 9 numéros bleus les zones principales de FarisMC (le morceau d'exemple comporte 7 pistes ; la piste 2 « Vocal » est actuellement sélectionnée).</p>
+
+    <figure class="shot">
+      <img src="../../images/interface-overview.png" alt="Vue d'ensemble de l'interface principale de FarisMC avec 9 repères numérotés">
+      <figcaption><b>Figure 1-1</b>　Vue d'ensemble de l'interface principale : les numéros 1 à 9 correspondent aux 9 zones du tableau ci-dessous (interface anglaise, thème sombre)</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>N°</th><th>Zone</th><th>Nom dans l'interface anglaise</th><th>Rôle</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Barre de menus</td><td>File / Edit / Play / Tracks / View / MIDI / Help</td><td>Point d'entrée de toutes les fonctions : nouveau, ouvrir, enregistrer, annuler et rétablir, réglages de lecture, opérations sur les pistes, vue, thème et langue, entrée MIDI, aide.</td></tr>
+          <tr><td>2</td><td>Barre d'outils principale</td><td>Play / Stop / Record / Loop, BPM, Time Signature, Metronome, Quantize, Mixer, Automation, Position, Master volume, Export WAV, Settings</td><td>Les actions fréquentes en un clic ; voir le tableau ci-dessous.</td></tr>
+          <tr><td>3</td><td>Liste des pistes</td><td>Tracks</td><td>Affiche toutes les cartes de pistes : numéro, nom, type, M / S, instrument, volume, pan, effet ; en bas se trouve « + Add Track » (ajouter une piste).</td></tr>
+          <tr><td>4</td><td>Barre de titre de l'éditeur</td><td>Melody Track · Vocal / Drum Track · … / Mixer · 7 tracks / Automation · Vocal</td><td>Affiche le nom de l'éditeur actif et des astuces d'utilisation ; en mode piano roll et séquenceur pas-à-pas, elle affiche aussi la vélocité de la note sélectionnée (Velocity), la grille d'aimantation (Snap) et les boutons de zoom de la chronologie (ces éléments sont grisés et désactivés en mode mixeur et automatisation).</td></tr>
+          <tr><td>5</td><td>Zone de travail d'édition</td><td>Piano Roll / Step Sequencer / Mixer / Automation</td><td>Change selon la piste et la vue actives : une piste mélodique affiche le piano roll (clavier de piano à gauche, règle des mesures en haut, notes bleues dans la grille), une piste batterie affiche le séquenceur pas-à-pas ; lorsque vous cliquez sur « Mixer » ou « Automation » dans la barre d'outils, cette zone devient respectivement le mixeur et l'éditeur de courbes d'automatisation.</td></tr>
+          <tr><td>6</td><td>Bande de vélocité</td><td>Velocity</td><td>Zone d'édition de la vélocité en bas du piano roll : faites glisser les barres verticales pour ajuster la vélocité de la note correspondante (affichable ou masquable via View → Show Velocity Lane).</td></tr>
+          <tr><td>7</td><td>Carte des paroles</td><td>Lyrics</td><td>Panneau de paroles toujours présent sous l'éditeur : progression en mesures, phrase précédente / courante / suivante, chœurs, traduction mesure par mesure et voix composites ; le bouton « Edit Lyrics… » (modifier les paroles) se trouve en haut à droite. Masqué lorsque la piste batterie est sélectionnée.</td></tr>
+          <tr><td>8</td><td>Piano virtuel / pads de batterie</td><td>Virtual Piano / Drum Pads</td><td>Quand une piste mélodique est sélectionnée, affiche un piano virtuel (C3–C5, jouable au clavier de l'ordinateur) ; quand une piste batterie est sélectionnée, affiche 24 pads de batterie.</td></tr>
+          <tr><td>9</td><td>Barre d'état et niveau de sortie</td><td>Status bar &amp; Output Level</td><td>À gauche, le message de résultat de la dernière action ; à droite, le vumètre de sortie (Level Meter).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Boutons de la barre d'outils principale (de gauche à droite)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bouton (nom dans l'interface anglaise)</th><th>Raccourci</th><th>Rôle</th></tr></thead>
+        <tbody>
+          <tr><td>Play / Pause</td><td><kbd>Espace</kbd></td><td>Bascule entre lecture et pause ; la tête de lecture reprend à partir de la position actuelle.</td></tr>
+          <tr><td>Stop</td><td>—</td><td>Arrête la lecture et revient au début.</td></tr>
+          <tr><td>Record / Stop Recording</td><td><kbd>R</kbd></td><td>Lance la lecture et enregistre ce que vous jouez sur le piano virtuel ; le bouton est mis en surbrillance pendant l'enregistrement.</td></tr>
+          <tr><td>Loop</td><td><kbd>L</kbd></td><td>Lit en boucle la région de boucle active (la région se règle dans Settings).</td></tr>
+          <tr><td>BPM</td><td>—</td><td>Tempo de 40 à 240 battements par minute.</td></tr>
+          <tr><td>Time Signature</td><td>—</td><td>Choisit 4/4 ou 3/4.</td></tr>
+          <tr><td>Metronome</td><td><kbd>M</kbd></td><td>Émet un clic pendant la lecture ; n'est pas inclus dans le fichier exporté.</td></tr>
+          <tr><td>Quantize 1/16</td><td>—</td><td>Aligne les notes enregistrées sur la grille de 1/16 pendant l'enregistrement (activable / désactivable).</td></tr>
+          <tr><td>Mixer</td><td>—</td><td>Bascule la zone d'édition sur la vue mixeur : tranches de canal, bus, pistes de retour et bande master (l'option peut être cochée ; cliquez à nouveau pour revenir à l'édition des notes).</td></tr>
+          <tr><td>Automation</td><td>—</td><td>Bascule la zone d'édition sur l'éditeur de courbes d'automatisation, pour faire varier dans le temps le volume, le pan, le gain EQ, le seuil de compression, le dry / wet des effets et le volume master (exclusif avec la vue mixeur ; cliquez à nouveau pour revenir à l'édition des notes).</td></tr>
+          <tr><td>Position</td><td>—</td><td>Affiche en temps réel la position de la tête de lecture (mesure:temps:seizième).</td></tr>
+          <tr><td>Curseur Master</td><td>—</td><td>Volume master de 0 à 100 %, synchronisé avec le fader master du mixeur.</td></tr>
+          <tr><td>Export WAV</td><td><kbd>⌘E</kbd></td><td>Exporte le morceau dans un fichier audio WAV.</td></tr>
+          <tr><td>Settings…</td><td>—</td><td>Ouvre les paramètres du projet : nom du projet, nombre total de mesures, région de boucle.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="empty">3. À quoi ressemble un projet vide</h2>
+    <p>Au premier lancement (ou après File → New), FarisMC crée un projet vide : <strong>8 mesures</strong>, tempo <strong>120 BPM</strong>, signature <strong>4/4</strong>, avec deux pistes vides — la piste 1 « Piano » (piano) est une piste mélodique et la piste 2 « Drums » (batterie) est une piste batterie.</p>
+
+    <figure class="shot">
+      <img src="../../images/main-empty.png" alt="Interface principale de FarisMC avec un projet vide">
+      <figcaption><b>Figure 1-2</b>　Projet vide : quand la piste 1 « Piano » est sélectionnée, le piano roll est vide et affiche au centre l'astuce « Click or drag on empty space to add a note » (cliquez ou faites glisser dans une zone vide pour ajouter une note) ; la carte des paroles affiche « No lyrics yet » (aucune parole pour l'instant)</figcaption>
+    </figure>
+
+    <ul class="checks">
+      <li><strong>Piano roll</strong> : à gauche se trouve le clavier de piano C3–C6, en haut la règle des mesures (1, 2, 3…), et chaque case de la grille correspond à un pas d'aimantation ; un clic dans une zone vide crée une note.</li>
+      <li><strong>Carte des paroles</strong> : lorsque l'instrument actuel n'est pas une voix, le coin supérieur droit affiche « Switch to Vocal to hear them » (passez à l'instrument Vocal pour les entendre), ce qui signifie que vous pouvez saisir des paroles mais que seul un instrument de voix les chantera.</li>
+      <li><strong>Piano virtuel</strong> : en bas s'affichent les touches de deux octaves C3–C5 avec les lettres du clavier de l'ordinateur ; si la ligne sélectionnée ne contient aucune note, jouer ne fait qu'écouter le son.</li>
+    </ul>
+
+    <h2 id="first-song">4. Votre premier morceau en cinq minutes</h2>
+    <p>Voici, à travers le projet d'exemple, un parcours complet « écoutable, modifiable et exportable » (la figure 1-3 montre l'état du projet d'exemple une fois le parcours terminé) :</p>
+
+    <ol class="steps">
+      <li><strong>Définir les informations de base du morceau</strong> : cliquez sur la roue dentée « Settings… » de la barre d'outils, saisissez le nom du projet et le nombre total de mesures (1–64), choisissez le début et la fin de la boucle, puis cliquez sur « OK ». Vous pouvez aussi modifier directement le BPM et la signature rythmique dans la barre d'outils.</li>
+      <li><strong>Écrire des notes sur la piste mélodique</strong> : cliquez sur la piste 1 « Piano » à gauche, puis <strong>cliquez</strong> dans une zone vide du piano roll pour ajouter une note ; <strong>maintenez le bouton enfoncé et faites glisser</strong> pour allonger une note ; <strong>faites glisser une note bleue existante</strong> pour changer sa hauteur et sa position, et <strong>faites glisser le bord droit d'une note</strong> pour ajuster sa longueur.</li>
+      <li><strong>Ajouter des frappes sur la piste batterie</strong> : cliquez sur la piste 2 « Drums » ; la zone d'édition passe au séquenceur pas-à-pas ; sur la ligne de chaque élément de batterie (Kick, Snare, Closed Hat…), <strong>cliquez</strong> sur une case pour ajouter ou supprimer une frappe, <strong>maintenez et faites glisser</strong> pour peindre plusieurs frappes d'affilée. Un clic droit sur une mesure permet de copier son rythme vers d'autres mesures.</li>
+      <li><strong>Écouter et boucler</strong> : appuyez sur <kbd>Espace</kbd> pour lire / mettre en pause ; appuyez sur <kbd>L</kbd> pour activer la boucle et ne lire en répétition que dans la région de boucle ; appuyez sur <kbd>Return</kbd> pour revenir au début ; appuyez sur <kbd>M</kbd> pour activer ou désactiver le métronome.</li>
+      <li><strong>Ajuster l'instrument et le mixage</strong> : sur la carte de la piste, choisissez l'instrument, faites glisser « Volume » et « Pan », choisissez l'effet (Effect) ; pour des réglages plus fins, cliquez sur « Mixer » dans la barre d'outils et réglez pour la piste l'égalisation (EQ), le compresseur (Compressor, avec préréglages et sidechain), l'envoi (Send) et le bus (Bus), puis ajustez le volume master et l'interrupteur du limiteur. Pour qu'un paramètre évolue automatiquement au fil des mesures, passez à « Automation » dans la barre d'outils et tracez une courbe.</li>
+      <li><strong>Ajouter une voix et des paroles (facultatif)</strong> : choisissez pour une piste mélodique l'instrument « Vocal » (voix) ou « Male Vocal » (voix masculine), puis cliquez sur « Edit Lyrics… » dans la carte des paroles pour saisir les paroles et leur traduction mesure par mesure.</li>
+      <li><strong>Exporter</strong> : appuyez sur <kbd>⌘E</kbd> ou cliquez sur l'icône d'export de la barre d'outils pour exporter en WAV ; le menu File permet aussi d'exporter un fichier <code>.mid</code>.</li>
+      <li><strong>Enregistrer le projet</strong> : appuyez sur <kbd>⌘S</kbd> pour enregistrer le fichier <code>.fmc</code>. Lors de vos éditions ultérieures, FarisMC enregistre automatiquement et propose une récupération après un arrêt anormal.</li>
+    </ol>
+
+    <figure class="shot">
+      <img src="../../images/main-window.png" alt="Interface principale de FarisMC après l'ouverture du projet d'exemple">
+      <figcaption><b>Figure 1-3</b>　Projet d'exemple terminé : 7 pistes, 24 mesures ; le piano roll affiche les paroles de la piste vocale, et la carte des paroles montre en synchronisation la phrase courante, sa traduction et les chœurs</figcaption>
+    </figure>
+
+    <h2 id="menus">5. Aperçu de la barre de menus</h2>
+    <p>La barre de menus en haut de FarisMC comporte 7 menus ; presque toutes les opérations s'y trouvent. Le tableau ci-dessous liste tous leurs éléments, menu par menu :</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Menu</th><th>Éléments du menu</th><th>Explication</th></tr></thead>
+        <tbody>
+          <tr>
+            <td rowspan="3"><strong>File (Fichier)</strong></td>
+            <td>New <kbd>⌘N</kbd>, Open… <kbd>⌘O</kbd>, Import Project (Merge Tracks)… <kbd>⇧⌘I</kbd>, Save <kbd>⌘S</kbd>, Save As… <kbd>⇧⌘S</kbd>, Recent Files, Quit <kbd>⌘Q</kbd></td>
+            <td>Ouverture, enregistrement et fusion des fichiers de projet ; voir <a href="projects.html">Gestion des projets</a>.</td>
+          </tr>
+          <tr>
+            <td>Export WAV <kbd>⌘E</kbd>, Export MIDI…, Import MIDI…</td>
+            <td>Exporter l'audio / le MIDI et importer un MIDI ; voir <a href="export.html">Export WAV</a> et <a href="midi.html">MIDI</a>.</td>
+          </tr>
+          <tr>
+            <td>Settings…</td>
+            <td>Nom du projet, nombre total de mesures, région de boucle ; voir <a href="projects.html#settings">Paramètres du projet</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>Edit (Édition)</strong></td>
+            <td>Undo <kbd>⌘Z</kbd>, Redo <kbd>⇧⌘Z</kbd> ; Select All Notes <kbd>⌘A</kbd>, Copy <kbd>⌘C</kbd>, Cut <kbd>⌘X</kbd>, Paste at Playhead <kbd>⌘V</kbd>, Duplicate <kbd>⌘D</kbd> ; Delete Selected Notes</td>
+            <td>Concerne les notes du piano roll ; voir <a href="piano-roll.html#clipboard">Presse-papiers et annulation</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>Play (Lecture)</strong></td>
+            <td>Play / Pause <kbd>Espace</kbd>, Stop, Record <kbd>R</kbd>, Go to Start <kbd>Return</kbd> ; Loop <kbd>L</kbd>, Metronome <kbd>M</kbd>, Quantize 1/16</td>
+            <td>Transport, boucle, métronome et quantification d'enregistrement ; voir <a href="transport.html">Lecture, boucle &amp; métronome</a> et <a href="recording.html">Enregistrement &amp; quantification</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>Tracks (Pistes)</strong></td>
+            <td>Add Melody Track, Add Drum Track, Add Bus Track (Bus) ; Rename Current Track…, Edit Lyrics…, Channel (EQ / Compressor)…, Reset Track Mix Settings ; Duplicate Current Track, Move Current Track Up, Move Current Track Down, Delete Current Track</td>
+            <td>Toutes les opérations de la liste des pistes ; voir <a href="tracks.html">Gestion des pistes</a>, <a href="lyrics.html">Voix &amp; paroles</a> et <a href="mixer.html">Mixeur</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>View (Affichage)</strong></td>
+            <td>Zoom In Timeline <kbd>⌘=</kbd>, Zoom Out Timeline <kbd>⌘−</kbd> ; Show Velocity Lane ; Mixer ; Automation ; Theme ▸ (Follow System / Light / Dark) ; Language ▸ (简体中文 / English)</td>
+            <td>Zoom, bande de vélocité, vues mixeur et automatisation, thème et langue ; voir <a href="appearance.html">Apparence, langue &amp; raccourcis</a>, <a href="mixer.html">Mixeur</a> et <a href="automation.html">Courbes d'automatisation</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>MIDI</strong></td>
+            <td>Enable External MIDI Input, Refresh MIDI Devices, liste des appareils (affiche « No MIDI input devices detected » lorsqu'aucun appareil n'est trouvé)</td>
+            <td>Activation et actualisation du clavier MIDI externe ; voir <a href="midi.html#device">Clavier MIDI externe</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>Help (Aide)</strong></td>
+            <td>Keyboard Shortcuts, About FarisMC</td>
+            <td>Ouvre la boîte de dialogue des raccourcis et celle d'À propos ; voir <a href="appearance.html#shortcuts">Aide-mémoire des raccourcis</a>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="conventions">6. Conventions souris et clavier</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>Effet</th><th>Où elle s'applique</th></tr></thead>
+        <tbody>
+          <tr><td>Clic</td><td>Sélectionner une piste, une note ou une frappe de batterie ; positionner la tête de lecture (clic sur la règle)</td><td>Partout / piano roll / séquenceur pas-à-pas</td></tr>
+          <tr><td>Double-clic</td><td>Piste : renommer ; tranche de canal du mixeur : ouvrir les réglages d'égalisation et de compression ; courbe d'automatisation : supprimer un point ; piano roll : aucun effet</td><td>Liste des pistes / mixeur / automatisation</td></tr>
+          <tr><td>Glisser</td><td>Déplacer une note, ajuster sa longueur, peindre des frappes, déplacer les barres de vélocité, déplacer faders et curseurs</td><td>Piano roll / séquenceur pas-à-pas / mixeur</td></tr>
+          <tr><td>Clic droit</td><td>Ouvrir le menu contextuel (note, frappe / mesure de batterie, carte de piste) ; courbe d'automatisation : supprimer un point</td><td>Piano roll / séquenceur pas-à-pas / liste des pistes / automatisation</td></tr>
+          <tr><td><kbd>Shift</kbd> + clic / glisser</td><td>Ajouter ou retirer des notes de la sélection ; faire glisser dans une zone vide pour sélectionner plusieurs notes au lasso</td><td>Piano roll</td></tr>
+          <tr><td><kbd>⌘</kbd> (macOS Command)</td><td>Dans les menus, ⌘ désigne la touche Command ; <kbd>⌘</kbd> + molette / trackpad pour zoomer la chronologie</td><td>Piano roll</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Supprimer les notes sélectionnées</td><td>Piano roll</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Annuler le glisser / la peinture en cours, ou annuler la sélection</td><td>Piano roll / séquenceur pas-à-pas</td></tr>
+          <tr><td>Lettres du clavier de l'ordinateur</td><td>Jouer le piano virtuel ou déclencher les pads de batterie (piste mélodique / piste batterie sélectionnée)</td><td>Partout (quand aucun champ de saisie n'a le focus)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="next">7. Et ensuite</h2>
+    <ul class="checks">
+      <li>Vous voulez savoir gérer les fichiers de projet ou récupérer après une fermeture accidentelle ? Voir <a href="projects.html">Gestion des projets</a>.</li>
+      <li>Vous voulez commencer tout de suite à écrire une mélodie ou des frappes ? Voir <a href="piano-roll.html">Piano roll</a> et <a href="drum-machine.html">Séquenceur pas-à-pas</a>.</li>
+      <li>Vous voulez que la voix chante des paroles ? Voir <a href="lyrics.html">Voix &amp; paroles</a>.</li>
+      <li>Vous voulez un morceau plus riche et mieux équilibré ? Voir <a href="mixer.html">Mixeur</a> et <a href="automation.html">Courbes d'automatisation</a>.</li>
+      <li>Vous voulez exporter votre création en audio ou en MIDI ? Voir <a href="export.html">Export WAV</a> et <a href="midi.html">MIDI</a>.</li>
+    </ul>
+
+    <nav class="pager">
+      <a class="prev" href="../index.html"><span class="lbl">← Retour</span><span class="ttl">Documentation</span></a>
+      <a class="next" href="projects.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Gestion des projets</span></a>
+    </nav>
+    <div class="site-foot">Guide FarisMC · Valable pour FarisMC v0.6.0 · Captures d'écran en interface anglaise</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工程管理 · FarisMC 操作文档</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="../index.html">首页</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/projects.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="projects.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/projects.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/projects.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/projects.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/projects.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a class="active" href="projects.html">工程管理</a>
+      <p class="group">编辑与创作</p>
+      <a href="tracks.html">轨道管理</a>
+      <a href="piano-roll.html">钢琴卷帘（旋律轨）</a>
+      <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
+      <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
+      <a href="recording.html">录音与量化</a>
+      <a href="lyrics.html">人声与歌词编排</a>
+      <p class="group">声音与输出</p>
+      <a href="transport.html">播放、循环与节拍器</a>
+      <a href="instruments.html">音色、效果与扩展</a>
+      <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
+      <a href="automation.html">自动化曲线</a>
+      <a href="midi.html">MIDI 导入、导出与外接键盘</a>
+      <a href="export.html">导出 WAV</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">文档首页</a> / 工程管理</p>
+    <h1>工程管理</h1>
+    <p class="lead">FarisMC 的工程以 <code>.fmc</code> 文件保存，包含乐曲的全部信息：轨道、音符、歌词与翻译、音色、音量声像、效果、均衡与压缩参数、循环区间等。本章说明如何新建、打开、保存、设置工程，如何合并其他工程，以及自动保存与崩溃恢复如何工作。</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>本章截图为英文界面，正文以「中文（English）」对照说明。点击截图可放大。</span>
+    </div>
+
+    <h2 id="new">1. 新建工程</h2>
+    <p>要开始一首全新的曲子，可以新建工程。新建后得到的是 <strong>8 小节、120 BPM、4/4 拍</strong>的空白工程，自带一条旋律轨「钢琴（Piano）」和一条鼓组轨「鼓组（Drums）」。</p>
+    <ol class="steps">
+      <li>点击菜单 <strong>文件（File）→ 新建（New）</strong>，或按快捷键 <kbd>⌘N</kbd>。</li>
+      <li>如果当前工程有未保存的修改，会先弹出「未保存的更改（Unsaved Changes）」对话框，询问是否保存（见下图）。</li>
+      <li>选择 <strong>保存（Save）</strong>：先保存当前工程，再新建空白工程。</li>
+      <li>选择 <strong>不保存（Don't Save）</strong>：放弃当前修改并新建空白工程。</li>
+      <li>选择 <strong>取消（Cancel）</strong>：返回当前工程，不做任何改动。</li>
+    </ol>
+    <p>新建成功后，状态栏会提示「已新建工程（New project created）」。</p>
+    <figure class="shot w-620 center">
+      <img src="../../images/dialog-unsaved.png" alt="未保存的更改确认对话框">
+      <figcaption><b>图 2-1</b>　「未保存的更改（Unsaved Changes）」对话框：保存 / 不保存 / 取消</figcaption>
+    </figure>
+
+    <h2 id="open">2. 打开工程</h2>
+    <h3>2.1 通过「打开」对话框</h3>
+    <ol class="steps">
+      <li>点击菜单 <strong>文件（File）→ 打开…（Open…）</strong>，或按 <kbd>⌘O</kbd>。</li>
+      <li>在对话框中选择一个 <code>.fmc</code> 工程文件。对话框默认过滤「FarisMC 工程 (*.fmc)」，也可以切换到「所有文件 (*)」。</li>
+      <li>点击「打开」。打开成功后状态栏显示「已打开 <i>文件名</i>」，轨道列表、钢琴卷帘、歌词卡片、混音参数都会恢复为该工程保存时的状态。</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">小技巧</span>在「打开」对话框里直接选中 <code>.mid</code> / <code>.midi</code> 文件也可以——FarisMC 会把它当作「导入 MIDI」处理，详见 <a href="midi.html">MIDI 导入、导出与外接键盘</a>。
+    </div>
+    <p>如果文件损坏或格式无效，会弹出「打开工程失败 / 打开失败」提示并显示原因，当前工程保持不变。</p>
+
+    <h3>2.2 其他打开方式</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方式</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr><td>最近打开</td><td>菜单 <strong>文件（File）→ 最近打开（Recent Files）</strong>，在子菜单里点击最近打开过的工程。</td></tr>
+          <tr><td>命令行启动</td><td>在终端执行 <code>uv run farismc path/to/song.fmc</code>；传入 <code>.mid</code> 路径则作为 MIDI 导入。</td></tr>
+          <tr><td>应用图标启动</td><td>执行 <code>open FarisMC.app --args path/to/song.fmc</code>；把 <code>.mid</code> 文件拖到 Dock 中的 FarisMC 图标上也可打开。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="save">3. 保存与另存为</h2>
+    <ol class="steps">
+      <li><strong>保存（Save）</strong>：点击 <strong>文件（File）→ 保存（Save）</strong> 或按 <kbd>⌘S</kbd>。如果工程尚未保存过，会弹出「另存为」对话框；否则直接覆盖原文件，状态栏提示「已保存到 <i>文件名</i>」。</li>
+      <li><strong>另存为（Save As…）</strong>：点击 <strong>文件（File）→ 另存为…（Save As…）</strong> 或按 <kbd>⇧⌘S</kbd>，输入新的文件名保存为另一个 <code>.fmc</code> 文件。</li>
+      <li>如果保存失败（例如没有写入权限），会弹出「保存失败」并显示错误原因。</li>
+    </ol>
+    <div class="note">
+      <span class="tag">说明</span><code>.fmc</code> 是 UTF-8 编码的 JSON 文本文件，可以安全备份与用文本编辑器查看。保存内容包含：工程名称、速度、拍号、小节总数、循环区间、主音量、节拍器与限幅开关，以及每条轨道的类型、音色、音量、声像、效果、歌词、逐小节翻译、均衡（eq）与压缩（comp）参数；默认参数不会写入文件，旧版本工程可直接打开。
+    </div>
+    <figure class="shot w-360 center">
+      <img src="../../images/menu-file.png" alt="文件菜单">
+      <figcaption><b>图 2-2</b>　「文件（File）」菜单：新建、打开、导入工程、保存、另存为、最近打开、导出 WAV / MIDI、导入 MIDI、设置…、退出</figcaption>
+    </figure>
+
+    <h2 id="settings">4. 工程设置</h2>
+    <p>「工程设置」用来统一管理工程名称、乐曲长度与循环区间。</p>
+    <ol class="steps">
+      <li>点击工具栏最右侧的齿轮按钮「设置…（Settings）」，或选择菜单 <strong>文件（File）→ 设置…（Settings）</strong>。</li>
+      <li><strong>工程名称（Project name）</strong>：显示在窗口与保存对话框中的名字，最多 60 个字符；留空会使用「未命名工程」。</li>
+      <li><strong>小节总数（Total bars）</strong>：乐曲长度，范围 <strong>1–64 小节</strong>。减少小节数时，超出的循环终点会自动收拢到新的范围内。</li>
+      <li><strong>循环起点（第）（Loop start (bar)）</strong> 与 <strong>循环终点（含）（Loop end (inclusive)）</strong>：以 1 起始的小节编号填写，终点包含在内。调整时会自动保证「终点 ≥ 起点」，并且都不超过小节总数。</li>
+      <li>点击 <strong>确定（OK）</strong> 应用，状态栏显示「工程设置已更新：N 小节，循环 第 x–y 小节」；点击 <strong>取消（Cancel）</strong> 放弃修改。</li>
+    </ol>
+    <figure class="shot w-620 center">
+      <img src="../../images/dialog-song-settings.png" alt="工程设置对话框">
+      <figcaption><b>图 2-3</b>　工程设置：工程名称、小节总数、循环起点与循环终点（含）</figcaption>
+    </figure>
+    <div class="tip">
+      <span class="tag">小技巧</span>循环区间在这里设置，是否启用循环则用工具栏的循环按钮或 <kbd>L</kbd> 键切换；详见 <a href="transport.html#loop">循环播放</a>。
+    </div>
+
+    <h2 id="recent">5. 最近打开</h2>
+    <p>FarisMC 会自动记住最近打开过的 <strong>8 个</strong>工程，方便快速回到之前的工作：</p>
+    <ul class="checks">
+      <li>选择 <strong>文件（File）→ 最近打开（Recent Files）</strong>，子菜单中按时间列出工程名，点击即可打开；没有记录时显示「（暂无记录）」。打开新的工程前，同样会检查当前工程是否有未保存的修改。</li>
+      <li>子菜单底部的 <strong>清除最近打开记录（Clear Recent Files）</strong> 可以一键清空列表，状态栏提示「已清除最近打开记录」。</li>
+    </ul>
+    <figure class="shot w-360 center">
+      <img src="../../images/menu-file.png" alt="文件菜单中的最近打开子菜单">
+      <figcaption><b>图 2-4</b>　「文件」菜单中的「最近打开（Recent Files）」子菜单位置</figcaption>
+    </figure>
+
+    <h2 id="import">6. 导入工程（合并轨道）</h2>
+    <p>想把另一个工程里的轨道合并到当前工程，用「导入工程（合并轨道）」。它不会改变当前工程的速度与拍号，只导入对方的轨道内容。</p>
+    <ol class="steps">
+      <li>先打开要接收轨道的工程（如果是空白工程也可以）。</li>
+      <li>选择 <strong>文件（File）→ 导入工程（合并轨道）…（Import Project (Merge Tracks)…）</strong>，或按 <kbd>⇧⌘I</kbd>。</li>
+      <li>在对话框中选择要导入的 <code>.fmc</code> 文件并确认。</li>
+      <li>根据当前工程状态，结果有两种：
+        <ul>
+          <li><strong>当前工程为空白</strong>：直接采用导入工程的全部内容（包括名称、速度、拍号、小节数等），状态栏提示「已将「…」导入当前工程」。</li>
+          <li><strong>当前工程已有内容</strong>：把对方的轨道追加到当前工程中，状态栏提示「已将「…」的 N 条轨道导入当前工程（速度/拍号沿用当前工程）」。追加的轨道同样保留音色、音量、声像、效果、歌词与混音设置。</li>
+        </ul>
+      </li>
+      <li>如果加上后超过 <strong>16 条轨道上限</strong>，只导入能放下的轨道数，并在提示中告知被跳过（或因已达上限而无法继续导入）的轨道数量。</li>
+      <li>导入结果可以按 <kbd>⌘Z</kbd> 撤销，不想要时直接撤销即可。</li>
+    </ol>
+
+    <h2 id="recovery">7. 自动保存与崩溃恢复</h2>
+    <p>为了减少意外退出带来的损失，FarisMC 在后台自动保存当前工程的恢复副本：编辑停止约 1.5 秒后会保存一次，同时每 60 秒也会定时保存。这些副本只在发生异常退出时才用得上，不会改动你的原始工程文件。</p>
+    <ol class="steps">
+      <li>正常保存工程、新建或打开其他工程、或正常关闭 FarisMC 时，恢复副本会被自动清除。</li>
+      <li>如果 FarisMC 上次没有正常退出（例如强制退出或断电），下次启动时会弹出「恢复未保存的工程（Recover Unsaved Project）」对话框，显示工程名称与自动保存时间。</li>
+      <li>点击 <strong>恢复（Recover）</strong>：FarisMC 载入该自动保存的副本，状态栏提示「已恢复上次未保存的工程「…」」。如有需要，记得再按 <kbd>⌘S</kbd> 保存到正式文件。</li>
+      <li>点击 <strong>丢弃（Discard）</strong>：不恢复，按普通方式启动。</li>
+    </ol>
+    <figure class="shot w-620 center">
+      <img src="../../images/dialog-recovery.png" alt="恢复未保存的工程对话框">
+      <figcaption><b>图 2-5</b>　「恢复未保存的工程（Recover Unsaved Project）」对话框：恢复 / 丢弃</figcaption>
+    </figure>
+
+    <h2 id="close">8. 关闭窗口与退出前的确认</h2>
+    <ul class="checks">
+      <li>关闭主窗口或按 <strong>文件（File）→ 退出（Quit）</strong>（<kbd>⌘Q</kbd>）时，如果工程有未保存的修改，会弹出「未保存的更改」对话框（见图 2-1）：选「保存」先保存再退出，选「不保存」直接退出，选「取消」留在 FarisMC 继续编辑。</li>
+      <li>退出时 FarisMC 会停止播放与 MIDI 输入、释放所有发声并清理恢复副本。</li>
+      <li>如果同一个工程正在另一处编辑，建议关闭重复窗口后再保存，以免互相覆盖。</li>
+    </ul>
+
+    <h2 id="faq">9. 常见问题</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>现象 / 提示</th><th>原因与处理</th></tr></thead>
+        <tbody>
+          <tr><td>打开失败：「工程文件版本号无效」「工程文件中没有轨道数据 / 没有有效的轨道数据」</td><td>文件不是有效的 FarisMC 工程，或内容被损坏。请确认选择的是 <code>.fmc</code> 文件，必要时从备份恢复。</td></tr>
+          <tr><td>导入时提示「当前工程已有 16 条轨道（上限），无法继续导入」</td><td>FarisMC 每个工程最多 16 条轨道。先删除或合并一些轨道，再重新导入。</td></tr>
+          <tr><td>新建/打开时提示「未保存的更改」</td><td>当前工程还有修改未保存。选「保存」或「不保存」继续，或选「取消」返回。</td></tr>
+          <tr><td>没有弹出恢复提示</td><td>上次是正常退出或已保存过，恢复副本已被清除；这是正常现象。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="overview.html"><span class="lbl">← 上一章</span><span class="ttl">界面总览与快速开始</span></a>
+      <a class="next" href="tracks.html"><span class="lbl">下一章 →</span><span class="ttl">轨道管理</span></a>
+    </nav>
+    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

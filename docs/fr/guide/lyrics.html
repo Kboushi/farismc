@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voix &amp; paroles · Guide FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Afficher/masquer la navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guide d'utilisation</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Accueil</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../../guide/lyrics.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/lyrics.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/lyrics.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/lyrics.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="lyrics.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/lyrics.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Démarrage</p>
+      <a href="overview.html">Présentation de l'interface &amp; démarrage rapide</a>
+      <a href="projects.html">Gestion des projets</a>
+      <p class="group">Édition &amp; création</p>
+      <a href="tracks.html">Gestion des pistes</a>
+      <a href="piano-roll.html">Piano roll (pistes mélodiques)</a>
+      <a href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
+      <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
+      <a href="recording.html">Enregistrement &amp; quantification</a>
+      <a class="active" href="lyrics.html">Voix &amp; paroles</a>
+      <p class="group">Son &amp; sortie</p>
+      <a href="transport.html">Lecture, boucle &amp; métronome</a>
+      <a href="instruments.html">Instruments, effets &amp; extensions</a>
+      <a href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
+      <a href="automation.html">Courbes d'automatisation</a>
+      <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
+      <a href="export.html">Export WAV</a>
+      <p class="group">Paramètres &amp; référence</p>
+      <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">Documentation</a> / Voix &amp; paroles</p>
+    <h1>Voix &amp; paroles</h1>
+    <p class="lead">Dans FarisMC, la voix est chantée par un « timbre vocal » posé sur une piste mélodique, note par note : <strong>une note = une syllabe</strong>. Les paroles se saisissent dans l'ordre chronologique des notes ; elles prennent en charge les chœurs de fond (entre parenthèses), les voix composites (notes empilées dans la même mesure ou autre piste mélodique), la traduction mesure par mesure, ainsi que l'import et l'export de paroles synchronisées LRC standard / Enhanced. Ce chapitre présente la carte des paroles, la boîte de dialogue d'édition, les règles de saisie, les messages de validation et tout l'usage de LRC.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Les captures de ce chapitre utilisent l'interface anglaise ; les noms d'interface cités dans le texte correspondent aux captures. Cliquez sur une capture pour l'agrandir.</span>
+    </div>
+
+    <h2 id="how">1. Fonctionnement des paroles</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Règle</th><th>Explication</th></tr></thead>
+        <tbody>
+          <tr><td>Qui chante les paroles</td><td>Seuls les <strong>timbres vocaux</strong> chantent les paroles : les timbres intégrés « Vocal (chœur féminin) » et « Male Vocal (voix masculine) », ainsi que les timbres vocaux d'extension installés (voix système, voix humaine, voix neuronale, etc.). Les autres timbres ignorent les paroles et jouent simplement les notes.</td></tr>
+          <tr><td>Une note, une syllabe</td><td>Une note chante une syllabe ; les syllabes sont attribuées dans l'ordre chronologique des notes (à horaire égal, par hauteur). En anglais, découpez le texte en syllabes, par ex. <code>Sum mer</code>, <code>yes ter day</code> ; en japonais, écrivez un kana par temps et par note, par ex. <code>き み を お も う</code>.</td></tr>
+          <tr><td>Manque et surplus</td><td>Si les paroles contiennent moins de syllabes que de notes, les notes sans syllabe fredonnent simplement « ah » ; s'il y a plus de mots que de notes, les mots en trop sont ignorés et une confirmation est demandée avant l'enregistrement.</td></tr>
+          <tr><td>Chœurs de fond</td><td>Une syllabe entourée de parenthèses est un chœur de fond, par ex. <code>(ooh)</code>, <code>(ah)</code>, <code>（啊）</code>, <code>[ah]</code> : les parenthèses sont retirées et le son est chanté à environ la moitié du volume.</td></tr>
+          <tr><td>Phrases liées (legato)</td><td>Sur une même piste, des notes avec paroles qui se touchent bout à bout et appartiennent toutes au premier plan (ou toutes aux chœurs de fond) sont automatiquement enchaînées en une phrase chantée d'un seul souffle (legato), avec une transition fluide entre les syllabes.</td></tr>
+          <tr><td>Lieu d'enregistrement</td><td>Les paroles de chaque note sont stockées sur la note, les traductions mesure par mesure sur la piste ; elles sont enregistrées avec le projet <code>.fmc</code> et peuvent être annulées / rétablies avec <kbd>⌘Z</kbd>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Après avoir choisi un timbre vocal et saisi les paroles, pensez à lancer la lecture pour écouter, ou <a href="export.html">exportez en WAV</a> pour générer un audio avec voix.</p>
+
+    <h2 id="panel">2. Carte des paroles (Lyrics Panel)</h2>
+    <p>Lorsqu'une <strong>piste mélodique</strong> est sélectionnée, une carte des paroles permanente apparaît sous la zone d'édition, à gauche du clavier virtuel (elle est masquée lorsqu'une piste batterie est sélectionnée). Pendant la lecture ou lorsque vous déplacez la tête de lecture, la carte se met à jour en temps réel selon la mesure en cours.</p>
+
+    <figure class="shot w-520">
+      <img src="../../images/lyrics-panel.png" alt="Carte des paroles">
+      <figcaption><b>Figure 8-1</b>　Carte des paroles : en haut l'étiquette « Lyrics » et la ligne d'état « Bar 4 · 78/78 words · 18 backing », à droite le bouton « Edit Lyrics… » ; au centre, de haut en bas, la phrase précédente, la phrase principale en cours (en bleu), les chœurs de fond (bleu clair en italique), la traduction et la phrase suivante ; la barre verticale d'accent à gauche et la ligne de progression en bas avancent avec la lecture</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Élément de la carte</th><th>Interface anglaise</th><th>Explication</th></tr></thead>
+        <tbody>
+          <tr><td>Étiquette</td><td>Lyrics</td><td>Petite étiquette bleue en haut à gauche de la carte.</td></tr>
+          <tr><td>Ligne d'état</td><td>Bar 4 · 78/78 words · 18 backing</td><td>Format : « mesure N · syllabes saisies / total », avec en plus « · N backing (N chœurs) » s'il y a des chœurs de fond. Cas particuliers :
+            <ul>
+              <li>Quand les paroles affichées proviennent d'une autre piste : « Lyrics from “nom de la piste” · … ».</li>
+              <li>Quand la piste en cours n'est pas un timbre vocal : « Switch to Vocal to hear them · … » (en interface chinoise : « passez sur le timbre Vocal pour les entendre »).</li>
+            </ul>
+          </td></tr>
+          <tr><td>Bouton d'édition</td><td>Edit Lyrics…</td><td>Bouton en forme de crayon ; un clic ouvre la boîte de dialogue d'édition de la piste à laquelle appartiennent les paroles affichées. Si la piste n'a pas encore de notes, le bouton est inactif. L'infobulle au survol indique : « saisissez les paroles dans l'ordre des notes (syllabes séparées par des espaces), mettez les chœurs de fond entre parenthèses, par ex. (ooh) ; vous pouvez aussi ouvrir l'édition par clic droit sur une note dans le piano roll ».</td></tr>
+          <tr><td>Phrase précédente</td><td><i>a laugh like sun light</i> (petit texte gris)</td><td>Dernière phrase principale chantée avant la mesure en cours.</td></tr>
+          <tr><td>Phrase principale en cours</td><td><b>that cold night</b> (en bleu gras)</td><td>Paroles principales de la mesure où se trouve la position de lecture actuelle (sans les chœurs de fond). Si la mesure ne contient que des chœurs, un symbole de note « ♪ » s'affiche à la place.</td></tr>
+          <tr><td>Chœurs de fond</td><td><i>(ooh)</i> (bleu clair en italique)</td><td>Chœurs de fond de la mesure en cours (paroles entre parenthèses) ; masqués s'il n'y en a pas.</td></tr>
+          <tr><td>Traduction</td><td>Cette nuit si froide.</td><td>Traduction de la mesure en cours ; masquée s'il n'y en a pas (détails à la section 9).</td></tr>
+          <tr><td>Voix superposée</td><td>Layered “Rap · Male Vocal”: ぼくの…</td><td>Paroles chantées en même temps par une autre piste mélodique dans la même mesure (couche vocale composite) ; affichées lorsqu'elles existent (voir section 8).</td></tr>
+          <tr><td>Phrase suivante</td><td><i>Sum mer nights we</i> (petit texte gris)</td><td>Première phrase principale chantée après la mesure en cours.</td></tr>
+          <tr><td>Barre de progression</td><td>—</td><td>La fine ligne en bas indique la progression de lecture dans la mesure en cours ; la barre verticale à gauche et la bordure de la carte suivent le thème de couleur.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2.1 Quand il n'y a pas encore de paroles</h3>
+    <p>Si la piste ne contient encore aucune parole, la carte affiche au centre le message : « No lyrics yet — click “Edit Lyrics…” above to fill them in note order » (pas encore de paroles — cliquez sur « Edit Lyrics… » ci-dessus pour saisir les paroles dans l'ordre des notes).</p>
+
+    <h3>2.2 Les paroles de quelle piste sont affichées</h3>
+    <ol class="steps">
+      <li>La piste mélodique sélectionnée <strong>est un timbre vocal ou possède déjà des paroles</strong> → la carte affiche et modifie les paroles de cette piste.</li>
+      <li>La piste mélodique en cours n'est ni un timbre vocal, ni pourvue de paroles → si <strong>une autre piste mélodique du projet possède des paroles</strong>, la carte affiche automatiquement les paroles de cette piste (la ligne d'état indique « Lyrics from “nom de la piste” ») et le bouton « Edit Lyrics… » modifie également cette autre piste.</li>
+      <li>Si aucune de ces conditions n'est remplie → la carte affiche l'état de la piste en cours (par exemple « Bar 1 · Switch to Vocal to hear them · 0/78 words ») ; saisissez des paroles ou passez à un timbre Vocal / Male Vocal pour les entendre chanter.</li>
+    </ol>
+
+    <h2 id="open">3. Ouvrir la boîte de dialogue d'édition des paroles</h2>
+    <p>Trois méthodes permettent d'ouvrir la boîte de dialogue d'édition des paroles, avec le même résultat :</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Méthode</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>Carte des paroles</td><td>Cliquez sur le bouton <strong>Edit Lyrics…</strong> en haut à droite de la carte.</td></tr>
+          <tr><td>Menu des pistes</td><td>Menu <strong>Tracks → Edit Lyrics…</strong>.</td></tr>
+          <tr><td>Clic droit dans le piano roll</td><td>Clic droit sur une note → <strong>Edit Lyrics…</strong>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warn">
+      <span class="tag">Attention</span>Si la boîte de dialogue ne s'ouvre pas, consultez le message de la barre d'état :
+      <ul>
+        <li>La sélection actuelle n'est pas une piste mélodique (par exemple une piste batterie) → « Select a melody track before editing lyrics » (sélectionnez d'abord une piste mélodique avant de modifier les paroles).</li>
+        <li>La piste ne contient pas encore de notes → « This track has no notes yet: write a melody in the piano roll first » (cette piste n'a pas encore de notes : écrivez d'abord une mélodie dans le piano roll). Écrivez d'abord une mélodie dans le piano roll.</li>
+      </ul>
+    </div>
+
+    <h2 id="dialog">4. Présentation de la boîte de dialogue d'édition des paroles</h2>
+    <p>La boîte de dialogue organise les paroles par <strong>mesure</strong> : chaque ligne correspond à une mesure contenant des notes ; à gauche s'affichent le numéro de mesure, le code temporel et le compteur de syllabes ; au centre vous saisissez les paroles et la traduction de la mesure ; tout à droite vous pouvez écouter uniquement cette mesure.</p>
+
+    <figure class="shot w-820">
+      <img src="../../images/lyrics-dialog.png" alt="Boîte de dialogue d'édition des paroles (tout est aligné)">
+      <figcaption><b>Figure 8-2</b>　Boîte de dialogue « Edit Lyrics — Vocal » (projet d'exemple, tout est aligné) : en haut les statistiques « “Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05 » et les boutons « Import LRC… » et « Export LRC… » ; colonnes du tableau : Bar / Time / Notes / Lyrics / Translation / Play ; en bas l'état « ✓ All aligned: 78 / 78 syllables filled »</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Zone / colonne</th><th>Interface anglaise</th><th>Explication</th></tr></thead>
+        <tbody>
+          <tr><td>Titre</td><td>Edit Lyrics — Vocal</td><td>« Edit Lyrics — nom de la piste » (modifier les paroles).</td></tr>
+          <tr><td>Ligne de statistiques</td><td>“Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05</td><td>Nom de la piste, nombre de notes, nombre total de mesures du projet, tempo (BPM) et durée totale (calculée d'après le nombre de mesures et le tempo).</td></tr>
+          <tr><td>Import LRC… / Export LRC…</td><td>Import LRC… / Export LRC…</td><td>Importer les paroles et traductions mesure par mesure depuis un fichier LRC ; exporter des paroles synchronisées Enhanced LRC (voir section 10).</td></tr>
+          <tr><td>Texte d'explication</td><td>One row per bar: fill in syllables…</td><td>Les 3 paragraphes d'aide en haut de la boîte de dialogue : mode de saisie ; seuls les timbres vocaux chantent, et règles des parenthèses / des notes empilées ; signification des couleurs de la colonne Notes et explications sur l'écoute / LRC.</td></tr>
+          <tr><td>Bar</td><td>1, 2, 3…</td><td>Numéro de mesure (à partir de 1). Seules les <strong>mesures contenant des notes</strong> sont listées.</td></tr>
+          <tr><td>Time</td><td>00:00.00, 00:02.73…</td><td>Code temporel du début de la mesure (converti depuis le tempo, précis à 0.01 seconde).</td></tr>
+          <tr><td>Notes</td><td>4/4, 5/5, 3/4…</td><td>Syllabes saisies / nombre de notes de la mesure. Vert = exactement rempli ; ambre (jaune) = insuffisant ; rouge = en trop (voir section 6).</td></tr>
+          <tr><td>Lyrics</td><td>Rain on your coat</td><td>Champ de saisie des paroles de la mesure, à remplir dans l'ordre des notes, syllabes séparées par des espaces. Texte indicatif « One syllable per note, space-separated » ; le ⓧ à droite permet de tout effacer d'un clic.</td></tr>
+          <tr><td>Translation</td><td>La pluie sur ton manteau,</td><td>Champ de saisie de la traduction de la mesure (facultatif ; laissé vide, il n'est pas affiché). Texte indicatif « Bar translation (optional) » ; le ⓧ à droite permet de tout effacer d'un clic.</td></tr>
+          <tr><td>Play</td><td>▶</td><td>« Play from this bar / pause » (lire depuis le début de cette mesure / mettre en pause). Un nouveau clic sur le même ▶ met en pause.</td></tr>
+          <tr><td>État en bas</td><td>✓ All aligned… / ⚠ …</td><td>Résumé de la validation pour toutes les mesures (voir section 6).</td></tr>
+          <tr><td>OK / Cancel</td><td>OK / Cancel</td><td>« OK » applique les paroles et traductions à la piste et ferme la boîte de dialogue ; « Cancel » abandonne toutes les modifications.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="fill">5. Saisir les paroles et les traductions (étapes)</h2>
+    <ol class="steps">
+      <li>Dans le tableau de la boîte de dialogue, repérez la ligne de la mesure à remplir et cliquez sur le champ de la colonne <strong>Lyrics</strong>. En cliquant sur un champ ou sur une ligne, la tête de lecture de la fenêtre principale se déplace en même temps au début de cette mesure.</li>
+      <li>Saisissez les syllabes dans l'ordre chronologique des notes, en les séparant par des <strong>espaces</strong> :
+        <ul>
+          <li>Anglais : découpez selon la prononciation, par ex. <code>Rain on your coat</code>, <code>Sum mer nights we</code> (<code>Summer</code> devient <code>Sum mer</code>, <code>yesterday</code> devient <code>yes ter day</code>).</li>
+          <li>Japonais : un kana par temps et par note, par ex. <code>き み を お も う</code>.</li>
+          <li>Chœurs de fond : entre parenthèses, ils comptent pour une syllabe, par ex. <code>(ooh)</code>, <code>(ah)</code>, <code>（啊）</code> ; écrivez-les sur la même ligne que les paroles principales, dans l'ordre des notes, par ex. <code>(ooh) that cold night</code>.</li>
+        </ul>
+      </li>
+      <li>Observez le compteur de la colonne <strong>Notes</strong> de la ligne (par ex. <code>4/4</code>) et la couleur de la bordure du champ pour vérifier que le nombre de syllabes correspond au nombre de notes.</li>
+      <li>(Facultatif) Cliquez sur le champ de la colonne <strong>Translation</strong> de la même ligne pour saisir la traduction de cette mesure (en français ou dans une autre langue) ; laissez vide pour ne pas afficher de traduction pour cette mesure.</li>
+      <li>La touche <kbd>Enter</kbd> passe au champ <strong>Lyrics</strong> de la mesure suivante contenant des notes et sélectionne tout son contenu, ce qui facilite la saisie continue ; vous pouvez aussi choisir la ligne suivante à la souris ou à la molette.</li>
+      <li>Pour écouter le résultat : cliquez sur le <strong>▶</strong> tout à droite de la ligne pour lire à partir du début de cette mesure ; vous pouvez aussi cliquer directement sur une ligne ou un champ, la tête de lecture saute à cette mesure. Si vous cliquez à nouveau sur ▶ de la même ligne pendant la lecture : la lecture se met en pause si l'on est encore près du début, sinon elle repart du début de la mesure.</li>
+      <li>Une fois tout rempli, cliquez sur <strong>OK</strong>. La barre d'état affiche « Lyrics updated: 78 / 78 notes have lyrics » (paroles mises à jour : 78 / 78 notes ont des paroles) ; les paroles apparaissent aussitôt sur les notes du piano roll, la carte des paroles est mise à jour et l'audio est resynthétisé.</li>
+      <li>En cas d'erreur, <kbd>⌘Z</kbd> annule toute l'édition ; pour abandonner dans la boîte de dialogue, cliquez sur <strong>Cancel</strong>.</li>
+    </ol>
+
+    <div class="tip">
+      <span class="tag">Astuce</span>Une fois les paroles enregistrées, chaque note du <strong>piano roll</strong> affiche sa syllabe : les paroles principales en caractères normaux, les chœurs de fond en italique clair. Les mesures encore vides fredonnent « ah » en attendant ; vous pouvez compléter en écoutant.
+    </div>
+
+    <figure class="shot">
+      <img src="../../images/lyrics-notes.png" alt="Affichage des paroles sur les notes">
+      <figcaption><b>Figure 8-3</b>　Le piano roll après saisie des paroles : chaque note affiche sa syllabe (par ex. Rain / on / your / coat), <code>(ooh)</code> apparaît en italique clair comme chœur de fond</figcaption>
+    </figure>
+
+    <h2 id="validation">6. Validation des syllabes et messages</h2>
+    <p>À chaque mot ajouté ou supprimé, FarisMC vérifie la mesure en temps réel : la bordure du champ Lyrics, la couleur du compteur dans la colonne Notes et son infobulle au survol, ainsi que l'état récapitulatif en bas donnent un retour simultané.</p>
+
+    <figure class="shot w-820">
+      <img src="../../images/lyrics-dialog-validation.png" alt="Boîte de dialogue d'édition des paroles (messages de validation en cas de discordance de syllabes)">
+      <figcaption><b>Figure 8-4</b>　Exemple de validation : la mesure 4 a 1 syllabe de moins (bordure ambre, compteur 3/4, message « 1 syllable(s) short: unfilled notes hum “ah” ») ; la mesure 5 a 1 syllabe de trop (bordure rouge, compteur 5/4, message « 1 extra syllable(s): extras are ignored when saving ») ; en bas le résumé « ⚠ bar 4: 1 syllable(s) short; bar 5: 1 extra syllable(s) (unfilled notes hum “ah”; extras are ignored) »</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>État</th><th>Couleur</th><th>Compteur Notes</th><th>Infobulle au survol / signification</th></tr></thead>
+        <tbody>
+          <tr><td>Parfaitement aligné</td><td>Vert</td><td>par ex. 4/4</td><td>Filled: 4 / 4 syllables (rempli).</td></tr>
+          <tr><td>Syllabes insuffisantes</td><td>Ambre (jaune)</td><td>par ex. 3/4</td><td>1 syllable(s) short: unfilled notes hum “ah” (il manque 1 syllabe). Les notes sans syllabe fredonnent seulement « ah » ; l'enregistrement reste possible.</td></tr>
+          <tr><td>Syllabes en trop</td><td>Rouge</td><td>par ex. 5/4</td><td>1 extra syllable(s): extras are ignored when saving (1 syllabe en trop). Les mots en trop sont ignorés à l'enregistrement.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="checks">
+      <li>État récapitulatif en bas : quand tout est aligné, message vert « ✓ All aligned: 78 / 78 syllables filled » (✓ tout est aligné : 78 / 78 syllabes saisies) ; en cas de problème, message « ⚠ … (unfilled notes hum “ah”; extras are ignored) » qui liste au maximum les 3 premiers problèmes et ajoute « (and N more) » (et N de plus) au-delà de 3 ; le format est « bar 4: 1 syllable(s) short » / « bar 5: 1 extra syllable(s) ». S'il y a à la fois des excédents et des manques, le message est rouge, sinon ambre.</li>
+      <li>Un manque de syllabes n'empêche pas l'enregistrement ; pour une mesure avec syllabes en trop, un clic sur <strong>OK</strong> ouvre d'abord une boîte de confirmation : titre « Extra syllables » (syllabes en trop), texte « bar 5 contain more syllables than notes; extras are ignored when saving. Save anyway? » (la mesure 5 contient plus de syllabes que de notes ; les syllabes en trop seront ignorées à l'enregistrement. Enregistrer quand même ?) — choisissez <strong>Yes</strong> pour enregistrer (les syllabes en trop sont tronquées), ou <strong>No</strong> pour revenir dans la boîte de dialogue et corriger.</li>
+      <li>Après l'enregistrement, les syllabes de chaque mesure sont écrites dans l'ordre sur les notes : le 1er mot de la mesure va à la première note de la mesure, et ainsi de suite ; chaque syllabe conserve au maximum 24 caractères.</li>
+    </ul>
+
+    <h2 id="backing">7. Chœurs de fond (écriture entre parenthèses)</h2>
+    <p>Il suffit d'écrire un chœur de fond comme une syllabe entre parenthèses pour que FarisMC le reconnaisse automatiquement comme chœur de fond :</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Écriture</th><th>Reconnu comme chœur de fond</th><th>Rendu chanté</th></tr></thead>
+        <tbody>
+          <tr><td><code>(ooh)</code>, <code>(ah)</code>, <code>（啊）</code>, <code>[ah]</code>, <code>【哦】</code></td><td>Oui (parenthèses ouvrantes et fermantes par paires)</td><td>Les parenthèses sont retirées et le son est chanté à environ <strong>la moitié</strong> du volume de la voix principale.</td></tr>
+          <tr><td><code>ooh</code>, <code>ah</code></td><td>Non</td><td>Traité comme des paroles principales ordinaires, chanté au volume normal.</td></tr>
+          <tr><td>Un seul caractère de parenthèse (par ex. <code>(ooh</code>)</td><td>Non</td><td>Traité comme des paroles ordinaires ; complétez la paire de parenthèses.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol class="steps">
+      <li>Comme pour des paroles ordinaires, saisissez d'abord les paroles principales dans le champ Lyrics, dans l'ordre des notes.</li>
+      <li>Aux positions des notes destinées aux chœurs de fond, entourez la syllabe correspondante de parenthèses sur la même ligne, par exemple <code>(ooh) that cold night</code> : la 1re note chante « ooh » à volume réduit, les 3 notes suivantes chantent les paroles principales.</li>
+      <li>Après l'enregistrement : la carte des paroles affiche les chœurs de la mesure en cours sur une ligne séparée, en bleu clair et en italique ; dans le piano roll, la syllabe de la note apparaît en italique clair ; la ligne d'état ajoute « · N backing ».</li>
+      <li>Des chœurs de fond tenus qui se suivent (par ex. plusieurs <code>(ooh)</code> consécutifs) s'enchaînent automatiquement en phrase legato, comme les paroles principales ; chœurs et voix principale forment chacun leur propre phrase sans se gêner.</li>
+    </ol>
+
+    <h2 id="compound">8. Harmoniques et voix composites</h2>
+    <p>La carte des paroles de FarisMC prend en charge les « voix composites » à deux couches ou plus :</p>
+    <ul class="checks">
+      <li><strong>Notes empilées dans une même piste</strong> : empilez verticalement plusieurs notes dans la même mesure (ou sur le même temps), par exemple un accord de trois sons, et saisissez dans cette mesure plusieurs syllabes de chœur entre parenthèses (par ex. plusieurs <code>(ooh)</code> ou les syllabes de l'accord) ; ces notes chantent en même temps et forment un tapis de chœur ou une harmonie.</li>
+      <li><strong>Superposition entre pistes</strong> : lorsqu'une autre piste mélodique a aussi des paroles dans la même mesure (par ex. un Vocal féminin pour le couplet et un Male Vocal pour le rap, ou une piste de chœur supplémentaire), la carte des paroles affiche une couche superposée sous la phrase principale : « Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる » (superposé « Rap · Male Vocal » : …) ; s'il y a plusieurs pistes superposées, elle ajoute « +N more » (+N de plus).</li>
+    </ul>
+
+    <figure class="shot w-520">
+      <img src="../../images/lyrics-panel-compound.png" alt="Carte des paroles avec voix composite">
+      <figcaption><b>Figure 8-5</b>　Exemple de voix composite (mesure 17 du projet d'exemple) : la mesure en cours contient le chœur de fond « (ooh) », la traduction « Au revoir. », et la ligne « Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる » indique la voix rap superposée dans la même mesure</figcaption>
+    </figure>
+
+    <p>Pour créer une voix composite, procédez ainsi :</p>
+    <ol class="steps">
+      <li>Écrivez les paroles principales sur la piste principale (par exemple Vocal).</li>
+      <li>Pour un chœur dans la même piste, empilez des notes au-dessus ou au-dessous des notes de la mesure et ajoutez dans les paroles de cette mesure les syllabes entre parenthèses correspondant à ces notes, en gardant le nombre total de syllabes égal au nombre total de notes.</li>
+      <li>Pour superposer une autre piste vocale, ajoutez une piste mélodique, choisissez un timbre vocal (par ex. Male Vocal), saisissez les paroles de la même façon et ajustez la position des notes pour qu'elles tombent dans la même mesure que la voix principale.</li>
+      <li>Lancez la lecture et regardez la carte des paroles : l'apparition de la ligne « Layered “…” » confirme la superposition ; chaque voix est toujours mixée avec son propre timbre et le volume de sa piste.</li>
+    </ol>
+
+    <h2 id="translation">9. Traduction mesure par mesure</h2>
+    <ol class="steps">
+      <li>Dans la boîte de dialogue d'édition des paroles, cliquez sur le champ <strong>Translation</strong> d'une mesure et saisissez sa traduction (par exemple « La pluie sur ton manteau, »).</li>
+      <li>Une traduction par mesure, en correspondance ligne à ligne avec les paroles ci-dessus ; laissez vide les mesures qui n'en ont pas besoin, elles n'afficheront pas de traduction.</li>
+      <li>Après un clic sur <strong>OK</strong> : la carte des paroles affiche la traduction de la mesure sous la phrase principale en cours ; si une mesure n'a pas de traduction, elle reprend la dernière traduction précédente (la phrase précédente se prolonge jusqu'à cette mesure), jusqu'à la prochaine mesure contenant des paroles principales.</li>
+      <li>La traduction est enregistrée avec le projet (120 caractères au maximum par entrée) et, à l'export Enhanced LRC, elle est écrite sur une ligne de traduction bilingue.</li>
+    </ol>
+
+    <h2 id="lrc">10. Import et export de paroles synchronisées LRC</h2>
+    <h3>10.1 Importer un LRC (Import LRC…)</h3>
+    <ol class="steps">
+      <li>En haut à droite de la boîte de dialogue d'édition des paroles, cliquez sur <strong>Import LRC…</strong> (en interface chinoise : « Importer LRC… »).</li>
+      <li>Dans la boîte de dialogue de fichier, choisissez un fichier <code>.lrc</code> (prise en charge du LRC standard et de l'Enhanced LRC avec horodatage par caractère ; encodages de fichier acceptés : UTF-8 / UTF-16 / GB18030).</li>
+      <li>FarisMC associe chaque ligne de paroles à la mesure la plus proche d'après son code temporel et le tempo actuel du projet ; si deux lignes de texte brut adjacentes portent le même code temporel, la seconde est reconnue comme traduction.</li>
+      <li>Les paroles et traductions importées sont placées dans les champs des mesures correspondantes et un message s'affiche en bas à droite : « Imported N lyric line(s) from LRC; check alignment, then click OK to save » (N lignes de paroles importées depuis le LRC ; vérifiez l'alignement puis cliquez sur OK pour enregistrer). Rien n'est encore enregistré dans le projet : vérifiez l'alignement et le compteur de syllabes de chaque mesure.</li>
+      <li>Si tout est correct, cliquez sur <strong>OK</strong> pour enregistrer ; sinon, cliquez sur <strong>Cancel</strong> pour abandonner.</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Remarque</span>Messages à l'import :
+      <ul>
+        <li>Aucune ligne de paroles avec code temporel dans le fichier → alerte « No timed lyric lines were found in the file » (aucune ligne de paroles horodatée n'a été trouvée dans le fichier) ; le contenu de la boîte de dialogue reste inchangé.</li>
+        <li>Fichier illisible → alerte « Could not read file: … » (impossible de lire le fichier : …).</li>
+        <li>Lorsqu'un code temporel tombe entre deux mesures, la mesure la plus proche après lui est privilégiée ; à défaut, la mesure la plus proche avant lui ; chaque mesure n'est remplie qu'une seule fois.</li>
+      </ul>
+    </div>
+
+    <h3>10.2 Exporter un LRC (Export LRC…)</h3>
+    <ol class="steps">
+      <li>Dans la boîte de dialogue d'édition des paroles, cliquez sur <strong>Export LRC…</strong>.</li>
+      <li>Dans la boîte de dialogue d'enregistrement, choisissez l'emplacement et le nom du fichier (par défaut « nom du projet - nom de la piste.lrc », ou « nom de la piste.lrc » si le projet n'a pas de nom).</li>
+      <li>Le contenu exporté est au format <strong>Enhanced LRC</strong> : une ligne par mesure contenant des paroles, commençant par un code temporel de ligne <code>[mm:ss.xx]</code>, chaque syllabe précédée de son horodatage <code>&lt;mm:ss.xx&gt;syllabe</code>, et la fin de la ligne marquée en fin de ligne ; une mesure avec traduction est suivie d'une ligne de traduction portant le même code temporel.</li>
+      <li>Ce qui est exporté est <strong>le contenu actuellement en cours d'édition dans la boîte de dialogue</strong> (y compris les modifications pas encore validées par OK). En cas de succès, un message s'affiche en bas à droite : « Exported LRC: nom de fichier » (LRC exporté : …).</li>
+      <li>Si le fichier ne peut pas être écrit, une alerte s'affiche : « Could not write file: … » (impossible d'écrire le fichier : …).</li>
+    </ol>
+    <p>L'en-tête du LRC exporté contient les balises <code>[ti:]</code> (nom du projet ou de la piste), <code>[ar:FarisMC]</code>, <code>[length:mm:ss]</code>, <code>[offset:0]</code>, etc. Le format du fichier est le suivant (les horodatages sont indicatifs) :</p>
+    <pre><code>[ti:Rain on Your Coat / まだここにいるよ]
+[ar:FarisMC]
+[length:01:06]
+[offset:0]
+[00:00.00]&lt;00:00.00&gt;Rain &lt;00:00.45&gt;on &lt;00:00.90&gt;your &lt;00:01.35&gt;coat &lt;00:02.73&gt;
+[00:00.00]雨落在你的外套上，</code></pre>
+
+    <h2 id="example">11. Exemple : une œuvre vocale trilingue</h2>
+    <p>Le dossier <code>examples/</code> du dépôt contient un exemple complet, <code>柠檬风味_原创钢琴曲.fmc</code> (24 mesures), que vous pouvez ouvrir directement pour référence :</p>
+    <ul class="checks">
+      <li>16 premières mesures : la voix féminine <strong>Vocal</strong> chante le couplet en anglais, avec 18 tenues de chœur de fond <code>(ooh)</code> / <code>(ah)</code>.</li>
+      <li>8 dernières mesures : la voix masculine <strong>Male Vocal</strong> chante un rap en kana japonais (par ex. <code>ぼくのきおくにきみがすんでる</code>), superposé aux tenues de chœur <code>(ooh)</code> / <code>(ah)</code> de la voix féminine pour former une voix composite.</li>
+      <li>Les 24 mesures disposent d'une traduction mesure par mesure en chinois ; un fichier <code>.lrc</code> bilingue du même nom et un fichier d'explication d'alignement par caractère <code>_歌词.md</code> l'accompagnent : vous pouvez essayer directement « Import LRC… ».</li>
+    </ul>
+
+    <h2 id="faq">12. Questions fréquentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question</th><th>Réponse</th></tr></thead>
+        <tbody>
+          <tr><td>J'ai saisi des paroles, mais rien n'est chanté à la lecture ?</td><td>Vérifiez que le timbre de la piste mélodique est bien un timbre vocal (Vocal, Male Vocal ou un timbre vocal d'extension installé). Les autres timbres ignorent les paroles ; la ligne d'état de la carte des paroles indique « Switch to Vocal to hear them ».</td></tr>
+          <tr><td>Pourquoi certaines notes ne chantent-elles pas de paroles et fredonnent seulement « ah » ?</td><td>La mesure contient moins de paroles que de notes ; les notes sans mot fredonnent « ah ». Dans la boîte de dialogue, la ligne correspondante affiche en ambre « N syllable(s) short ».</td></tr>
+          <tr><td>Pourquoi les mots supplémentaires ne sont-ils pas chantés ?</td><td>La mesure contient plus de paroles que de notes ; les mots en trop sont ignorés. La boîte de dialogue l'indique en rouge « N extra syllable(s) » et vous demande confirmation avant l'enregistrement.</td></tr>
+          <tr><td>Pourquoi les chœurs de fond ne sont-ils pas plus discrets ?</td><td>Vérifiez que les parenthèses sont par paires et d'un type pris en charge : <code>()</code>, <code>（）</code>, <code>[]</code>, <code>【】</code>, et qu'il n'y a pas d'espace entre les parenthèses et le texte, par ex. <code>(ooh)</code>.</td></tr>
+          <tr><td>La boîte de dialogue ne liste que certaines mesures ?</td><td>La boîte de dialogue des paroles ne liste que les <strong>mesures contenant des notes</strong>. Les mesures vides n'ont pas besoin de paroles ; si la piste n'a aucune note, la boîte de dialogue ne peut pas s'ouvrir.</td></tr>
+          <tr><td>Pourquoi la traduction enregistrée s'affiche-t-elle sous une autre mesure ?</td><td>Quand une mesure n'a pas de traduction, la dernière traduction précédente reste affichée jusqu'à la prochaine phrase principale. Pour afficher une traduction propre à cette mesure, saisissez-la directement pour cette mesure.</td></tr>
+          <tr><td>La carte des paroles change quand je change de piste ?</td><td>Quand vous sélectionnez une piste mélodique sans voix ni paroles, la carte affiche automatiquement les paroles d'une autre piste du projet qui en contient (la ligne d'état indique « Lyrics from … ») ; quand une piste batterie est sélectionnée, la carte est masquée.</td></tr>
+          <tr><td>Après un import LRC, l'alignement temporel est légèrement décalé ?</td><td>Les codes temporels des lignes LRC sont convertis en mesures selon le tempo actuel du projet ; si le tempo ou la métrique diffère de l'original du LRC, vérifiez et ajustez manuellement les paroles de chaque mesure.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="recording.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Enregistrement &amp; quantification</span></a>
+      <a class="next" href="transport.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Lecture, boucle &amp; métronome</span></a>
+    </nav>
+    <div class="site-foot">Guide FarisMC · Valable pour FarisMC v0.6.0 · Captures d'écran en interface anglaise</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المظهر واللغة والاختصارات · دليل FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="إظهار/إخفاء القائمة">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">دليل الاستخدام</span></a>
+  <nav class="topnav">
+    <a href="../index.html">الرئيسية</a>
+    <details class="lang-menu">
+      <summary lang="ar">العربية</summary>
+      <div class="lang-list">
+        <a href="../../guide/appearance.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/appearance.html" hreflang="zh" lang="zh">简体中文</a>
+        <a class="on" href="appearance.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/appearance.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/appearance.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/appearance.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">البدء</p>
+      <a href="overview.html">نظرة عامة على الواجهة والبدء السريع</a>
+      <a href="projects.html">إدارة المشاريع</a>
+      <p class="group">التحرير والإنشاء</p>
+      <a href="tracks.html">إدارة المسارات</a>
+      <a href="piano-roll.html">بيانو رول (المسارات اللحنية)</a>
+      <a href="drum-machine.html">مُسلسِل الخطوات (مسارات الطبول)</a>
+      <a href="keyboard.html">البيانو الافتراضي ولوحات الطبول ولوحة مفاتيح الحاسوب</a>
+      <a href="recording.html">التسجيل والتكميم</a>
+      <a href="lyrics.html">الغناء والكلمات</a>
+      <p class="group">الصوت والإخراج</p>
+      <a href="transport.html">التشغيل والتكرار وبندول الإيقاع</a>
+      <a href="instruments.html">الأصوات والمؤثرات والإضافات</a>
+      <a href="mixer.html">المازج: إيكولايزر، ضغط، ناقلات (Bus) وإرسالات</a>
+      <a href="automation.html">منحنيات الأتمتة</a>
+      <a href="midi.html">استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</a>
+      <a href="export.html">تصدير WAV</a>
+      <p class="group">الإعدادات والمراجع</p>
+      <a class="active" href="appearance.html">المظهر واللغة والاختصارات</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="crumb"><a href="../index.html">التوثيق</a> / المظهر واللغة والاختصارات</p>
+    <h1>المظهر واللغة والاختصارات</h1>
+    <p class="lead">يستعرض هذا الفصل إعدادات المظهر والتخصيص في FarisMC: <strong>المظهر</strong> (اتّباع النظام / فاتح / داكن)، و<strong>لغة الواجهة</strong> (简体中文 / English)، وخيارات العرض الأخرى في قائمة View (العرض) (تكبير الخط الزمني ومفتاح مسار السرعة)، وكذلك <strong>قائمة الاختصارات</strong> و<strong>معلومات «حول»</strong> في قائمة Help (المساعدة). وتُحفظ كل هذه التفضيلات تلقائياً وتُستعاد عند التشغيل التالي.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>تعرض لقطات هذا الفصل الواجهة الإنجليزية؛ وأسماء الواجهة في النص مطابقة لما يظهر في اللقطات. انقر على أي لقطة لتكبيرها.</span>
+    </div>
+
+    <h2 id="theme">1. المظهر: اتّباع النظام / فاتح / داكن</h2>
+    <p>يوفّر FarisMC مجموعتين من الألوان: المظهر الداكن (Dark) والمظهر الفاتح (Light)، إضافةً إلى وضع «Follow System (اتّباع النظام)» الذي يتبع إعدادات المظهر في macOS تلقائياً.</p>
+
+    <h3>1.1 خطوات تغيير المظهر</h3>
+    <ol class="steps">
+      <li>انقر في شريط القوائم على <strong>View → Theme (العرض ← المظهر)</strong> لفتح القائمة الفرعية.</li>
+      <li>اختر بالنقر واحداً من الخيارات الثلاثة: <strong>Follow System (اتّباع النظام)</strong> أو <strong>Light (فاتح)</strong> أو <strong>Dark (داكن)</strong>. وتظهر نقطة ممتلئة على يسار الوضع المفعَّل حالياً.</li>
+      <li>تتغيّر ألوان الواجهة فوراً (شريط القوائم، شريط الأدوات، بطاقات المسارات، بيانو رول، المازج، بطاقات الكلمات، البيانو الافتراضي، وغيرها).</li>
+      <li>يعرض شريط الحالة في أسفل اليسار «Theme: <em>label</em> (<em>current</em>)» (المظهر: <em>الوضع المختار</em> — <em>المظهر المفعَّل فعلياً</em>)، فمثلًا عند اختيار Light يظهر «Theme: Light (Light)»، وعند اختيار Follow System مع نظام داكن يظهر «Theme: Follow System (Dark)».</li>
+    </ol>
+
+    <figure class="shot w-820">
+      <img src="../../images/main-light.png" alt="واجهة FarisMC الرئيسية في المظهر الفاتح (Light): شريط القوائم وشريط الأدوات وبطاقات المسارات وبيانو رول ومسار السرعة وبطاقات الكلمات والبيانو الافتراضي بألوان فاتحة، وشريط الحالة أسفل اليسار يعرض Theme: Light (Light)">
+      <figcaption><b>الشكل 15-1</b>　الواجهة الرئيسية في المظهر الفاتح (Light): تتغيّر الألوان العامة إلى الفاتح، وتتغيّر معها ألوان شريط الأدوات وقائمة المسارات وبيانو رول ومسار السرعة وبطاقات الكلمات والبيانو الافتراضي؛ ويعرض شريط الحالة أسفل اليسار «Theme: Light (Light)»</figcaption>
+    </figure>
+
+    <figure class="shot w-240 center">
+      <img src="../../images/menu-theme.png" alt="القائمة الفرعية View → Theme (الواجهة الإنجليزية): Follow System وLight وDark، وعلى يسار Dark نقطة التحديد">
+      <figcaption><b>الشكل 15-2</b>　القائمة الفرعية «View → Theme (العرض ← المظهر)»: الخيارات الثلاثة هي «Follow System (اتّباع النظام)» و«Light (فاتح)» و«Dark (داكن)»، والمحدَّد حالياً في الصورة هو Dark (داكن، بنقطة ممتلئة على يساره)</figcaption>
+    </figure>
+
+    <h3>1.2 قواعد المظهر</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الوضع (الواجهة الإنجليزية)</th><th>السلوك</th></tr></thead>
+        <tbody>
+          <tr><td>Follow System</td><td>الوضع الافتراضي. يحدّد استخدام المظهر الداكن أو الفاتح وفق مظهر macOS الحالي (إعدادات النظام ← المظهر ← فاتح / داكن / تلقائي)؛ وإذا تغيّر مظهر النظام أثناء تشغيل FarisMC تغيّرت الواجهة فوراً (ولا يحدث ذلك إلا في وضع Follow System).</td></tr>
+          <tr><td>Light</td><td>يستخدم المظهر الفاتح دائماً، بغضّ النظر عن مظهر macOS.</td></tr>
+          <tr><td>Dark</td><td>يستخدم المظهر الداكن دائماً، بغضّ النظر عن مظهر macOS.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>الخيارات الثلاثة متعارضة ولا يمكن تحديد إلا واحد؛ ويُحفظ الوضع المختار ويُستعاد تلقائياً عند التشغيل التالي.</li>
+      <li>المظهر يؤثر فقط في <strong>ألوان الواجهة</strong>، ولا يغيّر أي صوت أو بيانات مشروع أو نتائج تصدير.</li>
+      <li>معظم لقطات هذا الدليل تستخدم المظهر الداكن (Dark)، والشكل 15-1 هو المقارنة بالمظهر الفاتح (Light).</li>
+    </ul>
+
+    <h2 id="language">2. لغة الواجهة: 简体中文 / English</h2>
+    <p>تدعم واجهة FarisMC لغتين: <strong>简体中文</strong> و<strong>English</strong>، واللغة الافتراضية هي 简体中文.</p>
+
+    <h3>2.1 خطوات تغيير اللغة</h3>
+    <ol class="steps">
+      <li>انقر في شريط القوائم على <strong>View → Language (العرض ← اللغة)</strong> لفتح القائمة الفرعية.</li>
+      <li>انقر على <strong>简体中文</strong> أو <strong>English</strong> (وتظهر نقطة ممتلئة على يسار اللغة الحالية).</li>
+      <li>تُترجم الواجهة كاملة فوراً: القوائم وتلميحات شريط الأدوات وبطاقات المسارات وعناوين المحررات وتلميحاتها والنوافذ وشريط الحالة والقوائم السياقية وغيرها تصبح كلها باللغة المختارة، دون الحاجة إلى إعادة التشغيل.</li>
+      <li>يعرض شريط الحالة «UI language switched to: <em>language</em>» (تم تغيير لغة الواجهة إلى: <em>اللغة</em>)، فمثلًا عند التبديل إلى الإنجليزية يظهر «UI language switched to: English».</li>
+      <li>يُحفظ اختيارك، وتُستخدم اللغة السابقة تلقائياً في التشغيل التالي.</li>
+    </ol>
+
+    <figure class="shot w-240 center">
+      <img src="../../images/menu-language.png" alt="القائمة الفرعية View → Language: 简体中文 وEnglish، وعلى يسار English نقطة التحديد">
+      <figcaption><b>الشكل 15-3</b>　القائمة الفرعية «View → Language (العرض ← اللغة)»: الخياران «简体中文» و«English»، والمحدَّد حالياً في الصورة هو English (بنقطة ممتلئة على يساره)</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>اللغة</th><th>الشرح</th></tr></thead>
+        <tbody>
+          <tr><td>简体中文</td><td>لغة الواجهة الافتراضية. القوائم والتلميحات والنوافذ كلها بالصينية، مثل «Export WAV (تصدير WAV)» و«Follow System (اتّباع النظام)» و«Keyboard Shortcuts (قائمة الاختصارات)».</td></tr>
+          <tr><td>English</td><td>الواجهة الإنجليزية. وبعد التبديل إلى English تصبح نصوص الواجهة مطابقة تماماً للقطات في هذا الفصل، مثل <code>Export WAV</code> و<code>Follow System</code> و<code>Keyboard Shortcuts</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="tag">ملاحظة</span>تغيير اللغة يؤثر فقط في نصوص الواجهة، ولا يعدّل ما تُدخله بنفسك مثل أسماء المسارات والكلمات في المشروع، ولا يؤثر في الصوت أو نتائج التصدير. كما يمكن للمتغير البيئي <code>FARISMC_LANGUAGE</code> (بالقيمة <code>zh</code> أو <code>en</code>) تحديد لغة الواجهة عند بدء التشغيل، وله أولوية على تفضيل اللغة المحفوظ؛ ولا حاجة إلى ضبطه في الاستخدام العادي.
+    </div>
+
+    <h2 id="view">3. خيارات العرض الأخرى في قائمة العرض</h2>
+    <p>إلى جانب المظهر واللغة، تحتوي قائمة View (العرض) أيضاً على تكبير الخط الزمني ومفتاح مسار السرعة ومدخلي عرض المازج / الأتمتة:</p>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/menu-view.png" alt="قائمة View في الواجهة الإنجليزية: Zoom In Timeline ⌘=، Zoom Out Timeline ⌘-، Show Velocity Lane (محدَّد بعلامة صح)، Mixer، Automation، وبعد الفاصل القائمتان الفرعيتان Theme وLanguage">
+      <figcaption><b>الشكل 15-4</b>　قائمة View (العرض): «Zoom In Timeline (تكبير الخط الزمني، ⌘=)» و«Zoom Out Timeline (تصغير الخط الزمني، ⌘-)»، ثم بعد الفاصل «Show Velocity Lane (إظهار مسار السرعة)» المحدَّد بعلامة صح، ثم «Mixer (المازج)» و«Automation (الأتمتة)»، وأخيراً القائمتان الفرعيتان «Theme (المظهر)» و«Language (اللغة)»</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>عنصر القائمة (الواجهة الإنجليزية)</th><th>الاسم بالعربية / الاختصار</th><th>الشرح</th></tr></thead>
+        <tbody>
+          <tr><td>Zoom In Timeline</td><td>تكبير الخط الزمني <kbd>⌘=</kbd></td><td>يكبّر الخط الزمني في بيانو رول أفقياً (يزداد عرض المقطع). ويمكن أيضاً التكبير بـ <kbd>⇧⌘=</kbd> عند الضغط على <kbd>⇧</kbd>. ولا يعمل مع مُسلسِل الخطوات — فعند تحديد مسار طبول تظهر الرسالة «The step sequencer does not support timeline zooming» (مُسلسِل الخطوات لا يدعم تكبير الخط الزمني).</td></tr>
+          <tr><td>Zoom Out Timeline</td><td>تصغير الخط الزمني <kbd>⌘-</kbd></td><td>يُصغّر الخط الزمني في بيانو رول أفقياً. ويعمل كذلك مع بيانو رول للمسارات اللحنية فقط.</td></tr>
+          <tr><td>Show Velocity Lane</td><td>إظهار مسار السرعة</td><td>خيار قابل للتحديد، ومحدَّد افتراضياً. تلميحه «Show the velocity lane at the bottom of the piano roll» (إظهار مسار السرعة أسفل بيانو رول). وعند إلغاء تحديده يُخفى مسار السرعة أسفل بيانو رول وتصغر مساحة التحرير؛ وعند التبديل يعرض شريط الحالة «Velocity lane: shown» (مسار السرعة: ظاهر) أو «Velocity lane: hidden» (مسار السرعة: مخفي). ويُحفظ هذا المفتاح، وهو يؤثر في العرض فقط ولا يعدّل قوة النوتات.</td></tr>
+          <tr><td>Mixer</td><td>المازج</td><td>يفتح أو يغلق عرض المازج، وهو مكافئ لزر المازج في شريط الأدوات (التفاصيل في <a href="mixer.html">المازج</a>).</td></tr>
+          <tr><td>Automation</td><td>الأتمتة</td><td>يفتح أو يغلق عرض منحنيات الأتمتة، وهو مكافئ لزر الأتمتة في شريط الأدوات (التفاصيل في <a href="automation.html">منحنيات الأتمتة</a>). ولا يمكن أن يكون مفتوحاً مع المازج في الوقت نفسه.</td></tr>
+          <tr><td>Theme ▸</td><td>المظهر</td><td>قائمة فرعية، انظر القسم 1.</td></tr>
+          <tr><td>Language ▸</td><td>اللغة</td><td>قائمة فرعية، انظر القسم 2.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip">
+      <span class="tag">نصيحة</span>يمكنك في بيانو رول أيضاً الضغط باستمرار على <kbd>Ctrl</kbd> وتحريك عجلة التمرير (أو التمرير بإصبعين على لوحة التتبع) لتكبير الخط الزمني؛ والتكبير يغيّر العرض فقط ولا ينقل النوتات أو يعدّلها (التفاصيل في <a href="piano-roll.html">بيانو رول</a>).
+    </div>
+
+    <h2 id="shortcuts">4. قائمة الاختصارات</h2>
+    <p>إذا لم تتذكّر الاختصارات، افتح القائمة <strong>Help → Keyboard Shortcuts (المساعدة ← قائمة الاختصارات)</strong>، وستظهر نافذة معلومات تسرد جميع الاختصارات وعمليات الفأرة نصاً عادياً؛ ويمكنك إغلاقها بالنقر على زر «Close (إغلاق)» أو بالضغط على <kbd>Esc</kbd> أو <kbd>Return</kbd>.</p>
+
+    <figure class="shot w-240 center">
+      <img src="../../images/menu-help.png" alt="قائمة Help في الواجهة الإنجليزية: Keyboard Shortcuts وAbout FarisMC">
+      <figcaption><b>الشكل 15-5</b>　قائمة Help (المساعدة): فيها عنصران فقط — «Keyboard Shortcuts (قائمة الاختصارات)» و«About FarisMC (حول FarisMC)»</figcaption>
+    </figure>
+
+    <figure class="shot w-440 center">
+      <img src="../../images/dialog-shortcuts.png" alt="نافذة Keyboard Shortcuts (الواجهة الإنجليزية)، تعرض الاختصارات في سبع مجموعات: [Global]، [Piano Roll (melody track)]، [Step Sequencer (drum track)]، [Recording (R)]، [Virtual Piano (melody track selected)]، [Drum Pads (drum track selected)]، [MIDI]، وفي الأسفل زر Close">
+      <figcaption><b>الشكل 15-6</b>　نافذة «Keyboard Shortcuts (قائمة الاختصارات)»: تسرد جميع الاختصارات وعمليات الفأرة في سبع مجموعات هي <code>[Global]</code> (عام) و<code>[Piano Roll (melody track)]</code> (بيانو رول) و<code>[Step Sequencer (drum track)]</code> (مُسلسِل الخطوات) و<code>[Recording (R)]</code> (التسجيل) و<code>[Virtual Piano (melody track selected)]</code> (البيانو الافتراضي) و<code>[Drum Pads (drum track selected)]</code> (لوحات الطبول) و<code>[MIDI]</code>؛ والزر في الأسفل هو «Close (إغلاق)»</figcaption>
+    </figure>
+
+    <h3>4.1 عام (Global)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الاختصار</th><th>نص النافذة</th><th>الوظيفة</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Space</kbd></td><td>Play / Pause</td><td>تشغيل / إيقاف مؤقت.</td></tr>
+          <tr><td><kbd>Return</kbd></td><td>Go to start</td><td>يعيد مؤشر التشغيل إلى البداية (المقطع 1، الضربة 1).</td></tr>
+          <tr><td><kbd>L</kbd></td><td>Loop on/off</td><td>تشغيل / إيقاف التكرار.</td></tr>
+          <tr><td><kbd>M</kbd></td><td>Metronome on/off</td><td>تشغيل / إيقاف بندول الإيقاع.</td></tr>
+          <tr><td><kbd>R</kbd></td><td>Start / stop recording</td><td>بدء / إنهاء التسجيل.</td></tr>
+          <tr><td><kbd>⌘Z</kbd></td><td>Undo</td><td>تراجع.</td></tr>
+          <tr><td><kbd>⇧⌘Z</kbd></td><td>Redo</td><td>إعادة.</td></tr>
+          <tr><td><kbd>⌘A</kbd></td><td>Select all notes</td><td>تحديد كل النوتات في منطقة التحرير الحالية.</td></tr>
+          <tr><td><kbd>⌘C</kbd> / <kbd>⌘X</kbd> / <kbd>⌘V</kbd></td><td>Copy / Cut / Paste at playhead</td><td>نسخ / قص النوتات المحددة؛ ولصقها عند موضع مؤشر التشغيل.</td></tr>
+          <tr><td><kbd>⌘D</kbd></td><td>Duplicate</td><td>إنشاء نسخة من النوتات (أو المقطع) المحددة.</td></tr>
+          <tr><td><kbd>⌘=</kbd> / <kbd>⌘-</kbd></td><td>Zoom in timeline / Zoom out timeline</td><td>تكبير / تصغير الخط الزمني في بيانو رول.</td></tr>
+          <tr><td><kbd>⌘N</kbd> / <kbd>⌘O</kbd></td><td>New / Open</td><td>مشروع جديد / فتح مشروع.</td></tr>
+          <tr><td><kbd>⌘S</kbd> / <kbd>⇧⌘S</kbd></td><td>Save / Save As</td><td>حفظ / حفظ باسم.</td></tr>
+          <tr><td><kbd>⌘E</kbd></td><td>Export WAV</td><td>تصدير WAV (انظر <a href="export.html">تصدير WAV</a>).</td></tr>
+          <tr><td><kbd>⇧⌘I</kbd></td><td>Import project (merge tracks)</td><td>استيراد مشروع (دمج المسارات، انظر <a href="projects.html">إدارة المشاريع</a>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.2 بيانو رول (Piano Roll، المسارات اللحنية)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الإجراء / المفتاح</th><th>نص النافذة</th><th>الوظيفة</th></tr></thead>
+        <tbody>
+          <tr><td>نقرة واحدة على مساحة فارغة</td><td>Click empty space: add a note (drag to lengthen)</td><td>إضافة نوتة، والضغط مع السحب يطيلها.</td></tr>
+          <tr><td><kbd>⇧</kbd> + النقر على نوتة</td><td>Shift+click a note: add / remove from selection</td><td>إضافة النوتة إلى التحديد / إزالتها منه.</td></tr>
+          <tr><td><kbd>⇧</kbd> + السحب على مساحة فارغة</td><td>Shift+drag empty space: marquee select</td><td>تحديد إطار يضم النوتات الواقعة في منطقة معينة.</td></tr>
+          <tr><td>سحب نوتة</td><td>Drag a note: move in time and pitch (all selected notes move together)</td><td>نقل الموضع والطبقة الصوتية (وعند تحديد عدة نوتات تنتقل معاً).</td></tr>
+          <tr><td>سحب الحافة اليمنى للنوتة</td><td>Drag the right edge of a note: resize</td><td>تعديل طول النوتة.</td></tr>
+          <tr><td>مسار السرعة في الأسفل</td><td>Velocity lane at the bottom: drag to adjust velocity</td><td>الضغط والسحب لتعديل القوة.</td></tr>
+          <tr><td>النقر بالزر الأيمن على نوتة</td><td>Right-click a note: delete / velocity presets</td><td>حذف النوتة، أو اختيار قيمة قوة جاهزة.</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Delete / Backspace: delete selected notes</td><td>حذف النوتات المحددة.</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Esc: cancel the current drag / clear selection</td><td>إلغاء السحب الحالي / إلغاء التحديد.</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + عجلة التمرير</td><td>Ctrl + wheel: zoom timeline</td><td>تكبير الخط الزمني.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.3 مُسلسِل الخطوات (Step Sequencer، مسارات الطبول)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الإجراء</th><th>نص النافذة</th><th>الوظيفة</th></tr></thead>
+        <tbody>
+          <tr><td>النقر على خلية / الضغط مع السحب</td><td>Click a cell: add / remove a hit; drag: paint continuously</td><td>إضافة / حذف ضربة طبلة؛ والضغط مع السحب يرسم باستمرار.</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Esc: cancel painting</td><td>إلغاء الرسم الحالي.</td></tr>
+          <tr><td>النقر بالزر الأيمن على ضربة</td><td>Right-click a hit: delete</td><td>حذف هذه الضربة.</td></tr>
+          <tr><td>النقر بالزر الأيمن على أي مقطع</td><td>Right-click any bar: copy bar N to other bars</td><td>نسخ إيقاع المقطع N إلى مقاطع أخرى.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.4 التسجيل (Recording، <kbd>R</kbd>)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>نص النافذة</th><th>الشرح</th></tr></thead>
+        <tbody>
+          <tr><td>Starts playback and records into the current melody track (a new “Recording N” melody track is created when a drum track is selected)</td><td>اضغط <kbd>R</kbd> لبدء التشغيل وتسجيل ما تعزفه في المسار اللحني الحالي؛ وإذا كان المحدَّد مسار طبول، فسيُنشأ تلقائياً مسار لحني جديد باسم «Recording N» للتسجيل.</td></tr>
+          <tr><td>Play with the virtual piano (computer keyboard or mouse); press R, Space or Stop to finish; “Quantize 1/16” toggles grid snapping</td><td>اعزف على البيانو الافتراضي (بلوحة مفاتيح الحاسوب أو الفأرة)؛ ثم اضغط <kbd>R</kbd> أو <kbd>Space</kbd> أو «Stop (إيقاف)» لإنهاء التسجيل؛ وزر «Quantize 1/16 (تكميم 1/16)» في شريط الأدوات يبدّل محاذاة النوتات مع شبكة 1/16.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.5 البيانو الافتراضي (Virtual Piano، عند تحديد مسار لحني)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المفتاح</th><th>نص النافذة</th><th>الوظيفة</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>T</kbd> <kbd>G</kbd> <kbd>Y</kbd> <kbd>H</kbd> <kbd>U</kbd> <kbd>J</kbd> <kbd>K</kbd></td><td>A W S E D F T G Y H U J K: play (starting from C of the current octave)</td><td>العزف على البيانو الافتراضي، بدءاً من C في الأوكتاف الحالي، وتقابل هذه المفاتيح المفاتيح البيضاء والسوداء بالترتيب.</td></tr>
+          <tr><td><kbd>Z</kbd> / <kbd>X</kbd></td><td>Z: octave down · X: octave up</td><td>خفض / رفع الأوكتاف بدرجة واحدة.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.6 لوحات الطبول (Drum Pads، عند تحديد مسار طبول)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المفتاح</th><th>نص النافذة</th><th>الوظيفة</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd><br><kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>I</kbd> <kbd>O</kbd> <kbd>P</kbd><br><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd></td><td>A S D F G H J K / W E T Y U I O P / 1 2 3 4 5 6 7 8: trigger pads row by row, left to right (first 6 are Kick / Snare / Closed Hat / Open Hat / Clap / Tom)</td><td>إطلاق لوحات الطبول الـ24 بالترتيب من أعلى الشبكة إلى أسفلها ومن اليسار إلى اليمين (كل صف من المفاتيح يقابل صفاً من الشبكة)؛ وأول 6 لوحات بالترتيب هي Kick (الباص / الركلة) وSnare (السنير) وClosed Hat (الهاي هات المغلق) وOpen Hat (الهاي هات المفتوح) وClap (التصفيق) وTom (التوم).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.7 MIDI</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>نص النافذة</th><th>الشرح</th></tr></thead>
+        <tbody>
+          <tr><td>File → Export MIDI…: export a .mid file (one channel per track, drums on channel 10)</td><td>File → Export MIDI… (الملف ← تصدير MIDI…): تصدير ملف <code>.mid</code>، بقناة واحدة لكل مسار، ومسارات الطبول تستخدم القناة 10 (انظر <a href="midi.html#export">تصدير MIDI</a>).</td></tr>
+          <tr><td>File → Import MIDI…: import a .mid file as tracks (or open it directly from the Open dialog)</td><td>File → Import MIDI… (الملف ← استيراد MIDI…): استيراد ملف <code>.mid</code> كمسارات، ويمكن أيضاً فتحه مباشرةً من نافذة Open (انظر <a href="midi.html#import">استيراد MIDI</a>).</td></tr>
+          <tr><td>MIDI menu: enable / refresh an external MIDI keyboard; play and record into the selected melody track, or trigger drum pads on a drum track</td><td>قائمة MIDI: تفعيل / تحديث لوحة مفاتيح MIDI الخارجية؛ والعزف والتسجيل في المسار اللحني المحدد، أو إطلاق لوحات الطبول عند تحديد مسار طبول (انظر <a href="midi.html#ext">لوحة مفاتيح MIDI خارجية</a>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="tag">ملاحظة</span>الرمز <kbd>⌘</kbd> في نافذة قائمة الاختصارات يعني مفتاح Command في macOS، و<kbd>⇧</kbd> يعني مفتاح Shift. ولا تسرد قائمة الاختصارات اختصارات خاصة بـ<strong>المازج ومنحنيات الأتمتة</strong> — فهذان العرضان يُفتحان من أزرار شريط الأدوات أو من قائمة العرض أو من عمليات المسار المقابلة. ويربط نص كل فصل بين الاختصارات والعمليات المعنية.
+    </div>
+
+    <h2 id="about">5. حول FarisMC</h2>
+    <p>افتح القائمة <strong>Help → About FarisMC (المساعدة ← حول FarisMC)</strong>، وستظهر نافذة معلومات الإصدار وحقوق النشر، ويمكنك إغلاقها بالنقر على «OK (حسناً)».</p>
+
+    <figure class="shot w-440 center">
+      <img src="../../images/dialog-about.png" alt="نافذة About FarisMC (الواجهة الإنجليزية): FarisMC 0.6.0، ووصف الوظائف، وTech stack: Python · PySide6 · NumPy · sounddevice، وLicense: Apache-2.0، وفي الأسفل زر OK">
+      <figcaption><b>الشكل 15-7</b>　نافذة «About FarisMC (حول FarisMC)»: تعرض رقم الإصدار <code>FarisMC 0.6.0</code>، ووصفاً موجزاً للوظائف، والتقنيات <code>Python · PySide6 · NumPy · sounddevice</code>، والترخيص <code>Apache-2.0</code></figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المعلومة</th><th>المحتوى</th></tr></thead>
+        <tbody>
+          <tr><td>رقم الإصدار</td><td>FarisMC 0.6.0 (ينطبق هذا الدليل على هذا الإصدار).</td></tr>
+          <tr><td>وصف الوظائف</td><td>أداة إنتاج موسيقي مكتبية تعمل محلياً: بيانو رول للمسارات اللحنية مع مُولِّد صوت مدمج، ومُسلسِل خطوات للطبول، وبيانو افتراضي ولوحات طبول، وتدعم تصدير WAV وتصدير / استيراد MIDI وإدخال لوحة مفاتيح MIDI الخارجية، وواجهتها تدعم 简体中文 / English.</td></tr>
+          <tr><td>التقنيات</td><td>Python · PySide6 · NumPy · sounddevice.</td></tr>
+          <tr><td>الترخيص</td><td>Apache-2.0.</td></tr>
+          <tr><td>أيقونات الواجهة</td><td>الأيقونات الخطية في شريط الأدوات والقوائم ولوحة الكلمات مأخوذة من Lucide (ترخيص ISC)، وتتكيف ألوانها تلقائياً مع المظهرين الفاتح والداكن.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="faq">6. الأسئلة الشائعة</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>العَرَض / المشكلة</th><th>السبب والمعالجة</th></tr></thead>
+        <tbody>
+          <tr><td>اخترت Follow System لكن الواجهة لم تتبع macOS</td><td>تأكّد من أن المحدَّد في «View → Theme (العرض ← المظهر)» هو فعلاً «Follow System (اتّباع النظام)» وليس Light / Dark الثابت؛ وسيعرض شريط الحالة «Theme: Follow System (Dark / Light)».</td></tr>
+          <tr><td>بعد إعادة التشغيل عاد المظهر / اللغة إلى السابق</td><td>يُحفظ اختيار المظهر واللغة تلقائياً؛ وإذا عاد الوضع الافتراضي في كل تشغيل فقد تكون إحدى أدوات التنظيف قد مسحت تفضيلات التطبيق. ويمكنك أيضاً تثبيت لغة التشغيل بالمتغير البيئي <code>FARISMC_LANGUAGE</code> (وفي هذه الحالة يتجاوز اللغة المحفوظة).</td></tr>
+          <tr><td>بعد التبديل إلى English لم أجد القوائم السابقة</td><td>لا تتغيّر مواضع القوائم، وإنما نصوصها فقط: فتصبح «View (العرض)» هي <code>View</code> و«Language (اللغة)» هي <code>Language</code>، ويمكنك العودة من <code>View → Language → 简体中文</code>.</td></tr>
+          <tr><td>بعد إغلاق مسار السرعة اختفى مسار السرعة أسفل المسار اللحني</td><td>أعد تحديد «Show Velocity Lane (إظهار مسار السرعة)» من قائمة View (العرض)، وسيعرض شريط الحالة «Velocity lane: shown». والمفتاح لا يؤثر في قوة النوتات، وإنما يخفي العرض فقط.</td></tr>
+          <tr><td>الضغط على ⌘= في مسار طبول لا يكبّر</td><td>مُسلسِل الخطوات لا يدعم تكبير الخط الزمني (شبكة ثابتة من 16 خطوة)، وسيعرض شريط الحالة «The step sequencer does not support timeline zooming»؛ فالتكبير يعمل فقط مع بيانو رول للمسارات اللحنية.</td></tr>
+          <tr><td>لا توجد اختصارات للمازج / الأتمتة في نافذة الاختصارات</td><td>لا يوجد اختصار مخصّص لهذين العرضين؛ افتحهما من أزرار شريط الأدوات أو من قائمة View (العرض).</td></tr>
+          <tr><td>هل يغيّر تبديل لغة الواجهة أسماء المسارات أو الكلمات في المشروع؟</td><td>لا: تغيير اللغة يؤثر فقط في نصوص الواجهة، وتبقى أسماء المسارات والكلمات والنوتات وإعدادات المزج كما هي.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="export.html"><span class="lbl">→ الفصل السابق</span><span class="ttl">تصدير WAV</span></a>
+      <a class="next" href="../index.html"><span class="lbl">العودة إلى الرئيسية ←</span><span class="ttl">التوثيق</span></a>
+    </nav>
+    <div class="site-foot">دليل FarisMC · ينطبق على FarisMC v0.6.0 · لقطات الشاشة بواجهة إنجليزية</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>
