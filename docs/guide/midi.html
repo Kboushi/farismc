@@ -51,7 +51,7 @@
       <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
-      <a href="new-features.html">What's New in v1.0–v1.3.4</a>
+      <a href="new-features.html">What's New in v1.0–v1.3.5</a>
     </nav>
   </aside>
   <main class="content">
@@ -144,7 +144,7 @@
       <li>As soon as the current project has any change at all (even if you only changed the title or moved a fader), importing MIDI only <strong>appends tracks</strong>: the file's tracks are added to the end of the track list in order, while the existing tracks, tempo, and time signature stay unchanged.</li>
       <li><strong>Track limit: 16</strong>: if the current project already has 16 tracks, a “MIDI Import Failed” error box appears — “The current project already has 16 tracks (the maximum), cannot import more.” If there is not enough room left, only the first few tracks are imported, and the status bar states “Imported <em>N</em> tracks (16 is the maximum; <em>K</em> skipped)…”.</li>
       <li><strong>Tempo and time signature follow the current project</strong>: if the MIDI file's tempo or time signature differs from the current project's, the status bar appends “(tempo/time signature kept from the current project)”. To make the file's own tempo / time signature take effect, create a new empty project first and then import.</li>
-      <li><strong>Bar count expands automatically</strong>: if imported notes extend past the end of the current project, the bar count increases automatically to hold them (up to 64 bars, at least 1 bar); the loop region is tightened accordingly. The bar count is never shortened automatically.</li>
+      <li><strong>Bar count expands automatically</strong>: if imported notes extend past the end of the current project, the bar count increases automatically to hold them (up to 256 bars, at least 1 bar); the loop region is tightened accordingly. The bar count is never shortened automatically.</li>
       <li>When the import finishes, the editor switches to the first newly appended track; the whole import can be undone in one step with <kbd>⌘Z</kbd>.</li>
       <li>The status bar shows “Imported <em>N</em> tracks from “<em>name</em>” into the current project”, possibly followed by the tempo / time signature note and the ignored-notes note as described above.</li>
     </ul>
@@ -163,7 +163,7 @@
           <tr><td>Velocity</td><td>The original velocity (1–127) is kept and can be edited further in the velocity lane of the piano roll (see <a href="piano-roll.html">Piano Roll (Melody Tracks)</a>).</td></tr>
           <tr><td>Duration and position</td><td>Ticks are converted to beats using the file's resolution (PPQ); note length is at least 0.05 beats.</td></tr>
           <tr><td>Tempo and time signature</td><td>Uses the first Set Tempo and the first supported time signature in the file (one of 4/4, 3/4, 2/4, 5/4, 6/4; otherwise 4/4). Only the first tempo value is taken; later tempo changes in the file are not imported. This applies only when replacing an empty project as a whole.</td></tr>
-          <tr><td>Bar count</td><td>On full replacement, the bar count is the end position of the last note ÷ beats per bar, rounded up and clamped to 1–64 bars; when appending, the current project's bar count is only expanded (up to 64 bars).</td></tr>
+          <tr><td>Bar count</td><td>On full replacement, the bar count is the end position of the last note ÷ beats per bar, rounded up and clamped to 1–256 bars; when appending, the current project's bar count is only expanded (up to 256 bars).</td></tr>
           <tr><td>Track settings kept as-is</td><td>Newly imported tracks use default mix settings (melody track volume 80%, drum track volume 90%, pan centered, no effects, no EQ, no automation) and carry no volume / pan / effect information from the MIDI file.</td></tr>
         </tbody>
       </table>
@@ -249,7 +249,7 @@
       <a class="prev" href="automation.html"><span class="lbl">← Previous</span><span class="ttl">Automation Curves</span></a>
       <a class="next" href="export.html"><span class="lbl">Next →</span><span class="ttl">Export Audio, Stems &amp; Mastering</span></a>
     </nav>
-<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.4 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.5 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

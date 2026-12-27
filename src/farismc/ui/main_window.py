@@ -154,6 +154,7 @@ from .audio_dialogs import (
 from .arrangement import (
     TRACK_CLIP_COLORS,
     ArrangementView,
+    InsertBarsDialog,
     MarkersDialog,
     SectionDialog,
     TempoMapDialog,
@@ -1468,8 +1469,12 @@ class MainWindow(QMainWindow):
         cv.barRangeSelected.connect(self._on_bar_range_selected)
         cv.sectionAddRequested.connect(self.add_section_at_bar)
         cv.sectionActivated.connect(self.edit_section_dialog)
+        cv.sectionDeleteRequested.connect(self.delete_section)
+        cv.barRangeDeleteRequested.connect(self.delete_bar_range)
+        cv.barRangeCleared.connect(self._on_bar_range_cleared)
         cv.markersRequested.connect(self.open_markers_dialog)
         cv.tempoRequested.connect(self.open_tempo_map_dialog)
+        self.arrangement_view.addBarRequested.connect(self.quick_add_bar)
         self.arrangement_view.addSectionRequested.connect(lambda: self.add_section_at_bar(None))
         self.arrangement_view.markersRequested.connect(self.open_markers_dialog)
         self.arrangement_view.tempoRequested.connect(self.open_tempo_map_dialog)
@@ -2081,6 +2086,7 @@ class MainWindow(QMainWindow):
         self._record_created_track = False
         self._arrange_range = None
         self._arrange_clipboard = None
+        self.arrangement_view.set_selection_range(None, None)
         self.undo_stack.reset(self.project.to_dict())
         self._saved_snapshot = self.project.to_dict()
         self._syncing = True
@@ -2162,7 +2168,7 @@ class MainWindow(QMainWindow):
             self.piano_roll.set_project(None, None)
             self.drum_grid.set_project(None, None)
             self.arrangement_view.set_project(self.project, self.current_track_index, self.playhead_beats)
-            self.arrangement_view.canvas.set_selection_range(*(self._arrange_range or (None, None)))
+            self.arrangement_view.set_selection_range(*(self._arrange_range or (None, None)))
             self.editor_stack.setCurrentWidget(self.arrangement_view)
             self.lyrics_bar.set_state(self.project, track, self.playhead_beats)
             self._update_velocity_control()
@@ -2198,7 +2204,7 @@ class MainWindow(QMainWindow):
             self.drum_grid.set_project(None, None)
             self.automation_editor.set_project(None, None)
             self.arrangement_view.set_project(self.project, self.current_track_index, self.playhead_beats)
-            self.arrangement_view.canvas.set_selection_range(*(self._arrange_range or (None, None)))
+            self.arrangement_view.set_selection_range(*(self._arrange_range or (None, None)))
             self.editor_stack.setCurrentWidget(self.arrangement_view)
             self.keyboard_panel.setVisible(False)
             self.lyrics_bar.set_state(self.project, track, self.playhead_beats)
@@ -2857,7 +2863,7 @@ class MainWindow(QMainWindow):
             editor.refresh_geometry()
             editor.set_playhead(self.playhead_beats)
         self.arrangement_view.set_project(self.project, self.current_track_index, self.playhead_beats)
-        self.arrangement_view.canvas.set_selection_range(*(self._arrange_range or (None, None)))
+        self.arrangement_view.set_selection_range(*(self._arrange_range or (None, None)))
         self.arrangement_view.refresh_geometry()
         if self._automation_mode:
             self.automation_editor.set_project(self.project, self.current_track())
@@ -6628,10 +6634,15 @@ class MainWindow(QMainWindow):
 
     def _on_bar_range_selected(self, start_bar: int, end_bar: int) -> None:
         self._arrange_range = (int(start_bar), int(end_bar))
+        self.arrangement_view.set_selection_range(start_bar, end_bar)
         self._set_status(t(
             "已选择第 {start}–{end} 小节（共 {count} 小节）",
             start=start_bar + 1, end=end_bar, count=end_bar - start_bar,
         ))
+
+    def _on_bar_range_cleared(self) -> None:
+        self._arrange_range = None
+        self.arrangement_view.set_selection_range(None, None)
 
     def _require_arrange_range(self) -> tuple[int, int] | None:
         if self._arrange_range is None:
@@ -6659,6 +6670,9 @@ class MainWindow(QMainWindow):
             return
         dlg = SectionDialog(p, sec.bar, sec, self)
         if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+        if dlg.deleted:
+            self.delete_section(section_id)
             return
         vals = dlg.values()
         if p.update_section(section_id, name=vals["name"], kind=vals["kind"], bar=vals["bar"]):
@@ -6777,10 +6791,10 @@ class MainWindow(QMainWindow):
         self.apply_tempo_map(dlg.tempo_values_with_ramps(), dlg.sig_values())
 
     # ---------------- 结构操作（小节区间） ----------------
-    def _after_song_structure_change(self, status: str) -> None:
+    def _after_song_structure_change(self, status: str, keep_range: tuple[int, int] | None = None) -> None:
         self.project.trim_notes()
         self.project.clamp_loop()
-        self._arrange_range = None
+        self._arrange_range = keep_range
         self._syncing = True
         try:
             self._sync_controls_from_project()
@@ -6821,14 +6835,41 @@ class MainWindow(QMainWindow):
         ))
         return True
 
+    def quick_add_bar(self) -> bool:
+        """快速插入空白小节：已选小节时直接插在选区前，否则弹窗选择位置与数量。"""
+        if self._arrange_range is not None:
+            return self.insert_bars_at_range()
+        if self.project.bars >= MAX_BARS:
+            self._set_status(t("无法插入：已超过最大小节数（{max} 小节）", max=MAX_BARS))
+            return False
+        initial_bar = self.project.bar_at_beat(self.playhead_beats)
+        dlg = InsertBarsDialog(self.project, initial_bar, self)
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return False
+        at_bar, count = dlg.values()
+        return self._insert_blank_bars(at_bar, count)
+
     def insert_bars_at_range(self) -> bool:
         rng = self._require_arrange_range()
         if rng is None:
             return False
-        if not self.project.insert_bars(rng[0], 1):
+        return self._insert_blank_bars(rng[0], 1)
+
+    def _insert_blank_bars(self, at_bar: int, count: int) -> bool:
+        at_bar = max(0, min(int(at_bar), self.project.bars))
+        count = max(1, int(count))
+        old_bars = self.project.bars
+        if old_bars + count > MAX_BARS or not self.project.insert_bars(at_bar, count):
             self._set_status(t("无法插入：已超过最大小节数（{max} 小节）", max=MAX_BARS))
             return False
-        self._after_song_structure_change(t("已在第 {bar} 小节前插入 1 个空白小节（所有轨道联动，可撤销）", bar=rng[0] + 1))
+        keep = (at_bar, at_bar + count)
+        if at_bar >= old_bars:
+            status = t("已在工程末尾追加 {count} 个空白小节（可撤销）", count=count)
+        elif count == 1:
+            status = t("已在第 {bar} 小节前插入 1 个空白小节（所有轨道联动，可撤销）", bar=at_bar + 1)
+        else:
+            status = t("已在第 {bar} 小节前插入 {count} 个空白小节（所有轨道联动，可撤销）", bar=at_bar + 1, count=count)
+        self._after_song_structure_change(status, keep_range=keep)
         return True
 
     def delete_bar_range(self) -> bool:

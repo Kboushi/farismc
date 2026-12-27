@@ -82,6 +82,12 @@ LIGHT: dict[str, str] = {
     "TOOLBAR_PRESSED_BG": "#ded5c4",
     "TOOLBAR_CHECKED_BG": "#d6e0fb",
     "CHIP_BG": "#f0e3c5",
+    "MUTE_ACTIVE_BG": "#c94a42",
+    "MUTE_ACTIVE_BORDER": "#8f2e28",
+    "MUTE_ACTIVE_TEXT": "#ffffff",
+    "SOLO_ACTIVE_BG": "#e0aa2e",
+    "SOLO_ACTIVE_BORDER": "#9c6e0c",
+    "SOLO_ACTIVE_TEXT": "#241a03",
     "LYRICS_CARD_TOP": "#fffefb",
     "LYRICS_CARD_BOTTOM": "#ece2d0",
     "LYRICS_BACKING": "#825a10",
@@ -170,6 +176,12 @@ DARK: dict[str, str] = {
     "TOOLBAR_PRESSED_BG": "#202c4e",
     "TOOLBAR_CHECKED_BG": "#1c2b62",
     "CHIP_BG": "#222a5c",
+    "MUTE_ACTIVE_BG": "#e05852",
+    "MUTE_ACTIVE_BORDER": "#ff9d99",
+    "MUTE_ACTIVE_TEXT": "#1b0605",
+    "SOLO_ACTIVE_BG": "#f2c879",
+    "SOLO_ACTIVE_BORDER": "#ffe6b3",
+    "SOLO_ACTIVE_TEXT": "#2a1c04",
     "LYRICS_CARD_TOP": "#131a2e",
     "LYRICS_CARD_BOTTOM": "#241a2a",
     "LYRICS_BACKING": "#e8c98a",
@@ -330,6 +342,21 @@ def qss() -> str:
     #returnStrip QToolButton:hover, #addBusBtn:hover {{ background: {TOOLBAR_HOVER_BG}; }}
     #channelStrip QToolButton:checked, #masterStrip QToolButton:checked, #busStrip QToolButton:checked {{
         background: {CHIP_BG}; border-color: {ACCENT_BORDER}; color: {ACCENT};
+    }}
+    #trackItem QToolButton#muteBtn, #trackItem QToolButton#soloBtn,
+    #channelStrip QToolButton#muteBtn, #channelStrip QToolButton#soloBtn {{
+        background-color: transparent; color: {TEXT_DIM}; border: 1px solid {TRACK_BORDER};
+        border-radius: 5px; padding: 1px 3px; font-size: 11px; font-weight: bold;
+    }}
+    #trackItem QToolButton#muteBtn:hover, #trackItem QToolButton#soloBtn:hover,
+    #channelStrip QToolButton#muteBtn:hover, #channelStrip QToolButton#soloBtn:hover {{
+        background-color: {TOOLBAR_HOVER_BG}; border-color: {ACCENT_BORDER}; color: {TEXT_STRONG};
+    }}
+    #trackItem QToolButton#muteBtn:checked, #channelStrip QToolButton#muteBtn:checked {{
+        background-color: {MUTE_ACTIVE_BG}; border-color: {MUTE_ACTIVE_BORDER}; color: {MUTE_ACTIVE_TEXT};
+    }}
+    #trackItem QToolButton#soloBtn:checked, #channelStrip QToolButton#soloBtn:checked {{
+        background-color: {SOLO_ACTIVE_BG}; border-color: {SOLO_ACTIVE_BORDER}; color: {SOLO_ACTIVE_TEXT};
     }}
     #channelStrip QLabel, #masterStrip QLabel, #busStrip QLabel, #returnStrip QLabel {{ color: {TEXT_STRONG}; }}
     #channelStrip QLabel#stripMeta, #masterStrip QLabel#stripMeta, #busStrip QLabel#stripMeta,

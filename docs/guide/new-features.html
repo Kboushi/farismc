@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What's New in v1.0–v1.3.4 · FarisMC User Guide</title>
+<title>What's New in v1.0–v1.3.5 · FarisMC User Guide</title>
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -51,13 +51,13 @@
       <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
-      <a class="active" href="new-features.html">What's New in v1.0–v1.3.4</a>
+      <a class="active" href="new-features.html">What's New in v1.0–v1.3.5</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">Docs Home</a> / What's New in v1.0–v1.3.4</p>
-    <h1>What's New in v1.0–v1.3.4</h1>
-    <p class="lead">This chapter collects every feature added to FarisMC since v0.9.0 — from the plugin host, asset library and sync tools of v1.0 through declarative extension packs (v1.1) to audio analysis, recording noise cleanup, natural phrase-level singing and the drum-grid marquee of v1.2–v1.2.3 and the minimalist recording panel, acoustic guitar, timbre macros and waveform editing of v1.2.4 — with the exact menu paths and step-by-step instructions. Each section links to the dedicated chapter for reference. The final section covers the latest professional upgrade: visual tempo ramps, ease automation, plugin delay compensation, TPDF dither, mastering reference matching and richer built-in sounds. A second wave of the professional upgrade adds take comping with multiple takes, Bezier automation curves, low-latency monitoring with selectable buffers and oversampled WAV / stem export. v1.3.2 also lets tempo change nodes start at any beat inside a bar (bar + beat, 0.01-beat precision). v1.3.3 adds FLAC, AIFF and OGG export, selectable MP3 / OGG bitrate and a cancellable export progress dialog. v1.3.4 reorganizes the recording dialog into <strong>Basic</strong> / <strong>Pro</strong> tabs with rotary knobs and refines the Natural macro's pitch drift.</p>
+<p class="crumb"><a href="../index.html">Docs Home</a> / What's New in v1.0–v1.3.5</p>
+    <h1>What's New in v1.0–v1.3.5</h1>
+    <p class="lead">This chapter collects every feature added to FarisMC since v0.9.0 — from the plugin host, asset library and sync tools of v1.0 through declarative extension packs (v1.1) to audio analysis, recording noise cleanup, natural phrase-level singing and the drum-grid marquee of v1.2–v1.2.3 and the minimalist recording panel, acoustic guitar, timbre macros and waveform editing of v1.2.4 — with the exact menu paths and step-by-step instructions. Each section links to the dedicated chapter for reference. The final section covers the latest professional upgrade: visual tempo ramps, ease automation, plugin delay compensation, TPDF dither, mastering reference matching and richer built-in sounds. A second wave of the professional upgrade adds take comping with multiple takes, Bezier automation curves, low-latency monitoring with selectable buffers and oversampled WAV / stem export. v1.3.2 also lets tempo change nodes start at any beat inside a bar (bar + beat, 0.01-beat precision). v1.3.3 adds FLAC, AIFF and OGG export, selectable MP3 / OGG bitrate and a cancellable export progress dialog. v1.3.4 reorganizes the recording dialog into <strong>Basic</strong> / <strong>Pro</strong> tabs with rotary knobs and refines the Natural macro's pitch drift. v1.3.5 adds a quick <strong>Insert bar</strong> button with a position / count dialog, raises the bar limit to 256, fits drum-grid labels to every language and makes active Mute / Solo buttons unmistakable.</p>
     
 <h2 id="plugins">1. Plugin Host: Audio Units &amp; VST3 (v1.0)</h2>
 <p>FarisMC hosts macOS <strong>Audio Units</strong> (system-native instruments and effects) and <strong>VST3</strong> plugins (scanned and loaded through the bundled <code>pedalboard</code> package). Plugins run in an isolated worker subprocess, so a plugin that crashes, is missing or has been disabled is simply bypassed and reported in the status bar — the project keeps editing, playing and saving.</p>
@@ -218,7 +218,16 @@
 <li><strong>State stays in sync:</strong> preset, noise-cleanup toggle, noise-reduction amount and analysis results are shared between the two tabs, so switching tabs never loses adjustments; ▶ Removed noise is available on the <strong>Pro</strong> tab.</li>
 <li><strong>Subtler Natural pitch drift:</strong> the <strong>Natural</strong> macro's per-note detune is now capped at ±3 cents (was ±9 cents), keeping piano and guitar notes natural and stable while retaining level, brightness and decay variation.</li>
 </ul>
-<h2 id="faq">15. FAQ</h2>
+<h2 id="bars-drum-ms">15. v1.3.5: Quick bar insertion, 256-bar songs, localized drum labels and clear M / S states</h2>
+<p>v1.3.5 makes it faster to extend a song, fixes drum-grid labels in every language and makes Mute / Solo states unmistakable.</p>
+<ul class="checks">
+<li><strong>Quick add bar button:</strong> the Arrangement toolbar now has a highlighted <strong>＋ Insert bar</strong> button. With bars selected it becomes <strong>＋ Insert before bar N</strong> and inserts one empty bar before the selection; with nothing selected it opens a dialog where you choose the bar position and how many bars to insert (including appending at the end). All tracks — melody, drum and audio — shift together from that bar onward, the new bars start empty and remain selected, and the operation is a single undo step.</li>
+<li><strong>Up to 256 bars:</strong> the maximum song length is raised from 64 to 256 bars (the default stays 8) across Settings, structure operations, MIDI import and automatic growth when importing audio.</li>
+<li><strong>Localized drum-grid labels:</strong> the drum-piece column now sizes itself to the longest translated name in the current language and places <strong>#1–#24</strong> in a separate right-aligned column. Names stay readable without clipping or overlapping in 简体中文, English, العربية, Deutsch, Français and Español, and reflow immediately when you switch language (or change the UI font).</li>
+<li><strong>Clear M / S active states:</strong> a pressed <strong>M</strong> (mute) button is solid red and a pressed <strong>S</strong> (solo) button is solid gold in both the track list and the mixer; inactive buttons stay subtle and outlined. The contrast works in both light and dark themes.</li>
+<li><strong>Delete bars &amp; sections easily:</strong> with a bar range selected, press <kbd>Delete</kbd> / <kbd>Backspace</kbd>, right-click the ruler or use Arrange → Delete selected bars. Inserted bars stay selected so they can be removed immediately, <kbd>Esc</kbd> clears the range and resets the ＋ Insert bar button, and section markers can be deleted from the edit dialog's <strong>Delete section</strong> button, the ruler's right-click menu or the Markers window. Inserting or deleting bars moves section markers, chord markers and the loop range together, and Undo restores everything.</li>
+</ul>
+<h2 id="faq">16. FAQ</h2>
 <div class="table-wrap">
 <table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Plugin Manager finds no plugins</td><td>Make sure the AU / VST3 plugins are installed in the standard system or user plugin folders, then click Rescan. Disabled entries can be re-enabled in the same list.</td></tr><tr><td>My device does not see FarisMC Out</td><td>Enable <strong>MIDI → Virtual MIDI output port (FarisMC Out)</strong> first; the port exists only while FarisMC is running.</td></tr><tr><td>I shared a pack but the receiver has no Python</td><td>That is the point of declarative packs: <code>pack.json</code> v2 with <code>samples</code> or <code>onnx-tts</code> needs no Python. Legacy Python packs still install, with a warning.</td></tr><tr><td>Audio analysis takes a long time</td><td>It runs in the background and the window stays responsive. Use a 2-stem separation or a single transcription tab first; results applied before you changed options are discarded.</td></tr><tr><td>Noise processing makes my voice dull</td><td>Lower the reduction amount or try the Instrument preset; turn Auto-Optimize back on after changing options, and check ▶ Removed noise on the Pro tab.</td></tr><tr><td>Shift+drag in the drum grid does nothing</td><td>Hold Shift before pressing the mouse button on an empty area or a cell. Plain drag still paints hits, as before.</td></tr></tbody></table>
 </div>
@@ -227,7 +236,7 @@
       <a class="prev" href="appearance.html"><span class="lbl">← Previous</span><span class="ttl">Appearance, Language &amp; Shortcuts</span></a>
       <a class="next" href="../index.html"><span class="lbl">Back to home →</span><span class="ttl">Docs Home</span></a>
     </nav>
-<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.4</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.5</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

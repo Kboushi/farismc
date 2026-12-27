@@ -37,6 +37,7 @@ from .. import audio_io
 from ..i18n import t
 from ..model import (
     AUDIO_KIND,
+    MAX_BARS,
     MIN_CLIP_BEATS,
     MAX_SIG_NODES,
     MAX_TEMPO_NODES,
@@ -142,6 +143,9 @@ class ArrangementCanvas(QWidget):
     barRangeSelected = Signal(int, int)
     sectionAddRequested = Signal(int)
     sectionActivated = Signal(str)
+    sectionDeleteRequested = Signal(str)
+    barRangeDeleteRequested = Signal()
+    barRangeCleared = Signal()
     markersRequested = Signal()
     tempoRequested = Signal()
     zoomRequested = Signal(int)
@@ -1010,6 +1014,11 @@ class ArrangementCanvas(QWidget):
                 menu = QMenu(self)
                 act_add = menu.addAction(t("添加段落标记…"))
                 act_edit_sec = menu.addAction(t("编辑段落…")) if sec is not None else None
+                act_delete_sec = menu.addAction(t("删除段落")) if sec is not None else None
+                menu.addSeparator()
+                act_delete_bars = menu.addAction(t("删除所选小节")) if self.sel_range is not None else None
+                if act_delete_bars is not None:
+                    menu.addSeparator()
                 act_markers = menu.addAction(t("标记窗口…"))
                 act_tempo = menu.addAction(t("速度与拍号映射…"))
                 chosen = menu.exec(event.globalPosition().toPoint())
@@ -1017,6 +1026,10 @@ class ArrangementCanvas(QWidget):
                     self.sectionAddRequested.emit(bar)
                 elif act_edit_sec is not None and chosen is act_edit_sec:
                     self.sectionActivated.emit(sec.id)
+                elif act_delete_sec is not None and chosen is act_delete_sec:
+                    self.sectionDeleteRequested.emit(sec.id)
+                elif act_delete_bars is not None and chosen is act_delete_bars:
+                    self.barRangeDeleteRequested.emit()
                 elif chosen is act_markers:
                     self.markersRequested.emit()
                 elif chosen is act_tempo:
@@ -1372,11 +1385,18 @@ class ArrangementCanvas(QWidget):
                     self.clipDeleteRequested.emit(idx, cid)
                 event.accept()
                 return
+            if self.sel_range is not None:
+                self.barRangeDeleteRequested.emit()
+                event.accept()
+                return
         if key == Qt.Key.Key_Escape:
+            had_range = self.sel_range is not None
             self.sel_range = None
             self.selected_clip = None
             self._drag = None
             self.update()
+            if had_range:
+                self.barRangeCleared.emit()
             event.accept()
             return
         super().keyPressEvent(event)
@@ -1476,6 +1496,7 @@ class ArrangementCanvas(QWidget):
 class ArrangementView(QWidget):
     """编排视图面板：顶部操作栏 + 可滚动编排画布。"""
 
+    addBarRequested = Signal()
     addSectionRequested = Signal()
     markersRequested = Signal()
     tempoRequested = Signal()
@@ -1500,6 +1521,11 @@ class ArrangementView(QWidget):
         self.hint.setObjectName("arrangeHint")
         self.hint.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         h.addWidget(self.hint, 1)
+        self._bar_selection: tuple[int, int] | None = None
+        self.btn_add_bar = QPushButton(t("＋ 插入小节"))
+        self.btn_add_bar.setObjectName("arrangeAddBarBtn")
+        self.btn_add_bar.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        h.addWidget(self.btn_add_bar)
         self.btn_add_section = QPushButton(t("添加段落…"))
         self.btn_add_section.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.btn_markers = QPushButton(t("标记窗口…"))
@@ -1525,10 +1551,12 @@ class ArrangementView(QWidget):
         grid.addWidget(self.hscroll, 1, 0)
         root.addLayout(grid, 1)
 
+        self.btn_add_bar.clicked.connect(self.addBarRequested.emit)
         self.btn_add_section.clicked.connect(self.addSectionRequested.emit)
         self.btn_markers.clicked.connect(self.markersRequested.emit)
         self.btn_tempo.clicked.connect(self.tempoRequested.emit)
         self.canvas.zoomRequested.connect(self._on_zoom_requested)
+        self._update_add_bar_button()
 
     def _on_zoom_requested(self, direction: int) -> None:
         if direction > 0:
@@ -1542,6 +1570,27 @@ class ArrangementView(QWidget):
 
     def set_selected_track(self, index: int) -> None:
         self.canvas.set_selected_track(index)
+
+    def set_selection_range(self, start_bar: int | None, end_bar: int | None = None) -> None:
+        self.canvas.set_selection_range(start_bar, end_bar)
+        if start_bar is None or end_bar is None:
+            self._bar_selection = None
+        else:
+            self._bar_selection = (int(start_bar), int(end_bar))
+        self._update_add_bar_button()
+
+    def _update_add_bar_button(self) -> None:
+        rng = self._bar_selection
+        if rng is None:
+            self.btn_add_bar.setText(t("＋ 插入小节"))
+            self.btn_add_bar.setToolTip(t(
+                "插入空白小节：先在顶部小节刻度上点选或拖动选择位置，再点此按钮；"
+                "未选择时点击可弹窗选择在第几小节前插入"
+            ))
+            return
+        bar = rng[0] + 1
+        self.btn_add_bar.setText(t("＋ 在第 {bar} 小节前插入", bar=bar))
+        self.btn_add_bar.setToolTip(t("在所选第 {bar} 小节前插入 1 个空白小节（所有轨道联动，可撤销）", bar=bar))
 
     def set_playhead(self, beats: float) -> None:
         self.canvas.set_playhead(beats)
@@ -1561,6 +1610,12 @@ class ArrangementView(QWidget):
     # ---------------- 界面刷新 ----------------
     def refresh_theme(self) -> None:
         self.hint.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
+        self.btn_add_bar.setStyleSheet(
+            f"QPushButton {{ color: {theme.PANEL_BG}; background: {theme.ACCENT}; border: 1px solid {theme.ACCENT_BORDER};"
+            f" border-radius: 5px; padding: 3px 10px; font-size: 11px; font-weight: bold; }}"
+            f"QPushButton:hover {{ background: {theme.ACCENT_STRONG}; }}"
+            f"QPushButton:pressed {{ background: {theme.ACCENT}; }}"
+        )
         for b in (self.btn_add_section, self.btn_markers, self.btn_tempo):
             b.setStyleSheet(
                 f"QPushButton {{ color: {theme.TEXT_STRONG}; background: transparent; border: 1px solid {theme.TRACK_BORDER};"
@@ -1584,6 +1639,7 @@ class ArrangementView(QWidget):
         self.btn_add_section.setToolTip(t("在指定小节添加段落标记（主歌 / 副歌 / 桥段 / 间奏 / 尾奏 / 自定义）"))
         self.btn_markers.setToolTip(t("打开标记窗口：跳转、重命名、排序、删除段落，或导出带标记的 MIDI"))
         self.btn_tempo.setToolTip(t("编辑多点速度变化与拍号变化"))
+        self._update_add_bar_button()
         self.canvas.retranslate()
 
 
@@ -1595,6 +1651,7 @@ class SectionDialog(QDialog):
         super().__init__(parent)
         self.project = project
         self._section = section
+        self.deleted = False
         self.setWindowTitle(t("编辑段落标记") if section is not None else t("添加段落标记"))
         self.setMinimumWidth(320)
         form = QFormLayout(self)
@@ -1621,7 +1678,16 @@ class SectionDialog(QDialog):
         buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(t("取消"))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
+        if section is not None:
+            self.btn_delete = QPushButton(t("删除段落"), self)
+            self.btn_delete.setObjectName("sectionDeleteBtn")
+            self.btn_delete.clicked.connect(self._on_delete_clicked)
+            buttons.addButton(self.btn_delete, QDialogButtonBox.ButtonRole.DestructiveRole)
         form.addRow(buttons)
+
+    def _on_delete_clicked(self) -> None:
+        self.deleted = True
+        self.accept()
 
     def values(self) -> dict:
         return {
@@ -1629,6 +1695,63 @@ class SectionDialog(QDialog):
             "kind": str(self.kind_combo.currentData() or "custom"),
             "name": self.name_edit.text().strip(),
         }
+
+
+class InsertBarsDialog(QDialog):
+    """快速插入空白小节：选择插入位置与数量。"""
+
+    def __init__(self, project: Project, bar: int = 0, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(t("插入空白小节"))
+        self.setModal(True)
+        self.setMinimumWidth(360)
+        self._total_bars = int(project.bars)
+        form = QFormLayout()
+        form.setHorizontalSpacing(14)
+        form.setVerticalSpacing(10)
+        self.bar_spin = QSpinBox()
+        self.bar_spin.setRange(1, self._total_bars + 1)
+        self.bar_spin.setValue(int(max(0, min(bar, self._total_bars - 1))) + 1)
+        self.bar_spin.setSuffix(t(" 小节前"))
+        self.bar_spin.setKeyboardTracking(False)
+        self.count_spin = QSpinBox()
+        self.count_spin.setRange(1, max(1, MAX_BARS - self._total_bars))
+        self.count_spin.setValue(1)
+        self.count_spin.setSuffix(t(" 小节"))
+        self.count_spin.setKeyboardTracking(False)
+        form.addRow(t("插入位置："), self.bar_spin)
+        form.addRow(t("插入数量："), self.count_spin)
+        self.preview_label = QLabel()
+        self.preview_label.setWordWrap(True)
+        self.preview_label.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel, self)
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(t("确定"))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(t("取消"))
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(18, 16, 18, 14)
+        layout.setSpacing(10)
+        layout.addLayout(form)
+        layout.addWidget(self.preview_label)
+        layout.addWidget(buttons)
+        self.bar_spin.valueChanged.connect(self._update_preview)
+        self.count_spin.valueChanged.connect(self._update_preview)
+        self._update_preview()
+
+    def _update_preview(self, *_args) -> None:
+        pos = int(self.bar_spin.value())
+        count = int(self.count_spin.value())
+        if pos > self._total_bars:
+            self.preview_label.setText(t("将在工程末尾追加 {count} 个空白小节（可撤销）", count=count))
+        else:
+            self.preview_label.setText(t(
+                "将在第 {bar} 小节前插入 {count} 个空白小节，所有轨道从该小节起整体后移（可撤销）",
+                bar=pos, count=count,
+            ))
+
+    def values(self) -> tuple[int, int]:
+        return int(self.bar_spin.value()) - 1, int(self.count_spin.value())
 
 
 class TempoCurveWidget(QWidget):

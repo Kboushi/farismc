@@ -51,7 +51,7 @@
       <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
-      <a href="new-features.html">新功能指南（v1.0–v1.3.4）</a>
+      <a href="new-features.html">新功能指南（v1.0–v1.3.5）</a>
     </nav>
   </aside>
   <main class="content">
@@ -164,15 +164,16 @@
         <tbody>
           <tr><td>复制所选小节（Copy selected bars）<kbd>⇧⌘C</kbd></td><td>把选中的小节从<strong>所有联动轨道（all tracks linked）</strong>复制到结构剪贴板：音符、片段（名称、颜色和循环；被范围边界截断的片段会被裁剪并去掉循环）、音频片段及其裁剪与淡变、轨道自动化与主自动化、段落标记、速度节点和拍号节点。这是独立的内部剪贴板，不会动系统剪贴板。</td><td><em>Copied bars 3–6 (4 bars, all tracks)</em></td></tr>
           <tr><td>粘贴小节（Paste bars）<kbd>⇧⌘V</kbd></td><td>把复制的小节作为新小节插入，从目标小节起的内容向后顺移。如果选中了小节范围，副本插入到该范围之后；否则插入到播放头所在小节。剪贴板内容保留，可以多次粘贴同一区块。</td><td><em>Pasted 4 bar(s) at bar 7 (all tracks linked, undoable)</em>；错误：<em>Structure clipboard is empty: select the bars to copy in the arrangement view first</em> 或 <em>Cannot paste: exceeds the maximum bars or the tempo / meter node limit</em></td></tr>
-          <tr><td>插入空白小节（Insert empty bars）</td><td>在选区之前插入一个空白小节（该小节及之后的内容后移一小节）——适合在副歌前留出呼吸。</td><td><em>Inserted 1 empty bar before bar 3 (all tracks linked, undoable)</em>；达到 64 小节时错误：<em>Cannot insert: exceeds maximum bars (64)</em></td></tr>
-          <tr><td>删除所选小节（Delete selected bars）</td><td>删除选中的小节，后面的内容前移。</td><td><em>Deleted bars 3–6 (all tracks linked, undoable)</em>；错误：<em>Cannot delete: at least 1 bars must remain</em></td></tr>
+          <tr><td>插入空白小节 / ＋ 插入小节按钮</td><td>编排视图工具栏中醒目的<strong>＋ 插入小节</strong>按钮可一键完成：选中范围时按钮显示为<strong>＋ 在第 N 小节前插入</strong>，在选区前插入 1 个空白小节；未选择时点击会弹窗选择插入位置与数量（包括在工程末尾追加）。该小节及之后的内容在所有轨道上整体后移。编排 → 插入空白小节 则在选区前插入一个空白小节。</td><td><em>Inserted 1 empty bar before bar 3 (all tracks linked, undoable)</em>；达到 256 小节时错误：<em>Cannot insert: exceeds maximum bars (256)</em></td></tr>
+          <tr><td>删除所选小节（Delete selected bars）</td><td>删除选中的小节，后面的内容前移。选中范围后也可以直接按 <kbd>Delete</kbd> / <kbd>Backspace</kbd>，或右键标尺 → 删除所选小节。</td><td><em>Deleted bars 3–6 (all tracks linked, undoable)</em>；错误：<em>Cannot delete: at least 1 bars must remain</em></td></tr>
           <tr><td>将所选小节移到播放头（Move selected bars to playhead）</td><td>剪切选中的区块（所有轨道）并重新插入，使其从播放头所在小节开始。先单击目标小节（标尺中或空白行中）把播放头移过去。播放头不能位于选区内。</td><td><em>Moved bars 3–6 to bar 12 (all tracks linked, undoable)</em>；错误：<em>Target is inside the selection: move the playhead to the target bar first</em> / <em>Cannot move the selected bars</em></td></tr>
-          <tr><td>整曲加倍（Double structure）</td><td>把整首乐曲在其后复制一遍：24 小节变为 48 小节，内容完全相同（后半部分原样使用前半部分，因此速度和段落变化也会重复）。</td><td><em>Structure doubled: 24 → 48 bars (undoable)</em>；错误：<em>Cannot double structure: exceeds maximum bars (64)</em></td></tr>
+          <tr><td>整曲加倍（Double structure）</td><td>把整首乐曲在其后复制一遍：24 小节变为 48 小节，内容完全相同（后半部分原样使用前半部分，因此速度和段落变化也会重复）。</td><td><em>Structure doubled: 24 → 48 bars (undoable)</em>；错误：<em>Cannot double structure: exceeds maximum bars (256)</em></td></tr>
           <tr><td>整曲减半（Halve structure）</td><td>把乐曲缩短为前半部分——小节数为奇数时保留多出的一小节（25 → 13 小节）。切口之后的音符、片段、音频片段、自动化和标记随小节一起丢弃。</td><td><em>Structure shortened: 24 → 12 bars (undoable)</em>；错误：<em>Bar count is already at the minimum; cannot shorten</em></td></tr>
         </tbody>
       </table>
     </div>
-    <p>所有结构命令都需要小节范围；没有范围时状态栏提示 <em>First drag on the bar ruler at the top of the arrangement view to select a bar range</em>。每条命令都是一步撤销（<kbd>⌘Z</kbd> 恢复整首乐曲），一次性作用于所有轨道，会裁剪超出新乐曲末尾的音符 / 片段并收紧循环范围。粘贴、插入、删除、移动、加倍和减半之后小节范围选择会被清除（复制则保留）。乐曲长度可在 1 到 64 小节之间。</p>
+    <p>所有结构命令都需要小节范围；没有范围时状态栏提示 <em>First drag on the bar ruler at the top of the arrangement view to select a bar range</em>。每条命令都是一步撤销（<kbd>⌘Z</kbd> 恢复整首乐曲），一次性作用于所有轨道，会裁剪超出新乐曲末尾的音符 / 片段并收紧循环范围。粘贴、删除、移动、加倍和减半之后小节范围选择会被清除（复制则保留；插入空白小节后，新插入的小节保持选中）。乐曲长度可在 1 到 256 小节之间。</p>
+    <p><strong>插入小节与添加段落的关系：</strong><strong>＋ 插入小节</strong>（以及「编排 → 插入空白小节」）改变的是乐曲长度：插入空白小节，并把所有轨道、段落标记、速度 / 拍号节点、和弦标记和循环范围一起后移。而<strong>添加段落…（Add section…）</strong>只是在标尺上添加一个段落标签（主歌、副歌……），不会增加小节，也不会移动任何音符。插入的小节随时可以删除：保持或拖选这些小节后按 <kbd>Delete</kbd> / <kbd>Backspace</kbd>、右键标尺 → <strong>删除所选小节（Delete selected bars）</strong>，或选择「编排 → 删除所选小节」；删除后乐曲长度恢复，后面的内容自动前移。段落也可以只删除标签而不影响音符：编辑段落时点击对话框里的<strong>删除段落（Delete section）</strong>、右键段落旗标 → <strong>删除段落</strong>，或在「Markers」窗口选中后点击「删除」。被删除小节范围内的段落会随小节一起移除，其后的段落会自动前移。</p>
 
     <h2 id="sections">4. 段落标记</h2>
     <p>段落标记在标尺上以彩色旗标标注歌曲结构（主歌、副歌、桥段……），用于跳转、循环以及作为 MIDI 标记。共有六种段落类型，各有颜色：<strong>主歌（Verse）</strong>、<strong>副歌（Chorus）</strong>、<strong>桥段（Bridge）</strong>、<strong>间奏（Interlude）</strong>、<strong>尾奏（Outro）</strong>和<strong>自定义（Custom）</strong>。</p>
@@ -207,6 +208,7 @@
       <li>如果所选小节已有段落标记，新值会替换它，而不会在同一小节创建第二个标记。</li>
       <li>确认后，标记出现在标尺上，状态栏显示 <em>Section “Chorus” added (bar 7)</em>。</li>
       <li>单击标记旗标可把播放头移到该段落开头。双击它（或右键标尺 → 编辑段落…（Edit section…））可重新打开同一对话框（标题为 <strong>Edit section marker</strong>），修改其小节、类型或名称——修改可撤销（<em>Section updated (undoable)</em>）。</li>
+      <li>只想删除段落标签而不影响音符：可双击旗标（或右键 → 编辑段落…），在对话框中点击<strong>删除段落（Delete section）</strong>；也可以右键旗标 → <strong>删除段落</strong>，或在「Markers」窗口选中后点击「删除」。插入或删除小节时段落标记会同步移动；被删除小节范围内的段落标记会随小节一起移除。</li>
       <li>本版本中标记不能在标尺上拖动；要平移请编辑其起始小节，或在「Markers」窗口用上移 / 下移（Move Up / Move Down）（每单击一次移动一小节；目标小节已有标记时两者交换位置）。</li>
       <li>段落从其自身小节覆盖到下一个段落（或乐曲末尾）——<strong>设为循环范围（Set as loop range）</strong>循环的正是这个跨度。</li>
       <li>标记保存在工程文件中，并随<strong>复制所选小节 / 粘贴小节</strong>一起移动。普通 MIDI 导出不会写入它们，除非使用<strong>导出带标记的 MIDI…（Export MIDI with markers…）</strong>（见 <a href="midi.html">MIDI 导入、导出与外接键盘</a>）。</li>
@@ -280,7 +282,7 @@
           <tr><td>我裁剪片段左边缘，它却只是移动了。</td><td>该片段处于循环状态，因此其左边缘是移动手柄。请先用移除循环（Remove loop），裁剪开头，再用循环重复…（Loop repeat…）恢复循环。</td></tr>
           <tr><td>删除片段把我的音符也删掉了！</td><td>片段拥有其中的音符。<kbd>Delete</kbd> 和删除片段（Delete clip）会一起移除片段及其音符；按 <kbd>⌘Z</kbd> 撤销，想保留模式时请用<strong>片段循环</strong> / <strong>复制片段</strong>。</td></tr>
           <tr><td>出现「First drag on the bar ruler at the top of the arrangement view to select a bar range」。</td><td>复制 / 粘贴 / 插入 / 删除 / 移动 / 加倍 / 减半都需要先选中一个小节范围。请先在顶部标尺的小节编号上拖动；选中的小节会着色，状态栏显示其范围。</td></tr>
-          <tr><td>出现「Cannot paste: exceeds the maximum bars or the tempo / meter node limit」。</td><td>粘贴复制的小节会让乐曲超过 64 小节，或使速度节点 / 拍号变化数量超过 8 个上限。请先删除一些小节，或缩短复制的范围。</td></tr>
+          <tr><td>出现「Cannot paste: exceeds the maximum bars or the tempo / meter node limit」。</td><td>粘贴复制的小节会让乐曲超过 256 小节，或使速度节点 / 拍号变化数量超过 8 个上限。请先删除一些小节，或缩短复制的范围。</td></tr>
           <tr><td>出现「Target is inside the selection: move the playhead to the target bar first」。</td><td>将所选小节移到播放头需要一个位于选区之外的目标。请在选区外的标尺小节（或行内空白处）单击，然后再次执行命令。</td></tr>
           <tr><td>「复制所选小节」究竟复制哪些内容？</td><td>所有联动轨道：所选小节的音符与片段、音频片段（及其裁剪 / 淡变 / 拆分点）、每轨自动化、主自动化、段落标记、速度节点和拍号节点。它不会触碰系统剪贴板，并会一直保留到关闭应用。</td></tr>
           <tr><td>为什么整曲减半后多保留了一小节？</td><td>乐曲长度从不会短于向上取整的一半：25 小节变为 13 小节（25 ÷ 2 向上取整），以保留跨越中点的那一小节。需要精确长度时请用删除所选小节（Delete selected bars）。</td></tr>
@@ -294,7 +296,7 @@
       <a class="prev" href="performance.html"><span class="lbl">← 上一章</span><span class="ttl">表情、节奏工具与和弦</span></a>
       <a class="next" href="transport.html"><span class="lbl">下一章 →</span><span class="ttl">播放、循环与节拍器</span></a>
     </nav>
-<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.4 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.5 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

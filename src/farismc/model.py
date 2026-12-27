@@ -26,7 +26,7 @@ MAX_PLUGIN_EFFECTS = 4
 PLUGIN_FORMATS = ("au", "vst3")
 PLUGIN_KINDS = ("effect", "instrument")
 MIN_BARS = 1
-MAX_BARS = 64
+MAX_BARS = 256
 DEFAULT_BARS = 8
 MIN_BPM = 40
 MAX_BPM = 240
@@ -2626,6 +2626,7 @@ class BarRange:
     sections: list[Section] = field(default_factory=list)
     tempo: list[TempoNode] = field(default_factory=list)
     sigs: list[TimeSigNode] = field(default_factory=list)
+    chords: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(eq=False)
@@ -3455,6 +3456,16 @@ class Project:
         for node in self.time_signature_map:
             if node.bar >= at_bar:
                 node.bar += delta
+        if self.chords:
+            shifted: dict[str, str] = {}
+            for key, symbol in self.chords.items():
+                bar = _as_int(key, -1)
+                if bar < 0:
+                    continue
+                if bar >= at_bar:
+                    bar += delta
+                shifted[str(bar)] = symbol
+            self.chords = shifted
 
     @staticmethod
     def _delete_auto_points(lanes: list[AutomationLane], start: float, end: float, span: float) -> None:
@@ -3646,6 +3657,10 @@ class Project:
             s0 = self.signature_at_bar(start_bar)
             sigs.insert(0, TimeSigNode(bar=0, numerator=s0[0], denominator=s0[1]))
         snap.sigs = sigs
+        for key, symbol in self.chords.items():
+            bar = _as_int(key, -1)
+            if start_bar <= bar < end_bar:
+                snap.chords[str(bar - start_bar)] = symbol
         return snap
 
     def paste_bars(self, snapshot: BarRange | None, at_bar: int) -> bool:
@@ -3779,6 +3794,11 @@ class Project:
             if self.section_at_bar(bar) is None:
                 self.sections.append(Section(id=new_id(), bar=bar, kind=sec.kind, name=sec.name))
         self.sections.sort(key=lambda s: s.bar)
+        for key, symbol in snapshot.chords.items():
+            rel_bar = _as_int(key, -1)
+            bar = at_bar + rel_bar
+            if 0 <= bar < new_bars:
+                self.chords[str(bar)] = symbol
         if self.loop.enabled:
             if self.loop.start_bar >= at_bar:
                 self.loop.start_bar += delta_bars
@@ -4039,6 +4059,25 @@ class Project:
         self.bars = new_bars
         self._apply_tempo_plan(tempo_clean)
         self._apply_sig_plan(new_base, sig_plan)
+        if self.loop.enabled:
+            if self.loop.start_bar >= end_bar:
+                self.loop.start_bar -= count
+            elif self.loop.start_bar > start_bar:
+                self.loop.start_bar = start_bar
+            if self.loop.end_bar > end_bar:
+                self.loop.end_bar -= count
+            elif self.loop.end_bar > start_bar:
+                self.loop.end_bar = start_bar
+        if self.chords:
+            remaining: dict[str, str] = {}
+            for key, symbol in self.chords.items():
+                bar = _as_int(key, -1)
+                if bar < 0 or start_bar <= bar < end_bar:
+                    continue
+                if bar >= end_bar:
+                    bar -= count
+                remaining[str(bar)] = symbol
+            self.chords = remaining
         self.trim_notes()
         self.clamp_loop()
         return True

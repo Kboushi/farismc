@@ -247,12 +247,14 @@ class ChannelStrip(QFrame):
         row = QHBoxLayout()
         row.setSpacing(4)
         self.mute_btn = QToolButton()
+        self.mute_btn.setObjectName("muteBtn")
         self.mute_btn.setText("M")
         self.mute_btn.setCheckable(True)
         self.mute_btn.setFixedSize(26, 22)
         self.mute_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.mute_btn.setToolTip(t("静音（Mute）"))
         self.solo_btn = QToolButton()
+        self.solo_btn.setObjectName("soloBtn")
         self.solo_btn.setText("S")
         self.solo_btn.setCheckable(True)
         self.solo_btn.setFixedSize(26, 22)
@@ -942,6 +944,7 @@ class MixerPanel(QWidget):
 
         self.scroll = QScrollArea()
         self.scroll.setObjectName("mixerScroll")
+        self.scroll.viewport().setObjectName("mixerViewport")
         self.scroll.setWidgetResizable(True)
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
@@ -1022,8 +1025,8 @@ class MixerPanel(QWidget):
 
     def refresh_theme(self) -> None:
         self.hint.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
-        self.container.setStyleSheet("background: transparent;")
-        self.scroll.viewport().setStyleSheet("background: transparent;")
+        self.container.setStyleSheet("#mixerContainer { background: transparent; }")
+        self.scroll.viewport().setStyleSheet("#mixerViewport { background: transparent; }")
         for strip in self.strips:
             strip.refresh_theme()
         for bstrip in self.bus_strips:

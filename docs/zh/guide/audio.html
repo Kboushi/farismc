@@ -51,7 +51,7 @@
       <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
-      <a href="new-features.html">新功能指南（v1.0–v1.3.4）</a>
+      <a href="new-features.html">新功能指南（v1.0–v1.3.5）</a>
     </nav>
   </aside>
   <main class="content">
@@ -95,7 +95,7 @@
       <li>把播放头移到片段应开始的位置（片段总是放在播放头处；为保证歌曲内至少保留 1/4 拍，播放头位置会被限制在该范围内）。</li>
       <li>选择 <strong>文件（File）→ 导入音频…（Import Audio…）</strong>（提示为「Import WAV / AIFF / FLAC / MP3 into an audio track (creates one automatically if the current track is not an audio track)」）。</li>
       <li>选择一个音频文件。WAV 与 AIFF / AIF 为内置支持；FLAC 与 MP3 由内置的 <code>pedalboard</code> 解码，无需额外安装。</li>
-      <li>FarisMC 会在音频轨上创建音频片段：片段名称即去掉扩展名的文件名（最多 60 个字符），长度按当前速度把文件时长换算为拍数（例如 88 BPM 下 6 秒约 8.8 拍）。如果片段超出最后一小节，工程会自动加长（最多 64 小节）。</li>
+      <li>FarisMC 会在音频轨上创建音频片段：片段名称即去掉扩展名的文件名（最多 60 个字符），长度按当前速度把文件时长换算为拍数（例如 88 BPM 下 6 秒约 8.8 拍）。如果片段超出最后一小节，工程会自动加长（最多 256 小节）。</li>
       <li>片段被选中，状态栏提示「Imported audio “<em>name</em>” (<em>N</em> beats, undoable)」——按 <kbd>⌘Z</kbd> 可撤销导入。</li>
     </ol>
     <div class="warn">
@@ -299,7 +299,7 @@
       <a class="prev" href="recording.html"><span class="lbl">← 上一章</span><span class="ttl">录音与量化</span></a>
       <a class="next" href="lyrics.html"><span class="lbl">下一章 →</span><span class="ttl">人声与歌词编排</span></a>
     </nav>
-<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.4 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.5 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

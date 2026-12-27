@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import math
 
-from PySide6.QtCore import QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QPainter, QPen
+from PySide6.QtCore import QEvent, QPointF, QRectF, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import QMenu, QScrollBar, QStyle, QWidget
 
 from ..i18n import t
@@ -12,7 +12,8 @@ from ..model import DRUM_LANES, Note, Project, Track
 from . import theme
 from .browser import accept_library_drag, mime_ids
 
-LABEL_W = 88
+LABEL_MIN_W = 88
+LABEL_MAX_W = 264
 RULER_H = 26
 CELL_W = 32
 CELL_H = 38
@@ -59,8 +60,36 @@ class DrumGrid(QWidget):
         self.vbar.setSingleStep(CELL_H)
         self.hbar.valueChanged.connect(self._on_hbar)
         self.vbar.valueChanged.connect(self._on_vbar)
+        self._label_w = LABEL_MIN_W
+        self._index_w = 18
+        self._recalc_label_metrics()
 
     # ------------------------------------------------------------------ 基础
+    def _name_font(self) -> QFont:
+        font = QFont(self.font())
+        font.setPixelSize(13)
+        font.setBold(True)
+        return font
+
+    def _small_font(self) -> QFont:
+        font = QFont(self.font())
+        font.setPixelSize(10)
+        return font
+
+    def _recalc_label_metrics(self) -> None:
+        name_fm = QFontMetrics(self._name_font())
+        small_fm = QFontMetrics(self._small_font())
+        index_w = max(small_fm.horizontalAdvance(f"#{i}") for i in range(1, len(DRUM_LANES) + 1)) + 2
+        name_w = max(name_fm.horizontalAdvance(t(name)) for _pitch, name in DRUM_LANES)
+        self._index_w = index_w
+        self._label_w = max(LABEL_MIN_W, min(LABEL_MAX_W, 20 + name_w + 4 + 8 + index_w + 8))
+
+    def changeEvent(self, event) -> None:
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.FontChange:
+            self._recalc_label_metrics()
+            self._layout_scrollbars()
+
     def set_project(self, project: Project | None, track: Track | None) -> None:
         old_track = self.track
         if project is not None and project is not self._project_ref:
@@ -90,7 +119,7 @@ class DrumGrid(QWidget):
 
     def _viewport(self) -> tuple[int, int]:
         sb = self._sb_extent()
-        return max(1, self.width() - LABEL_W - sb), max(1, self.height() - RULER_H - sb)
+        return max(1, self.width() - self._label_w - sb), max(1, self.height() - RULER_H - sb)
 
     def _content_size(self) -> tuple[float, float]:
         return self._total_steps() * CELL_W, TOP_PAD * 2 + len(DRUM_LANES) * CELL_H
@@ -102,7 +131,7 @@ class DrumGrid(QWidget):
     def _layout_scrollbars(self) -> None:
         w, h = self.width(), self.height()
         sb = self._sb_extent()
-        self.hbar.setGeometry(LABEL_W, h - sb, max(0, w - LABEL_W - sb), sb)
+        self.hbar.setGeometry(self._label_w, h - sb, max(0, w - self._label_w - sb), sb)
         self.vbar.setGeometry(w - sb, RULER_H, sb, max(0, h - sb - RULER_H))
         self._sync_ranges()
 
@@ -134,10 +163,10 @@ class DrumGrid(QWidget):
 
     # ------------------------------------------------------------------ 坐标换算
     def _step_to_x(self, step: float) -> float:
-        return LABEL_W + step * CELL_W - self._scroll_x
+        return self._label_w + step * CELL_W - self._scroll_x
 
     def _x_to_step(self, x: float) -> int:
-        return int(math.floor((x - LABEL_W + self._scroll_x) / CELL_W))
+        return int(math.floor((x - self._label_w + self._scroll_x) / CELL_W))
 
     # ------------------------------------------------------------------ 素材库拖入（v1.0 FR-X2）
     def dragEnterEvent(self, event) -> None:
@@ -163,7 +192,7 @@ class DrumGrid(QWidget):
         return RULER_H + TOP_PAD + lane * CELL_H - self._scroll_y
 
     def _cell_at(self, x: float, y: float) -> tuple[int, int] | None:
-        if x < LABEL_W or y < RULER_H:
+        if x < self._label_w or y < RULER_H:
             return None
         lane = int((y - RULER_H + self._scroll_y - TOP_PAD) // CELL_H)
         if not (0 <= lane < len(DRUM_LANES)):
@@ -252,7 +281,7 @@ class DrumGrid(QWidget):
             return
         for x in (old_x, new_x):
             rx = int(x) - 4
-            if rx + 12 >= LABEL_W and rx < self.width():
+            if rx + 12 >= self._label_w and rx < self.width():
                 self.update(rx, 0, 12, self.height())
 
     def ensure_beat_visible(self, beat: float) -> None:
@@ -275,6 +304,8 @@ class DrumGrid(QWidget):
             self.hbar.setValue(target_x)
 
     def retranslate(self) -> None:
+        self._recalc_label_metrics()
+        self._layout_scrollbars()
         self.update()
 
     # ------------------------------------------------------------------ 绘制
@@ -289,7 +320,7 @@ class DrumGrid(QWidget):
             p.end()
             return
         sb = self._sb_extent()
-        vw = max(1, w - LABEL_W - sb)
+        vw = max(1, w - self._label_w - sb)
         vh = max(1, h - RULER_H - sb)
         steps = self._total_steps()
         bar_starts = [
@@ -300,7 +331,7 @@ class DrumGrid(QWidget):
 
         # ---------- 内容区 ----------
         p.save()
-        p.setClipRect(QRectF(LABEL_W, RULER_H, vw, vh))
+        p.setClipRect(QRectF(self._label_w, RULER_H, vw, vh))
         small = QFont(self.font())
         small.setPixelSize(10)
         for lane, (pitch, _name) in enumerate(DRUM_LANES):
@@ -310,7 +341,7 @@ class DrumGrid(QWidget):
             base_color = QColor(_LANE_COLORS[lane % len(_LANE_COLORS)])
             dark_color = base_color.darker(140)
             if lane % 2 == 0:
-                p.fillRect(LABEL_W, int(top), vw, CELL_H, QColor(theme.DRUM_LANE_ALT))
+                p.fillRect(self._label_w, int(top), vw, CELL_H, QColor(theme.DRUM_LANE_ALT))
             step0 = max(0, int((self._scroll_x - CELL_W) // CELL_W))
             step1 = min(steps, int((self._scroll_x + vw) // CELL_W) + 2)
             for step in range(step0, step1):
@@ -342,23 +373,23 @@ class DrumGrid(QWidget):
             # 小节分隔线
             for bar in range(self.project.bars + 1):
                 bx = int(round(self._step_to_x(bar_starts[bar])))
-                if LABEL_W <= bx <= LABEL_W + vw:
+                if self._label_w <= bx <= self._label_w + vw:
                     p.setPen(QPen(QColor(theme.GRID_BAR), 1.4))
                     p.drawLine(bx, RULER_H, bx, RULER_H + vh)
         # 空轨道引导提示
         if not self.track.notes:
-            cx = LABEL_W + vw / 2.0
+            cx = self._label_w + vw / 2.0
             cy = RULER_H + vh / 2.0
             hint_font = QFont(self.font())
             hint_font.setPixelSize(15)
             p.setFont(hint_font)
             p.setPen(QColor(theme.EMPTY_HINT))
-            p.drawText(QRectF(LABEL_W, cy - 36, vw, 24), Qt.AlignmentFlag.AlignCenter, t(EMPTY_HINT))
+            p.drawText(QRectF(self._label_w, cy - 36, vw, 24), Qt.AlignmentFlag.AlignCenter, t(EMPTY_HINT))
             sub_font = QFont(self.font())
             sub_font.setPixelSize(11)
             p.setFont(sub_font)
             p.setPen(QColor(theme.EMPTY_HINT_SUB))
-            p.drawText(QRectF(LABEL_W, cy - 10, vw, 20), Qt.AlignmentFlag.AlignCenter, t(EMPTY_HINT_SUB))
+            p.drawText(QRectF(self._label_w, cy - 10, vw, 20), Qt.AlignmentFlag.AlignCenter, t(EMPTY_HINT_SUB))
         # 框选矩形
         d = self._drag
         if d is not None and d["mode"] == "marquee":
@@ -371,15 +402,15 @@ class DrumGrid(QWidget):
             p.drawRect(QRectF(mx0, my0, mx1 - mx0, my1 - my0))
         # 播放头（内容区）
         px = self._step_to_x(self._playhead / STEP_BEATS)
-        if LABEL_W <= px <= LABEL_W + vw:
+        if self._label_w <= px <= self._label_w + vw:
             p.setPen(QPen(QColor(theme.PLAYHEAD), 2))
             p.drawLine(int(px), RULER_H, int(px), RULER_H + vh)
         p.restore()
 
         # ---------- 顶部时间标尺 ----------
-        p.fillRect(LABEL_W, 0, vw, RULER_H, QColor(theme.RULER_BG))
+        p.fillRect(self._label_w, 0, vw, RULER_H, QColor(theme.RULER_BG))
         p.setPen(QPen(QColor(theme.TRACK_BORDER), 1))
-        p.drawLine(LABEL_W, RULER_H, LABEL_W + vw, RULER_H)
+        p.drawLine(self._label_w, RULER_H, self._label_w + vw, RULER_H)
         bar_font = QFont(small)
         bar_font.setPixelSize(11)
         bar_font.setBold(True)
@@ -387,7 +418,7 @@ class DrumGrid(QWidget):
         for bar in range(self.project.bars + 1):
             start_step = bar_starts[bar]
             bx = int(round(self._step_to_x(start_step)))
-            if bx < LABEL_W - 60 or bx > LABEL_W + vw + 1:
+            if bx < self._label_w - 60 or bx > self._label_w + vw + 1:
                 continue
             if bar < self.project.bars:
                 p.setPen(QPen(QColor(theme.GRID_BAR), 1))
@@ -396,10 +427,10 @@ class DrumGrid(QWidget):
                 p.drawText(bx + 5, 16, t("第 {bar} 小节", bar=bar + 1))
                 for b in range(1, self.project.bar_beats(bar)):
                     tx = int(round(self._step_to_x(start_step + b * int(round(1 / STEP_BEATS)))))
-                    if LABEL_W <= tx <= LABEL_W + vw:
+                    if self._label_w <= tx <= self._label_w + vw:
                         p.setPen(QPen(QColor(theme.GRID_BEAT), 1))
                         p.drawLine(tx, RULER_H - 4, tx, RULER_H)
-        if LABEL_W <= px <= LABEL_W + vw:
+        if self._label_w <= px <= self._label_w + vw:
             p.setPen(QPen(QColor(theme.PLAYHEAD), 2))
             p.drawLine(int(px), 0, int(px), RULER_H)
             p.setPen(Qt.PenStyle.NoPen)
@@ -407,10 +438,10 @@ class DrumGrid(QWidget):
             p.drawPolygon([QPointF(px - 5, RULER_H), QPointF(px + 5, RULER_H), QPointF(px, RULER_H - 8)])
 
         # ---------- 左侧鼓音色标签 ----------
-        p.fillRect(0, RULER_H, LABEL_W, vh, QColor(theme.SIDEBAR_BG))
-        name_font = QFont(self.font())
-        name_font.setPixelSize(13)
-        name_font.setBold(True)
+        p.fillRect(0, RULER_H, self._label_w, vh, QColor(theme.SIDEBAR_BG))
+        name_font = self._name_font()
+        name_fm = QFontMetrics(name_font)
+        name_avail = max(1, self._label_w - 36 - self._index_w)
         for lane, (pitch, name) in enumerate(DRUM_LANES):
             top = self._lane_top(lane)
             if top + CELL_H < RULER_H or top > RULER_H + vh:
@@ -421,20 +452,23 @@ class DrumGrid(QWidget):
             p.drawRoundedRect(QRectF(8, top + CELL_H / 2 - 13, 4, 26), 2, 2)
             p.setFont(name_font)
             p.setPen(QColor(theme.DRUM_LABEL_TEXT))
-            p.drawText(QRectF(20, top, LABEL_W - 24, CELL_H),
-                       Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, t(name))
+            label = name_fm.elidedText(t(name), Qt.TextElideMode.ElideRight, name_avail)
+            p.drawText(QRectF(20, top, name_avail, CELL_H),
+                       Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignVCenter
+                       | Qt.AlignmentFlag.AlignLeft, label)
             p.setFont(small)
             p.setPen(QColor(theme.DRUM_LABEL_INDEX))
-            p.drawText(QRectF(LABEL_W - 40, top, 32, CELL_H),
-                       Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, f"#{lane + 1}")
+            p.drawText(QRectF(self._label_w - 8 - self._index_w, top, self._index_w, CELL_H),
+                       Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignVCenter
+                       | Qt.AlignmentFlag.AlignRight, f"#{lane + 1}")
         p.setPen(QPen(QColor(theme.TRACK_BORDER), 1))
-        p.drawLine(LABEL_W - 1, 0, LABEL_W - 1, h)
-        p.fillRect(0, 0, LABEL_W, RULER_H, QColor(theme.RULER_BG))
+        p.drawLine(self._label_w - 1, 0, self._label_w - 1, h)
+        p.fillRect(0, 0, self._label_w, RULER_H, QColor(theme.RULER_BG))
         p.setPen(QPen(QColor(theme.TRACK_BORDER), 1))
-        p.drawLine(0, RULER_H, LABEL_W, RULER_H)
+        p.drawLine(0, RULER_H, self._label_w, RULER_H)
         p.setFont(small)
         p.setPen(QColor(theme.RULER_TEXT))
-        p.drawText(QRectF(8, 0, LABEL_W - 12, RULER_H),
+        p.drawText(QRectF(8, 0, self._label_w - 12, RULER_H),
                    Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, t("鼓音色 ＼ 小节"))
         p.end()
 
@@ -444,17 +478,17 @@ class DrumGrid(QWidget):
             return
         self.setFocus()
         x, y = event.position().x(), event.position().y()
-        if y < RULER_H and x >= LABEL_W:
+        if y < RULER_H and x >= self._label_w:
             self._scrubbing = True
             self._emit_ruler_beat(x)
             return
-        if x < LABEL_W and y >= RULER_H:
+        if x < self._label_w and y >= RULER_H:
             lane = self._lane_at(y)
             if lane is not None:
                 self.previewRequested.emit(DRUM_LANES[lane][0], DEFAULT_VELOCITY)
             return
         vw, vh = self._viewport()
-        in_content = LABEL_W <= x <= LABEL_W + vw and RULER_H <= y <= RULER_H + vh
+        in_content = self._label_w <= x <= self._label_w + vw and RULER_H <= y <= RULER_H + vh
         shift = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
         cell = self._cell_at(x, y)
         if shift:
@@ -508,7 +542,7 @@ class DrumGrid(QWidget):
             return
         if d["mode"] == "marquee":
             vw, vh = self._viewport()
-            x = max(float(LABEL_W), min(x, float(LABEL_W + vw)))
+            x = max(float(self._label_w), min(x, float(self._label_w + vw)))
             y = max(float(RULER_H), min(y, float(RULER_H + vh)))
             d["x1"], d["y1"] = x, y
             mx0, mx1 = sorted((d["x0"], x))
@@ -660,7 +694,7 @@ class DrumGrid(QWidget):
 
     def _emit_ruler_beat(self, x: float) -> None:
         total = self.project.total_beats
-        beat = max(0.0, min(total, (x - LABEL_W + self._scroll_x) / CELL_W * STEP_BEATS))
+        beat = max(0.0, min(total, (x - self._label_w + self._scroll_x) / CELL_W * STEP_BEATS))
         beat = round(beat / STEP_BEATS) * STEP_BEATS
         beat = max(0.0, min(total, beat))
         self.playheadRequested.emit(beat)

@@ -51,7 +51,7 @@
       <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
-      <a href="new-features.html">Neuerungen in v1.0–v1.3.4</a>
+      <a href="new-features.html">Neuerungen in v1.0–v1.3.5</a>
     </nav>
   </aside>
   <main class="content">
@@ -144,7 +144,7 @@
       <li>Sobald das aktuelle Projekt irgendeine Änderung aufweist (selbst ein geänderter Titel oder ein verschobener Fader), <strong>hängt</strong> der MIDI-Import nur noch <strong>Spuren an</strong>: Die Spuren der Datei werden der Spurenliste der Reihe nach hinzugefügt; vorhandene Spuren, Tempo und Taktart bleiben unverändert.</li>
       <li><strong>Höchstens 16 Spuren</strong>: Enthält das aktuelle Projekt bereits 16 Spuren, erscheint das Fehlerfenster „MIDI Import Failed“ (MIDI-Import fehlgeschlagen) mit „The current project already has 16 tracks (the maximum), cannot import more.“ (Das aktuelle Projekt hat bereits 16 Spuren (das Maximum); es können keine weiteren importiert werden.). Reicht der freie Platz nicht aus, werden nur die vorderen Spuren importiert; die Statusleiste nennt dann „Imported <em>N</em> tracks (16 is the maximum; <em>K</em> skipped)…“ (<em>N</em> Spuren importiert, 16 ist das Maximum, <em>K</em> übersprungen)….</li>
       <li><strong>Tempo und Taktart bleiben aus dem aktuellen Projekt</strong>: Weichen Tempo oder Taktart der MIDI-Datei vom aktuellen Projekt ab, hängt die Statusleiste „(tempo/time signature kept from the current project)“ (Tempo/Taktart aus dem aktuellen Projekt übernommen) an. Wenn Tempo und Taktart der Datei gelten sollen, legen Sie zuerst ein neues leeres Projekt an und importieren dann.</li>
-      <li><strong>Taktanzahl wird automatisch erweitert</strong>: Liegen importierte Noten hinter dem Ende des aktuellen Projekts, wächst die Taktanzahl automatisch, um sie aufzunehmen (höchstens 64 Takte, mindestens 1 Takt); der Loop-Bereich wird entsprechend verkleinert. Die Taktanzahl wird nie automatisch verkürzt.</li>
+      <li><strong>Taktanzahl wird automatisch erweitert</strong>: Liegen importierte Noten hinter dem Ende des aktuellen Projekts, wächst die Taktanzahl automatisch, um sie aufzunehmen (höchstens 256 Takte, mindestens 1 Takt); der Loop-Bereich wird entsprechend verkleinert. Die Taktanzahl wird nie automatisch verkürzt.</li>
       <li>Nach dem Import wechselt der Bearbeitungsbereich zur ersten neu hinzugefügten Spur; den gesamten Import können Sie mit <kbd>⌘Z</kbd> in einem Schritt rückgängig machen.</li>
       <li>Die Statusleiste zeigt „Imported <em>N</em> tracks from “<em>name</em>” into the current project“ (<em>N</em> Spuren aus „<em>Dateiname</em>“ in das aktuelle Projekt importiert); dahinter können wie beschrieben Hinweise zu Tempo/Taktart und zu ignorierten Noten folgen.</li>
     </ul>
@@ -163,7 +163,7 @@
           <tr><td>Anschlagstärke</td><td>Die ursprüngliche Anschlagstärke (1–127) bleibt erhalten und kann im Velocity-Bereich des Klavierrollen-Editors weiter bearbeitet werden (siehe <a href="piano-roll.html">Klavierrollen-Editor</a>).</td></tr>
           <tr><td>Länge und Position</td><td>Ticks werden anhand der Auflösung der Datei (PPQ) in „Schläge“ umgerechnet; Noten sind mindestens 0,05 Schläge lang.</td></tr>
           <tr><td>Tempo und Taktart</td><td>Übernommen werden das erste Set Tempo und die erste unterstützte Taktart (eine von 4/4, 3/4, 2/4, 5/4, 6/4, sonst 4/4). Es gilt nur der erste Tempowert; spätere Tempowechsel in der Datei werden nicht importiert. Wirksam wird dies nur beim vollständigen Ersatz eines leeren Projekts.</td></tr>
-          <tr><td>Taktanzahl</td><td>Beim vollständigen Ersatz wird „Endposition der letzten Note ÷ Schläge pro Takt“ aufgerundet und auf 1–64 Takte begrenzt; beim Anhängen wird die Taktanzahl des aktuellen Projekts nur erweitert (höchstens 64 Takte).</td></tr>
+          <tr><td>Taktanzahl</td><td>Beim vollständigen Ersatz wird „Endposition der letzten Note ÷ Schläge pro Takt“ aufgerundet und auf 1–256 Takte begrenzt; beim Anhängen wird die Taktanzahl des aktuellen Projekts nur erweitert (höchstens 256 Takte).</td></tr>
           <tr><td>Unverändert übernommene Spureinstellungen</td><td>Neu importierte Spuren nutzen die Standard-Mixparameter (Melodiespur Lautstärke 80 %, Drum-Spur 90 %, Panorama mittig, keine Effekte, kein EQ, keine Automation) und übernehmen keinerlei Lautstärke-, Panorama- oder Effektinformationen aus der MIDI-Datei.</td></tr>
         </tbody>
       </table>
@@ -249,7 +249,7 @@
       <a class="prev" href="automation.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Automationskurven</span></a>
       <a class="next" href="export.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Audioexport, Stems &amp; Mastering</span></a>
     </nav>
-<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.4 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.5 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

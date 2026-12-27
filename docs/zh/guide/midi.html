@@ -51,7 +51,7 @@
       <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
-      <a href="new-features.html">新功能指南（v1.0–v1.3.4）</a>
+      <a href="new-features.html">新功能指南（v1.0–v1.3.5）</a>
     </nav>
   </aside>
   <main class="content">
@@ -144,7 +144,7 @@
       <li>当前工程只要有任何改动（哪怕是改过标题或拖过推子），导入 MIDI 就只<strong>追加轨道</strong>：文件中的轨道依次添加到轨道列表末尾，原有的轨道、速度、拍号和拍号保持不变。</li>
       <li><strong>轨道上限 16 条</strong>：如果当前工程已有 16 条轨道，会弹出「导入 MIDI 失败（MIDI Import Failed）」错误框——「当前工程已有 16 条轨道（上限），无法继续导入。 / The current project already has 16 tracks (the maximum), cannot import more.」。如果剩下的空位不够，只导入前面的若干条，状态栏会写明「已导入 <em>N</em> 条轨道（上限 16 条，其余 <em>K</em> 条未导入）… / Imported <em>N</em> tracks (16 is the maximum; <em>K</em> skipped)…」。</li>
       <li><strong>速度与拍号沿用当前工程</strong>：如果 MIDI 文件自带的速度或拍号与当前工程不同，状态栏会附加「（速度/拍号沿用当前工程） / (tempo/time signature kept from the current project)」。想让文件自带的速度 / 拍号生效，请先新建空白工程再导入。</li>
-      <li><strong>小节数自动扩展</strong>：如果导入的音符超出了当前工程的末尾，工程小节数会自动增加以容纳它们（最多 64 小节，至少 1 小节）；循环区间随之收紧。不会自动缩短小节数。</li>
+      <li><strong>小节数自动扩展</strong>：如果导入的音符超出了当前工程的末尾，工程小节数会自动增加以容纳它们（最多 256 小节，至少 1 小节）；循环区间随之收紧。不会自动缩短小节数。</li>
       <li>导入完成后，编辑区会切换到新追加的第一条轨道；整个导入可以用 <kbd>⌘Z</kbd> 一步撤销。</li>
       <li>状态栏显示「已将「<em>文件名</em>」的 <em>N</em> 条轨道导入当前工程 / Imported <em>N</em> tracks from “<em>name</em>” into the current project」，后面同样可能跟着速度拍号提示和被忽略音符提示。</li>
     </ul>
@@ -163,7 +163,7 @@
           <tr><td>力度</td><td>保留原始力度（1–127），可在钢琴卷帘的力度条中继续修改（见 <a href="piano-roll.html">钢琴卷帘</a>）。</td></tr>
           <tr><td>时长与位置</td><td>按文件的分辨率（PPQ）把 tick 换算成「拍」，音符长度至少 0.05 拍。</td></tr>
           <tr><td>速度与拍号</td><td>取文件中第一个 Set Tempo 和受支持的拍号（4/4、3/4、2/4、5/4、6/4 之一，否则按 4/4）。只采用第一个速度值，文件中后续的速度变化不会导入。仅在整体替换空白工程时生效。</td></tr>
-          <tr><td>小节数</td><td>整体替换时按「最后一个音符结束位置 ÷ 每小节拍数」向上取整，限制在 1–64 小节；追加时只会扩展当前工程的小节数（最多 64 小节）。</td></tr>
+          <tr><td>小节数</td><td>整体替换时按「最后一个音符结束位置 ÷ 每小节拍数」向上取整，限制在 1–256 小节；追加时只会扩展当前工程的小节数（最多 256 小节）。</td></tr>
           <tr><td>原样保留的轨道设置</td><td>新导入的轨道使用默认混音参数（旋律轨音量 80%、鼓组轨音量 90%，声像居中，无效果、无均衡、无自动化），不会携带任何 MIDI 文件里的音量 / 声像 / 效果信息。</td></tr>
         </tbody>
       </table>
@@ -249,7 +249,7 @@
       <a class="prev" href="automation.html"><span class="lbl">← 上一章</span><span class="ttl">自动化曲线</span></a>
       <a class="next" href="export.html"><span class="lbl">下一章 →</span><span class="ttl">导出音频、分轨与母带</span></a>
     </nav>
-<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.4 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.5 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

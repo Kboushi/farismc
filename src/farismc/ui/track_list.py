@@ -68,12 +68,14 @@ class TrackItem(QFrame):
         row2 = QHBoxLayout()
         row2.setSpacing(4)
         self.mute_btn = QToolButton()
+        self.mute_btn.setObjectName("muteBtn")
         self.mute_btn.setText("M")
         self.mute_btn.setCheckable(True)
         self.mute_btn.setToolTip(t("静音（Mute）"))
         self.mute_btn.setFixedSize(24, 22)
         self.mute_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.solo_btn = QToolButton()
+        self.solo_btn.setObjectName("soloBtn")
         self.solo_btn.setText("S")
         self.solo_btn.setCheckable(True)
         self.solo_btn.setToolTip(t("独奏（Solo）：只听独奏的轨道"))
@@ -335,6 +337,7 @@ class TrackListPanel(QWidget):
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.container = QWidget()
+        self.container.setObjectName("trackListContainer")
         self.vbox = QVBoxLayout(self.container)
         self.vbox.setContentsMargins(0, 0, 0, 0)
         self.vbox.setSpacing(0)
@@ -387,7 +390,7 @@ class TrackListPanel(QWidget):
 
     def refresh_theme(self) -> None:
         self.header.setStyleSheet(f"padding: 6px 10px 4px 10px; color: {theme.TEXT_DIM}; font-size: 12px;")
-        self.container.setStyleSheet(f"background: {theme.SIDEBAR_BG};")
+        self.container.setStyleSheet(f"#trackListContainer {{ background: {theme.SIDEBAR_BG}; }}")
         for item in self.items:
             item.refresh_theme()
 

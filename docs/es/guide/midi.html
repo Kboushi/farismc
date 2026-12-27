@@ -51,7 +51,7 @@
       <a href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
-      <a href="new-features.html">Novedades v1.0–v1.3.4</a>
+      <a href="new-features.html">Novedades v1.0–v1.3.5</a>
     </nav>
   </aside>
   <main class="content">
@@ -144,7 +144,7 @@
       <li>En cuanto el proyecto actual tenga cualquier cambio (aunque solo hayas cambiado el título o movido un fader), al importar MIDI solo se <strong>añaden pistas</strong>: las pistas del archivo se agregan al final de la lista de pistas, y las pistas, el tempo y el compás existentes se mantienen sin cambios.</li>
       <li><strong>Límite de 16 pistas</strong>: si el proyecto actual ya tiene 16 pistas, aparece un cuadro de error «MIDI Import Failed» (error al importar MIDI) con el texto «The current project already has 16 tracks (the maximum), cannot import more.» (el proyecto actual ya tiene 16 pistas, el máximo; no se pueden importar más). Si no quedan suficientes huecos, solo se importan las primeras y la barra de estado indica «Imported <em>N</em> tracks (16 is the maximum; <em>K</em> skipped)…» (se importaron <em>N</em> pistas; el máximo es 16 y se omitieron <em>K</em>…).</li>
       <li><strong>El tempo y el compás conservan los del proyecto actual</strong>: si el tempo o el compás del archivo MIDI son distintos de los del proyecto actual, la barra de estado añade «(tempo/time signature kept from the current project)» (se conservan el tempo y el compás del proyecto actual). Para que se apliquen el tempo y el compás del archivo, crea primero un proyecto en blanco y luego importa.</li>
-      <li><strong>El número de compases se amplía automáticamente</strong>: si las notas importadas superan el final del proyecto actual, el número de compases aumenta para darles cabida (máximo 64 compases, mínimo 1 compás) y la región de bucle se ajusta en consecuencia. El número de compases no se reduce automáticamente.</li>
+      <li><strong>El número de compases se amplía automáticamente</strong>: si las notas importadas superan el final del proyecto actual, el número de compases aumenta para darles cabida (máximo 256 compases, mínimo 1 compás) y la región de bucle se ajusta en consecuencia. El número de compases no se reduce automáticamente.</li>
       <li>Cuando termina la importación, el área de edición cambia a la primera pista recién añadida; toda la importación se puede deshacer de una vez con <kbd>⌘Z</kbd>.</li>
       <li>La barra de estado muestra «Imported <em>N</em> tracks from “<em>name</em>” into the current project» (se importaron <em>N</em> pistas de «<em>nombre</em>» al proyecto actual), seguido también, si procede, del aviso de tempo / compás y del aviso de notas ignoradas.</li>
     </ul>
@@ -163,7 +163,7 @@
           <tr><td>Velocidad</td><td>Se conserva la velocidad original (1–127); puedes seguir modificándola en el carril de velocidad del piano roll (consulta <a href="piano-roll.html">piano roll</a>).</td></tr>
           <tr><td>Duración y posición</td><td>Los ticks se convierten a «tiempos» según la resolución del archivo (PPQ); la duración mínima de una nota es de 0.05 tiempos.</td></tr>
           <tr><td>Tempo y compás</td><td>Se toman el primer Set Tempo y el primer compás admitido del archivo (uno de 4/4, 3/4, 2/4, 5/4 o 6/4; si no, 4/4). Solo se usa el primer valor de tempo; los cambios de tempo posteriores del archivo no se importan. Solo se aplican cuando se reemplaza por completo un proyecto en blanco.</td></tr>
-          <tr><td>Número de compases</td><td>Al reemplazar por completo, se redondea hacia arriba «final de la última nota ÷ tiempos por compás», limitado a 1–64 compases; al añadir, solo se amplía el número de compases del proyecto actual (máximo 64 compases).</td></tr>
+          <tr><td>Número de compases</td><td>Al reemplazar por completo, se redondea hacia arriba «final de la última nota ÷ tiempos por compás», limitado a 1–256 compases; al añadir, solo se amplía el número de compases del proyecto actual (máximo 256 compases).</td></tr>
           <tr><td>Ajustes de pista que se conservan</td><td>Las pistas nuevas importadas usan los parámetros de mezcla predeterminados (volumen de pista melódica al 80 %, volumen de pista de batería al 90 %, panorama centrado, sin efectos, sin ecualización y sin automatización) y no heredan ninguna información de volumen, panorama o efectos del archivo MIDI.</td></tr>
         </tbody>
       </table>
@@ -249,7 +249,7 @@
       <a class="prev" href="automation.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Curvas de automatización</span></a>
       <a class="next" href="export.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Exportación de audio, stems y masterización</span></a>
     </nav>
-<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.4 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.5 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

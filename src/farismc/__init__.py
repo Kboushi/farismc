@@ -6,7 +6,7 @@ import os
 import sys
 
 APP_NAME = "FarisMC"
-VERSION = "1.3.4"
+VERSION = "1.3.5"
 
 if os.environ.get("FARISMC_PLUGIN_WORKER") == "1":
     from .plugin_worker import main as _plugin_worker_main

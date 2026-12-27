@@ -51,7 +51,7 @@
       <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
-      <a href="new-features.html">Nouveautés v1.0–v1.3.4</a>
+      <a href="new-features.html">Nouveautés v1.0–v1.3.5</a>
     </nav>
   </aside>
   <main class="content">
@@ -144,7 +144,7 @@
       <li>Dès que le projet actuel a été modifié d'une manière ou d'une autre (même un titre changé ou un fader déplacé), l'import MIDI ne fait qu'<strong>ajouter des pistes</strong> : les pistes du fichier sont ajoutées à la fin de la liste des pistes, et les pistes, le tempo et la mesure existants restent inchangés.</li>
       <li><strong>Limite de 16 pistes</strong> : si le projet actuel compte déjà 16 pistes, une boîte d'erreur « MIDI Import Failed » (échec de l'import MIDI) apparaît avec le message « The current project already has 16 tracks (the maximum), cannot import more. » (le projet actuel contient déjà 16 pistes, le maximum ; impossible de continuer l'import). S'il ne reste pas assez de places, seules les premières pistes sont importées et la barre d'état indique « Imported <em>N</em> tracks (16 is the maximum; <em>K</em> skipped)… » (<em>N</em> pistes importées, 16 au maximum, <em>K</em> ignorées).</li>
       <li><strong>Le tempo et la mesure du projet actuel sont conservés</strong> : si le tempo ou la mesure du fichier MIDI diffère de ceux du projet actuel, la barre d'état ajoute « (tempo/time signature kept from the current project) » (tempo et mesure conservés depuis le projet actuel). Pour que le tempo / la mesure du fichier soit pris en compte, créez d'abord un nouveau projet vierge, puis importez.</li>
-      <li><strong>Extension automatique du nombre de mesures</strong> : si les notes importées dépassent la fin du projet actuel, le nombre de mesures augmente automatiquement pour les contenir (64 mesures au maximum, 1 au minimum) ; la plage de boucle est resserrée en conséquence. Le nombre de mesures n'est jamais réduit automatiquement.</li>
+      <li><strong>Extension automatique du nombre de mesures</strong> : si les notes importées dépassent la fin du projet actuel, le nombre de mesures augmente automatiquement pour les contenir (256 mesures au maximum, 1 au minimum) ; la plage de boucle est resserrée en conséquence. Le nombre de mesures n'est jamais réduit automatiquement.</li>
       <li>Une fois l'import terminé, la zone d'édition bascule sur la première piste nouvellement ajoutée ; l'ensemble de l'import peut être annulé en une seule fois avec <kbd>⌘Z</kbd>.</li>
       <li>La barre d'état affiche « Imported <em>N</em> tracks from “<em>name</em>” into the current project » (« <em>N</em> pistes importées depuis le fichier <em>nom</em> dans le projet actuel »), éventuellement suivi des indications sur le tempo / la mesure et sur les notes ignorées.</li>
     </ul>
@@ -163,7 +163,7 @@
           <tr><td>Vélocité</td><td>La vélocité d'origine est conservée (1–127) et peut être modifiée ensuite dans la barre de vélocité du piano roll (voir <a href="piano-roll.html">Piano roll</a>).</td></tr>
           <tr><td>Durée et position</td><td>Les ticks sont convertis en « temps » selon la résolution (PPQ) du fichier ; la durée d'une note est au minimum de 0,05 temps.</td></tr>
           <tr><td>Tempo et mesure</td><td>Reprend le premier Set Tempo et la mesure prise en charge du fichier (parmi 4/4, 3/4, 2/4, 5/4, 6/4 ; sinon 4/4). Seule la première valeur de tempo est utilisée : les changements de tempo ultérieurs du fichier ne sont pas importés. Actif uniquement lors du remplacement complet d'un projet vierge.</td></tr>
-          <tr><td>Nombre de mesures</td><td>Lors du remplacement complet, calculé par « position de fin de la dernière note ÷ temps par mesure » arrondi à l'entier supérieur, limité à 1–64 mesures ; lors d'un ajout, le nombre de mesures du projet actuel est seulement étendu (64 mesures au maximum).</td></tr>
+          <tr><td>Nombre de mesures</td><td>Lors du remplacement complet, calculé par « position de fin de la dernière note ÷ temps par mesure » arrondi à l'entier supérieur, limité à 1–256 mesures ; lors d'un ajout, le nombre de mesures du projet actuel est seulement étendu (256 mesures au maximum).</td></tr>
           <tr><td>Réglages de piste conservés tels quels</td><td>Les nouvelles pistes importées utilisent les paramètres de mixage par défaut (volume 80 % pour les pistes mélodiques, 90 % pour les pistes batterie, panoramique centré, sans effet, sans égalisation, sans automatisation) ; aucune information de volume / panoramique / effet du fichier MIDI n'est reprise.</td></tr>
         </tbody>
       </table>
@@ -249,7 +249,7 @@
       <a class="prev" href="automation.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Courbes d'automatisation</span></a>
       <a class="next" href="export.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Export audio, stems &amp; mastering</span></a>
     </nav>
-<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.4 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.5 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

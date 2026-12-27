@@ -51,7 +51,7 @@
       <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
-      <a href="new-features.html">What's New in v1.0–v1.3.4</a>
+      <a href="new-features.html">What's New in v1.0–v1.3.5</a>
     </nav>
   </aside>
   <main class="content">
@@ -95,7 +95,7 @@
       <li>Move the playhead to where the clip should start (the clip is always placed at the playhead position; it is clamped so at least 1/4 beat stays inside the song).</li>
       <li>Choose <strong>File → Import Audio…</strong> (tooltip: “Import WAV / AIFF / FLAC / MP3 into an audio track (creates one automatically if the current track is not an audio track)”).</li>
       <li>Pick an audio file. WAV and AIFF / AIF are supported built in; FLAC and MP3 are decoded by the bundled <code>pedalboard</code> library, with no extra installation needed.</li>
-      <li>FarisMC creates an audio clip on the audio track: the clip name is the file name without extension (at most 60 characters), and its length is the file duration converted to beats at the current tempo (for example, 6 seconds at 88 BPM ≈ 8.8 beats). If the clip extends past the last bar, the project automatically grows (up to 64 bars).</li>
+      <li>FarisMC creates an audio clip on the audio track: the clip name is the file name without extension (at most 60 characters), and its length is the file duration converted to beats at the current tempo (for example, 6 seconds at 88 BPM ≈ 8.8 beats). If the clip extends past the last bar, the project automatically grows (up to 256 bars).</li>
       <li>The clip is selected and the status bar shows “Imported audio “<em>name</em>” (<em>N</em> beats, undoable)” — press <kbd>⌘Z</kbd> to undo an import.</li>
     </ol>
     <div class="warn">
@@ -299,7 +299,7 @@
       <a class="prev" href="recording.html"><span class="lbl">← Previous</span><span class="ttl">Recording &amp; Quantize</span></a>
       <a class="next" href="lyrics.html"><span class="lbl">Next →</span><span class="ttl">Vocals &amp; Lyrics</span></a>
     </nav>
-<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.4 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.5 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>
