@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QFileDialog,
     QFormLayout,
+    QGridLayout,
     QHBoxLayout,
     QInputDialog,
     QLabel,
@@ -28,6 +29,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMenu,
     QMessageBox,
+    QPushButton,
     QRadioButton,
     QSlider,
     QSpinBox,
@@ -50,7 +52,9 @@ from ..i18n import (
     LANGUAGE_ORDER,
     SHORTCUTS_HELP_TEXT,
     get_language,
+    is_rtl,
     set_language,
+    system_language,
     t,
 )
 from ..midi_input import MidiInput
@@ -263,6 +267,68 @@ class SongSettingsDialog(QDialog):
         }
 
 
+
+class LanguageDialog(QDialog):
+    """首次启动时手动选择界面语言（之后可在 视图 → 语言 中随时切换）。"""
+
+    def __init__(self, current: str, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._selected = current if current in LANGUAGES else "en"
+        self._buttons: dict[str, QRadioButton] = {}
+        self._group = QButtonGroup(self)
+        self._group.setExclusive(True)
+        self._title = QLabel()
+        self._title.setStyleSheet("font-size: 18px; font-weight: 700;")
+        self._hint = QLabel()
+        self._hint.setWordWrap(True)
+        self._continue = QPushButton()
+        self._continue.setDefault(True)
+        self._continue.clicked.connect(self.accept)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(22)
+        grid.setVerticalSpacing(10)
+        for i, code in enumerate(LANGUAGE_ORDER):
+            rb = QRadioButton(LANGUAGES[code])
+            rb.setChecked(code == self._selected)
+            rb.toggled.connect(lambda checked, c=code: self._on_pick(checked, c))
+            self._group.addButton(rb)
+            self._buttons[code] = rb
+            grid.addWidget(rb, i // 2, i % 2)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(26, 22, 26, 20)
+        layout.setSpacing(10)
+        layout.addWidget(self._title)
+        layout.addWidget(self._hint)
+        layout.addSpacing(6)
+        layout.addLayout(grid)
+        layout.addSpacing(10)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        row.addWidget(self._continue)
+        layout.addLayout(row)
+        self.setFixedWidth(460)
+        self._retranslate()
+
+    def _retranslate(self) -> None:
+        self.setWindowTitle(f"FarisMC — {t('选择界面语言')}")
+        self._title.setText(t("选择界面语言"))
+        self._hint.setText(t("请选择界面语言，之后可在「视图 → 语言」中随时切换"))
+        self._continue.setText(t("继续"))
+        direction = (
+            Qt.LayoutDirection.RightToLeft if is_rtl(self._selected) else Qt.LayoutDirection.LeftToRight
+        )
+        self.setLayoutDirection(direction)
+
+    def _on_pick(self, checked: bool, code: str) -> None:
+        if not checked:
+            return
+        self._selected = set_language(code)
+        self._retranslate()
+
+    def selected_language(self) -> str:
+        return self._selected
+
+
 class ExportRangeDialog(QDialog):
     """循环开启时选择导出的范围。"""
 
@@ -311,7 +377,13 @@ class MainWindow(QMainWindow):
         self.recovery_dir = os.fspath(recovery_dir) if recovery_dir is not None else default_recovery_dir()
         env_lang = os.environ.get("FARISMC_LANGUAGE", "")
         saved_lang = str(self.settings.value("ui/language", "") or "")
-        set_language(env_lang or saved_lang or "zh")
+        if env_lang:
+            set_language(env_lang)
+        elif saved_lang in LANGUAGES:
+            set_language(saved_lang)
+        else:
+            set_language(system_language())
+        self._apply_layout_direction()
         mode = str(self.settings.value("ui/theme", "system") or "system")
         self._theme_mode = mode if mode in theme.THEME_MODES else "system"
         self._velocity_lane_enabled = _settings_bool(self.settings.value("view/velocity_lane", True), True)
@@ -854,7 +926,7 @@ class MainWindow(QMainWindow):
             self.language_menu.addAction(act)
             self._language_actions[code] = act
 
-        m_midi = mb.addMenu("MIDI")
+        m_midi = mb.addMenu(t("MIDI 输入"))
         self.menu_midi = m_midi
         self.act_midi_enable = QAction(t("启用外接 MIDI 输入"), self)
         self.act_midi_enable.setCheckable(True)
@@ -1019,10 +1091,22 @@ class MainWindow(QMainWindow):
         current = t("深色") if theme.is_dark() else t("浅色")
         self._set_status(t("主题：{label}（当前{current}）", label=t(label), current=current))
 
+    def _apply_layout_direction(self) -> None:
+        direction = (
+            Qt.LayoutDirection.RightToLeft
+            if is_rtl()
+            else Qt.LayoutDirection.LeftToRight
+        )
+        app = QApplication.instance()
+        if app is not None:
+            app.setLayoutDirection(direction)
+        self.setLayoutDirection(direction)
+
     def _set_language(self, code: str) -> None:
         chosen = set_language(code)
         self.settings.setValue("ui/language", chosen)
         self.settings.sync()
+        self._apply_layout_direction()
         for c, act in self._language_actions.items():
             act.setChecked(c == chosen)
         self._retranslate()
@@ -2966,7 +3050,7 @@ class MainWindow(QMainWindow):
             existing_ids.add(track.id)
             self.project.tracks.append(track)
         max_end = max((n.start + n.length for tr in imported for n in tr.notes), default=0.0)
-        needed_bars = (self.project.bar_at_beat(max_end - 1e-9) + 1) if max_end > 0 else self.project.bars
+        needed_bars = self.project.bars_for_beat(max_end) if max_end > 0 else self.project.bars
         new_bars = max(self.project.bars, min(MAX_BARS, max(MIN_BARS, needed_bars)))
         if new_bars != self.project.bars:
             self.project.bars = new_bars

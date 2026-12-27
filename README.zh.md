@@ -1,0 +1,131 @@
+# FarisMC
+
+[English](README.md) | **简体中文** | [العربية](README.ar.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md)
+
+<img src="src/farismc/assets/icon.png" width="120" alt="FarisMC 图标">
+
+FarisMC 是一款用 Python、PySide6 和 NumPy 开发的 macOS 本地桌面音乐制作工具，原生支持 Apple Silicon 芯片，界面完整支持六种语言：简体中文、English、العربية（阿拉伯语，从右到左）、Deutsch、Français、Español。首次启动时手动选择界面语言（默认预选 macOS 系统语言），之后可以随时在**视图 → 语言**中切换，软件会记住你的选择。
+
+## 操作文档
+
+- **在线手册**（默认英文，可在顶栏切换语言）：<https://kboushi.github.io/farismc/>
+  - [简体中文](https://kboushi.github.io/farismc/zh/) · [العربية](https://kboushi.github.io/farismc/ar/) · [Deutsch](https://kboushi.github.io/farismc/de/) · [Français](https://kboushi.github.io/farismc/fr/) · [Español](https://kboushi.github.io/farismc/es/)
+- **下载：** <https://github.com/Kboushi/farismc/releases>
+
+## 下载与安装
+
+下载最新版本：[FarisMC releases](https://github.com/Kboushi/farismc/releases/latest)。
+
+1. 打开 `FarisMC-<版本>-arm64.dmg`。安装窗口为英文界面：把 **FarisMC** 拖到 **Applications** 文件夹上，然后推出磁盘映像。
+2. 从启动台或「应用程序」打开 FarisMC。
+3. 首次启动时在列表中选择界面语言（默认预选 macOS 系统语言），之后可在**视图 → 语言**中随时更改。
+
+如果 macOS 弹出类似 **“Apple 无法验证‘FarisMC’是否包含恶意软件…”** 的警告，请点 **完成**（不要点「移到废纸篓」）。这是因为应用采用 ad-hoc 签名、未经 Apple 公证，并非检测到恶意软件。把 FarisMC 放入「应用程序」后，在终端执行下面的命令移除隔离标记，再重新打开应用：
+
+```bash
+xattr -dr com.apple.quarantine /Applications/FarisMC.app
+```
+
+需要 Apple Silicon 芯片的 Mac（M1/M2/M3/M4，arm64）以及 macOS 13 或更高版本。
+
+## 从源码运行
+
+```bash
+uv sync
+uv run farismc                                # 打开空白工程
+uv run farismc path/to/project.fmc            # 启动时打开指定工程
+uv run farismc path/to/song.mid               # 打开 MIDI 文件（等同于 文件 → 导入 MIDI…）
+FARISMC_LANGUAGE=de uv run farismc            # 临时指定界面语言：zh / en / ar / de / fr / es
+```
+
+`uv` 会按 `.python-version` 自动使用 Python 3.15。
+
+## 构建 DMG
+
+```bash
+zsh packaging/build_dmg.sh
+```
+
+脚本用 PyInstaller 构建独立的 `dist/FarisMC.app`（内置 Python、PySide6、NumPy、PortAudio、合唱采样与 pyworld），再用 `hdiutil` 生成带拖拽安装窗口的 `dist/FarisMC-<版本>-<架构>.dmg`。把 DMG 发给别人，拖进「应用程序」即可使用。
+
+## 功能
+
+- **旋律轨：** 钢琴卷帘编辑，34 种音色（电钢琴、合成主音、贝斯、铺底、拨弦、钟声、风琴、失真主音、人声 Vocal、男声 Vocal、小提琴、大提琴、弦乐、竖琴、长笛、单簧管、萨克斯、小号、圆号、大号、原声钢琴、羽管键琴、马林巴、木琴、钟琴、管钟 等）。
+- **人声与歌词：** 人声 Vocal 音色用内置真人合唱元音采样（ah/eh/ee/oh/oo）按音节演唱英文歌词，并按乐句连音（音节间 35 ms 交叉淡化）；男声 Vocal 音色用共振峰合成男声，适合说唱。两者都支持英文音节与日文假名（一个假名一个音符，如 き み を お も う）；歌词显示在钢琴卷帘的音符上。
+- **歌词编辑器：** 编辑器下方的渐变歌词面板，播放时显示上一句 / 当前句 / 下一句；括号内写背景和声，如 `(ooh)`、`(ah)`；同一小节有多个音符或多条轨道演唱时显示复合人声；支持逐小节翻译；按小节表格化的歌词表带音节计数、逐小节试听以及 Enhanced LRC 导入 / 导出。
+- **同步歌词（LRC）：** `src/farismc/lrc.py` 生成标准 LRC / Enhanced LRC（行时间戳、逐字时间戳、双语翻译行、`[ti:] [ar:] [length:] [offset:]` 标签）；歌词编辑器可导入、导出 `.lrc`（UTF-8 / GB18030）。
+- **鼓组轨：** 步进网格鼓机，支持右键“复制第 N 小节到…”。
+- **每轨效果：** 无 / 延迟 / 混响，以及音量、声像、静音和独奏。
+- **混音台（v0.5）：** 每轨一条通道条（EQ / COMP 开关、M / S、声像、带 dB 读数的竖向推子、效果选择）以及带限幅器的主输出条。
+- **三段均衡：** 低架（40–500 Hz）、中频峰值（200–8000 Hz，Q 0.3–4.0）、高架（2–12 kHz），±18 dB，可独立开关。
+- **压缩器：** 阈值 −48–0 dB，压缩比 1–20:1，启动 1–200 ms，释放 20–1000 ms，补偿增益 0–24 dB，6 dB 软拐点。
+- **主输出限幅器：** 默认开启；对超过 −1.9 dBFS 的峰值平滑限幅，使输出保持在 0 dBFS 以下。
+- **总线与返回（v0.6）：** 最多 8 条总线轨，各自带音量、声像、EQ、压缩器和效果；两条返回轨（混响 / 延迟）由每轨发送（推子前 / 推子后，−∞–0 dB）送入；每轨效果干湿比。
+- **侧链压缩（v0.6）：** 可选择侧链来源轨和侧链高通滤波（关闭或 80–300 Hz）；来源信号只用于检测，不会进入输出。
+- **混音预设（v0.6）：** 5 个 EQ 预设和 5 个压缩器预设（平直 / 人声 / 鼓组 / 贝斯 / 钢琴）。
+- **自动化曲线（v0.6）：** 可对音量、声像、EQ 增益、压缩阈值、效果干湿比和主音量绘制随时间变化的曲线，支持线性或保持插值以及网格吸附；导出的 WAV 按自动化曲线渲染。
+- **编排视图：** 全曲时间线（轨道 × 小节），用于管理片段、段落标记（主歌 / 副歌 / 桥段 / 间奏 / 尾奏 / 自定义）、多节点速度映射（40–240 BPM，最多 8 个节点）和拍号映射；支持结构操作（复制 / 粘贴 / 插入 / 删除 / 移动小节，加倍 / 减半），以及带标记的 MIDI 导出。
+- **通道电平表（v0.6）：** 每条通道、总线、返回和主输出条都有竖向峰值 + RMS 电平表，3 秒削波保持，一键复位混音（↺）。
+- **录音（R）：** 播放并把虚拟键盘弹奏录入当前旋律轨（选中鼓组轨时新建“录音 N”轨），可选 1/16 量化。
+- **多选与剪贴板：** Shift+点击、Shift+拖动框选、⌘A / ⌘C / ⌘X / ⌘V / ⌘D、批量拖动与删除。
+- **力度编辑：** 力度条（显示 / 隐藏）、力度数值和常用力度预设。
+- **轨道管理：** 添加、复制、上移 / 下移、重命名、删除（最多 16 条轨道）。
+- **MIDI：** 导出（SMF Type 1，每轨一个通道，鼓组在第 10 通道，480 PPQ）和导入（`.mid` 作为轨道，或把 `.mid` 拖到应用图标）；通过 CoreMIDI 接入外接 MIDI 键盘，支持热插拔刷新。
+- **工程：** 打开 / 保存 `.fmc`、导入工程（合并轨道）、最近打开（8 个）、自动保存与崩溃恢复、导出 WAV（44.1 kHz · 16 位 · 立体声）。
+- **外观：** 浅色 / 深色 / 跟随系统主题；界面文字、提示、对话框、菜单和鼓件名翻译为六种语言（简体中文、English、العربية、Deutsch、Français、Español）；阿拉伯语切换为从右到左排版。
+- **图标：** Lucide 线性图标（ISC），运行时按主题前景色渲染。
+- **示例工程：** `examples/柠檬风味_原创钢琴曲.fmc` —— 24 小节完整编曲，包含英文男声主歌、日文说唱段落、背景和声、中文逐小节翻译、双语 `.lrc` 文件以及歌词 / 翻译文档；旁边还有几个人声变体。
+- **扩展：** 人声 / 音色扩展放在 `~/Library/Application Support/FarisMC/extensions/`，启动时加载。仓库的 `extensions/` 文件夹包含三个示例：`macos_voice.py`（macOS `say`）、`sing_voice.py`（真人语音 + WORLD 调音）和 `neural_voice.py`（Kokoro-82M 神经人声 + WORLD）。详见 [`extensions/README.md`](extensions/README.md)。
+
+## 键盘快捷键
+
+| 快捷键 | 功能 |
+| --- | --- |
+| 空格 | 播放 / 暂停 |
+| R | 开始 / 结束录音 |
+| Return | 回到起点 |
+| ⌘N / ⌘O / ⌘S / ⇧⌘S | 新建 / 打开 / 保存 / 另存为 |
+| ⌘E | 导出 WAV |
+| ⇧⌘I | 导入工程（合并轨道） |
+| ⌘Z / ⇧⌘Z | 撤销 / 重做 |
+| Delete / Backspace | 删除选中音符 / 鼓点 |
+| ⌘A / ⌘C / ⌘V / ⌘X / ⌘D | 全选 / 复制 / 粘贴 / 剪切 / 创建副本 |
+| L / M | 循环 / 节拍器 |
+| ⌘= / ⌘− | 放大 / 缩小时间轴 |
+| A W S E D F T G Y H U J K | 虚拟钢琴（C 到高音 C） |
+| Z / X | 虚拟钢琴降 / 升八度 |
+| Esc | 取消当前拖动 / 选择 |
+
+## 工程、MIDI 与扩展
+
+- **导入工程：** 文件 → 导入工程（合并轨道）…（⇧⌘I）把另一个 `.fmc` 工程合并到当前工程；当前工程为空时整体采用它。
+- **MIDI 导出：** 文件 → 导出 MIDI… 写出 SMF Type 1、480 PPQ，包含速度、拍号、轨道名和 GM 音色；每轨一个通道，鼓组在 GM 第 10 通道。
+- **MIDI 导入：** 文件 → 导入 MIDI…（或在打开对话框中选 `.mid`，或在命令行传入 `.mid` 路径）。旋律音按 GM 音色映射到内置音色，鼓组通道映射到 24 个鼓件，超出音域或未知的音符会被跳过并提示数量。空工程直接采用该文件，否则追加轨道（可撤销）。
+- **外接 MIDI 键盘：** 使用 macOS CoreMIDI，无需安装驱动。在 **MIDI 输入 → 启用外接 MIDI 输入** 中开启；开关状态会被记住。
+- **扩展：** 执行 `mkdir -p "$HOME/Library/Application Support/FarisMC/extensions"`，把 `extensions/macos_voice.py`、`extensions/sing_voice.py`、`extensions/neural_voice.py` 复制进去，然后重启 FarisMC。扩展音色会出现在音色列表末尾。`sing_voice.py` 需要 macOS `say` 和 `pyworld`；`neural_voice.py` 还需要 `kokoro`（PyTorch）——DMG 会跳过神经人声并回退到内置人声，需要在源码环境用 `uv run farismc` 运行才能使用。扩展加载失败只记录日志，不会影响应用；移除扩展后，使用该音色的轨道会回退为电钢琴。详见 [`extensions/README.md`](extensions/README.md)。
+
+## 工程结构
+
+```text
+src/farismc/__init__.py   入口（首次启动语言选择、启动流程）
+src/farismc/i18n.py       六种语言的界面翻译
+src/farismc/ui/           主窗口、编辑器、混音台、编排视图、对话框
+src/farismc/assets/       图标、合唱采样与 Lucide 图标集
+packaging/                DMG 构建脚本与安装说明
+extensions/               示例人声扩展（不随应用打包）
+examples/                 示例工程、歌词与导出音频
+docs/                     在线手册源码（GitHub Pages）
+```
+
+## 许可
+
+- **FarisMC** —— Apache License 2.0。
+- **Lucide 图标**（v0.544.0，ISC）—— SVG 文件位于 `src/farismc/assets/icons/`，见 [`src/farismc/assets/icons/LICENSE.txt`](src/farismc/assets/icons/LICENSE.txt)。
+- **合唱采样**（CC BY 4.0）—— `src/farismc/assets/choir/` 包含来自 AgentSound **vocalset-choir** 的真人合唱元音采样，源自 VocalSet 数据集：
+
+  > Choir samples derived from VocalSet (Wilkins, Seetharaman, Wahl, Pardo 2018), CC BY 4.0, https://doi.org/10.5281/zenodo.1442513
+
+  CC BY 4.0 允许商用，但公开发布（包括用本软件导出的音乐）时必须保留上面的署名。FarisMC 对采样做了裁剪、单声道化与响度对齐，详见 [`src/farismc/assets/choir/ATTRIBUTION.txt`](src/farismc/assets/choir/ATTRIBUTION.txt)。
+- **WORLD 声码器**（经 [pyworld](https://github.com/JeremyCCHsu/Python-Wrapper-for-World-Vocoder)，MIT；WORLD 本身为 HTS Working Group 的 modified BSD）—— 用于真人语音和神经人声扩展的变调演唱。
+- **Kokoro-82M**（[hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)，Apache-2.0）—— 神经人声扩展的语音模型；权重在首次使用时下载。
+- **macOS `say` 系统语音** —— 真人语音扩展调用系统语音合成器（不随软件分发语音数据）；导出的音频须遵守 Apple 对系统语音的许可条款。

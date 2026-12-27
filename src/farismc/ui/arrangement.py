@@ -1303,8 +1303,8 @@ class TempoMapDialog(QDialog):
         combo = QComboBox()
         for num, den in TIME_SIGNATURES:
             combo.addItem(f"{num}/{den}", (num, den))
-        idx = combo.findData((int(sig[0]), int(sig[1])))
-        combo.setCurrentIndex(idx if idx >= 0 else 0)
+        sig_pair = [int(sig[0]), int(sig[1])]
+        combo.setCurrentIndex(TIME_SIGNATURES.index(sig_pair) if sig_pair in TIME_SIGNATURES else 0)
         self.sig_table.setCellWidget(row, 0, bar_spin)
         self.sig_table.setCellWidget(row, 1, combo)
         self._sig_bars.append(bar_spin)

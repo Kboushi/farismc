@@ -53,7 +53,7 @@
   <main class="content">
     <p class="crumb"><a href="../index.html">文档首页</a> / 外观、语言与快捷键</p>
     <h1>外观、语言与快捷键</h1>
-    <p class="lead">本章介绍 FarisMC 的外观与个性化设置：<strong>主题</strong>（跟随系统 / 浅色 / 深色）、<strong>界面语言</strong>（简体中文 / English）、视图菜单中的其他显示选项（时间轴缩放与力度条开关），以及「帮助」菜单里的<strong>快捷键速查</strong>和<strong>关于</strong>信息。这些偏好都会自动保存，下次启动时恢复。</p>
+    <p class="lead">本章介绍 FarisMC 的外观与个性化设置：<strong>主题</strong>（跟随系统 / 浅色 / 深色）、<strong>界面语言</strong>（简体中文 / English / العربية / Deutsch / Français / Español）、视图菜单中的其他显示选项（时间轴缩放与力度条开关），以及「帮助」菜单里的<strong>快捷键速查</strong>和<strong>关于</strong>信息。这些偏好都会自动保存，下次启动时恢复。</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -98,35 +98,47 @@
       <li>本手册的截图大多使用深色主题（Dark），图 15-1 是浅色主题（Light）的对照。</li>
     </ul>
 
-    <h2 id="language">2. 界面语言：简体中文 / English</h2>
-    <p>FarisMC 的界面支持<strong>简体中文</strong>与 <strong>English</strong> 两种语言，默认是简体中文。</p>
+    <h2 id="language">2. 界面语言：简体中文 / English / العربية / Deutsch / Français / Español</h2>
+    <p>FarisMC 的界面支持六种语言：<strong>简体中文</strong>、<strong>English</strong>、<strong>العربية</strong>（阿拉伯语）、<strong>Deutsch</strong>、<strong>Français</strong>、<strong>Español</strong>。默认语言为 English：尚未保存过语言时，如果 macOS 系统语言属于这六种就跟随系统语言，否则使用 English。阿拉伯语会把整个界面切换为从右到左排版。</p>
 
-    <h3>2.1 切换语言的步骤</h3>
+    <h3>2.1 首次启动时选择语言</h3>
+    <p>安装后第一次打开 FarisMC（尚未保存过语言偏好）时，会弹出<strong>选择界面语言</strong>窗口，用各语言的本名列出六种语言，并默认预选 macOS 系统语言：</p>
+    <ol class="steps">
+      <li>选择要使用的语言（例如 <strong>简体中文</strong> 或 <strong>Deutsch</strong>）；窗口文字会立刻切换为该语言，阿拉伯语还会直接预览从右到左的排版。</li>
+      <li>点<strong>继续</strong>，FarisMC 即以所选语言进入，并记住这个选择，下次启动不再弹出该窗口。</li>
+    </ol>
+    <p>窗口没有取消按钮；按 <kbd>Esc</kbd> 关闭会保留预选的系统语言。之后想换语言，用<strong>视图 → 语言</strong>（见 2.2）。</p>
+
+    <h3>2.2 切换语言的步骤</h3>
     <ol class="steps">
       <li>在菜单栏点击 <strong>视图（View）→ 语言（Language）</strong>，展开子菜单。</li>
-      <li>点击 <strong>简体中文</strong> 或 <strong>English</strong>（当前语言左侧有实心圆点）。</li>
-      <li>整个界面立即重新翻译：菜单、工具栏提示、轨道卡片、编辑器标题与提示、对话框、状态栏、右键菜单等全部变为所选语言，不需要重启。</li>
-      <li>状态栏显示「界面语言已切换为：<em>语言</em> / UI language switched to: <em>language</em>」，例如切到英文时显示「UI language switched to: English」。</li>
+      <li>点击六种语言中的任意一种（以各语言本名显示，当前语言左侧有实心圆点）。</li>
+      <li>整个界面立即重新翻译：菜单、工具栏提示、轨道卡片、编辑器标题与提示、对话框、状态栏、右键菜单等全部变为所选语言，不需要重启；选择阿拉伯语时整个界面切换为从右到左排版。</li>
+      <li>状态栏显示「界面语言已切换为：<em>语言</em>」，例如切到德语时显示「界面语言已切换为：Deutsch」。</li>
       <li>选择会被记住，下次启动自动使用上次的语言。</li>
     </ol>
 
     <figure class="shot w-240 center">
-      <img src="../../images/menu-language.png" alt="View → Language 子菜单：简体中文、English，English 左侧有选中圆点">
-      <figcaption><b>图 15-3</b>　「视图（View）→ 语言（Language）」子菜单：两个选项「简体中文」与「English」，图中当前选中的是 English（左侧实心圆点）</figcaption>
+      <img src="../../images/menu-language.png" alt="View → Language 子菜单：简体中文、English、العربية、Deutsch、Français、Español，English 左侧有选中圆点">
+      <figcaption><b>图 15-3</b>　「视图（View）→ 语言（Language）」子菜单：六个选项「简体中文」「English」「العربية」「Deutsch」「Français」「Español」，图中当前选中的是 English（左侧实心圆点）</figcaption>
     </figure>
 
     <div class="table-wrap">
       <table>
         <thead><tr><th>语言</th><th>说明</th></tr></thead>
         <tbody>
-          <tr><td>简体中文</td><td>默认界面语言。菜单、提示与对话框全部为中文，例如「导出 WAV」「跟随系统」「快捷键速查」。</td></tr>
-          <tr><td>English</td><td>英文界面。切换到 English 后，界面文字与本章截图完全一致，例如 <code>Export WAV</code>、<code>Follow System</code>、<code>Keyboard Shortcuts</code>。</td></tr>
+          <tr><td>简体中文</td><td>简体中文界面。菜单、提示与对话框全部为中文，例如「导出 WAV」「跟随系统」「快捷键速查」。</td></tr>
+          <tr><td>English</td><td>默认界面语言。英文界面文字与本章截图完全一致，例如 <code>Export WAV</code>、<code>Follow System</code>、<code>Keyboard Shortcuts</code>。</td></tr>
+          <tr><td>العربية</td><td>阿拉伯语界面。整个界面切换为从右到左排版：菜单、工具栏、轨道列表、编辑器与对话框都从右向左排列；MIDI、WAV 等拉丁字母缩写和快捷键保持不变。</td></tr>
+          <tr><td>Deutsch</td><td>德语界面，例如 <code>WAV exportieren</code>、<code>Systemeinstellung folgen</code>、<code>Tastenkürzel</code>。</td></tr>
+          <tr><td>Français</td><td>法语界面，例如 <code>Exporter en WAV</code>、<code>Suivre le système</code>、<code>Raccourcis clavier</code>。</td></tr>
+          <tr><td>Español</td><td>西班牙语界面，例如 <code>Exportar WAV</code>、<code>Seguir el sistema</code>、<code>Atajos de teclado</code>。</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="note">
-      <span class="tag">说明</span>语言切换只影响界面文字，不会修改工程里的轨道名、歌词等你自己输入的内容，也不影响声音与导出结果。此外，环境变量 <code>FARISMC_LANGUAGE</code>（取值 <code>zh</code> 或 <code>en</code>）可以在启动时指定界面语言，并优先于已保存的语言偏好；正常使用不需要设置它。
+      <span class="tag">说明</span>语言切换只影响界面文字，不会修改工程里的轨道名、歌词等你自己输入的内容，也不影响声音与导出结果。此外，环境变量 <code>FARISMC_LANGUAGE</code>（取值 <code>zh</code> / <code>en</code> / <code>ar</code> / <code>de</code> / <code>fr</code> / <code>es</code>）可以在启动时指定界面语言，并跳过首次启动的语言选择窗口、优先于已保存的语言偏好；正常使用不需要设置它。
     </div>
 
     <h2 id="view">3. 视图菜单的其他显示选项</h2>
@@ -286,7 +298,7 @@
         <thead><tr><th>信息</th><th>内容</th></tr></thead>
         <tbody>
           <tr><td>版本号</td><td>FarisMC 0.6.0（本手册适用于该版本）。</td></tr>
-          <tr><td>功能简介</td><td>本地运行的桌面音乐制作工具：旋律轨钢琴卷帘 + 内置合成器、步进鼓机、虚拟钢琴与鼓垫，支持 WAV 导出、MIDI 导出 / 导入、外接 MIDI 键盘输入，界面支持简体中文 / English。</td></tr>
+          <tr><td>功能简介</td><td>本地运行的桌面音乐制作工具：旋律轨钢琴卷帘 + 内置合成器、步进鼓机、虚拟钢琴与鼓垫，支持 WAV 导出、MIDI 导出 / 导入、外接 MIDI 键盘输入，界面支持六种语言（简体中文 / English / العربية / Deutsch / Français / Español）。</td></tr>
           <tr><td>技术栈</td><td>Python · PySide6 · NumPy · sounddevice。</td></tr>
           <tr><td>许可证</td><td>Apache-2.0。</td></tr>
           <tr><td>界面图标</td><td>工具栏、菜单与歌词面板的线性图标来自 Lucide（ISC 许可），颜色会随深浅主题自动适配。</td></tr>
@@ -301,7 +313,8 @@
         <tbody>
           <tr><td>我选了 Follow System，但界面没有跟着 macOS 变</td><td>确认「视图 → 主题」里选中的确实是「跟随系统（Follow System）」，而不是固定的 Light / Dark；状态栏会显示「Theme: Follow System (Dark / Light)」。</td></tr>
           <tr><td>重启后主题 / 语言又变回去了</td><td>主题与语言的选择会被自动保存；如果每次启动都恢复默认，可能是清理工具清掉了应用偏好设置。也可以用环境变量 <code>FARISMC_LANGUAGE</code> 固定启动语言（此时它会覆盖已保存的语言）。</td></tr>
-          <tr><td>切到 English 后找不到原来的菜单了</td><td>菜单位置不变，只是文字变为英文：「视图」变成 <code>View</code>，「语言」变成 <code>Language</code>，在 <code>View → Language → 简体中文</code> 即可切回。</td></tr>
+          <tr><td>切换语言后找不到原来的菜单了</td><td>菜单位置不变，只是文字变为所选语言：英文是 <code>View → Language</code>，德语是 <code>Ansicht → Sprache</code>，法语是 <code>Affichage → Langue</code>，西班牙语是 <code>Ver → Idioma</code>，阿拉伯语是 <code>عرض → اللغة</code>；在语言子菜单里点 <code>简体中文</code> 或 <code>English</code> 即可切回。</td></tr>
+          <tr><td>首次打开 FarisMC 时没有弹出语言选择窗口</td><td>只有尚未保存过语言（且没有设置 <code>FARISMC_LANGUAGE</code>）时才会弹出；只要之前选过语言，就直接按上次的语言启动。想换语言请用「视图 → 语言」。</td></tr>
           <tr><td>关闭了力度条后，旋律轨底部的力度条不见了</td><td>在「视图（View）」菜单重新勾选「显示力度条（Show Velocity Lane）」，状态栏会提示「Velocity lane: shown」。开关不影响音符的力度，只是隐藏显示。</td></tr>
           <tr><td>在鼓组轨上按 ⌘= 没有缩放</td><td>步进鼓机不支持时间轴缩放（固定 16 步网格），状态栏会提示「The step sequencer does not support timeline zooming」；缩放只对旋律轨的钢琴卷帘有效。</td></tr>
           <tr><td>快捷速查框里没有混音台 / 自动化的快捷键</td><td>这两个视图没有专用快捷键，请用工具栏按钮或「视图（View）」菜单打开。</td></tr>

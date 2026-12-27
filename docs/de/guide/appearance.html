@@ -53,7 +53,7 @@
   <main class="content">
     <p class="crumb"><a href="../index.html">Dokumentation</a> / Darstellung, Sprache &amp; Tastenkürzel</p>
     <h1>Darstellung, Sprache &amp; Tastenkürzel</h1>
-    <p class="lead">Dieses Kapitel stellt die Darstellungs- und Anpassungsoptionen von FarisMC vor: das <strong>Theme</strong> (Follow System / Light / Dark), die <strong>Oberflächensprache</strong> (简体中文 / English), weitere Anzeigeoptionen im Menü View (Timeline-Zoom und Schalter für den Velocity-Bereich) sowie die <strong>Tastenkürzel-Übersicht</strong> und die <strong>Info</strong> im Menü Help. Alle diese Einstellungen werden automatisch gespeichert und beim nächsten Start wiederhergestellt.</p>
+    <p class="lead">Dieses Kapitel stellt die Darstellungs- und Anpassungsoptionen von FarisMC vor: das <strong>Theme</strong> (Follow System / Light / Dark), die <strong>Oberflächensprache</strong> (简体中文 / English / العربية / Deutsch / Français / Español), weitere Anzeigeoptionen im Menü View (Timeline-Zoom und Schalter für den Velocity-Bereich) sowie die <strong>Tastenkürzel-Übersicht</strong> und die <strong>Info</strong> im Menü Help. Alle diese Einstellungen werden automatisch gespeichert und beim nächsten Start wiederhergestellt.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -98,35 +98,47 @@
       <li>Die Screenshots in diesem Handbuch verwenden überwiegend das dunkle Theme (Dark); Abbildung 15-1 zeigt zum Vergleich das helle Theme (Light).</li>
     </ul>
 
-    <h2 id="language">2. Oberflächensprache: 简体中文 / English</h2>
-    <p>Die Oberfläche von FarisMC unterstützt die beiden Sprachen <strong>简体中文</strong> und <strong>English</strong>; Standard ist 简体中文.</p>
+    <h2 id="language">2. Oberflächensprache: 简体中文 / English / العربية / Deutsch / Français / Español</h2>
+    <p>Die Oberfläche von FarisMC unterstützt sechs Sprachen: <strong>简体中文</strong>, <strong>English</strong>, <strong>العربية</strong> (Arabisch), <strong>Deutsch</strong>, <strong>Français</strong> und <strong>Español</strong>. Standard ist English: Solange noch keine Sprache gespeichert wurde, übernimmt FarisMC die macOS-Systemsprache, wenn sie zu diesen sechs gehört, andernfalls English. Bei Arabisch wird die gesamte Oberfläche auf Rechts-nach-links umgestellt.</p>
 
-    <h3>2.1 Schritte zum Wechseln der Sprache</h3>
+    <h3>2.1 Sprache beim ersten Start wählen</h3>
+    <p>Beim ersten Öffnen von FarisMC nach der Installation (wenn noch keine Sprache gespeichert ist) erscheint der Dialog <strong>Oberflächensprache wählen</strong>. Er listet die sechs Sprachen in ihrer eigenen Schreibweise auf; die macOS-Systemsprache ist vorausgewählt:</p>
     <ol class="steps">
-      <li>Klicken Sie in der Menüleiste auf <strong>View (Ansicht) → Language (Sprache)</strong>, um das Untermenü zu öffnen.</li>
-      <li>Klicken Sie auf <strong>简体中文</strong> oder <strong>English</strong> (die aktuelle Sprache ist links mit einem ausgefüllten Punkt markiert).</li>
-      <li>Die gesamte Oberfläche wird sofort neu beschriftet: Menüs, Toolbar-Tooltips, Spurenkarten, Editor-Titel und Hinweise, Dialoge, Statusleiste, Kontextmenüs usw. erscheinen in der gewählten Sprache – ohne Neustart.</li>
-      <li>Die Statusleiste zeigt „UI language switched to: <em>language</em>“ (Oberflächensprache umgestellt auf: <em>Sprache</em>), zum Beispiel beim Wechsel auf Englisch „UI language switched to: English“.</li>
+      <li>Wählen Sie die gewünschte Sprache (z. B. <strong>简体中文</strong> oder <strong>Deutsch</strong>); der Dialogtext wechselt sofort in diese Sprache, und bei Arabisch wird das Rechts-nach-links-Layout direkt angezeigt.</li>
+      <li>Klicken Sie auf <strong>Weiter</strong>. FarisMC startet in der gewählten Sprache und merkt sie sich; der Dialog erscheint danach nicht mehr.</li>
+    </ol>
+    <p>Der Dialog hat keine Schaltfläche „Abbrechen“; wenn Sie ihn mit <kbd>Esc</kbd> schließen, bleibt die vorausgewählte Systemsprache erhalten. Zum späteren Wechseln verwenden Sie <strong>Ansicht → Sprache</strong> (Abschnitt 2.2).</p>
+
+    <h3>2.2 Schritte zum Wechseln der Sprache</h3>
+    <ol class="steps">
+      <li>Klicken Sie in der Menüleiste auf <strong>Ansicht → Sprache</strong>, um das Untermenü zu öffnen.</li>
+      <li>Klicken Sie auf eine der sechs Sprachen (in ihrer eigenen Schreibweise; die aktuelle Sprache ist links mit einem ausgefüllten Punkt markiert).</li>
+      <li>Die gesamte Oberfläche wird sofort neu beschriftet: Menüs, Toolbar-Tooltips, Spurenkarten, Editor-Titel und Hinweise, Dialoge, Statusleiste, Kontextmenüs usw. erscheinen in der gewählten Sprache – ohne Neustart. Bei Arabisch wird außerdem das Layout auf Rechts-nach-links umgestellt.</li>
+      <li>Die Statusleiste zeigt „Oberflächensprache umgestellt auf: <em>Sprache</em>“, zum Beispiel „Oberflächensprache umgestellt auf: Deutsch“.</li>
       <li>Die Auswahl wird gespeichert; beim nächsten Start wird automatisch die zuletzt gewählte Sprache verwendet.</li>
     </ol>
 
     <figure class="shot w-240 center">
-      <img src="../../images/menu-language.png" alt="Untermenü View → Language: 简体中文, English; links neben English ist ein Auswahlpunkt">
-      <figcaption><b>Abbildung 15-3</b>　Untermenü „View (Ansicht) → Language (Sprache)“: Die beiden Optionen „简体中文“ und „English“; im Bild ist English gewählt (ausgefüllter Punkt links)</figcaption>
+      <img src="../../images/menu-language.png" alt="Untermenü Ansicht → Sprache: 简体中文, English, العربية, Deutsch, Français, Español; links neben English ist ein Auswahlpunkt">
+      <figcaption><b>Abbildung 15-3</b>　Untermenü „Ansicht → Sprache“: die sechs Optionen „简体中文“, „English“, „العربية“, „Deutsch“, „Français“ und „Español“; im Bild ist English gewählt (ausgefüllter Punkt links)</figcaption>
     </figure>
 
     <div class="table-wrap">
       <table>
         <thead><tr><th>Sprache</th><th>Beschreibung</th></tr></thead>
         <tbody>
-          <tr><td>简体中文</td><td>Standardsprache der Oberfläche. Menüs, Hinweise und Dialoge sind vollständig auf Chinesisch – zum Beispiel die Menüpunkte für „WAV exportieren“, „Systemeinstellung folgen“ und „Tastenkürzel-Übersicht“.</td></tr>
-          <tr><td>English</td><td>Englische Oberfläche. Nach dem Wechsel auf English stimmen die Oberflächentexte mit den Screenshots dieses Kapitels überein, zum Beispiel <code>Export WAV</code>, <code>Follow System</code>, <code>Keyboard Shortcuts</code>.</td></tr>
+          <tr><td>简体中文</td><td>Chinesische Oberfläche (vereinfacht). Menüs, Hinweise und Dialoge sind vollständig auf Chinesisch – zum Beispiel „导出 WAV“, „跟随系统“ und „快捷键速查“.</td></tr>
+          <tr><td>English</td><td>Standardsprache der Oberfläche. Die englischen Oberflächentexte stimmen mit den Screenshots dieses Kapitels überein, zum Beispiel <code>Export WAV</code>, <code>Follow System</code>, <code>Keyboard Shortcuts</code>.</td></tr>
+          <tr><td>العربية</td><td>Arabische Oberfläche. Das gesamte Layout wird auf Rechts-nach-links gespiegelt: Menüs, Toolbar, Spurenliste, Editoren und Dialoge laufen von rechts nach links; lateinische Abkürzungen wie MIDI oder WAV und Tastenkürzel bleiben unverändert.</td></tr>
+          <tr><td>Deutsch</td><td>Deutsche Oberfläche, zum Beispiel <code>WAV exportieren</code>, <code>Systemeinstellung folgen</code>, <code>Tastenkürzel</code>.</td></tr>
+          <tr><td>Français</td><td>Französische Oberfläche, zum Beispiel <code>Exporter en WAV</code>, <code>Suivre le système</code>, <code>Raccourcis clavier</code>.</td></tr>
+          <tr><td>Español</td><td>Spanische Oberfläche, zum Beispiel <code>Exportar WAV</code>, <code>Seguir el sistema</code>, <code>Atajos de teclado</code>.</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="note">
-      <span class="tag">Hinweis</span>Der Sprachwechsel betrifft nur die Oberflächentexte und ändert weder selbst eingegebene Inhalte wie Spurnamen oder Gesangstext im Projekt noch Klang oder Export-Ergebnis. Außerdem können Sie mit der Umgebungsvariablen <code>FARISMC_LANGUAGE</code> (Wert <code>zh</code> oder <code>en</code>) die Oberflächensprache beim Start festlegen; sie hat Vorrang vor der gespeicherten Sprachwahl. Im normalen Betrieb müssen Sie sie nicht setzen.
+      <span class="tag">Hinweis</span>Der Sprachwechsel betrifft nur die Oberflächentexte und ändert weder selbst eingegebene Inhalte wie Spurnamen oder Gesangstext im Projekt noch Klang oder Export-Ergebnis. Außerdem können Sie mit der Umgebungsvariablen <code>FARISMC_LANGUAGE</code> (Werte <code>zh</code> / <code>en</code> / <code>ar</code> / <code>de</code> / <code>fr</code> / <code>es</code>) die Oberflächensprache beim Start festlegen; sie überspringt den Sprachdialog beim ersten Start und hat Vorrang vor der gespeicherten Sprachwahl. Im normalen Betrieb müssen Sie sie nicht setzen.
     </div>
 
     <h2 id="view">3. Weitere Anzeigeoptionen im View-Menü</h2>
@@ -286,7 +298,7 @@
         <thead><tr><th>Angabe</th><th>Inhalt</th></tr></thead>
         <tbody>
           <tr><td>Versionsnummer</td><td>FarisMC 0.6.0 (für diese Version gilt das vorliegende Handbuch).</td></tr>
-          <tr><td>Funktionsbeschreibung</td><td>Lokal laufendes Desktop-Werkzeug zur Musikproduktion: Klavierrollen-Editor für Melodiespuren + integrierter Synthesizer, Step-Sequenzer, virtuelles Klavier und Drum-Pads; unterstützt WAV-Export, MIDI-Export / -Import und externen MIDI-Keyboard-Eingang; die Oberfläche unterstützt 简体中文 / English.</td></tr>
+          <tr><td>Funktionsbeschreibung</td><td>Lokal laufendes Desktop-Werkzeug zur Musikproduktion: Klavierrollen-Editor für Melodiespuren + integrierter Synthesizer, Step-Sequenzer, virtuelles Klavier und Drum-Pads; unterstützt WAV-Export, MIDI-Export / -Import und externen MIDI-Keyboard-Eingang; die Oberfläche unterstützt sechs Sprachen (简体中文, English, العربية, Deutsch, Français, Español).</td></tr>
           <tr><td>Technologie-Stack</td><td>Python · PySide6 · NumPy · sounddevice.</td></tr>
           <tr><td>Lizenz</td><td>Apache-2.0.</td></tr>
           <tr><td>Oberflächen-Icons</td><td>Die Linien-Icons von Toolbar, Menüs und Gesangstext-Panel stammen von Lucide (ISC-Lizenz); ihre Farbe passt sich automatisch an helles und dunkles Theme an.</td></tr>
@@ -301,7 +313,8 @@
         <tbody>
           <tr><td>Ich habe Follow System gewählt, aber die Oberfläche folgt macOS nicht</td><td>Prüfen Sie, ob unter „View → Theme“ tatsächlich „Follow System“ (Systemeinstellung folgen) und nicht fest Light / Dark gewählt ist; die Statusleiste zeigt „Theme: Follow System (Dark / Light)“.</td></tr>
           <tr><td>Nach einem Neustart sind Theme / Sprache wieder zurückgesetzt</td><td>Die Wahl von Theme und Sprache wird automatisch gespeichert; wenn bei jedem Start die Standardwerte wiederkehren, hat möglicherweise ein Reinigungswerkzeug die App-Einstellungen entfernt. Außerdem können Sie mit der Umgebungsvariablen <code>FARISMC_LANGUAGE</code> die Startsprache festlegen (sie überschreibt dann die gespeicherte Sprachwahl).</td></tr>
-          <tr><td>Nach dem Wechsel auf English finde ich die früheren Menüs nicht mehr</td><td>Die Menüpositionen bleiben gleich, nur die Texte sind auf Englisch: Aus „Ansicht“ wird <code>View</code>, aus „Sprache“ wird <code>Language</code>; über <code>View → Language → 简体中文</code> können Sie zurückwechseln.</td></tr>
+          <tr><td>Nach dem Sprachwechsel finde ich die früheren Menüs nicht mehr</td><td>Die Menüpositionen bleiben gleich, nur die Texte sind in der gewählten Sprache: Englisch <code>View → Language</code>, Französisch <code>Affichage → Langue</code>, Spanisch <code>Ver → Idioma</code>, Arabisch <code>عرض → اللغة</code>; über das Sprach-Untermenü wechseln Sie mit einem Klick auf <code>简体中文</code> oder <code>English</code> zurück.</td></tr>
+          <tr><td>Beim ersten Start von FarisMC erschien kein Sprachdialog</td><td>Der Dialog erscheint nur, wenn noch keine Sprache gespeichert ist und <code>FARISMC_LANGUAGE</code> nicht gesetzt wurde; andernfalls startet FarisMC direkt in der zuletzt gewählten Sprache. Die Sprache wechseln Sie jederzeit über „Ansicht → Sprache“.</td></tr>
           <tr><td>Nach dem Ausblenden des Velocity-Bereichs fehlt er am unteren Rand der Melodiespur</td><td>Setzen Sie im Menü „View (Ansicht)“ wieder den Haken bei „Show Velocity Lane“ (Velocity-Bereich anzeigen); die Statusleiste meldet „Velocity lane: shown“ (Velocity-Bereich: sichtbar). Der Schalter beeinflusst die Anschlagstärke der Noten nicht und blendet nur die Anzeige aus.</td></tr>
           <tr><td>Auf einer Drum-Spur zoomt ⌘= nicht</td><td>Der Step-Sequenzer unterstützt kein Timeline-Zoomen (festes 16-Schritt-Raster); die Statusleiste meldet „The step sequencer does not support timeline zooming“ (Der Step-Sequenzer unterstützt kein Timeline-Zoomen). Zoomen wirkt nur im Klavierrollen-Editor von Melodiespuren.</td></tr>
           <tr><td>Im Fenster der Tastenkürzel-Übersicht fehlen Tastenkürzel für Mixer / Automation</td><td>Für diese beiden Ansichten gibt es keine eigenen Tastenkürzel; öffnen Sie sie über die Toolbar-Schaltflächen oder das Menü „View (Ansicht)“.</td></tr>

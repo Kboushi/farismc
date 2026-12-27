@@ -53,7 +53,7 @@
   <main class="content">
     <p class="crumb"><a href="../index.html">Docs Home</a> / Appearance, Language &amp; Shortcuts</p>
     <h1>Appearance, Language &amp; Shortcuts</h1>
-    <p class="lead">This chapter introduces FarisMC's appearance and personalization settings: the <strong>theme</strong> (Follow System / Light / Dark), the <strong>interface language</strong> (简体中文 / English), the other display options in the View menu (timeline zoom and the velocity lane switch), and the <strong>Keyboard Shortcuts</strong> reference and <strong>About</strong> information in the Help menu. All of these preferences are saved automatically and restored on the next launch.</p>
+    <p class="lead">This chapter introduces FarisMC's appearance and personalization settings: the <strong>theme</strong> (Follow System / Light / Dark), the <strong>interface language</strong> (简体中文 / English / العربية / Deutsch / Français / Español), the other display options in the View menu (timeline zoom and the velocity lane switch), and the <strong>Keyboard Shortcuts</strong> reference and <strong>About</strong> information in the Help menu. All of these preferences are saved automatically and restored on the next launch.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -98,35 +98,47 @@
       <li>Most screenshots in this manual use the dark theme (Dark); Figure 15-1 shows the light theme (Light) for comparison.</li>
     </ul>
 
-    <h2 id="language">2. Interface language: 简体中文 / English</h2>
-    <p>FarisMC's interface supports two languages, <strong>简体中文</strong> and <strong>English</strong>; the default is 简体中文.</p>
+    <h2 id="language">2. Interface language: 简体中文 / English / العربية / Deutsch / Français / Español</h2>
+    <p>FarisMC's interface supports six languages: <strong>简体中文</strong>, <strong>English</strong>, <strong>العربية</strong> (Arabic), <strong>Deutsch</strong>, <strong>Français</strong> and <strong>Español</strong>. The default is English: when no language has been chosen yet, FarisMC uses the macOS system language if it is one of the six, otherwise English. Arabic switches the whole layout to right-to-left.</p>
 
-    <h3>2.1 Steps to switch the language</h3>
+    <h3>2.1 Choosing the language on first launch</h3>
+    <p>The first time you open FarisMC after installing it (when no language has been saved yet), a <strong>Choose Interface Language</strong> dialog appears. It lists the six languages in their native names, with your macOS language preselected:</p>
+    <ol class="steps">
+      <li>Select the language you want (for example <strong>简体中文</strong> or <strong>Deutsch</strong>); the dialog text switches to that language immediately, and Arabic previews the right-to-left layout.</li>
+      <li>Click <strong>Continue</strong>. FarisMC starts in the chosen language and remembers it, so the dialog is not shown again.</li>
+    </ol>
+    <p>The dialog has no Cancel button; closing it with <kbd>Esc</kbd> keeps the preselected system language. To change the language later, use <strong>View → Language</strong> (section 2.2).</p>
+
+    <h3>2.2 Steps to switch the language</h3>
     <ol class="steps">
       <li>In the menu bar, click <strong>View → Language</strong> to open the submenu.</li>
-      <li>Click <strong>简体中文</strong> or <strong>English</strong> (the current language has a filled dot on the left).</li>
-      <li>The whole interface is retranslated immediately: menus, toolbar tooltips, track cards, editor titles and hints, dialogs, the status bar, context menus, and so on all switch to the selected language, with no restart needed.</li>
-      <li>The status bar shows “UI language switched to: <em>language</em>”, for example “UI language switched to: English” when you switch to English.</li>
+      <li>Click one of the six languages, shown in their native names (the current language has a filled dot on the left).</li>
+      <li>The whole interface is retranslated immediately: menus, toolbar tooltips, track cards, editor titles and hints, dialogs, the status bar, context menus, and so on all switch to the selected language, with no restart needed. Arabic also switches the layout to right-to-left.</li>
+      <li>The status bar shows “UI language switched to: <em>language</em>”, for example “UI language switched to: Deutsch” when you switch to German.</li>
       <li>The choice is remembered; the next launch automatically uses the language you picked last.</li>
     </ol>
 
     <figure class="shot w-240 center">
-      <img src="../images/menu-language.png" alt="View → Language submenu: 简体中文, English, with a selection dot to the left of English">
-      <figcaption><b>Figure 15-3</b>　The “View → Language” submenu: the two options “简体中文” and “English”; currently selected in the figure is English (filled dot on the left)</figcaption>
+      <img src="../images/menu-language.png" alt="View → Language submenu: 简体中文, English, العربية, Deutsch, Français, Español, with a selection dot to the left of English">
+      <figcaption><b>Figure 15-3</b>　The “View → Language” submenu: the six options 简体中文, English, العربية, Deutsch, Français and Español; currently selected in the figure is English (filled dot on the left)</figcaption>
     </figure>
 
     <div class="table-wrap">
       <table>
         <thead><tr><th>Language</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td>简体中文</td><td>The default interface language. Menus, messages, and dialogs are all in Simplified Chinese — for example, the items that appear in English as “Export WAV”, “Follow System”, and “Keyboard Shortcuts” are shown in Simplified Chinese here.</td></tr>
-          <tr><td>English</td><td>The English interface. After switching to English, the interface text matches the screenshots in this chapter exactly, for example <code>Export WAV</code>, <code>Follow System</code>, <code>Keyboard Shortcuts</code>.</td></tr>
+          <tr><td>简体中文</td><td>Simplified Chinese interface. Menus, messages, and dialogs are all in Simplified Chinese — for example “导出 WAV”, “跟随系统”, and “快捷键速查”.</td></tr>
+          <tr><td>English</td><td>The default interface language. The English interface text matches the screenshots in this chapter exactly, for example <code>Export WAV</code>, <code>Follow System</code>, <code>Keyboard Shortcuts</code>.</td></tr>
+          <tr><td>العربية</td><td>Arabic interface. The layout is mirrored to right-to-left: menus, toolbar, track list, editors and dialogs are laid out from right to left; short Latin shortcuts and terms such as MIDI or WAV stay as they are.</td></tr>
+          <tr><td>Deutsch</td><td>German interface, for example <code>WAV exportieren</code>, <code>Systemeinstellung folgen</code>, <code>Tastenkürzel</code>.</td></tr>
+          <tr><td>Français</td><td>French interface, for example <code>Exporter en WAV</code>, <code>Suivre le système</code>, <code>Raccourcis clavier</code>.</td></tr>
+          <tr><td>Español</td><td>Spanish interface, for example <code>Exportar WAV</code>, <code>Seguir el sistema</code>, <code>Atajos de teclado</code>.</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="note">
-      <span class="tag">Note</span>Switching the language only affects interface text; it does not modify content you typed yourself, such as track names or lyrics in the project, and it does not affect sound or export results. In addition, the environment variable <code>FARISMC_LANGUAGE</code> (values <code>zh</code> or <code>en</code>) can set the interface language at startup and takes priority over the saved language preference; you do not need to set it for normal use.
+      <span class="tag">Note</span>Switching the language only affects interface text; it does not modify content you typed yourself, such as track names or lyrics in the project, and it does not affect sound or export results. In addition, the environment variable <code>FARISMC_LANGUAGE</code> (values <code>zh</code> / <code>en</code> / <code>ar</code> / <code>de</code> / <code>fr</code> / <code>es</code>) can set the interface language at startup, skips the first-launch dialog, and takes priority over the saved language preference; you do not need to set it for normal use.
     </div>
 
     <h2 id="view">3. Other display options in the View menu</h2>
@@ -286,7 +298,7 @@
         <thead><tr><th>Info</th><th>Content</th></tr></thead>
         <tbody>
           <tr><td>Version</td><td>FarisMC 0.6.0 (this manual applies to that version).</td></tr>
-          <tr><td>Feature summary</td><td>A desktop music production tool that runs locally: a piano roll with a built-in synthesizer for melody tracks, a step sequencer for drums, a virtual piano and drum pads, with support for WAV export, MIDI export / import, and external MIDI keyboard input, and an interface in Simplified Chinese / English.</td></tr>
+          <tr><td>Feature summary</td><td>A desktop music production tool that runs locally: a piano roll with a built-in synthesizer for melody tracks, a step sequencer for drums, a virtual piano and drum pads, with support for WAV export, MIDI export / import, and external MIDI keyboard input, and an interface in six languages (简体中文, English, العربية, Deutsch, Français, Español).</td></tr>
           <tr><td>Tech stack</td><td>Python · PySide6 · NumPy · sounddevice.</td></tr>
           <tr><td>License</td><td>Apache-2.0.</td></tr>
           <tr><td>Interface icons</td><td>The line icons in the toolbar, menus, and lyrics panel come from Lucide (ISC license), and their colors adapt automatically to the light and dark themes.</td></tr>
@@ -301,7 +313,8 @@
         <tbody>
           <tr><td>I chose Follow System, but the interface does not follow macOS</td><td>Make sure the selection under View → Theme really is “Follow System” and not a fixed Light / Dark; the status bar shows “Theme: Follow System (Dark / Light)”.</td></tr>
           <tr><td>After restarting, the theme / language went back to the old setting</td><td>Your theme and language choices are saved automatically; if they revert to the defaults on every launch, a cleanup tool may have removed the application preferences. You can also use the environment variable <code>FARISMC_LANGUAGE</code> to pin the startup language (in that case it overrides the saved language).</td></tr>
-          <tr><td>After switching to English, I cannot find the menus I used to have</td><td>The menu positions are unchanged; only the text becomes English: the View menu becomes <code>View</code>, the Language submenu becomes <code>Language</code>, and you can switch back via <code>View → Language → 简体中文</code>.</td></tr>
+          <tr><td>After switching languages, I cannot find the menus I used to have</td><td>The menu positions are unchanged; only the text changes to the selected language: <code>View → Language</code> in English, <code>Ansicht → Sprache</code> in German, <code>Affichage → Langue</code> in French, <code>Ver → Idioma</code> in Spanish, <code>عرض → اللغة</code> in Arabic. In the language submenu, click <code>简体中文</code> or <code>English</code> to switch back.</td></tr>
+          <tr><td>The language dialog did not appear on first launch</td><td>The dialog only appears when no language has been saved yet and <code>FARISMC_LANGUAGE</code> is not set; otherwise FarisMC starts directly in the last language you chose. To change it, use <code>View → Language</code>.</td></tr>
           <tr><td>After turning off the velocity lane, the velocity lane at the bottom of melody tracks disappeared</td><td>Re-check “Show Velocity Lane” in the View menu; the status bar will show “Velocity lane: shown”. The switch does not affect note velocities; it only hides the display.</td></tr>
           <tr><td>Pressing ⌘= on a drum track does not zoom</td><td>The Step Sequencer does not support timeline zooming (it has a fixed 16-step grid), and the status bar shows “The step sequencer does not support timeline zooming”; zooming only works on the piano roll of melody tracks.</td></tr>
           <tr><td>The shortcuts box has no shortcuts for the mixer / automation</td><td>These two views have no dedicated shortcuts; open them with the toolbar buttons or the View menu.</td></tr>

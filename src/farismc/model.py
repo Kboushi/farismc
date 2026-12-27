@@ -1371,6 +1371,16 @@ class Project:
                 hi = mid - 1
         return lo
 
+    def bars_for_beat(self, beat: float) -> int:
+        """覆盖到给定拍（拍结束于小节边界时计入该小节）所需的小节数，不受当前小节数限制。"""
+        beat = max(0.0, float(beat))
+        span = 0.0
+        for bar in range(MAX_BARS):
+            span += self.bar_beats(bar)
+            if span > beat - 1e-9:
+                return bar + 1
+        return MAX_BARS
+
     def bar_range_beats(self, start_bar: int, end_bar: int) -> tuple[float, float]:
         start_bar = int(_clamp(start_bar, 0, self.bars))
         end_bar = int(_clamp(end_bar, 0, self.bars))
@@ -2385,7 +2395,7 @@ class Project:
         if not isinstance(data, dict) or data.get("format") != PROJECT_FORMAT:
             raise ValueError(t("不是有效的 FarisMC 工程文件（缺少 format 标记）"))
         version = data.get("version", PROJECT_VERSION)
-        if not isinstance(version, int) or version < 1 or version > PROJECT_VERSION:
+        if isinstance(version, bool) or not isinstance(version, int) or version < 1 or version > PROJECT_VERSION:
             raise ValueError(t("工程文件版本号无效"))
         raw_tracks = data.get("tracks")
         if not isinstance(raw_tracks, list) or not raw_tracks:
