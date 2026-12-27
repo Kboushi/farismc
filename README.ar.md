@@ -2,9 +2,17 @@
 
 [English](README.md) | [简体中文](README.zh.md) | **العربية** | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md)
 
-<img src="src/farismc/assets/icon.png" width="120" alt="أيقونة FarisMC">
+<img src="https://raw.githubusercontent.com/Kboushi/farismc/main/src/farismc/assets/icon.png" width="120" alt="أيقونة FarisMC">
 
 FarisMC هو تطبيق مكتبي محلي لصناعة الموسيقى على macOS، بُني باستخدام Python وPySide6 وNumPy. يعمل أصليًا على أجهزة Mac المزوّدة بـ Apple Silicon، ويتضمن واجهة كاملة بست لغات: 简体中文، English، العربية (من اليمين إلى اليسار)، Deutsch، Français وEspañol. عند التشغيل الأول تختار لغة الواجهة (تُحدَّد لغة macOS مسبقًا)، ويمكنك تبديلها في أي وقت من **عرض → اللغة** (View → Language)، ويتذكّر التطبيق اختيارك.
+
+## لقطات الشاشة
+
+![نافذة FarisMC الرئيسية: المسارات و piano roll والكلمات وممر السرعة ومفتش الآلات](docs/images/main-window.png)
+
+![عرض الترتيب: المقاطع والأقسام والعلامات على أغنية من 24 مقطعًا](docs/images/arrangement-view.png)
+
+![المازج: شرائط القنوات والباص ومرجعات الصدى والتأخير والمحدد الرئيسي والمقاييس](docs/images/mixer-view.png)
 
 ## الوثائق
 
