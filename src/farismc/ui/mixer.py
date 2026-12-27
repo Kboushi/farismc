@@ -5,7 +5,7 @@ import math
 import time
 
 from PySide6.QtCore import QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QPainter
+from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -203,7 +203,7 @@ class ChannelStrip(QFrame):
 
     def _build_ui(self) -> None:
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(6, 6, 6, 6)
+        lay.setContentsMargins(8, 8, 8, 8)
         lay.setSpacing(4)
 
         head = QHBoxLayout()
@@ -426,7 +426,7 @@ class ChannelStrip(QFrame):
         self.reset_btn.setIcon(icons.icon("rotate-ccw", size=12))
 
     def refresh_theme(self) -> None:
-        self.set_selected(self._selected)
+        self.update()
         self.meter.update()
 
     def retranslate(self) -> None:
@@ -458,15 +458,22 @@ class ChannelStrip(QFrame):
         self.inst_label.setText(self._inst_text())
 
     def set_selected(self, selected: bool) -> None:
-        self._selected = bool(selected)
-        if selected:
-            self.setStyleSheet(
-                f"#channelStrip {{ background: {theme.TRACK_SELECTED_BG}; border: 2px solid {theme.ACCENT}; border-radius: 8px; }}"
-            )
-        else:
-            self.setStyleSheet(
-                f"#channelStrip {{ background: {theme.PANEL_BG}; border: 2px solid {theme.TRACK_BORDER}; border-radius: 8px; }}"
-            )
+        selected = bool(selected)
+        if selected == self._selected:
+            return
+        self._selected = selected
+        self.update()
+
+    def paintEvent(self, event) -> None:
+        super().paintEvent(event)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        rect = QRectF(self.rect()).adjusted(1.0, 1.0, -1.0, -1.0)
+        path = QPainterPath()
+        path.addRoundedRect(rect, 8.0, 8.0)
+        p.fillPath(path, QColor(theme.TRACK_SELECTED_BG if self._selected else theme.PANEL_BG))
+        p.setPen(QPen(QColor(theme.ACCENT if self._selected else theme.TRACK_BORDER), 2))
+        p.drawPath(path)
 
     # ---------------- 参数变化 ----------------
     def _on_eq(self, checked: bool) -> None:

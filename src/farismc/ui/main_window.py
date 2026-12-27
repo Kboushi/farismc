@@ -774,6 +774,11 @@ class MainWindow(QMainWindow):
         self.act_record.toggled.connect(self._on_record_toggled)
         tb.addAction(self.act_record)
 
+        self.act_record_audio = QAction(t("录制音频…"), self)
+        self.act_record_audio.setToolTip(t("录制音频：打开麦克风录音面板，直接录到音频轨"))
+        self.act_record_audio.triggered.connect(self.record_audio_interactive)
+        tb.addAction(self.act_record_audio)
+
         self.act_loop = QAction(t("循环"), self)
         self.act_loop.setCheckable(True)
         self.act_loop.setShortcut(QKeySequence("L"))
@@ -1124,6 +1129,7 @@ class MainWindow(QMainWindow):
         m_play.addAction(self.act_play)
         m_play.addAction(self.act_stop)
         m_play.addAction(self.act_record)
+        m_play.addAction(self.act_record_audio)
         m_play.addAction(self.act_go_start)
         m_play.addSeparator()
         m_play.addAction(self.act_loop)
@@ -1138,9 +1144,6 @@ class MainWindow(QMainWindow):
         self.act_add_drum.triggered.connect(lambda: self.add_track("drum"))
         self.act_add_audio = QAction(t("添加音频轨"), self)
         self.act_add_audio.triggered.connect(lambda: self.add_track("audio"))
-        self.act_record_audio = QAction(t("录制音频…"), self)
-        self.act_record_audio.setToolTip(t("打开录音面板：选择输入设备 / 声道 / 采样率，可监听、看电平并参考播放工程"))
-        self.act_record_audio.triggered.connect(self.record_audio_interactive)
         self.act_add_bus = QAction(t("添加总线轨（Bus）"), self)
         self.act_add_bus.setToolTip(
             t("新建一条总线（Bus）轨，最多 8 条；把轨道路由到总线上统一控制音量、声像、EQ、压缩与效果")
@@ -1666,7 +1669,7 @@ class MainWindow(QMainWindow):
         self.act_add_drum.setText(t("添加鼓组轨"))
         self.act_add_audio.setText(t("添加音频轨"))
         self.act_record_audio.setText(t("录制音频…"))
-        self.act_record_audio.setToolTip(t("打开录音面板：选择输入设备 / 声道 / 采样率，可监听、看电平并参考播放工程"))
+        self.act_record_audio.setToolTip(t("录制音频：打开麦克风录音面板，直接录到音频轨"))
         self.act_add_bus.setText(t("添加总线轨（Bus）"))
         self.act_add_bus.setToolTip(
             t("新建一条总线（Bus）轨，最多 8 条；把轨道路由到总线上统一控制音量、声像、EQ、压缩与效果")
@@ -3081,6 +3084,10 @@ class MainWindow(QMainWindow):
         self.meter.set_level(level)
         total = self.project.total_beats
         if eng.is_playing:
+            if not self._was_playing:
+                self._following = True
+                self._start_midi_clock_output()
+                self._update_play_action()
             beats = self.project.seconds_to_beat(eng.position / AUDIO_SR)
             if not eng.loop_enabled and beats >= total - 1e-9:
                 self._on_playback_finished()
@@ -4865,12 +4872,33 @@ class MainWindow(QMainWindow):
         was_playing = self.engine.is_playing
         if was_playing:
             self._pause()
+        if (self._needs_render or self.engine.buffer_length == 0) and not self._render_busy:
+            try:
+                self._render_now()
+            except Exception:
+                self.log.exception("录音前预渲染失败")
         has_project_audio = bool(self.project.tracks)
         dlg = AudioRecordDialog(
             self.engine, self,
             playback_callbacks=(self._play, self._pause_if_playing),
             has_project_audio=has_project_audio,
         )
+        if hasattr(dlg, "set_context"):
+            try:
+                total_beats = max(0.0, float(self.project.total_beats))
+                start_beats = max(0.0, min(float(self.playhead_beats), total_beats))
+                sig = self.project.signature_at_beat(start_beats)
+                track = self.current_track()
+                track_name = track.name if track is not None and track.kind == AUDIO_KIND else t("音频轨")
+                dlg.set_context(
+                    track_name=track_name,
+                    start_s=float(self.project.beat_to_seconds(start_beats)),
+                    end_s=float(self.project.beat_to_seconds(total_beats)),
+                    bpm=float(self.project.bpm_at_beat(start_beats)),
+                    beats_per_bar=int(sig[0]) if sig else 4,
+                )
+            except Exception:
+                self.log.exception("初始化录音对话框上下文失败")
         self._audio_record_dialog = dlg
         try:
             if dlg.exec() != QDialog.DialogCode.Accepted:

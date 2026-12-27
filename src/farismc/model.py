@@ -64,6 +64,7 @@ MELODIC_INSTRUMENTS: list[tuple[str, str]] = [
     ("strings", "弦乐合奏"),
     ("pizzicato", "弦乐拨奏"),
     ("harp", "竖琴"),
+    ("guitar", "木吉他"),
     # 管弦乐 · 木管
     ("flute", "长笛"),
     ("piccolo", "短笛"),
@@ -123,7 +124,7 @@ INSTRUMENT_CATEGORIES: list[tuple[str, str]] = [
 _INSTRUMENT_CATEGORY_BY_KEY: dict[str, str] = {
     **{key: "keys" for key in ("piano", "epiano", "harpsichord", "clavinet", "organ", "pipe_organ", "accordion", "celesta")},
     **{key: "synth" for key in ("lead", "supersaw", "distlead", "synth_brass", "arp", "pluck", "bell", "pad", "choir_pad", "bass", "bass_808")},
-    **{key: "strings" for key in ("violin", "viola", "cello", "contrabass", "fiddle", "tremolo_strings", "strings", "pizzicato", "harp")},
+    **{key: "strings" for key in ("violin", "viola", "cello", "contrabass", "fiddle", "tremolo_strings", "strings", "pizzicato", "harp", "guitar")},
     **{key: "winds" for key in ("flute", "piccolo", "recorder", "ocarina", "pan_flute", "oboe", "english_horn", "clarinet", "bassoon", "sax")},
     **{key: "brass" for key in ("trumpet", "flugelhorn", "horn", "trombone", "tuba", "brass_section")},
     **{key: "percussion" for key in ("timpani", "marimba", "xylophone", "glockenspiel", "vibraphone", "tubular_bells", "steel_drum", "music_box", "kalimba")},

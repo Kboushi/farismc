@@ -8,7 +8,7 @@ import threading
 
 import numpy as np
 from PySide6.QtCore import QElapsedTimer, QLineF, QObject, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QPainter
+from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -32,8 +32,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .. import renderer
-from ..audio import SAMPLE_RATE, list_input_devices
+from .. import renderer, synth
+from ..audio import SAMPLE_RATE, list_input_devices, soft_limit
 from ..audio_cleanup import (
     ADAPT_RANGE_PCT,
     DECLICK_RANGE_PCT,
@@ -478,6 +478,105 @@ class _LevelBar(QWidget):
             painter.fillRect(seg_rect, color)
 
 
+def _format_clock(seconds: float) -> str:
+    seconds = max(0.0, float(seconds))
+    minutes = int(seconds // 60)
+    return f"{minutes}:{seconds - minutes * 60:04.1f}"
+
+
+class _LiveWaveView(QWidget):
+    """实时录音波形：随录音从右向左铺开的最新峰值，空闲/预备拍时显示提示文字。"""
+
+    HEIGHT = 88
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setFixedHeight(self.HEIGHT)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self._peaks = np.zeros(0, dtype=np.float32)
+        self._seconds = 0.0
+        self._window_s = 8.0
+        self._active = False
+        self._message = ""
+
+    def clear(self, message: str = "") -> None:
+        self._peaks = np.zeros(0, dtype=np.float32)
+        self._seconds = 0.0
+        self._window_s = 8.0
+        self._active = False
+        self._message = message
+        self.update()
+
+    def set_message(self, text: str) -> None:
+        if text != self._message:
+            self._message = text
+            self.update()
+
+    def set_active(self, active: bool) -> None:
+        if bool(active) != self._active:
+            self._active = bool(active)
+            self.update()
+
+    def set_waveform(self, peaks, seconds: float, window_s: float | None = None) -> None:
+        arr = np.asarray(peaks, dtype=np.float32) if peaks is not None else np.zeros(0, dtype=np.float32)
+        self._peaks = np.clip(arr, 0.0, 1.0)
+        self._seconds = max(0.0, float(seconds))
+        if window_s is not None and float(window_s) > 0.5:
+            self._window_s = float(window_s)
+        self.update()
+
+    def paintEvent(self, _event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        rect = self.rect().adjusted(0, 0, -1, -1)
+        painter.fillRect(rect, QColor(theme.ROW_BLACK))
+        painter.setPen(QColor(theme.TRACK_BORDER))
+        painter.drawRect(rect)
+        inner = rect.adjusted(8, 8, -8, -8)
+        mid = inner.center().y()
+        painter.setPen(QPen(QColor(theme.TRACK_BORDER), 1))
+        painter.drawLine(QLineF(inner.left(), mid, inner.right(), mid))
+        window = max(1.0, self._window_s)
+        step = 1.0 if window <= 12 else (2.0 if window <= 24 else (5.0 if window <= 60 else 10.0))
+        grid_pen = QPen(QColor(theme.TRACK_BORDER), 1, Qt.PenStyle.DotLine)
+        painter.setPen(grid_pen)
+        tick = step
+        while tick < window - 1e-6:
+            x = inner.left() + inner.width() * (tick / window)
+            painter.drawLine(QLineF(x, inner.top(), x, inner.bottom()))
+            tick += step
+        n = len(self._peaks)
+        if n > 0 and self._seconds > 0.0:
+            cols = max(1, int(round(inner.width())))
+            dt = self._seconds / n
+            offset = max(0.0, self._seconds - window)
+            times = np.arange(n, dtype=np.float64) * dt - offset
+            keep = times >= 0.0
+            if keep.any():
+                xpos = np.minimum(cols - 1, (times[keep] / window * cols).astype(np.int64))
+                col_peaks = np.zeros(cols, dtype=np.float32)
+                np.maximum.at(col_peaks, xpos, self._peaks[keep])
+            else:
+                col_peaks = np.zeros(cols, dtype=np.float32)
+            color = QColor("#e05a55") if self._active else QColor(theme.ACCENT)
+            painter.setPen(QPen(color, 1.6))
+            amp = inner.height() * 0.46
+            for x in range(cols):
+                p = float(col_peaks[x])
+                if p <= 0.001:
+                    continue
+                h = max(1.0, (p ** 0.6) * amp)
+                xx = inner.left() + x + 0.5
+                painter.drawLine(QLineF(xx, mid - h, xx, mid + h))
+        if self._message:
+            painter.setPen(QColor(theme.TEXT_FAINT))
+            font = painter.font()
+            font.setPointSize(11)
+            painter.setFont(font)
+            painter.drawText(rect, int(Qt.AlignmentFlag.AlignCenter), self._message)
+        painter.end()
+
+
 def _noise_preset_description(key: str) -> str:
     if key == "off":
         return t("不做任何处理，保留原始录音。")
@@ -607,6 +706,10 @@ class AudioRecordDialog(QDialog):
         self._playback_started = False
         self._playback_start = playback_callbacks[0] if playback_callbacks else None
         self._playback_stop = playback_callbacks[1] if playback_callbacks else None
+        self._playback_scheduled = False
+        self._stream_prestarted = False
+        self._prestarted_sr = 44100
+        self._input_overloaded = False
         self._devices = list_input_devices()
         self._raw_audio: np.ndarray | None = None
         self._raw_sr: int = 44100
@@ -623,6 +726,31 @@ class AudioRecordDialog(QDialog):
         self._noise_timer.setSingleShot(True)
         self._noise_timer.setInterval(120)
         self._noise_timer.timeout.connect(self._reprocess_recorded)
+        self._counting_in = False
+        self._count_in_seconds = 0.0
+        self._count_in_total = 0
+        self._target_seconds: float | None = None
+        self._auto_stop_at: float | None = None
+        self._auto_stop_triggered = False
+        self._context: dict = {}
+
+        self.target_label = QLabel(t("从播放头开始录制"))
+        self.target_label.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 12px;")
+
+        self.count_in_combo = ComboBox()
+        self.count_in_combo.setToolTip(t("开始录音前先播放预备拍（节拍器咔哒声），帮你跟上速度"))
+        self.count_in_combo.addItem(t("关闭"), 0)
+        self.count_in_combo.addItem(t("1 小节"), 1)
+        self.count_in_combo.addItem(t("2 小节"), 2)
+        self.count_in_combo.setCurrentIndex(0)
+
+        self.auto_stop_check = QCheckBox(t("录到工程末尾自动停止"))
+        self.auto_stop_check.setChecked(True)
+        self.auto_stop_check.setEnabled(False)
+        self.auto_stop_check.setToolTip(t("录到工程末尾时自动停止录音，不需要手动按停止"))
+
+        self.wave_view = _LiveWaveView()
+        self.wave_view.clear(t("按「开始录音」后，这里会实时显示波形"))
 
         form = QFormLayout()
         form.setHorizontalSpacing(14)
@@ -654,7 +782,12 @@ class AudioRecordDialog(QDialog):
 
         self.monitor_check = QCheckBox(t("输入监听：录音时把输入直接送到输出"))
         self.monitor_check.setToolTip(t("监听会有延迟；请戴耳机，避免麦克风拾取扬声器产生啸叫"))
+        self.monitor_check.toggled.connect(self._update_monitor_hint)
         form.addRow(t("监听："), self.monitor_check)
+        self.monitor_hint = QLabel(t("输入监听请戴耳机：用扬声器回放会形成啸叫（炸麦），失真时请关闭监听"))
+        self.monitor_hint.setWordWrap(True)
+        self.monitor_hint.setStyleSheet("color: #e0b23f; font-size: 11px;")
+        self.monitor_hint.setVisible(False)
 
         self.playback_check = QCheckBox(t("录音时播放工程作为参考（从播放头开始）"))
         self.playback_check.setChecked(bool(has_project_audio and self._playback_start is not None))
@@ -928,6 +1061,12 @@ class AudioRecordDialog(QDialog):
         self.stereo_link_check.toggled.connect(self._on_noise_control_changed)
         self.pro_mode_check.toggled.connect(self._on_pro_mode_toggled)
 
+        self.noise_toggle_check = QCheckBox(t("录音后降噪处理（可选）"))
+        self.noise_toggle_check.setToolTip(t("录音完成后自动去除底噪、电源哼声和低频轰鸣；默认使用人声预设"))
+        self.noise_toggle_check.setChecked(False)
+        self.noise_toggle_check.toggled.connect(self._on_noise_toggle)
+        self.noise_group.setVisible(False)
+
         self.permission_label = QLabel(t(
             "首次录音时 macOS 会弹出麦克风权限请求，请点「允许」。"
             "如果之前拒绝过，请到「系统设置 → 隐私与安全性 → 麦克风」中为 FarisMC 打开权限后再录音。"
@@ -938,8 +1077,8 @@ class AudioRecordDialog(QDialog):
         level_row = QHBoxLayout()
         level_row.setSpacing(8)
         self.level_bar = _LevelBar()
-        self.time_label = QLabel("0.0 s")
-        self.time_label.setFixedWidth(56)
+        self.time_label = QLabel("0:00.0")
+        self.time_label.setFixedWidth(130)
         self.time_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         level_row.addWidget(self.level_bar, 1)
         level_row.addWidget(self.time_label)
@@ -984,8 +1123,73 @@ class AudioRecordDialog(QDialog):
         self.preview_stop_btn.clicked.connect(self._stop_preview)
 
         self.record_btn = QPushButton(t("开始录音"))
-        self.record_btn.setMinimumHeight(30)
+        self.record_btn.setMinimumHeight(self.wave_view.HEIGHT)
+        self.record_btn.setMinimumWidth(148)
+        self.record_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._style_record_button(False)
         self.record_btn.clicked.connect(self.toggle_record)
+
+        top_row = QHBoxLayout()
+        top_row.setSpacing(10)
+        top_row.addWidget(self.record_btn)
+        top_row.addWidget(self.wave_view, 1)
+
+        record_panel = QFrame()
+        record_panel.setObjectName("recordPanel")
+        record_panel.setStyleSheet(
+            f"QFrame#recordPanel {{ background: {theme.PANEL_BG}; border: 1px solid {theme.TRACK_BORDER};"
+            " border-radius: 8px; }"
+        )
+        panel_layout = QVBoxLayout(record_panel)
+        panel_layout.setContentsMargins(12, 10, 12, 10)
+        panel_layout.setSpacing(8)
+        panel_layout.addLayout(top_row)
+        panel_layout.addLayout(level_row)
+        panel_layout.addWidget(self.target_label)
+        panel_layout.addWidget(self.status_label)
+
+        # 次要选项默认收起，保持面板清爽
+        self.more_btn = QPushButton("▸ " + t("更多选项"))
+        self.more_btn.setCheckable(True)
+        self.more_btn.setChecked(False)
+        self.more_btn.setAutoDefault(False)
+        self.more_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.more_btn.setStyleSheet(
+            f"QPushButton {{ background: transparent; border: none; color: {theme.ACCENT};"
+            " font-size: 12px; padding: 2px 0; text-align: left; }"
+            f"QPushButton:hover {{ text-decoration: underline; }}"
+        )
+        self.more_btn.toggled.connect(self._on_more_toggled)
+        self.device_summary = QLabel("")
+        self.device_summary.setStyleSheet(f"color: {theme.TEXT_FAINT}; font-size: 11px;")
+        self.channels_combo.currentIndexChanged.connect(self._update_device_summary)
+        self.rate_combo.currentIndexChanged.connect(self._update_device_summary)
+        toggle_row = QHBoxLayout()
+        toggle_row.setSpacing(8)
+        toggle_row.addWidget(self.more_btn)
+        toggle_row.addStretch(1)
+        toggle_row.addWidget(self.device_summary)
+
+        more_row = QHBoxLayout()
+        more_row.setSpacing(8)
+        more_row.addWidget(QLabel(t("预备拍：")))
+        more_row.addWidget(self.count_in_combo)
+        more_row.addSpacing(6)
+        more_row.addWidget(self.auto_stop_check)
+        more_row.addStretch(1)
+
+        self.more_panel = QWidget()
+        more_layout = QVBoxLayout(self.more_panel)
+        more_layout.setContentsMargins(0, 0, 0, 0)
+        more_layout.setSpacing(8)
+        more_layout.addLayout(more_row)
+        more_layout.addWidget(self.permission_label)
+        more_layout.addLayout(form)
+        more_layout.addWidget(self.monitor_hint)
+        more_layout.addWidget(self.noise_toggle_check)
+        more_layout.addWidget(self.noise_group)
+        self.more_panel.setVisible(False)
+
         self.box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self._ok_btn = self.box.button(QDialogButtonBox.StandardButton.Ok)
         self._ok_btn.setText(t("使用录音"))
@@ -995,20 +1199,17 @@ class AudioRecordDialog(QDialog):
         self.box.rejected.connect(self.reject)
         buttons = QHBoxLayout()
         buttons.setSpacing(8)
-        buttons.addWidget(self.record_btn)
         buttons.addStretch(1)
         buttons.addWidget(self.box)
 
         content = QWidget()
         root = QVBoxLayout(content)
         root.setContentsMargins(18, 10, 18, 6)
-        root.setSpacing(6)
-        root.addLayout(form)
-        root.addWidget(self.noise_group)
+        root.setSpacing(8)
+        root.addWidget(record_panel)
+        root.addLayout(toggle_row)
+        root.addWidget(self.more_panel)
         root.addWidget(self.take_group)
-        root.addWidget(self.permission_label)
-        root.addLayout(level_row)
-        root.addWidget(self.status_label)
         root.addStretch(1)
 
         self._scroll = QScrollArea(self)
@@ -1065,6 +1266,144 @@ class AudioRecordDialog(QDialog):
             self._fit_to_screen()
             QTimer.singleShot(0, self._fit_to_screen)
 
+    def _style_record_button(self, active: bool) -> None:
+        if active:
+            bg, hover, border = "#a8322e", "#bf3a35", "#7f2522"
+        else:
+            bg, hover, border = "#d9534f", "#e26863", "#b23c38"
+        self.record_btn.setStyleSheet(
+            "QPushButton {"
+            f" background: {bg}; color: #ffffff; font-weight: 600; font-size: 14px;"
+            f" border: 1px solid {border}; border-radius: 6px; padding: 7px 18px; }}"
+            f"QPushButton:hover {{ background: {hover}; }}"
+            "QPushButton:disabled { background: #6d6d6d; color: #d0d0d0; border-color: #5a5a5a; }"
+        )
+
+    def _reset_record_button(self) -> None:
+        self.record_btn.setText(t("开始录音"))
+        self._style_record_button(False)
+
+    def _idle_time_text(self) -> str:
+        if self._target_seconds is not None:
+            return f"0:00.0 / {_format_clock(self._target_seconds)}"
+        return "0:00.0"
+
+    def set_context(
+        self,
+        *,
+        track_name: str = "",
+        start_s: float = 0.0,
+        end_s: float = 0.0,
+        bpm: float = 120.0,
+        beats_per_bar: int = 4,
+    ) -> None:
+        """由主窗口传入录制目标（轨道、播放头位置、工程末尾、速度、拍号）。"""
+        bpm = float(bpm) if bpm and float(bpm) > 0 else 120.0
+        beats_per_bar = max(1, int(beats_per_bar or 4))
+        start_s = max(0.0, float(start_s))
+        end_s = max(start_s, float(end_s or 0.0))
+        self._context = {"bpm": bpm, "beats_per_bar": beats_per_bar, "start_s": start_s, "end_s": end_s}
+        remaining = end_s - start_s
+        self._target_seconds = remaining if remaining > 0.5 else None
+        name = track_name or t("音频轨")
+        if self._target_seconds is not None:
+            self.target_label.setText(t(
+                "{track} · 从 {start} 录到 {end}",
+                track=name,
+                start=_format_clock(start_s),
+                end=_format_clock(end_s),
+            ))
+            self.target_label.setToolTip(t("从播放头开始录音，录到工程末尾自动停止"))
+        else:
+            self.target_label.setText(t("{track} · 从 {start} 开始", track=name, start=_format_clock(start_s)))
+            self.target_label.setToolTip(t("从播放头开始录音，需要手动按停止"))
+        if not self._recording and not self._counting_in and not self._capturing:
+            self.auto_stop_check.setEnabled(self._target_seconds is not None)
+            self.time_label.setText(self._idle_time_text())
+        if self._playback_start is not None and callable(getattr(self.engine, "play_preview", None)):
+            idx = self.count_in_combo.findData(1)
+            if idx >= 0 and not self.count_in_combo.currentData():
+                self.count_in_combo.setCurrentIndex(idx)
+
+    def _update_monitor_hint(self, *_args) -> None:
+        self.monitor_hint.setVisible(bool(self.monitor_check.isChecked()))
+        if self.isVisible():
+            QTimer.singleShot(0, self._fit_to_screen)
+
+    def _on_more_toggled(self, expanded: bool) -> None:
+        self.more_panel.setVisible(bool(expanded))
+        self.more_btn.setText(("▾ " if expanded else "▸ ") + t("更多选项"))
+        if self.isVisible():
+            QTimer.singleShot(0, self._fit_to_screen)
+
+    def _update_device_summary(self, *_args) -> None:
+        dev = self._current_device()
+        name = str(dev["name"]) if dev else t("未检测到音频输入设备")
+        channels = int(self.channels_combo.currentData() or 1)
+        ch_label = t("立体声") if channels >= 2 else t("单声道")
+        rate = int(self.rate_combo.currentData() or 44100)
+        khz = f"{rate / 1000.0:.1f}".rstrip("0").rstrip(".")
+        self.device_summary.setText(f"{name} · {ch_label} · {khz} kHz")
+
+    def _on_noise_toggle(self, checked: bool) -> None:
+        self.noise_group.setVisible(bool(checked))
+        if self.isVisible():
+            QTimer.singleShot(0, self._fit_to_screen)
+
+    def _wave_window(self, seconds: float, *, live: bool = False) -> float:
+        # 录音中滚动显示最近 12 秒（目标更短时按目标），录完后整段显示
+        if live:
+            if self._target_seconds is not None:
+                return max(4.0, min(12.0, float(self._target_seconds)))
+            return 12.0
+        return max(4.0, float(seconds))
+
+    def _build_count_in_clicks(self, bars: int) -> tuple[np.ndarray, float, int] | None:
+        bpm = float(self._context.get("bpm") or 120.0)
+        beats_per_bar = max(1, int(self._context.get("beats_per_bar") or 4))
+        beat_s = 60.0 / max(1.0, bpm)
+        total_beats = max(1, int(bars)) * beats_per_bar
+        total_s = total_beats * beat_s
+        sr = int(synth.SAMPLE_RATE)
+        total_frames = int(round(total_s * sr))
+        if total_frames <= 0:
+            return None
+        buf = np.zeros(total_frames, dtype=np.float32)
+        accent = np.asarray(synth.render_click(True), dtype=np.float32)
+        normal = np.asarray(synth.render_click(False), dtype=np.float32)
+        for b in range(total_beats):
+            click = accent if b % beats_per_bar == 0 else normal
+            pos = int(round(b * beat_s * sr))
+            n = min(len(click), total_frames - pos)
+            if n > 0:
+                buf[pos:pos + n] += click[:n]
+        buf = np.clip(buf, -1.0, 1.0)
+        stereo = np.ascontiguousarray(np.stack([buf, buf], axis=1), dtype=np.float32)
+        return stereo, total_s, total_beats
+
+    def _render_take_waveform(self) -> None:
+        raw = self._raw_audio
+        if raw is None or len(raw) == 0:
+            return
+        arr = np.asarray(raw, dtype=np.float32)
+        mono = arr.mean(axis=1) if arr.ndim == 2 else arr
+        if len(mono) == 0:
+            return
+        sr = int(self._raw_sr or self.recorded_sr or SAMPLE_RATE)
+        seconds = len(mono) / float(max(1, sr))
+        buckets = 1200
+        if len(mono) > buckets:
+            edges = np.linspace(0, len(mono), buckets + 1).astype(int)
+            peaks = np.array([
+                float(np.max(np.abs(mono[edges[i]:max(edges[i] + 1, edges[i + 1])])))
+                for i in range(buckets)
+            ], dtype=np.float32)
+        else:
+            peaks = np.abs(mono).astype(np.float32)
+        self.wave_view.set_waveform(peaks, seconds, self._wave_window(seconds))
+        self.wave_view.set_message("")
+        self.wave_view.set_active(False)
+
     def _on_device_changed(self, *_args) -> None:
         dev = self._current_device()
         idx = self.channels_combo.findData(2)
@@ -1075,6 +1414,7 @@ class AudioRecordDialog(QDialog):
                 item.setEnabled(enabled)
             if not enabled and self.channels_combo.currentIndex() == idx:
                 self.channels_combo.setCurrentIndex(self.channels_combo.findData(1))
+        self._update_device_summary()
 
     def _current_device(self) -> dict | None:
         idx = self.device_combo.currentData()
@@ -1084,17 +1424,25 @@ class AudioRecordDialog(QDialog):
         return None
 
     def _set_controls_enabled(self, enabled: bool) -> None:
-        for w in (self.device_combo, self.channels_combo, self.rate_combo, self.monitor_check, self.playback_check):
+        for w in (
+            self.device_combo,
+            self.channels_combo,
+            self.rate_combo,
+            self.monitor_check,
+            self.playback_check,
+            self.count_in_combo,
+        ):
             w.setEnabled(enabled)
         if enabled and self._playback_start is None:
             self.playback_check.setEnabled(False)
+        self.auto_stop_check.setEnabled(bool(enabled) and self._target_seconds is not None)
         if enabled:
             self._on_device_changed()
         self._update_noise_controls_enabled(enabled)
 
     def _update_noise_controls_enabled(self, base_enabled: bool | None = None) -> None:
         if base_enabled is None:
-            base_enabled = not self._recording and not self._capturing
+            base_enabled = not self._recording and not self._capturing and not self._counting_in
         preset = str(self.noise_preset_combo.currentData() or "off")
         active = bool(base_enabled) and preset != "off"
         self.noise_preset_combo.setEnabled(bool(base_enabled))
@@ -1126,12 +1474,17 @@ class AudioRecordDialog(QDialog):
 
     def _update_preview_enabled(self, base_enabled: bool | None = None) -> None:
         if base_enabled is None:
-            base_enabled = not self._recording and not self._capturing
+            base_enabled = not self._recording and not self._capturing and not self._counting_in
         ready = bool(base_enabled) and self._raw_audio is not None and len(self._raw_audio) > 0
         for btn in (self.preview_raw_btn, self.preview_proc_btn, self.preview_residual_btn, self.preview_stop_btn):
             btn.setEnabled(ready)
 
     def _on_pro_mode_toggled(self, checked: bool) -> None:
+        if checked and hasattr(self, "noise_toggle_check"):
+            if not self.noise_toggle_check.isChecked():
+                self.noise_toggle_check.setChecked(True)
+            if not self.more_btn.isChecked():
+                self.more_btn.setChecked(True)
         self.pro_panel.setVisible(bool(checked))
         self.preview_residual_btn.setVisible(bool(checked))
         if self.isVisible():
@@ -1289,6 +1642,7 @@ class AudioRecordDialog(QDialog):
                 profile = resample_noise_profile(profile, int(self._noise_profile_sr), sr)
             try:
                 processed = process_recording(raw, sr, settings, noise_profile=profile)
+                processed = soft_limit(np.asarray(processed, dtype=np.float32))
                 before = noise_floor_db(raw, sr)
                 after = noise_floor_db(processed, sr)
             except Exception:
@@ -1296,9 +1650,13 @@ class AudioRecordDialog(QDialog):
                 processed = raw
                 before = after = None
                 settings = preset_settings("off")
+        processed = soft_limit(np.asarray(processed, dtype=np.float32))
         self.recorded_audio = np.asarray(processed, dtype=np.float32)
         self.recorded_sr = sr
         self.take_compare.set_take(raw, self.recorded_audio)
+        self._render_take_waveform()
+        if hasattr(self, "noise_toggle_check") and not self.noise_toggle_check.isChecked():
+            self.noise_toggle_check.setChecked(True)
         self.take_group.setVisible(True)
         self.permission_label.setVisible(False)
         self._set_take_status(settings, before, after)
@@ -1358,7 +1716,7 @@ class AudioRecordDialog(QDialog):
             self.preview_label.setText("")
 
     def start_noise_capture(self) -> bool:
-        if self._recording or self._capturing:
+        if self._recording or self._capturing or self._counting_in:
             return False
         if str(self.noise_preset_combo.currentData() or "off") == "off":
             return False
@@ -1441,34 +1799,130 @@ class AudioRecordDialog(QDialog):
         self.status_label.setStyleSheet(f"color: {color}; font-size: 11px;")
 
     def start_recording(self) -> bool:
-        if self._recording:
+        if self._recording or self._counting_in:
             return True
         self._noise_timer.stop()
         self._stop_preview()
+        self._playback_scheduled = False
+        self._stream_prestarted = False
+        self._input_overloaded = False
+        bars = int(self.count_in_combo.currentData() or 0)
+        play_preview = getattr(self.engine, "play_preview", None)
+        if bars > 0 and self._playback_start is not None and callable(play_preview):
+            built = self._build_count_in_clicks(bars)
+            if built is not None:
+                stereo, total_s, total_beats = built
+                started = False
+                try:
+                    started = bool(play_preview(stereo))
+                except Exception:
+                    logging.getLogger("farismc.ui").warning("预备拍播放失败", exc_info=True)
+                if started:
+                    if self._prestart_capture() is None:
+                        return False
+                    self._counting_in = True
+                    self._count_in_seconds = float(total_s)
+                    self._count_in_total = int(total_beats)
+                    self._auto_stop_triggered = False
+                    self._elapsed.start()
+                    self._timer.start()
+                    self.record_btn.setText(t("取消预备拍"))
+                    self._style_record_button(True)
+                    self._ok_btn.setEnabled(False)
+                    self._set_controls_enabled(False)
+                    self.wave_view.clear(t("预备拍…"))
+                    self.wave_view.set_active(True)
+                    self.time_label.setText(_format_clock(self._count_in_seconds))
+                    self._set_status(t("预备拍… 共 {bars} 小节，录音即将开始", bars=bars))
+                    if self.isVisible():
+                        QTimer.singleShot(0, self._fit_to_screen)
+                    return True
+        return self._begin_recording_stream()
+
+    def _prestart_capture(self) -> bool | None:
+        """预备拍期间提前开流并等待音乐开始；返回 True/False，开流失败返回 None。"""
+        schedule = getattr(self.engine, "play_after_preview", None)
+        if not (
+            self.playback_check.isChecked()
+            and self._playback_start is not None
+            and callable(schedule)
+            and int(getattr(self.engine, "buffer_length", 0) or 0) > 0
+        ):
+            return False
+        try:
+            if not schedule():
+                return False
+        except Exception:
+            logging.getLogger("farismc.ui").debug("安排预备拍后自动播放失败", exc_info=True)
+            return False
         device = self.device_combo.currentData()
         channels = int(self.channels_combo.currentData() or 1)
         sr = int(self.rate_combo.currentData() or 44100)
         monitor = bool(self.monitor_check.isChecked())
         try:
-            actual_sr = self.engine.start_recording(
-                device=device, channels=channels, samplerate=sr, monitor=monitor
-            )
+            try:
+                started_sr = self.engine.start_recording(
+                    device=device, channels=channels, samplerate=sr, monitor=monitor, wait_for_playback=True
+                )
+            except TypeError:
+                return False
         except Exception as exc:
-            self._set_status(t("录音失败：{error}", error=exc), error=True)
-            QMessageBox.warning(self, t("无法录音"), str(exc))
-            return False
+            self._stop_preview()
+            self._show_start_error(exc)
+            return None
+        self._playback_scheduled = True
+        self._stream_prestarted = True
+        self._prestarted_sr = int(started_sr)
+        return True
+
+    def _show_start_error(self, exc: Exception) -> None:
+        self._timer.stop()
+        self._reset_record_button()
+        self._set_controls_enabled(True)
+        self.wave_view.clear(t("按「开始录音」后，这里会实时显示波形"))
+        self.time_label.setText(self._idle_time_text())
+        self._set_status(t("录音失败：{error}", error=exc), error=True)
+        QMessageBox.warning(self, t("无法录音"), str(exc))
+
+    def _begin_recording_stream(self) -> bool:
+        self._counting_in = False
+        scheduled = self._playback_scheduled
+        self._playback_scheduled = False
+        device = self.device_combo.currentData()
+        channels = int(self.channels_combo.currentData() or 1)
+        sr = int(self.rate_combo.currentData() or 44100)
+        monitor = bool(self.monitor_check.isChecked())
+        if self._stream_prestarted:
+            self._stream_prestarted = False
+            actual_sr = self._prestarted_sr
+        else:
+            scheduled = False
+            try:
+                actual_sr = self.engine.start_recording(
+                    device=device, channels=channels, samplerate=sr, monitor=monitor
+                )
+            except Exception as exc:
+                self._show_start_error(exc)
+                return False
         self._recording = True
         self._raw_audio = None
         self._take_info = None
         self.recorded_audio = None
         self.recorded_sr = int(actual_sr)
+        self._input_overloaded = False
         self._playback_started = False
+        self._auto_stop_triggered = False
+        if self._target_seconds is not None and self.auto_stop_check.isChecked():
+            self._auto_stop_at = float(self._target_seconds)
+        else:
+            self._auto_stop_at = None
         if self.playback_check.isChecked() and self._playback_start is not None:
             self._playback_started = True
-            try:
-                self._playback_start()
-            except Exception:
-                self._playback_started = False
+            if not scheduled:
+                try:
+                    self._playback_start()
+                except Exception:
+                    self._playback_started = False
         self.take_group.setVisible(False)
         self.take_compare.clear()
         self._update_smart_hint()
@@ -1477,18 +1931,69 @@ class AudioRecordDialog(QDialog):
         self._elapsed.start()
         self._timer.start()
         self.record_btn.setText(t("停止录音"))
+        self._style_record_button(True)
         self._ok_btn.setEnabled(False)
         self._set_controls_enabled(False)
+        self.wave_view.clear("")
+        self.wave_view.set_active(True)
+        if self._auto_stop_at is not None:
+            self.time_label.setText(f"0:00.0 / {_format_clock(self._auto_stop_at)}")
+        else:
+            self.time_label.setText("0:00.0")
         self._set_status(t("正在录音… 0.0 秒"))
         return True
 
+    def _cancel_count_in(self) -> bool:
+        if not self._counting_in:
+            return False
+        self._counting_in = False
+        self._timer.stop()
+        self._stop_preview()
+        scheduled = self._playback_scheduled
+        self._playback_scheduled = False
+        if self._stream_prestarted:
+            self._stream_prestarted = False
+            try:
+                self.engine.stop_recording()
+            except Exception:
+                pass
+            try:
+                self.engine.set_monitor(False)
+            except Exception:
+                pass
+        if scheduled and self._playback_stop is not None and bool(getattr(self.engine, "is_playing", False)):
+            try:
+                self._playback_stop()
+            except Exception:
+                pass
+        self._input_overloaded = False
+        self._reset_record_button()
+        self._set_controls_enabled(True)
+        self.record_btn.setEnabled(bool(self._devices))
+        self.level_bar.set_levels(0.0, 0.0)
+        self.wave_view.clear(t("按「开始录音」后，这里会实时显示波形"))
+        self.time_label.setText(self._idle_time_text())
+        self._set_status(t("已取消预备拍"))
+        return True
+
     def stop_recording(self) -> bool:
+        if self._counting_in:
+            return self._cancel_count_in()
         if self._capturing:
             self._abort_capture()
         if not self._recording:
             return False
         self._recording = False
+        self._stream_prestarted = False
+        self._playback_scheduled = False
         self._timer.stop()
+        clip_fn = getattr(self.engine, "recording_clip_count", None)
+        if callable(clip_fn):
+            try:
+                if int(clip_fn() or 0) > 0:
+                    self._input_overloaded = True
+            except Exception:
+                pass
         try:
             audio, sr = self.engine.stop_recording()
         except Exception:
@@ -1500,19 +2005,24 @@ class AudioRecordDialog(QDialog):
             pass
         if self._playback_started and self._playback_stop is not None:
             self._playback_started = False
+            self._stop_preview()
             try:
                 self._playback_stop()
             except Exception:
                 pass
-        self.record_btn.setText(t("开始录音"))
+        self._reset_record_button()
         self._set_controls_enabled(True)
         self.level_bar.set_levels(0.0, 0.0)
+        self.wave_view.set_active(False)
         if audio is None or len(audio) == 0:
             self._raw_audio = None
             self._take_info = None
             self.recorded_audio = None
             self.take_group.setVisible(False)
             self.take_compare.clear()
+            self.wave_view.clear(t("没有录到音频，请检查麦克风后重试"))
+            self.time_label.setText(self._idle_time_text())
+            self._auto_stop_at = None
             self._set_status(t("没有录到音频数据"), error=True)
             self._ok_btn.setEnabled(False)
             self._update_noise_controls_enabled()
@@ -1522,9 +2032,25 @@ class AudioRecordDialog(QDialog):
         self.recorded_sr = self._raw_sr
         self.recorded_audio = self._raw_audio
         self._take_info = None
+        seconds = len(self._raw_audio) / float(max(1, self._raw_sr))
+        if self._auto_stop_at is not None:
+            self.time_label.setText(f"{_format_clock(seconds)} / {_format_clock(self._auto_stop_at)}")
+        else:
+            self.time_label.setText(_format_clock(seconds))
+        self._auto_stop_at = None
+        raw_peak = float(np.max(np.abs(self._raw_audio))) if self._raw_audio.size else 0.0
+        if raw_peak >= 0.99:
+            self._input_overloaded = True
         self._reprocess_recorded()
         self._update_smart_hint()
         self._ok_btn.setEnabled(True)
+        if self._auto_stop_triggered:
+            self._auto_stop_triggered = False
+            self._set_status(t("已到工程末尾，自动停止：{status}", status=self.status_label.text()))
+        if self._input_overloaded:
+            self._set_status(
+                self.status_label.text() + " · " + t("输入过载：已限幅保护，建议降低麦克风音量后重录")
+            )
         return True
 
     def log_stop_error(self) -> None:
@@ -1536,12 +2062,25 @@ class AudioRecordDialog(QDialog):
             pass
 
     def toggle_record(self) -> None:
-        if self._recording:
+        if self._recording or self._counting_in:
             self.stop_recording()
         else:
             self.start_recording()
 
     def _update_levels(self) -> None:
+        if self._counting_in:
+            seconds = self._elapsed.elapsed() / 1000.0 if self._elapsed.isValid() else 0.0
+            remaining = max(0.0, self._count_in_seconds - seconds)
+            bpm = float(self._context.get("bpm") or 120.0)
+            beat_s = 60.0 / max(1.0, bpm)
+            remaining_beats = int(math.ceil(remaining / beat_s - 1e-6)) if remaining > 1e-6 else 0
+            self.level_bar.set_levels(0.0, 0.0)
+            self.time_label.setText(_format_clock(remaining))
+            self.wave_view.set_message(t("预备拍… {n}", n=max(1, remaining_beats)) if remaining_beats > 0 else t("预备拍…"))
+            self._set_status(t("预备拍… 还剩 {n} 拍，录音即将开始", n=max(1, remaining_beats)))
+            if seconds >= self._count_in_seconds:
+                self._begin_recording_stream()
+            return
         if self._capturing:
             try:
                 peak, rms = self.engine.recording_levels()
@@ -1561,13 +2100,43 @@ class AudioRecordDialog(QDialog):
             peak, rms = 0.0, 0.0
         self.level_bar.set_levels(peak, rms)
         seconds = self._elapsed.elapsed() / 1000.0 if self._elapsed.isValid() else 0.0
-        self.time_label.setText(f"{seconds:.1f} s")
-        self._set_status(t("正在录音… {time:.1f} 秒", time=seconds))
+        wave_fn = getattr(self.engine, "recording_waveform", None)
+        if callable(wave_fn):
+            try:
+                peaks = wave_fn()
+            except Exception:
+                peaks = None
+            if peaks is not None and len(peaks) > 0:
+                self.wave_view.set_waveform(peaks, seconds, self._wave_window(seconds, live=True))
+                self.wave_view.set_message("")
+        self.wave_view.set_active(True)
+        if self._auto_stop_at is not None:
+            self.time_label.setText(f"{_format_clock(seconds)} / {_format_clock(self._auto_stop_at)}")
+        else:
+            self.time_label.setText(_format_clock(seconds))
+        clip_fn = getattr(self.engine, "recording_clip_count", None)
+        if callable(clip_fn):
+            try:
+                if int(clip_fn() or 0) > 0:
+                    self._input_overloaded = True
+            except Exception:
+                pass
+        if peak >= 0.99:
+            self._input_overloaded = True
+        if self._input_overloaded:
+            self._set_status(
+                t("正在录音… {time:.1f} 秒 · 输入过载！请降低麦克风音量或离远一点", time=seconds), error=True
+            )
+        else:
+            self._set_status(t("正在录音… {time:.1f} 秒", time=seconds))
+        if self._auto_stop_at is not None and seconds >= self._auto_stop_at - 0.002:
+            self._auto_stop_triggered = True
+            self.stop_recording()
 
     def accept(self) -> None:
         self._stop_preview()
         self._abort_capture()
-        if self._recording:
+        if self._recording or self._counting_in:
             self.stop_recording()
         if self._noise_timer.isActive():
             self._reprocess_recorded()
@@ -1578,19 +2147,23 @@ class AudioRecordDialog(QDialog):
     def reject(self) -> None:
         self._stop_preview()
         self._abort_capture()
-        if self._recording:
+        if self._recording or self._counting_in:
             self.stop_recording()
         self.recorded_audio = None
         self._raw_audio = None
         self._take_info = None
         self.take_compare.clear()
         self.take_group.setVisible(False)
+        self.wave_view.clear(t("按「开始录音」后，这里会实时显示波形"))
+        self._reset_record_button()
+        self.time_label.setText(self._idle_time_text())
+        self._set_status(t("未录音"))
         super().reject()
 
     def closeEvent(self, event) -> None:
         self._stop_preview()
         self._abort_capture()
-        if self._recording:
+        if self._recording or self._counting_in:
             self.stop_recording()
         super().closeEvent(event)
 

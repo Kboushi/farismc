@@ -222,6 +222,7 @@ _MELODIC_GAIN = {
     "strings": 0.36,
     "pizzicato": 0.48,
     "harp": 0.5,
+    "guitar": 0.54,
     "flute": 0.42,
     "piccolo": 0.34,
     "oboe": 0.38,
@@ -285,6 +286,7 @@ _MELODIC_RELEASE = {
     "strings": 0.4,
     "pizzicato": 0.06,
     "harp": 0.25,
+    "guitar": 0.16,
     "flute": 0.09,
     "piccolo": 0.08,
     "oboe": 0.08,
@@ -1223,6 +1225,14 @@ def _harp(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
     )
 
 
+def _guitar(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _pluck_string(
+        freq, hold_s, rel_s, harmonics=22, rolloff=1.22, tau=0.8, attack_s=0.003,
+        formants=((95.0, 55.0, 0.35), (190.0, 85.0, 0.45), (420.0, 160.0, 0.3), (2300.0, 1100.0, 0.28), (4600.0, 1700.0, 0.1)),
+        click=0.035, seed=71, damping=0.26,
+    )
+
+
 # ---- 木管 ----
 
 def _flute(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
@@ -1689,6 +1699,7 @@ _BUILDERS = {
     "strings": _strings,
     "pizzicato": _pizzicato,
     "harp": _harp,
+    "guitar": _guitar,
     "flute": _flute,
     "piccolo": _piccolo,
     "oboe": _oboe,

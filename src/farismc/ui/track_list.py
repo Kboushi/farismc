@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -47,7 +48,7 @@ class TrackItem(QFrame):
     def _build_ui(self) -> None:
         self.setToolTip(t("单击选中 · 双击重命名 · 右键更多操作"))
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(8, 6, 8, 8)
+        layout.setContentsMargins(11, 6, 8, 9)
         layout.setSpacing(4)
 
         head = QHBoxLayout()
@@ -191,7 +192,7 @@ class TrackItem(QFrame):
         dim = f"color:{theme.TEXT_FAINT}; font-size:11px;"
         for label in (self.number_label, self.kind_label, self.volume_label, self.pan_label, self.effect_label):
             label.setStyleSheet(dim)
-        self.set_selected(self._selected)
+        self.update()
 
     def refresh_icons(self) -> None:
         """轨道条目内的 M / S 等文字按钮不随主题换图标。"""
@@ -224,22 +225,23 @@ class TrackItem(QFrame):
             self.effect_combo.setItemText(i, t(effect_labels.get(data, str(data))))
 
     def set_selected(self, selected: bool) -> None:
-        self._selected = bool(selected)
-        if selected:
-            self.setStyleSheet(
-                f"#trackItem {{ background: {theme.TRACK_SELECTED_BG};"
-                f" border-left: 3px solid {theme.ACCENT};"
-                f" border-bottom: 1px solid {theme.TRACK_BORDER}; }}"
-            )
-        else:
-            self.setStyleSheet(
-                f"#trackItem {{ background: transparent;"
-                f" border-left: 3px solid transparent;"
-                f" border-bottom: 1px solid {theme.TRACK_BORDER}; }}"
-            )
+        selected = bool(selected)
+        if selected == self._selected:
+            return
+        self._selected = selected
         font = self.name_label.font()
-        font.setBold(self._selected)
+        font.setBold(selected)
         self.name_label.setFont(font)
+        self.update()
+
+    def paintEvent(self, event) -> None:
+        super().paintEvent(event)
+        p = QPainter(self)
+        if self._selected:
+            p.fillRect(self.rect(), QColor(theme.TRACK_SELECTED_BG))
+            p.fillRect(0, 0, 3, self.height(), QColor(theme.ACCENT))
+        p.setPen(QPen(QColor(theme.TRACK_BORDER), 1))
+        p.drawLine(0, self.height() - 1, self.width(), self.height() - 1)
 
     # ---------------- 参数变化 ----------------
     def _on_mute(self, checked: bool) -> None:

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import os
+import sys
 import threading
 
 import numpy as np
@@ -17,6 +18,23 @@ RELEASE_SECONDS = 0.03
 MAX_VOICES = 24
 LIVE_HOLD_SECONDS = synth.LIVE_HOLD_SECONDS
 MONITOR_RING_SIZE = 16384
+SOFT_KNEE = 0.85
+SOFT_CEILING = 0.98
+
+
+def soft_limit(audio: np.ndarray, knee: float = SOFT_KNEE, ceiling: float = SOFT_CEILING) -> np.ndarray:
+    """把超过 knee 的峰值用 tanh 平滑压到 ceiling 以内，避免硬削波爆音。"""
+    arr = np.asarray(audio, dtype=np.float32)
+    if arr.size == 0:
+        return arr
+    mag = np.abs(arr)
+    if float(np.max(mag)) <= knee:
+        return arr
+    out = arr.copy()
+    span = float(ceiling - knee)
+    over = mag > knee
+    out[over] = np.sign(arr[over]) * (knee + span * np.tanh((mag[over] - knee) / span))
+    return out
 
 
 def list_input_devices() -> list[dict]:
@@ -90,6 +108,7 @@ class AudioEngine:
         self._preview_buffer = np.zeros((0, 2), dtype=np.float32)
         self._preview_pos = 0
         self._preview_playing = False
+        self._play_on_preview_end = False
         self.last_peak = 0.0
         self._stream = None
         self.available = False
@@ -106,6 +125,9 @@ class AudioEngine:
         self._rec_peak = 0.0
         self._rec_rms = 0.0
         self._rec_frames = 0
+        self._rec_clip = 0
+        self._rec_wait_playback = False
+        self._rec_wave: list[float] = []
         self._monitor_ring = np.zeros(MONITOR_RING_SIZE, dtype=np.float32)
         self._monitor_w = 0
         self._monitor_r = 0
@@ -131,6 +153,9 @@ class AudioEngine:
             stream.start()
             self._stream = stream
             self.available = True
+            # 音频回调是 Python 线程，缩短 GIL 切换间隔可减少界面重绘导致的回调迟到/欠载
+            if sys.getswitchinterval() > 0.001:
+                sys.setswitchinterval(0.001)
         except Exception as exc:  # 无输出设备 / PortAudio 初始化失败等
             self.error = str(exc)
             self.available = False
@@ -152,6 +177,7 @@ class AudioEngine:
         with self._lock:
             self._voices.clear()
             self._preview_playing = False
+            self._play_on_preview_end = False
             self._preview_pos = 0
 
     # ------------------------------------------------------------------ 录音
@@ -164,13 +190,24 @@ class AudioEngine:
         with self._rec_lock:
             return float(self._rec_peak), float(self._rec_rms)
 
+    def recording_waveform(self) -> np.ndarray:
+        """本次录音的逐块峰值波形（每个音频块一个 0..1 峰值）。"""
+        with self._rec_lock:
+            return np.asarray(self._rec_wave, dtype=np.float32)
+
+    def recording_clip_count(self) -> int:
+        """本次录音中接近满幅（≥0.98）的采样数，用于提示输入过载。"""
+        with self._rec_lock:
+            return int(self._rec_clip)
+
     def start_recording(
         self,
         device: int | None = None,
         channels: int = 1,
         samplerate: int = SAMPLE_RATE,
         monitor: bool = False,
-        monitor_gain: float = 0.8,
+        monitor_gain: float = 0.6,
+        wait_for_playback: bool = False,
     ) -> int:
         """开始录音（返回实际采样率）。设备不可用时抛出 RuntimeError。"""
         if self._disabled:
@@ -226,6 +263,9 @@ class AudioEngine:
             self._rec_peak = 0.0
             self._rec_rms = 0.0
             self._rec_frames = 0
+            self._rec_clip = 0
+            self._rec_wait_playback = bool(wait_for_playback) and self.available
+            self._rec_wave = []
             self._monitor_w = 0
             self._monitor_r = 0
             self._monitor_avail = 0
@@ -263,6 +303,7 @@ class AudioEngine:
             self._rec_peak = 0.0
             self._rec_rms = 0.0
             self._monitor_avail = 0
+            self._rec_wait_playback = False
         if not chunks:
             return np.zeros((0, channels), dtype=np.float32), sr
         audio = np.concatenate(chunks, axis=0).astype(np.float32, copy=False)
@@ -281,9 +322,14 @@ class AudioEngine:
         with self._rec_lock:
             if not self._recording:
                 return
+            if self._rec_wait_playback:
+                return
             self._rec_chunks.append(data)
             self._rec_frames += len(data)
+            if data.size and peak >= 0.98:
+                self._rec_clip += int(np.count_nonzero(np.abs(data) >= 0.98))
             self._rec_peak = peak
+            self._rec_wave.append(min(1.0, max(0.0, peak)))
             self._rec_rms = 0.65 * self._rec_rms + 0.35 * rms
             if self._rec_monitor:
                 mono = data.mean(axis=1).astype(np.float32) * np.float32(self._rec_monitor_gain)
@@ -349,20 +395,24 @@ class AudioEngine:
         with self._lock:
             self._pos = max(0, min(int(frame), len(self._buffer)))
 
+    def _start_playback_locked(self) -> None:
+        total = len(self._buffer)
+        if total == 0:
+            return
+        if self._loop_enabled and not (self._loop_start <= self._pos < self._loop_end):
+            self._pos = self._loop_start
+        elif self._pos >= total:
+            self._pos = 0
+        self._playing = True
+
     def play(self) -> None:
         with self._lock:
-            if len(self._buffer) == 0:
-                return
-            total = len(self._buffer)
-            if self._loop_enabled and not (self._loop_start <= self._pos < self._loop_end):
-                self._pos = self._loop_start
-            elif self._pos >= total:
-                self._pos = 0
-            self._playing = True
+            self._start_playback_locked()
 
     def pause(self) -> None:
         with self._lock:
             self._playing = False
+            self._play_on_preview_end = False
 
     def advance(self, frames: int) -> None:
         """逻辑推进播放位置（无音频设备时由界面定时器调用，也用于测试）。"""
@@ -379,6 +429,11 @@ class AudioEngine:
                         p = total_p
                         self._preview_playing = False
                     self._preview_pos = p
+            if self._play_on_preview_end and not self._preview_playing:
+                self._play_on_preview_end = False
+                with self._rec_lock:
+                    self._rec_wait_playback = False
+                self._start_playback_locked()
         with self._lock:
             if not self._playing:
                 return
@@ -467,20 +522,37 @@ class AudioEngine:
             self._preview_buffer = arr
             self._preview_pos = 0
             self._preview_playing = True
+            self._play_on_preview_end = False
         return True
 
     def stop_preview(self) -> None:
         with self._lock:
             self._preview_playing = False
+            self._play_on_preview_end = False
             self._preview_pos = 0
 
-    def _fill_preview(self, out: np.ndarray) -> None:
+    def play_after_preview(self) -> bool:
+        """安排在当前试听/预备拍缓冲播完的那一帧紧接着开始工程播放（采样级对齐）。"""
+        with self._lock:
+            if not self._available_for_schedule() or not self._preview_playing:
+                return False
+            self._play_on_preview_end = True
+            return True
+
+    def _available_for_schedule(self) -> bool:
+        return bool(self.available and len(self._buffer) > 0)
+
+    @property
+    def playback_scheduled(self) -> bool:
+        return self._play_on_preview_end
+
+    def _fill_preview(self, out: np.ndarray) -> int:
         if not self._preview_playing:
-            return
+            return 0
         total = len(self._preview_buffer)
         if total == 0:
             self._preview_playing = False
-            return
+            return 0
         frames = len(out)
         pos = self._preview_pos
         filled = 0
@@ -492,6 +564,7 @@ class AudioEngine:
         self._preview_pos = pos
         if pos >= total:
             self._preview_playing = False
+        return filled
 
     # ------------------------------------------------------------------ 音频回调
     def _callback(self, outdata, frames, time_info, status) -> None:
@@ -499,7 +572,17 @@ class AudioEngine:
         with self._lock:
             if self._playing and len(self._buffer):
                 self._fill_playback(out)
-            self._fill_preview(out)
+                self._fill_preview(out)
+                self._play_on_preview_end = False
+            else:
+                filled = self._fill_preview(out)
+                if self._play_on_preview_end and not self._preview_playing:
+                    self._play_on_preview_end = False
+                    with self._rec_lock:
+                        self._rec_wait_playback = False
+                    self._start_playback_locked()
+                    if self._playing and filled < frames:
+                        self._fill_playback(out[filled:])
             self._mix_voices(out)
             out *= np.float32(self._master)
         self._mix_monitor(out)
@@ -525,10 +608,13 @@ class AudioEngine:
             self._monitor_avail -= n
         out[:n, 0] += seg
         out[:n, 1] += seg
-        np.clip(out, -1.0, 1.0, out=out)
+        out[:] = soft_limit(out)
 
-    def _fill_playback(self, out: np.ndarray) -> None:
-        frames = len(out)
+    def _fill_playback(self, out: np.ndarray, offset: int = 0) -> None:
+        if offset >= len(out):
+            return
+        target = out[offset:]
+        frames = len(target)
         buf = self._buffer
         total = len(buf)
         pos = self._pos
@@ -544,7 +630,7 @@ class AudioEngine:
                     self._playing = False
                     break
                 n = min(frames - filled, total - pos)
-            out[filled:filled + n] = buf[pos:pos + n]
+            target[filled:filled + n] = buf[pos:pos + n]
             pos += n
             filled += n
             if loop_on and pos >= self._loop_end:
