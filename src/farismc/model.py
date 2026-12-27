@@ -200,6 +200,17 @@ DRUM_LANES: list[tuple[int, str]] = [
 DRUM_PITCH_TO_NAME = dict(DRUM_LANES)
 TIME_SIGNATURES: list[list[int]] = [[4, 4], [3, 4], [2, 4], [5, 4], [6, 4]]
 MAX_TEMPO_NODES = 8
+TEMPO_RAMPS = ("hold", "linear", "ease")
+_GAUSS8_NODES = (
+    (-0.9602898564975363, 0.1012285362903763),
+    (-0.7966664774136267, 0.2223810344533745),
+    (-0.5255324099163290, 0.3137066458778873),
+    (-0.1834346424956498, 0.3626837833783620),
+    (0.1834346424956498, 0.3626837833783620),
+    (0.5255324099163290, 0.3137066458778873),
+    (0.7966664774136267, 0.2223810344533745),
+    (0.9602898564975363, 0.1012285362903763),
+)
 MAX_SIG_NODES = 8
 MIN_CLIP_BEATS = 0.25
 SECTION_KINDS: list[tuple[str, str]] = [
@@ -304,7 +315,9 @@ SIDECHAIN_HP_MIN = 80.0
 MAX_BUSES = 8
 RETURN_IDS = ("reverb", "delay")  # 两条固定返回轨：混响 / 延迟
 DEFAULT_RETURN_LEVEL = 0.8
-AUTOMATION_MODES = ("linear", "hold")
+AUTOMATION_MODES = ("linear", "hold", "ease", "bezier")
+DEFAULT_BEZIER = (0.0, 1.0)  # 每段三次贝塞尔控制点高度（0/1 = 标准平滑 S 曲线）
+BEZIER_HANDLE_RANGE = (-0.5, 1.5)
 # 可自动化的参数：(参数键, 中文名, 最小值, 最大值, 默认值)
 AUTOMATION_PARAMS: list[tuple[str, str, float, float, float]] = [
     ("volume", "音量", 0.0, 1.0, 0.8),
@@ -486,6 +499,41 @@ class MasterSettings:
         )
 
 
+def bezier_curve_y(x: float, h1: float = 0.0, h2: float = 1.0) -> float:
+    """三次贝塞尔缓动曲线（控制点横坐标固定 1/3、2/3，故参数即归一化时间）。"""
+    x = _clamp(float(x), 0.0, 1.0)
+    c1 = _clamp(float(h1), *BEZIER_HANDLE_RANGE)
+    c2 = _clamp(float(h2), *BEZIER_HANDLE_RANGE)
+    u = 1.0 - x
+    return 3.0 * u * u * x * c1 + 3.0 * u * x * x * c2 + x * x * x
+
+
+def _clamp_beziers(raw: Any, count: int) -> list[list[float]]:
+    """把贝塞尔控制点列表整理成与曲线段数（节点数 - 1）等长的 [[h1, h2], ...]。"""
+    count = max(0, int(count))
+    result: list[list[float]] = []
+    items = raw if isinstance(raw, (list, tuple)) else []
+    for i in range(count):
+        pair = items[i] if i < len(items) else None
+        if isinstance(pair, (list, tuple)) and len(pair) >= 2:
+            try:
+                h1 = float(pair[0])
+                h2 = float(pair[1])
+            except (TypeError, ValueError):
+                h1, h2 = DEFAULT_BEZIER
+        else:
+            h1, h2 = DEFAULT_BEZIER
+        if not math.isfinite(h1):
+            h1 = DEFAULT_BEZIER[0]
+        if not math.isfinite(h2):
+            h2 = DEFAULT_BEZIER[1]
+        result.append([
+            round(_clamp(h1, *BEZIER_HANDLE_RANGE), 4),
+            round(_clamp(h2, *BEZIER_HANDLE_RANGE), 4),
+        ])
+    return result
+
+
 def _clamp_automation_points(param: str, raw: Any) -> list[list[float]]:
     """把任意传入的自动化节点整理成按拍排序、数值钳位后的 [[beat, value], ...]。"""
     spec = AUTOMATION_SPECS.get(param)
@@ -515,21 +563,32 @@ def _clamp_automation_points(param: str, raw: Any) -> list[list[float]]:
 
 @dataclass(eq=False)
 class AutomationLane:
-    """单个参数的自动化曲线：points 为 [拍, 数值] 列表，线性或保持插值。"""
+    """单个参数的自动化曲线：points 为 [拍, 数值] 列表；mode 决定线性 / 保持 / 缓入缓出 / 贝塞尔插值。"""
 
     param: str
     points: list[list[float]] = field(default_factory=list)
-    mode: str = "linear"  # "linear" | "hold"
+    mode: str = "linear"  # "linear" | "hold" | "ease" | "bezier"
+    beziers: list[list[float]] = field(default_factory=list)  # 每段 [h1, h2] 控制点高度
 
     def to_dict(self) -> dict:
-        return {
+        mode = self.mode if self.mode in AUTOMATION_MODES else "linear"
+        data = {
             "param": self.param,
-            "mode": self.mode if self.mode in AUTOMATION_MODES else "linear",
+            "mode": mode,
             "points": [[round(float(b), 4), round(float(v), 4)] for b, v in self.points],
         }
+        beziers = _clamp_beziers(self.beziers, max(0, len(self.points) - 1))
+        if beziers and (mode == "bezier" or any(pair != list(DEFAULT_BEZIER) for pair in beziers)):
+            data["beziers"] = [[round(h1, 4), round(h2, 4)] for h1, h2 in beziers]
+        return data
 
     def copy(self) -> "AutomationLane":
-        return AutomationLane(self.param, [[float(b), float(v)] for b, v in self.points], self.mode)
+        return AutomationLane(
+            self.param,
+            [[float(b), float(v)] for b, v in self.points],
+            self.mode,
+            [[float(h1), float(h2)] for h1, h2 in _clamp_beziers(self.beziers, max(0, len(self.points) - 1))],
+        )
 
     def default_value(self) -> float:
         spec = AUTOMATION_SPECS.get(self.param)
@@ -549,7 +608,13 @@ class AutomationLane:
                 b0, v0 = self.points[i - 1]
                 if self.mode == "hold" or b1 <= b0:
                     return float(v0)
-                return float(v0 + (v1 - v0) * (beat - b0) / (b1 - b0))
+                x = _clamp((beat - b0) / (b1 - b0), 0.0, 1.0)
+                if self.mode == "ease":
+                    x = x * x * (3.0 - 2.0 * x)
+                elif self.mode == "bezier":
+                    pair = self.beziers[i - 1] if i - 1 < len(self.beziers) else DEFAULT_BEZIER
+                    x = bezier_curve_y(x, pair[0], pair[1])
+                return float(v0 + (v1 - v0) * x)
         return float(self.points[-1][1])
 
     @classmethod
@@ -565,7 +630,8 @@ class AutomationLane:
         mode = data.get("mode")
         if mode not in AUTOMATION_MODES:
             mode = "linear"
-        return cls(param=param, points=points, mode=mode)
+        beziers = _clamp_beziers(data.get("beziers"), max(0, len(points) - 1))
+        return cls(param=param, points=points, mode=mode, beziers=beziers)
 
 
 def get_lane(holder: Any, param: str) -> AutomationLane | None:
@@ -575,7 +641,13 @@ def get_lane(holder: Any, param: str) -> AutomationLane | None:
     return None
 
 
-def set_lane(holder: Any, param: str, points: Any, mode: str | None = None) -> AutomationLane | None:
+def set_lane(
+    holder: Any,
+    param: str,
+    points: Any,
+    mode: str | None = None,
+    beziers: Any = None,
+) -> AutomationLane | None:
     """设置 holder（Track / Project）上某参数的自动化曲线；points 为空表示删除。"""
     if param not in AUTOMATION_SPECS:
         return None
@@ -587,7 +659,13 @@ def set_lane(holder: Any, param: str, points: Any, mode: str | None = None) -> A
             lanes.remove(existing)
         return None
     chosen = mode if mode in AUTOMATION_MODES else (existing.mode if existing is not None else "linear")
-    lane = AutomationLane(param=param, points=clean, mode=chosen)
+    count = max(0, len(clean) - 1)
+    if beziers is None:
+        source = existing.beziers if existing is not None else []
+        curves = _clamp_beziers(source, count)
+    else:
+        curves = _clamp_beziers(beziers, count)
+    lane = AutomationLane(param=param, points=clean, mode=chosen, beziers=curves)
     if existing is not None:
         lanes[lanes.index(existing)] = lane
     else:
@@ -1484,23 +1562,35 @@ def section_kind_label(kind: str) -> str:
 
 @dataclass(eq=False)
 class TempoNode:
-    """速度节点：从 beat（拍）开始使用 bpm。"""
+    """速度节点：从 beat（拍）开始使用 bpm；ramp 控制到下一节点之间的速度过渡。"""
 
     beat: float = 0.0
     bpm: float = 120.0
+    ramp: str = "hold"
+
+    def normalized_ramp(self) -> str:
+        return self.ramp if self.ramp in TEMPO_RAMPS else "hold"
 
     def to_dict(self) -> dict:
-        return {"beat": round(float(self.beat), 4), "bpm": round(float(self.bpm), 2)}
+        out = {"beat": round(float(self.beat), 4), "bpm": round(float(self.bpm), 2)}
+        ramp = self.normalized_ramp()
+        if ramp != "hold":
+            out["ramp"] = ramp
+        return out
 
     def copy(self) -> "TempoNode":
-        return TempoNode(beat=self.beat, bpm=self.bpm)
+        return TempoNode(beat=self.beat, bpm=self.bpm, ramp=self.normalized_ramp())
 
     @classmethod
     def from_dict(cls, data: Any) -> "TempoNode | None":
+        ramp = "hold"
         if isinstance(data, dict):
             beat, bpm = data.get("beat"), data.get("bpm")
+            ramp = data.get("ramp", "hold")
         elif isinstance(data, (list, tuple)) and len(data) >= 2:
             beat, bpm = data[0], data[1]
+            if len(data) >= 3:
+                ramp = data[2]
         else:
             return None
         if isinstance(beat, bool) or isinstance(bpm, bool):
@@ -1512,7 +1602,9 @@ class TempoNode:
             return None
         if not (math.isfinite(b) and math.isfinite(v)):
             return None
-        return cls(beat=round(max(0.0, b), 4), bpm=round(_clamp(v, MIN_BPM, MAX_BPM), 2))
+        if ramp not in TEMPO_RAMPS:
+            ramp = "hold"
+        return cls(beat=round(max(0.0, b), 4), bpm=round(_clamp(v, MIN_BPM, MAX_BPM), 2), ramp=ramp)
 
 
 @dataclass(eq=False)
@@ -1829,6 +1921,138 @@ def delete_clip(track: Track, clip: Clip) -> int:
 
 
 @dataclass(eq=False)
+class AudioTake:
+    """同一音频片段的备选录音（take），与片段起点对齐；offset 为时间线起点对应的 take 原音频秒数。"""
+
+    id: str = field(default_factory=new_id)
+    name: str = ""
+    path: str = ""
+    duration: float = 0.0
+    offset: float = 0.0
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "name": self.name,
+            "path": self.path,
+            "duration": round(float(self.duration), 4),
+            "offset": round(float(self.offset), 4),
+        }
+
+    def copy(self) -> "AudioTake":
+        return AudioTake(id=self.id, name=self.name, path=self.path, duration=self.duration, offset=self.offset)
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "AudioTake | None":
+        if not isinstance(data, dict):
+            return None
+        raw_path = data.get("path")
+        if not isinstance(raw_path, str) or not raw_path.strip():
+            return None
+        path = raw_path.strip()[:1024]
+        name = " ".join(str(data.get("name") or "").split())[:60]
+        if not name:
+            name = os.path.splitext(os.path.basename(path.replace("\\", "/")))[0][:60] or t("录音")
+        return cls(
+            id=str(data.get("id") or new_id()),
+            name=name,
+            path=path,
+            duration=round(max(0.0, _as_float(data.get("duration"), 0.0)), 4),
+            offset=round(max(0.0, _as_float(data.get("offset"), 0.0)), 4),
+        )
+
+
+def _comp_slice(comp: list, offset_beats: float, new_len: float) -> list[list]:
+    """把相对片段起点的拼接分段映射到新片段：原相对拍 r 变为 r - offset_beats，并裁剪到 [0, new_len]。"""
+    valid = offset_beats is not None
+    if not valid or new_len <= 0:
+        return []
+    result: list[list] = []
+    for seg in comp or []:
+        try:
+            a = float(seg[0]) - float(offset_beats)
+            b = float(seg[1]) - float(offset_beats)
+            tid = str(seg[2] or "")
+        except (TypeError, ValueError, IndexError):
+            continue
+        if not tid or tid == "base":
+            continue
+        a = max(0.0, a)
+        b = min(float(new_len), b)
+        if b - a > 1e-4:
+            result.append([round(a, 4), round(b, 4), tid])
+    result.sort(key=lambda x: x[0])
+    merged: list[list] = []
+    for a, b, tid in result:
+        if merged and merged[-1][2] == tid and abs(merged[-1][1] - a) < 1e-4:
+            merged[-1][1] = b
+        else:
+            merged.append([a, b, tid])
+    return merged
+
+
+def _merge_comp_range(comp: list, s: float, e: float, take_id: str) -> list[list]:
+    """把 [s, e] 区间设为 take_id（空 = 原始），覆盖已有分段并合并相邻同 take 分段。"""
+    s = round(float(s), 4)
+    e = round(float(e), 4)
+    base_id = "" if take_id in ("base", None) else str(take_id)
+    result: list[list] = []
+    for seg in comp or []:
+        try:
+            a, b, tid = float(seg[0]), float(seg[1]), str(seg[2] or "")
+        except (TypeError, ValueError, IndexError):
+            continue
+        if b <= s + 1e-6 or a >= e - 1e-6:
+            result.append([round(a, 4), round(b, 4), tid])
+            continue
+        if a < s - 1e-6:
+            result.append([round(a, 4), s, tid])
+        if b > e + 1e-6:
+            result.append([e, round(b, 4), tid])
+    if base_id:
+        result.append([s, e, base_id])
+    result.sort(key=lambda seg: seg[0])
+    merged: list[list] = []
+    for seg in result:
+        if seg[1] - seg[0] <= 1e-6:
+            continue
+        if merged and merged[-1][2] == seg[2] and abs(merged[-1][1] - seg[0]) < 1e-4:
+            merged[-1][1] = seg[1]
+        else:
+            merged.append([seg[0], seg[1], seg[2]])
+    return merged
+
+
+def _normalize_comp(raw: Any, length: float, valid_ids: set[str]) -> list[list]:
+    """解析并整理拼接分段：裁剪到片段范围、丢弃未知 take、重叠按后者覆盖。"""
+    if not isinstance(raw, list):
+        return []
+    comp: list[list] = []
+    length = max(0.0, float(length))
+    for item in raw:
+        if isinstance(item, dict):
+            item = [item.get("start"), item.get("end"), item.get("take")]
+        if not isinstance(item, (list, tuple)) or len(item) < 3:
+            continue
+        try:
+            s = float(item[0])
+            e = float(item[1])
+        except (TypeError, ValueError):
+            continue
+        if not (math.isfinite(s) and math.isfinite(e)):
+            continue
+        tid = str(item[2] or "")
+        if not tid or tid == "base" or tid not in valid_ids:
+            continue
+        s = max(0.0, min(s, length))
+        e = max(0.0, min(e, length))
+        if e - s <= 1e-4:
+            continue
+        comp = _merge_comp_range(comp, s, e, tid)
+    return comp
+
+
+@dataclass(eq=False)
 class AudioClip:
     """音频轨上的音频片段。
 
@@ -1858,6 +2082,8 @@ class AudioClip:
     source_bpm: float = 0.0
     reverse: bool = False
     invert: bool = False
+    takes: list[AudioTake] = field(default_factory=list)  # 同一片段的备选录音（take）
+    comp: list[list] = field(default_factory=list)  # [[相对起始拍, 相对结束拍, take_id], ...]；未覆盖区域用原始音频
 
     def end(self) -> float:
         return self.start + self.length
@@ -1892,10 +2118,20 @@ class AudioClip:
             data["reverse"] = True
         if self.invert:
             data["invert"] = True
+        if self.takes:
+            data["takes"] = [take.to_dict() for take in self.takes]
+        if self.comp:
+            data["comp"] = [list(seg) for seg in self.comp]
         return data
 
     def copy(self) -> "AudioClip":
-        return AudioClip(**{**self.to_dict(), "id": self.id})
+        data = self.to_dict()
+        data.pop("takes", None)
+        data.pop("comp", None)
+        cp = AudioClip(**{**data, "id": self.id})
+        cp.takes = [take.copy() for take in self.takes]
+        cp.comp = [list(seg) for seg in self.comp]
+        return cp
 
     @classmethod
     def from_dict(cls, data: Any) -> "AudioClip | None":
@@ -1927,6 +2163,19 @@ class AudioClip:
             source_bpm = 0.0
         if follow_bpm and source_bpm <= 0:
             follow_bpm = False
+        takes: list[AudioTake] = []
+        seen_take_ids: set[str] = set()
+        raw_takes = data.get("takes")
+        if isinstance(raw_takes, list):
+            for item in raw_takes:
+                take = AudioTake.from_dict(item)
+                if take is None:
+                    continue
+                if take.id in seen_take_ids:
+                    take.id = new_id()
+                seen_take_ids.add(take.id)
+                takes.append(take)
+        comp = _normalize_comp(data.get("comp"), length, seen_take_ids)
         return cls(
             id=str(data.get("id") or new_id()),
             name=name,
@@ -1945,6 +2194,8 @@ class AudioClip:
             source_bpm=source_bpm,
             reverse=_as_bool(data.get("reverse"), False),
             invert=_as_bool(data.get("invert"), False),
+            takes=takes,
+            comp=comp,
         )
 
 
@@ -1989,6 +2240,144 @@ def find_audio_clip(track: Track, clip_id: str) -> AudioClip | None:
         if clip.id == clip_id:
             return clip
     return None
+
+
+def audio_clip_take_by_id(clip: AudioClip, take_id: str) -> AudioTake | None:
+    if not take_id or take_id == "base":
+        return None
+    for take in getattr(clip, "takes", []) or []:
+        if take.id == take_id:
+            return take
+    return None
+
+
+def audio_clip_source_path(clip: AudioClip, take_id: str = "") -> str:
+    """拼接分段对应的源音频存储路径；空 / base / 未找到时返回片段原始路径。"""
+    take = audio_clip_take_by_id(clip, take_id)
+    return take.path if take is not None else clip.path
+
+
+def audio_clip_source_offset(clip: AudioClip, take_id: str = "") -> float:
+    """拼接分段源音频在时间线片段起点处对应的秒数偏移。"""
+    take = audio_clip_take_by_id(clip, take_id)
+    return float(take.offset) if take is not None else float(clip.offset)
+
+
+def audio_clip_take_name(clip: AudioClip, take_id: str = "") -> str:
+    take = audio_clip_take_by_id(clip, take_id)
+    return take.name if take is not None else t("原始")
+
+
+def audio_clip_comp_ranges(clip: AudioClip) -> list[tuple[float, float, str]]:
+    """有效拼接分段（已裁剪到片段范围、跳过原始与未知 take）。"""
+    valid = {take.id for take in getattr(clip, "takes", []) or []}
+    length = max(0.0, float(clip.length))
+    out: list[tuple[float, float, str]] = []
+    for seg in getattr(clip, "comp", []) or []:
+        try:
+            a = max(0.0, min(float(seg[0]), length))
+            b = max(0.0, min(float(seg[1]), length))
+            tid = str(seg[2] or "")
+        except (TypeError, ValueError, IndexError):
+            continue
+        if tid and tid in valid and b - a > 1e-4:
+            out.append((a, b, tid))
+    out.sort(key=lambda x: x[0])
+    return out
+
+
+def audio_clip_comp_segments(clip: AudioClip) -> list[tuple[float, float, str]]:
+    """把拼接结果展开成覆盖整个片段的连续分段（未覆盖区域 take_id 为空 = 原始音频）。"""
+    length = max(0.0, float(clip.length))
+    segments: list[tuple[float, float, str]] = []
+    pos = 0.0
+    for a, b, tid in audio_clip_comp_ranges(clip):
+        if a > pos + 1e-4:
+            segments.append((pos, a, ""))
+        start = max(a, pos)
+        if b > start + 1e-4:
+            segments.append((start, b, tid))
+            pos = b
+    if pos < length - 1e-4:
+        segments.append((pos, length, ""))
+    return segments
+
+
+def set_audio_comp_segment(clip: AudioClip, rel_start: float, rel_end: float, take_id: str = "") -> bool:
+    """在片段相对拍区间 [rel_start, rel_end] 使用指定 take（空 = 原始音频）；返回是否变化。"""
+    length = max(0.0, float(clip.length))
+    s = round(max(0.0, min(float(rel_start), length)), 4)
+    e = round(max(0.0, min(float(rel_end), length)), 4)
+    if e - s <= 1e-4:
+        return False
+    tid = str(take_id or "")
+    if tid == "base":
+        tid = ""
+    if tid and audio_clip_take_by_id(clip, tid) is None:
+        return False
+    old = [list(seg) for seg in (clip.comp or [])]
+    new = _merge_comp_range(old, s, e, tid)
+    if new == old:
+        return False
+    clip.comp = new
+    return True
+
+
+def clear_audio_comp(clip: AudioClip) -> bool:
+    if not getattr(clip, "comp", None):
+        return False
+    clip.comp = []
+    return True
+
+
+def normalize_audio_comp(clip: AudioClip) -> None:
+    valid = {take.id for take in getattr(clip, "takes", []) or []}
+    clip.comp = _normalize_comp(clip.comp, float(clip.length), valid)
+
+
+def add_audio_take(
+    project: "Project",
+    clip: AudioClip,
+    source_path: str,
+    *,
+    name: str = "",
+    duration: float | None = None,
+) -> AudioTake:
+    """给片段添加一条备选录音（take），路径按工程目录相对化。"""
+    from . import audio_io
+
+    abs_src = os.path.abspath(source_path)
+    if duration is None:
+        duration = audio_io.audio_duration(abs_src)
+    take_name = " ".join(str(name or "").split())[:60]
+    if not take_name:
+        take_name = os.path.splitext(os.path.basename(abs_src))[0][:60] or t("录音")
+    existing = {take.name for take in clip.takes}
+    if take_name in existing:
+        n = 2
+        while f"{take_name} ({n})" in existing:
+            n += 1
+        take_name = f"{take_name} ({n})"[:60]
+    take = AudioTake(
+        id=new_id(),
+        name=take_name,
+        path=_relative_audio_path(abs_src, project.base_dir),
+        duration=round(max(0.0, float(duration)), 4),
+        offset=0.0,
+    )
+    clip.takes.append(take)
+    return take
+
+
+def remove_audio_take(clip: AudioClip, take_id: str) -> bool:
+    """删除一条 take，并把使用它的拼接分段恢复为原始音频。"""
+    before = len(clip.takes)
+    clip.takes = [take for take in clip.takes if take.id != take_id]
+    if len(clip.takes) == before:
+        return False
+    clip.comp = [list(seg) for seg in (clip.comp or []) if str(seg[2]) != take_id]
+    normalize_audio_comp(clip)
+    return True
 
 
 def audio_clip_effective_stretch(clip: AudioClip, bpm: float) -> float:
@@ -2089,6 +2478,8 @@ def trim_audio_clip_right(project: "Project", clip: AudioClip, new_end: float) -
     clip.length = new_len
     clip.fade_in = min(clip.fade_in, new_len)
     clip.fade_out = min(clip.fade_out, new_len)
+    if getattr(clip, "comp", None):
+        clip.comp = _comp_slice(clip.comp, 0.0, new_len)
     return True
 
 
@@ -2127,10 +2518,15 @@ def trim_audio_clip_left(project: "Project", clip: AudioClip, new_start: float) 
     if not clip.reverse:
         new_offset = clip.offset + delta * 60.0 / bpm * stretch
         clip.offset = round(max(0.0, new_offset), 4)
+        src_delta = delta * 60.0 / bpm * stretch
+        for take in getattr(clip, "takes", []) or []:
+            take.offset = round(max(0.0, float(take.offset) + src_delta), 4)
     clip.start = new_start
     clip.length = new_len
     clip.fade_in = min(clip.fade_in, new_len)
     clip.fade_out = min(clip.fade_out, new_len)
+    if getattr(clip, "comp", None):
+        clip.comp = _comp_slice(clip.comp, delta, new_len)
     return True
 
 
@@ -2166,16 +2562,26 @@ def split_audio_clip(project: "Project", track: Track, clip: AudioClip, at_beat:
         source_bpm=clip.source_bpm,
         reverse=clip.reverse,
         invert=clip.invert,
+        takes=[take.copy() for take in getattr(clip, "takes", []) or []],
     )
+    old_comp = [list(seg) for seg in getattr(clip, "comp", []) or []]
+    consumed_left_s = left_len * 60.0 / bpm * stretch
+    if not clip.reverse:
+        for take in right.takes:
+            take.offset = round(max(0.0, float(take.offset) + consumed_left_s), 4)
+    right.comp = _comp_slice(old_comp, left_len, right_len)
     if clip.reverse:
         # 倒放时时间线左半对应源窗口后段：交换两个片段的源偏移以保持听感连续
         consumed_right = right_len * 60.0 / bpm * stretch
         right.offset = round(clip.offset, 4)
         clip.offset = round(min(clip.duration, clip.offset + consumed_right) if clip.duration > 0
                             else clip.offset + consumed_right, 4)
+        for take in clip.takes:
+            take.offset = round(max(0.0, float(take.offset) + consumed_right), 4)
     clip.length = left_len
     clip.fade_in = min(clip.fade_in, left_len)
     clip.fade_out = 0.0 if clip.fade_out > left_len else clip.fade_out
+    clip.comp = _comp_slice(old_comp, 0.0, left_len)
     track.audio_clips.append(right)
     track.audio_clips.sort(key=lambda c: c.start)
     return right
@@ -2350,24 +2756,93 @@ class Project:
         result: list[TempoNode] = []
         for node in nodes:
             beat = max(0.0, float(node.beat))
+            ramp = node.ramp if node.ramp in TEMPO_RAMPS else "hold"
             if result and abs(beat - result[-1].beat) < 1e-9:
-                result[-1] = TempoNode(beat=result[-1].beat, bpm=node.bpm)
+                result[-1] = TempoNode(beat=result[-1].beat, bpm=float(node.bpm), ramp=ramp)
                 continue
-            result.append(TempoNode(beat=round(beat, 4), bpm=float(node.bpm)))
+            result.append(TempoNode(beat=round(beat, 4), bpm=float(node.bpm), ramp=ramp))
         if not result:
             return [TempoNode(beat=0.0, bpm=base)]
         if result[0].beat > 1e-9:
             result.insert(0, TempoNode(beat=0.0, bpm=base))
         return result
 
-    def bpm_at_beat(self, beat: float) -> float:
-        bpm = float(self.bpm)
-        for node in self.tempo_nodes():
-            if node.beat <= beat + 1e-9:
-                bpm = float(node.bpm)
+    @staticmethod
+    def _ramp_bpm(v0: float, v1: float, ramp: str, x: float) -> float:
+        x = _clamp(float(x), 0.0, 1.0)
+        if ramp == "hold":
+            return float(v0)
+        if ramp == "linear":
+            return float(v0) + (float(v1) - float(v0)) * x
+        s = x * x * (3.0 - 2.0 * x)
+        return float(v0) + (float(v1) - float(v0)) * s
+
+    @classmethod
+    def _ramp_seconds(cls, beats: float, v0: float, v1: float, ramp: str, x: float = 1.0) -> float:
+        """求从段首到拍比例 x 的秒数；hold 为常量，linear/ease 为平滑速度曲线。"""
+        beats = float(beats)
+        if beats <= 0.0 or x <= 0.0:
+            return 0.0
+        x = min(1.0, float(x))
+        v0 = float(v0)
+        v1 = float(v1)
+        if ramp == "hold" or abs(v1 - v0) < 1e-9:
+            return beats * x * 60.0 / v0
+        if ramp == "linear":
+            vt = v0 + (v1 - v0) * x
+            return beats * 60.0 / (v1 - v0) * math.log(vt / v0)
+        # ease：对 smoothstep 速度曲线做 8 点高斯求积，精度足以支持秒级反算
+        total = 0.0
+        half = x * 0.5
+        for xi, wi in _GAUSS8_NODES:
+            pos = half * (xi + 1.0)
+            total += wi * (1.0 / cls._ramp_bpm(v0, v1, "ease", pos))
+        return beats * 60.0 * half * total
+
+    @classmethod
+    def _ramp_beat_fraction(cls, beats: float, v0: float, v1: float, ramp: str, seconds: float) -> float:
+        """已知段内秒数，反求拍比例（用于播放头/定位）。"""
+        beats = float(beats)
+        seconds = float(seconds)
+        if beats <= 0.0 or seconds <= 0.0:
+            return 0.0
+        v0 = float(v0)
+        v1 = float(v1)
+        total_sec = cls._ramp_seconds(beats, v0, v1, ramp, 1.0)
+        if total_sec <= 0.0:
+            return 0.0
+        if seconds >= total_sec:
+            return 1.0
+        if ramp == "hold" or abs(v1 - v0) < 1e-9:
+            return _clamp(seconds * v0 / (60.0 * beats), 0.0, 1.0)
+        if ramp == "linear":
+            vt = v0 * math.exp(seconds * (v1 - v0) / (60.0 * beats))
+            return _clamp((vt - v0) / (v1 - v0), 0.0, 1.0)
+        lo, hi = 0.0, 1.0
+        for _ in range(32):
+            mid = 0.5 * (lo + hi)
+            if cls._ramp_seconds(beats, v0, v1, "ease", mid) < seconds:
+                lo = mid
             else:
-                break
-        return bpm
+                hi = mid
+        return 0.5 * (lo + hi)
+
+    def bpm_at_beat(self, beat: float) -> float:
+        beat = float(beat)
+        nodes = self.tempo_nodes()
+        if len(nodes) == 1 or beat <= nodes[0].beat:
+            return float(nodes[0].bpm)
+        for i, node in enumerate(nodes):
+            nxt = nodes[i + 1] if i + 1 < len(nodes) else None
+            if nxt is None or beat <= nxt.beat + 1e-9:
+                if nxt is None or beat < nxt.beat - 1e-9:
+                    if nxt is not None and node.normalized_ramp() != "hold" and nxt.beat > node.beat + 1e-9:
+                        x = (beat - node.beat) / (nxt.beat - node.beat)
+                        return self._ramp_bpm(node.bpm, nxt.bpm, node.normalized_ramp(), x)
+                    if node.beat <= beat + 1e-9:
+                        return float(node.bpm)
+                return float(nxt.bpm)
+        return float(nodes[-1].bpm)
 
     def beat_to_seconds(self, beat: float) -> float:
         beat = float(beat)
@@ -2375,15 +2850,16 @@ class Project:
             return 0.0
         nodes = self.tempo_nodes()
         seconds = 0.0
-        prev_beat = 0.0
-        prev_bpm = float(nodes[0].bpm)
-        for node in nodes[1:]:
-            if beat <= node.beat + 1e-9:
-                break
-            seconds += (node.beat - prev_beat) * 60.0 / prev_bpm
-            prev_beat = node.beat
-            prev_bpm = float(node.bpm)
-        return seconds + (beat - prev_beat) * 60.0 / prev_bpm
+        for i, node in enumerate(nodes):
+            if i + 1 >= len(nodes):
+                return seconds + (beat - node.beat) * 60.0 / float(node.bpm)
+            nxt = nodes[i + 1]
+            seg_beats = float(nxt.beat - node.beat)
+            if beat <= nxt.beat + 1e-9:
+                x = _clamp((beat - node.beat) / seg_beats, 0.0, 1.0) if seg_beats > 1e-9 else 1.0
+                return seconds + self._ramp_seconds(seg_beats, node.bpm, nxt.bpm, node.normalized_ramp(), x)
+            seconds += self._ramp_seconds(seg_beats, node.bpm, nxt.bpm, node.normalized_ramp(), 1.0)
+        return seconds
 
     def seconds_to_beat(self, seconds: float) -> float:
         seconds = float(seconds)
@@ -2391,30 +2867,37 @@ class Project:
             return 0.0
         nodes = self.tempo_nodes()
         elapsed = 0.0
-        prev_beat = 0.0
-        prev_bpm = float(nodes[0].bpm)
-        for node in nodes[1:]:
-            seg = (node.beat - prev_beat) * 60.0 / prev_bpm
+        for i, node in enumerate(nodes):
+            if i + 1 >= len(nodes):
+                return float(node.beat) + (seconds - elapsed) * float(node.bpm) / 60.0
+            nxt = nodes[i + 1]
+            seg_beats = float(nxt.beat - node.beat)
+            ramp = node.normalized_ramp()
+            seg = self._ramp_seconds(seg_beats, node.bpm, nxt.bpm, ramp, 1.0)
             if seconds < elapsed + seg - 1e-12:
-                return prev_beat + (seconds - elapsed) * prev_bpm / 60.0
+                x = self._ramp_beat_fraction(seg_beats, node.bpm, nxt.bpm, ramp, seconds - elapsed)
+                return float(node.beat) + seg_beats * x
             elapsed += seg
-            prev_beat = node.beat
-            prev_bpm = float(node.bpm)
-        return prev_beat + (seconds - elapsed) * prev_bpm / 60.0
+        return float(nodes[-1].beat) + (seconds - elapsed) * float(nodes[-1].bpm) / 60.0
 
     def song_seconds(self) -> float:
         return self.beat_to_seconds(self.total_beats)
 
     def set_tempo_map(self, nodes: Any) -> bool:
-        """设置速度映射（节点为 (拍, BPM) / TempoNode / dict）；空或仅 0 拍一个节点等价于固定 BPM。"""
-        cleaned: dict[float, float] = {}
+        """设置速度映射（节点为 (拍, BPM[, 过渡]) / TempoNode / dict）；空或仅 0 拍一个节点等价于固定 BPM。"""
+        cleaned: dict[float, tuple[float, str]] = {}
         for item in nodes or []:
+            ramp = "hold"
             if isinstance(item, TempoNode):
                 beat, bpm = item.beat, item.bpm
+                ramp = item.ramp
             elif isinstance(item, (list, tuple)) and len(item) >= 2:
                 beat, bpm = item[0], item[1]
+                if len(item) >= 3:
+                    ramp = item[2]
             elif isinstance(item, dict):
                 beat, bpm = item.get("beat"), item.get("bpm")
+                ramp = item.get("ramp", "hold")
             else:
                 continue
             if isinstance(beat, bool) or isinstance(bpm, bool):
@@ -2425,21 +2908,23 @@ class Project:
             except (TypeError, ValueError):
                 continue
             if math.isfinite(b) and math.isfinite(v):
-                cleaned[b] = v
+                cleaned[b] = (v, ramp if ramp in TEMPO_RAMPS else "hold")
         if not cleaned:
             changed = bool(self.tempo_map)
             self.tempo_map = []
             return changed
         if 0.0 not in cleaned:
-            cleaned[0.0] = float(self.bpm)
-        ordered = [TempoNode(beat=b, bpm=cleaned[b]) for b in sorted(cleaned)][:MAX_TEMPO_NODES]
+            cleaned[0.0] = (float(self.bpm), "hold")
+        ordered = [TempoNode(beat=b, bpm=cleaned[b][0], ramp=cleaned[b][1]) for b in sorted(cleaned)][:MAX_TEMPO_NODES]
+        if ordered:
+            ordered[-1].ramp = "hold"
         new_bpm = round(float(ordered[0].bpm), 2)
         if len(ordered) == 1:
             changed = bool(self.tempo_map) or abs(float(self.bpm) - new_bpm) > 1e-9
             self.tempo_map = []
             self.bpm = new_bpm
             return changed
-        new_map = [TempoNode(beat=n.beat, bpm=n.bpm) for n in ordered]
+        new_map = [TempoNode(beat=n.beat, bpm=n.bpm, ramp=n.ramp) for n in ordered]
         if [n.to_dict() for n in new_map] == [n.to_dict() for n in self.tempo_map] and abs(float(self.bpm) - new_bpm) <= 1e-9:
             return False
         self.tempo_map = new_map
@@ -2597,6 +3082,24 @@ class Project:
             if not clip.path or not os.path.isfile(self.audio_clip_abs_path(clip))
         ]
 
+    def audio_take_abs_path(self, clip: AudioClip, take: AudioTake) -> str:
+        return resolve_audio_path(self.base_dir, take.path)
+
+    def missing_audio_takes(self) -> list[tuple[Track, AudioClip, AudioTake]]:
+        result: list[tuple[Track, AudioClip, AudioTake]] = []
+        for track, clip in self.audio_clips():
+            for take in getattr(clip, "takes", []) or []:
+                if not take.path or not os.path.isfile(self.audio_take_abs_path(clip, take)):
+                    result.append((track, clip, take))
+        return result
+
+    def relocate_audio_take(self, clip: AudioClip, take: AudioTake, new_abs_path: str) -> bool:
+        abs_new = os.path.abspath(new_abs_path)
+        if not os.path.isfile(abs_new):
+            return False
+        take.path = _relative_audio_path(abs_new, self.base_dir)
+        return True
+
     def sampler_abs_path(self, track: Track) -> str:
         return resolve_audio_path(self.base_dir, track.sampler.path)
 
@@ -2649,10 +3152,13 @@ class Project:
         """工程目录变化（另存为）后，把音频 / 采样相对路径从旧目录基准换算到新目录基准。"""
         new_abs = os.path.abspath(new_dir)
         for _track, clip in self.audio_clips():
-            if not clip.path:
-                continue
-            abs_path = resolve_audio_path(old_dir, clip.path)
-            clip.path = _relative_audio_path(abs_path, new_abs)
+            if clip.path:
+                abs_path = resolve_audio_path(old_dir, clip.path)
+                clip.path = _relative_audio_path(abs_path, new_abs)
+            for take in getattr(clip, "takes", []) or []:
+                if take.path:
+                    abs_path = resolve_audio_path(old_dir, take.path)
+                    take.path = _relative_audio_path(abs_path, new_abs)
         for track in self.tracks:
             if track.sampler.path:
                 abs_path = resolve_audio_path(old_dir, track.sampler.path)
@@ -2685,6 +3191,27 @@ class Project:
             rel = _relative_audio_path(target, dest_dir)
             mapping[src] = rel
             clip.path = rel
+        for _track, clip in self.audio_clips():
+            for take in getattr(clip, "takes", []) or []:
+                src = self.audio_take_abs_path(clip, take)
+                if not src or not os.path.isfile(src):
+                    raise ValueError(t("找不到音频文件：{path}", path=take.path))
+                if src in mapping:
+                    take.path = mapping[src]
+                    continue
+                base = os.path.basename(src)
+                stem, ext = os.path.splitext(base)
+                target = os.path.join(audio_dir, base)
+                n = 2
+                while os.path.exists(target) and not _same_file(src, target):
+                    target = os.path.join(audio_dir, f"{stem}-{n}{ext}")
+                    n += 1
+                if not os.path.exists(target):
+                    shutil.copy2(src, target)
+                    copied.append(target)
+                rel = _relative_audio_path(target, dest_dir)
+                mapping[src] = rel
+                take.path = rel
         sampler_mapping: dict[str, str] = {}
         sampler_tracks = [tr for tr in self.tracks if tr.instrument == SAMPLER_INSTRUMENT and tr.sampler.path]
         if sampler_tracks:
@@ -2750,6 +3277,8 @@ class Project:
                     continue
                 aclip.fade_in = round(max(0.0, min(float(aclip.fade_in), aclip.length)), 4)
                 aclip.fade_out = round(max(0.0, min(float(aclip.fade_out), aclip.length)), 4)
+                if getattr(aclip, "comp", None):
+                    normalize_audio_comp(aclip)
                 audio_kept.append(aclip)
             audio_kept.sort(key=lambda c: c.start)
             track.audio_clips = audio_kept
@@ -2940,6 +3469,7 @@ class Project:
                     points.append([float(b), float(v)])
             points.sort(key=lambda p: p[0])
             lane.points = points
+            lane.beziers = _clamp_beziers(lane.beziers, max(0, len(points) - 1))
 
     @staticmethod
     def _merge_lanes(target: Any, incoming: list[AutomationLane]) -> None:
@@ -2954,17 +3484,19 @@ class Project:
             for b, v in lane.points:
                 by_beat[round(float(b), 4)] = float(v)
             mode = existing.mode if existing is not None else lane.mode
-            set_lane(target, lane.param, [[b, v] for b, v in sorted(by_beat.items())], mode)
+            curves = None if existing is not None else [list(p) for p in lane.beziers]
+            set_lane(target, lane.param, [[b, v] for b, v in sorted(by_beat.items())], mode, curves)
 
     def _apply_tempo_plan(self, nodes: list[TempoNode]) -> None:
         merged: list[TempoNode] = []
         for node in sorted(nodes, key=lambda n: n.beat):
             beat = round(max(0.0, float(node.beat)), 4)
             bpm = round(_clamp(float(node.bpm), MIN_BPM, MAX_BPM), 2)
+            ramp = node.ramp if node.ramp in TEMPO_RAMPS else "hold"
             if merged and abs(merged[-1].beat - beat) < 1e-9:
-                merged[-1] = TempoNode(beat=beat, bpm=bpm)
+                merged[-1] = TempoNode(beat=beat, bpm=bpm, ramp=ramp)
             else:
-                merged.append(TempoNode(beat=beat, bpm=bpm))
+                merged.append(TempoNode(beat=beat, bpm=bpm, ramp=ramp))
         if not merged:
             return
         if merged[0].beat > 1e-9:
@@ -3048,7 +3580,12 @@ class Project:
                 copy_a.id = new_id()
                 copy_a.start = rel_start
                 copy_a.length = round(rel_end - rel_start, 4)
-                copy_a.offset = round(ac.offset + skip_beats * 60.0 / max(1.0, bpm) * stretch, 4)
+                skip_s = skip_beats * 60.0 / max(1.0, bpm) * stretch
+                copy_a.offset = round(ac.offset + skip_s, 4)
+                copy_a.takes = [take.copy() for take in getattr(ac, "takes", []) or []]
+                for take in copy_a.takes:
+                    take.offset = round(max(0.0, float(take.offset) + skip_s), 4)
+                copy_a.comp = _comp_slice(getattr(ac, "comp", []) or [], skip_beats, copy_a.length)
                 if skip_beats > 1e-9:
                     copy_a.fade_in = 0.0
                 if rel_end < round(ce - start_beat, 4) - 1e-9:
@@ -3066,7 +3603,10 @@ class Project:
                     if start_beat - 1e-9 <= b < end_beat - 1e-9
                 ]
                 if pts:
-                    lanes.append(AutomationLane(param=lane.param, points=pts, mode=lane.mode))
+                    lanes.append(AutomationLane(
+                        param=lane.param, points=pts, mode=lane.mode,
+                        beziers=[list(p) for p in _clamp_beziers(lane.beziers, max(0, len(pts) - 1))],
+                    ))
             if lanes:
                 snap.track_auto[track.id] = lanes
         master: list[AutomationLane] = []
@@ -3077,7 +3617,10 @@ class Project:
                 if start_beat - 1e-9 <= b < end_beat - 1e-9
             ]
             if pts:
-                master.append(AutomationLane(param=lane.param, points=pts, mode=lane.mode))
+                master.append(AutomationLane(
+                    param=lane.param, points=pts, mode=lane.mode,
+                    beziers=[list(p) for p in _clamp_beziers(lane.beziers, max(0, len(pts) - 1))],
+                ))
         snap.master_auto = master
         snap.sections = [
             Section(id=new_id(), bar=s.bar - start_bar, kind=s.kind, name=s.name)
@@ -3089,9 +3632,9 @@ class Project:
             if start_beat - 1e-9 <= node.beat < end_beat - 1e-9:
                 beat = round(node.beat - start_beat, 4)
                 if tempo and abs(tempo[-1].beat - beat) < 1e-9:
-                    tempo[-1] = TempoNode(beat=beat, bpm=node.bpm)
+                    tempo[-1] = TempoNode(beat=beat, bpm=node.bpm, ramp=node.ramp)
                 else:
-                    tempo.append(TempoNode(beat=beat, bpm=node.bpm))
+                    tempo.append(TempoNode(beat=beat, bpm=node.bpm, ramp=node.ramp))
         if not tempo or tempo[0].beat > 1e-9:
             tempo.insert(0, TempoNode(beat=0.0, bpm=self.bpm_at_beat(start_beat)))
         snap.tempo = tempo
@@ -3127,14 +3670,14 @@ class Project:
         tempo_plan: list[TempoNode] = []
         for node in self.tempo_nodes():
             if node.beat >= at_beat - 1e-9:
-                tempo_plan.append(TempoNode(beat=round(node.beat + delta_beats, 4), bpm=node.bpm))
+                tempo_plan.append(TempoNode(beat=round(node.beat + delta_beats, 4), bpm=node.bpm, ramp=node.ramp))
             else:
                 tempo_plan.append(node.copy())
         snap_base_bpm = snapshot.tempo[0].bpm if snapshot.tempo else tempo_after
-        tempo_plan.append(TempoNode(beat=round(at_beat, 4), bpm=snap_base_bpm))
+        tempo_plan.append(TempoNode(beat=round(at_beat, 4), bpm=snap_base_bpm, ramp=snapshot.tempo[0].ramp if snapshot.tempo else "hold"))
         for node in snapshot.tempo:
             if node.beat > 1e-9:
-                tempo_plan.append(TempoNode(beat=round(at_beat + node.beat, 4), bpm=node.bpm))
+                tempo_plan.append(TempoNode(beat=round(at_beat + node.beat, 4), bpm=node.bpm, ramp=node.ramp))
         if at_bar < original_bars:
             tempo_plan.append(TempoNode(beat=round(at_beat + delta_beats, 4), bpm=tempo_after))
         tempo_clean: list[TempoNode] = []
@@ -3215,6 +3758,7 @@ class Project:
                         param=lane.param,
                         points=[[round(at_beat + b, 4), v] for b, v in lane.points],
                         mode=lane.mode,
+                        beziers=[list(p) for p in lane.beziers],
                     )
                     for lane in incoming
                 ]
@@ -3225,6 +3769,7 @@ class Project:
                     param=lane.param,
                     points=[[round(at_beat + b, 4), v] for b, v in lane.points],
                     mode=lane.mode,
+                    beziers=[list(p) for p in lane.beziers],
                 )
                 for lane in snapshot.master_auto
             ]
@@ -3259,7 +3804,7 @@ class Project:
         tempo_plan: list[TempoNode] = []
         for node in self.tempo_nodes():
             if node.beat >= at_beat - 1e-9:
-                tempo_plan.append(TempoNode(beat=round(node.beat + delta_beats, 4), bpm=node.bpm))
+                tempo_plan.append(TempoNode(beat=round(node.beat + delta_beats, 4), bpm=node.bpm, ramp=node.ramp))
             else:
                 tempo_plan.append(node.copy())
         if at_beat > 1e-9 and not any(abs(n.beat - at_beat) < 1e-9 for n in tempo_plan):
@@ -3398,7 +3943,13 @@ class Project:
                     tail.id = new_id()
                     tail.start = round(start_beat, 4)
                     tail.length = round(ce - end_beat, 4)
-                    tail.offset = round(ac.offset + (end_beat - cs) * 60.0 / max(1.0, bpm) * stretch, 4)
+                    skip_s = (end_beat - cs) * 60.0 / max(1.0, bpm) * stretch
+                    tail.offset = round(ac.offset + skip_s, 4)
+                    for take in tail.takes:
+                        take.offset = round(max(0.0, float(take.offset) + skip_s), 4)
+                    old_comp = [list(seg) for seg in getattr(ac, "comp", []) or []]
+                    tail.comp = _comp_slice(old_comp, end_beat - cs, tail.length)
+                    ac.comp = _comp_slice(old_comp, 0.0, round(start_beat - cs, 4))
                     tail.fade_in = 0.0
                     tail.fade_out = min(ac.fade_out, tail.length)
                     ac.length = round(start_beat - cs, 4)
@@ -3412,13 +3963,21 @@ class Project:
                     ac.length = round(start_beat - cs, 4)
                     ac.fade_in = min(ac.fade_in, ac.length)
                     ac.fade_out = min(ac.fade_out, ac.length)
+                    if getattr(ac, "comp", None):
+                        ac.comp = _comp_slice(ac.comp, 0.0, ac.length)
                     if ac.length >= MIN_CLIP_BEATS:
                         kept_audio.append(ac)
                 else:
                     bpm = self.bpm_at_beat(max(0.0, cs))
                     stretch = audio_clip_effective_stretch(ac, bpm)
                     new_len = round(ce - end_beat, 4)
-                    ac.offset = round(ac.offset + (end_beat - cs) * 60.0 / max(1.0, bpm) * stretch, 4)
+                    skip_beats = end_beat - cs
+                    skip_s = skip_beats * 60.0 / max(1.0, bpm) * stretch
+                    ac.offset = round(ac.offset + skip_s, 4)
+                    for take in getattr(ac, "takes", []) or []:
+                        take.offset = round(max(0.0, float(take.offset) + skip_s), 4)
+                    if getattr(ac, "comp", None):
+                        ac.comp = _comp_slice(ac.comp, skip_beats, new_len)
                     ac.start = round(start_beat, 4)
                     ac.length = new_len
                     ac.fade_in = 0.0
@@ -3440,17 +3999,22 @@ class Project:
             if node.beat < start_beat - 1e-9:
                 tempo_plan.append(node.copy())
             elif node.beat >= end_beat - 1e-9:
-                tempo_plan.append(TempoNode(beat=round(node.beat - span, 4), bpm=node.bpm))
+                tempo_plan.append(TempoNode(beat=round(node.beat - span, 4), bpm=node.bpm, ramp=node.ramp))
         if start_beat <= 1e-9:
+            ramp0 = "hold"
+            for node in tempo_plan:
+                if abs(node.beat) <= 1e-9:
+                    ramp0 = node.ramp
+                    break
             tempo_plan = [n for n in tempo_plan if n.beat > 1e-9]
-            tempo_plan.insert(0, TempoNode(beat=0.0, bpm=tempo_after))
-        elif end_bar < self.bars:
+            tempo_plan.insert(0, TempoNode(beat=0.0, bpm=tempo_after, ramp=ramp0))
+        elif end_bar < self.bars and not any(abs(n.beat - start_beat) < 1e-9 for n in tempo_plan):
             tempo_plan.append(TempoNode(beat=round(start_beat, 4), bpm=tempo_after))
         tempo_clean: list[TempoNode] = []
         for node in sorted(tempo_plan, key=lambda n: n.beat):
             if tempo_clean and abs(tempo_clean[-1].beat - node.beat) < 1e-9:
                 tempo_clean[-1] = node
-            elif tempo_clean and abs(tempo_clean[-1].bpm - node.bpm) < 1e-9:
+            elif tempo_clean and abs(tempo_clean[-1].bpm - node.bpm) < 1e-9 and node.ramp == "hold":
                 continue
             else:
                 tempo_clean.append(node)
@@ -3727,12 +4291,18 @@ class Project:
         directory = os.path.dirname(os.path.abspath(path)) or "."
         # 音频路径相对保存目录写入；relocate=False 时用于自动保存等，不改动内存中的路径与 base_dir
         new_paths: dict[str, str] = {}
+        new_take_paths: dict[tuple[str, str], str] = {}
         new_sampler: dict[str, str] = {}
         for track in self.tracks:
             if track.kind == AUDIO_KIND:
                 for clip in track.audio_clips:
                     abs_p = self.audio_clip_abs_path(clip)
                     new_paths[clip.id] = _relative_audio_path(abs_p, directory) if abs_p else clip.path
+                    for take in getattr(clip, "takes", []) or []:
+                        take_abs = self.audio_take_abs_path(clip, take)
+                        new_take_paths[(clip.id, take.id)] = (
+                            _relative_audio_path(take_abs, directory) if take_abs else take.path
+                        )
             if track.sampler.path:
                 abs_p = self.sampler_abs_path(track)
                 new_sampler[track.id] = _relative_audio_path(abs_p, directory) if abs_p else track.sampler.path
@@ -3743,6 +4313,11 @@ class Project:
                     cid = item.get("id")
                     if cid in new_paths:
                         item["path"] = new_paths[cid]
+                    if new_take_paths:
+                        for take_item in item.get("takes", []) or []:
+                            tkey = (cid, take_item.get("id"))
+                            if tkey in new_take_paths:
+                                take_item["path"] = new_take_paths[tkey]
         if new_sampler:
             for tr_data in data.get("tracks", []):
                 tid = tr_data.get("id")
@@ -3767,6 +4342,10 @@ class Project:
                     for clip in track.audio_clips:
                         if clip.id in new_paths:
                             clip.path = new_paths[clip.id]
+                        for take in getattr(clip, "takes", []) or []:
+                            tkey = (clip.id, take.id)
+                            if tkey in new_take_paths:
+                                take.path = new_take_paths[tkey]
             if new_sampler:
                 for track in self.tracks:
                     if track.id in new_sampler:

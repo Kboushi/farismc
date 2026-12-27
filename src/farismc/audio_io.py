@@ -279,8 +279,9 @@ def write_wav(
     *,
     sample_rate: int = 44100,
     bit_depth: int = 16,
+    dither: bool = False,
 ) -> float:
-    """写入立体声 WAV：16/24-bit PCM 或 32-bit float；原子替换。返回时长（秒）。"""
+    """写入立体声 WAV：16/24-bit PCM 或 32-bit float；可选 TPDF 抖动；原子替换。返回时长（秒）。"""
     if bit_depth not in BIT_DEPTHS:
         raise _fail("不支持的位深：{bits}（支持 16 / 24 / 32-bit float）", bits=bit_depth)
     arr = np.asarray(audio, dtype=np.float32)
@@ -297,10 +298,20 @@ def write_wav(
     sample_rate = int(sample_rate)
     if bit_depth == 16:
         tag, bits, width = 1, 16, 2
-        pcm = np.round(np.clip(arr, -1.0, 1.0) * 32767.0).astype("<i2").tobytes()
+        scaled = np.clip(arr, -1.0, 1.0).astype(np.float64) * 32767.0
+        if dither:
+            rng = np.random.default_rng(20260101)
+            noise = (rng.random(arr.shape) - rng.random(arr.shape)) * (np.abs(arr) > 1e-12)
+            scaled = scaled + noise
+        pcm = np.round(np.clip(scaled, -32768.0, 32767.0)).astype("<i2").tobytes()
     elif bit_depth == 24:
         tag, bits, width = 1, 24, 3
-        v = np.round(np.clip(arr, -1.0, 1.0) * 8388607.0).astype(np.int32)
+        scaled = np.clip(arr, -1.0, 1.0).astype(np.float64) * 8388607.0
+        if dither:
+            rng = np.random.default_rng(20260102)
+            noise = (rng.random(arr.shape) - rng.random(arr.shape)) * (np.abs(arr) > 1e-12)
+            scaled = scaled + noise
+        v = np.round(np.clip(scaled, -8388608.0, 8388607.0)).astype(np.int32)
         b = np.empty((frames, channels, 3), dtype=np.uint8)
         b[:, :, 0] = v & 0xFF
         b[:, :, 1] = (v >> 8) & 0xFF
@@ -338,6 +349,43 @@ def write_wav(
             pass
         raise
     return frames / float(sample_rate)
+
+
+def resample_audio_hq(audio: np.ndarray, src_sr: int, dst_sr: int) -> np.ndarray:
+    """高质量频域重采样（带平滑抗混叠滚降），用于过采样导出；采样率相同返回副本。"""
+    src_sr = int(src_sr)
+    dst_sr = int(dst_sr)
+    if src_sr == dst_sr:
+        return np.asarray(audio, dtype=np.float32).copy()
+    arr = np.asarray(audio, dtype=np.float32)
+    squeeze = arr.ndim == 1
+    if squeeze:
+        arr = arr[:, None]
+    n = len(arr)
+    if n <= 1:
+        return arr[:, 0].copy() if squeeze else arr.copy()
+    out_n = max(1, int(round(n * dst_sr / float(src_sr))))
+    if out_n <= 1:
+        return np.zeros((out_n, arr.shape[1]), dtype=np.float32)[:, 0] if squeeze else np.zeros((out_n, arr.shape[1]), dtype=np.float32)
+    out = np.empty((out_n, arr.shape[1]), dtype=np.float32)
+    out_bins = out_n // 2 + 1
+    for ch in range(arr.shape[1]):
+        x = arr[:, ch].astype(np.float64)
+        spec = np.fft.rfft(x)
+        if dst_sr > src_sr:
+            target = np.zeros(out_bins, dtype=np.complex128)
+            k = min(len(spec), out_bins)
+            target[:k] = spec[:k]
+        else:
+            target = spec[:out_bins].copy()
+            # 降采样时对靠近新奈奎斯特频率的频段做余弦滚降，减少截断振铃
+            taper = max(2, int(out_bins * 0.12))
+            if out_bins > taper + 2:
+                w = np.linspace(0.0, 1.0, taper)
+                target[-taper:] *= (0.5 + 0.5 * np.cos(np.pi * w))
+        y = np.fft.irfft(target, n=out_n) * (out_n / float(n))
+        out[:, ch] = y.astype(np.float32)
+    return out[:, 0] if squeeze else out
 
 
 def resample_audio(audio: np.ndarray, src_sr: int, dst_sr: int) -> np.ndarray:

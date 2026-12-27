@@ -52,6 +52,9 @@ from ..model import (
     find_audio_clip,
     section_kind_label,
     visible_clips,
+    audio_clip_comp_ranges,
+    audio_clip_take_by_id,
+    resolve_audio_path,
 )
 from . import theme
 from .widgets import ComboBox
@@ -130,6 +133,8 @@ class ArrangementCanvas(QWidget):
     audioClipFadeRequested = Signal(int, str, float, float)  # 轨道序号, 片段 id, 淡入（拍）, 淡出（拍）
     audioClipToggleRequested = Signal(int, str, str)  # 轨道序号, 片段 id, reverse / invert
     audioClipNormalizeRequested = Signal(int, str)
+    audioClipRecordTakeRequested = Signal(int, str)  # 轨道序号, 片段 id
+    audioClipTakeCompRequested = Signal(int, str)  # 轨道序号, 片段 id
     materializeRequested = Signal(int)
     seekRequested = Signal(float)
     trackSelected = Signal(int)
@@ -672,6 +677,8 @@ class ArrangementCanvas(QWidget):
             parts.append(t("倒放"))
         if getattr(clip, "invert", False):
             parts.append(t("反相"))
+        if getattr(clip, "comp", None):
+            parts.append(t("Take 拼接"))
         if parts:
             text = f"{text} · " + " · ".join(parts)
         return text
@@ -697,6 +704,7 @@ class ArrangementCanvas(QWidget):
         inner = rect.adjusted(2.0, 15.0, -2.0, -2.0)
         if inner.width() >= 8.0 and inner.height() >= 4.0 and not missing and p is not None:
             self._paint_audio_waveform(painter, p, clip, inner, bool(clip.muted))
+            self._paint_audio_comp(painter, p, clip, inner, bool(clip.muted))
             pen = QPen(QColor(255, 255, 255, 110), 1.0)
             pen.setStyle(Qt.PenStyle.DashLine)
             painter.setPen(pen)
@@ -731,48 +739,107 @@ class ArrangementCanvas(QWidget):
             painter.drawText(inner, Qt.AlignmentFlag.AlignCenter, t("音频文件缺失"))
         _ = clip_index
 
-    def _paint_audio_waveform(self, painter: QPainter, p: Project, clip, inner: QRectF, muted: bool) -> None:
-        abs_path = p.audio_clip_abs_path(clip)
+    def _wave_envelope(self, abs_path: str, offset_s: float, end_s: float, buckets: int):
         try:
             st = os.stat(abs_path)
             stat_key = (int(st.st_mtime_ns), int(st.st_size))
         except OSError:
+            return None
+        key = (abs_path, stat_key, round(offset_s, 4), round(end_s, 4), buckets)
+        if key in self._audio_wave_cache:
+            return self._audio_wave_cache[key]
+        env = None
+        try:
+            audio, sr = audio_io.load_audio(abs_path)
+        except Exception:
+            audio, sr = None, 0
+        if audio is not None:
+            i0 = max(0, int(round(offset_s * sr)))
+            i1 = min(len(audio), int(round(end_s * sr)))
+            if i1 > i0:
+                env = audio_io.waveform_envelope(audio[i0:i1], buckets)
+        if len(self._audio_wave_cache) > 160:
+            self._audio_wave_cache.clear()
+        self._audio_wave_cache[key] = env
+        return env
+
+    def _draw_envelope(self, painter: QPainter, env, sub: QRectF, color: QColor) -> None:
+        if env is None or len(env) == 0 or sub.width() <= 0:
             return
+        mid = sub.center().y()
+        half = sub.height() / 2.0
+        step = sub.width() / float(len(env))
+        painter.setPen(QPen(color, 1.2))
+        for idx in range(len(env)):
+            x = sub.left() + (idx + 0.5) * step
+            h = max(0.5, min(1.0, float(env[idx])) * half)
+            painter.drawLine(QPointF(x, mid - h), QPointF(x, mid + h))
+
+    def _paint_audio_waveform(self, painter: QPainter, p: Project, clip, inner: QRectF, muted: bool) -> None:
+        abs_path = p.audio_clip_abs_path(clip)
         bpm = p.bpm_at_beat(clip.start)
         offset, end_s = audio_clip_source_bounds(clip, bpm)
         buckets = max(8, min(600, int(inner.width() / 2.0)))
-        key = (abs_path, stat_key, round(offset, 4), round(end_s, 4), buckets)
-        if key in self._audio_wave_cache:
-            env = self._audio_wave_cache[key]
-        else:
-            env = None
-            try:
-                audio, sr = audio_io.load_audio(abs_path)
-            except Exception:
-                audio = None
-                sr = 0
-            if audio is not None:
-                i0 = max(0, int(round(offset * sr)))
-                i1 = min(len(audio), int(round(end_s * sr)))
-                if i1 > i0:
-                    env = audio_io.waveform_envelope(audio[i0:i1], buckets)
-            if len(self._audio_wave_cache) > 160:
-                self._audio_wave_cache.clear()
-            self._audio_wave_cache[key] = env
+        env = self._wave_envelope(abs_path, offset, end_s, buckets)
         if env is None or len(env) == 0:
             return
         if getattr(clip, "reverse", False):
             env = env[::-1]
-        mid = inner.center().y()
-        half = inner.height() / 2.0
-        step = inner.width() / float(len(env))
         color = QColor(255, 255, 255)
         color.setAlpha(100 if muted else 190)
-        painter.setPen(QPen(color, 1.2))
-        for idx in range(len(env)):
-            x = inner.left() + (idx + 0.5) * step
-            h = max(0.5, min(1.0, float(env[idx])) * half)
-            painter.drawLine(QPointF(x, mid - h), QPointF(x, mid + h))
+        self._draw_envelope(painter, env, inner, color)
+
+    def _paint_audio_comp(self, painter: QPainter, p: Project, clip, inner: QRectF, muted: bool) -> None:
+        comp = getattr(clip, "comp", None)
+        takes = getattr(clip, "takes", None)
+        if not comp or not takes:
+            return
+        try:
+            ranges = audio_clip_comp_ranges(clip)
+        except Exception:
+            ranges = []
+        if not ranges:
+            return
+        bpm = max(1.0, float(p.bpm_at_beat(clip.start)))
+        stretch = audio_clip_effective_stretch(clip, bpm)
+        for sa, sb, tid in ranges:
+            take = audio_clip_take_by_id(clip, tid)
+            if take is None:
+                continue
+            x1 = max(inner.left(), self.beat_to_x(clip.start + sa))
+            x2 = min(inner.right(), self.beat_to_x(clip.start + sb))
+            if x2 - x1 < 1.0:
+                continue
+            sub = QRectF(x1, inner.top(), x2 - x1, inner.height())
+            painter.save()
+            painter.setClipRect(sub.adjusted(0.0, 0.0, 0.0, 0.0))
+            tint = QColor(255, 196, 84, 46 if muted else 70)
+            painter.fillRect(sub, tint)
+            try:
+                abs_take = resolve_audio_path(p.base_dir, take.path) if hasattr(p, "base_dir") else take.path
+            except Exception:
+                abs_take = take.path
+            src_a = float(take.offset) + sa * 60.0 / bpm * stretch
+            src_b = float(take.offset) + sb * 60.0 / bpm * stretch
+            if take.duration > 0:
+                src_b = min(src_b, float(take.duration))
+            buckets = max(6, min(400, int((x2 - x1) / 2.0)))
+            env = self._wave_envelope(abs_take, max(0.0, src_a), max(max(0.0, src_a) + 1e-4, src_b), buckets)
+            wave_col = QColor(255, 236, 190)
+            wave_col.setAlpha(110 if muted else 230)
+            self._draw_envelope(painter, env, sub, wave_col)
+            painter.setPen(QPen(QColor(255, 214, 120, 190), 1.4))
+            painter.drawLine(QPointF(x1 + 0.5, inner.top()), QPointF(x1 + 0.5, inner.bottom()))
+            if x2 - x1 >= 34:
+                font = painter.font()
+                font.setPointSizeF(8.0)
+                painter.setFont(font)
+                painter.setPen(QPen(QColor(255, 255, 255, 220), 1))
+                fm = QFontMetrics(font)
+                name = fm.elidedText(take.name, Qt.TextElideMode.ElideRight, int(x2 - x1 - 6))
+                painter.drawText(QRectF(x1 + 3, inner.top() + 1, x2 - x1 - 4, 11),
+                                 Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, name)
+            painter.restore()
 
     def _fade_handle_positions(self, rect: QRectF, clip) -> tuple[QPointF, QPointF]:
         r = FADE_HANDLE_R
@@ -1332,11 +1399,18 @@ class ArrangementCanvas(QWidget):
             act_inv.setChecked(bool(getattr(clip, "invert", False)))
             act_norm = menu.addAction(t("归一化（峰值 -1 dB）"))
             menu.addSeparator()
+            act_take_rec = menu.addAction(t("录制新 Take（从片段起点）…"))
+            act_take_comp = menu.addAction(t("Take 拼接 / 管理…"))
+            menu.addSeparator()
             act_dup = menu.addAction(t("复制片段"))
             act_del = menu.addAction(t("删除片段"))
             chosen = menu.exec(global_pos)
             if chosen is act_props:
                 self.audioClipEditRequested.emit(row, clip.id)
+            elif chosen is act_take_rec:
+                self.audioClipRecordTakeRequested.emit(row, clip.id)
+            elif chosen is act_take_comp:
+                self.audioClipTakeCompRequested.emit(row, clip.id)
             elif chosen is act_split and can_split:
                 self.audioClipSplitRequested.emit(row, clip.id, beat)
             elif chosen is act_rev:
@@ -1556,6 +1630,87 @@ class SectionDialog(QDialog):
         }
 
 
+class TempoCurveWidget(QWidget):
+    """速度映射曲线预览：横轴为小节，纵轴为 BPM，节点间按保持 / 线性 / 缓入缓出绘制。"""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._points: list[tuple[float, float, str]] = []
+        self._total_beats = 16.0
+        self._beats_per_bar = 4.0
+        self.setMinimumHeight(118)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.setToolTip(t("速度曲线预览：圆点为速度节点，曲线表示节点间的速度过渡"))
+
+    def set_curve(self, points: list[tuple[float, float, str]], total_beats: float, beats_per_bar: float) -> None:
+        self._points = sorted(points, key=lambda item: item[0])
+        self._total_beats = max(1.0, float(total_beats))
+        self._beats_per_bar = max(1.0, float(beats_per_bar))
+        self.update()
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        rect = self.rect().adjusted(10, 10, -10, -18)
+        palette = self.palette()
+        painter.fillRect(self.rect(), palette.base())
+        painter.setPen(QPen(palette.mid().color(), 1))
+        painter.drawRect(self.rect().adjusted(0, 0, -1, -1))
+        if rect.width() <= 4 or rect.height() <= 4 or not self._points:
+            return
+        lo, hi = 40.0, 240.0
+        painter.setPen(QPen(palette.mid().color(), 1, Qt.PenStyle.DotLine))
+        for bpm in (60, 120, 180, 240):
+            y = rect.bottom() - (bpm - lo) / (hi - lo) * rect.height()
+            painter.drawLine(QPointF(rect.left(), y), QPointF(rect.right(), y))
+            painter.setPen(QPen(palette.text().color(), 1))
+            painter.drawText(QRectF(rect.left() + 2, y - 12, 34, 12), Qt.AlignmentFlag.AlignLeft, f"{bpm}")
+            painter.setPen(QPen(palette.mid().color(), 1, Qt.PenStyle.DotLine))
+        beats_per_bar = self._beats_per_bar
+        bars = max(1, int(round(self._total_beats / beats_per_bar)))
+        for bar in range(0, bars + 1, max(1, bars // 8)):
+            x = rect.left() + bar / bars * rect.width()
+            painter.drawLine(QPointF(x, rect.top()), QPointF(x, rect.bottom()))
+            painter.setPen(QPen(palette.text().color(), 1))
+            painter.drawText(QRectF(x - 12, rect.bottom() + 2, 36, 14), Qt.AlignmentFlag.AlignLeft, str(bar + 1))
+            painter.setPen(QPen(palette.mid().color(), 1, Qt.PenStyle.DotLine))
+        pts = self._points
+        def map_x(beat: float) -> float:
+            return rect.left() + max(0.0, min(1.0, beat / self._total_beats)) * rect.width()
+        def map_y(bpm: float) -> float:
+            return rect.bottom() - (max(lo, min(hi, bpm)) - lo) / (hi - lo) * rect.height()
+        path = QPainterPath()
+        samples: list[tuple[float, float]] = []
+        end_beat = self._total_beats
+        first = pts[0]
+        segments = [(p[0], p[1], p[2], pts[i + 1][0], pts[i + 1][1]) for i, p in enumerate(pts) if i + 1 < len(pts)]
+        samples.append((0.0, first[1]))
+        for b0, v0, ramp, b1, v1 in segments:
+            if b1 <= b0:
+                continue
+            steps = 28
+            for k in range(1, steps + 1):
+                x = k / steps
+                samples.append((b0 + (b1 - b0) * x, Project._ramp_bpm(v0, v1, ramp, x)))
+        if pts[-1][0] < end_beat:
+            samples.append((end_beat, pts[-1][1]))
+        samples = [(b, v) for b, v in samples if b <= end_beat + 1e-6]
+        if samples:
+            path.moveTo(map_x(samples[0][0]), map_y(samples[0][1]))
+            for b, v in samples[1:]:
+                path.lineTo(map_x(b), map_y(v))
+        accent = palette.highlight().color()
+        painter.setPen(QPen(accent, 2.2))
+        painter.drawPath(path)
+        for b, v, _ramp in pts:
+            if b > end_beat + 1e-6:
+                continue
+            painter.setBrush(accent)
+            painter.setPen(QPen(palette.base().color(), 1.2))
+            painter.drawEllipse(QPointF(map_x(b), map_y(v)), 4.8, 4.8)
+        painter.end()
+
+
 class TempoMapDialog(QDialog):
     """速度与拍号映射编辑：最多 8 个速度节点（40–240 BPM）与按小节的拍号变化。"""
 
@@ -1563,9 +1718,10 @@ class TempoMapDialog(QDialog):
         super().__init__(parent)
         self.project = project
         self.setWindowTitle(t("速度与拍号映射"))
-        self.setMinimumWidth(460)
+        self.setMinimumWidth(520)
         self._tempo_bars: list[QSpinBox] = []
         self._tempo_bpms: list[QSpinBox] = []
+        self._tempo_ramps: list[QComboBox] = []
         self._sig_bars: list[QSpinBox] = []
         self._sig_combos: list[QComboBox] = []
 
@@ -1574,14 +1730,16 @@ class TempoMapDialog(QDialog):
 
         tempo_group = QGroupBox(t("速度映射（40–240 BPM，最多 8 个节点）"))
         tl = QVBoxLayout(tempo_group)
-        self.tempo_table = QTableWidget(0, 2)
-        self.tempo_table.setHorizontalHeaderLabels([t("起始小节"), "BPM"])
+        self.tempo_table = QTableWidget(0, 3)
+        self.tempo_table.setHorizontalHeaderLabels([t("起始小节"), "BPM", t("到下一节点")])
         self.tempo_table.verticalHeader().setVisible(False)
         self.tempo_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.tempo_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.tempo_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.tempo_table.setMaximumHeight(190)
         tl.addWidget(self.tempo_table)
+        self.tempo_curve = TempoCurveWidget(self)
+        tl.addWidget(self.tempo_curve)
         tbtns = QHBoxLayout()
         self.btn_add_tempo = QPushButton(t("添加速度节点"))
         self.btn_del_tempo = QPushButton(t("删除速度节点"))
@@ -1633,17 +1791,30 @@ class TempoMapDialog(QDialog):
         p = self.project
         self._tempo_bars.clear()
         self._tempo_bpms.clear()
+        self._tempo_ramps.clear()
         self._sig_bars.clear()
         self._sig_combos.clear()
         self.tempo_table.setRowCount(0)
         self.sig_table.setRowCount(0)
         for i, node in enumerate(p.tempo_nodes()[:MAX_TEMPO_NODES]):
             bar0 = 0 if i == 0 else p.bar_at_beat(node.beat)
-            self._append_tempo_row(bar0, node.bpm, fixed=(i == 0))
+            self._append_tempo_row(bar0, node.bpm, fixed=(i == 0), ramp=node.normalized_ramp())
         for i, node in enumerate(p.time_sig_nodes()):
             self._append_sig_row(node.bar, [node.numerator, node.denominator], fixed=(i == 0))
+        self._refresh_curve()
 
-    def _append_tempo_row(self, bar0: int, bpm: float, fixed: bool) -> None:
+    def _refresh_curve(self) -> None:
+        p = self.project
+        points: list[tuple[float, float, str]] = []
+        for i, (bar_spin, bpm_spin, ramp_combo) in enumerate(zip(self._tempo_bars, self._tempo_bpms, self._tempo_ramps)):
+            bar0 = 0 if i == 0 else int(bar_spin.value()) - 1
+            beat = 0.0 if bar0 <= 0 else p.bar_start_beat(max(0, min(bar0, p.bars - 1)))
+            ramp = ramp_combo.currentData() or "hold"
+            points.append((beat, float(bpm_spin.value()), str(ramp)))
+        points.sort(key=lambda item: item[0])
+        self.tempo_curve.set_curve(points, p.total_beats, p.beats_per_bar)
+
+    def _append_tempo_row(self, bar0: int, bpm: float, fixed: bool, ramp: str = "hold") -> None:
         p = self.project
         row = self.tempo_table.rowCount()
         self.tempo_table.insertRow(row)
@@ -1656,10 +1827,22 @@ class TempoMapDialog(QDialog):
         bpm_spin.setRange(MIN_BPM, MAX_BPM)
         bpm_spin.setValue(int(round(bpm)))
         bpm_spin.setSuffix(" BPM")
+        ramp_combo = ComboBox()
+        for code in ("hold", "linear", "ease"):
+            label = {"hold": t("保持"), "linear": t("线性渐变"), "ease": t("缓入缓出")}[code]
+            ramp_combo.addItem(label, code)
+        idx = ramp_combo.findData(ramp if ramp in ("hold", "linear", "ease") else "hold")
+        ramp_combo.setCurrentIndex(max(0, idx))
+        ramp_combo.setToolTip(t("该节点到下一节点之间的速度过渡方式"))
+        bar_spin.valueChanged.connect(lambda _v: self._refresh_curve())
+        bpm_spin.valueChanged.connect(lambda _v: self._refresh_curve())
+        ramp_combo.currentIndexChanged.connect(lambda _i: self._refresh_curve())
         self.tempo_table.setCellWidget(row, 0, bar_spin)
         self.tempo_table.setCellWidget(row, 1, bpm_spin)
+        self.tempo_table.setCellWidget(row, 2, ramp_combo)
         self._tempo_bars.append(bar_spin)
         self._tempo_bpms.append(bpm_spin)
+        self._tempo_ramps.append(ramp_combo)
 
     def _append_sig_row(self, bar0: int, sig: list[int], fixed: bool) -> None:
         p = self.project
@@ -1698,6 +1881,7 @@ class TempoMapDialog(QDialog):
             bpm = int(self._tempo_bpms[-1].value()) if self._tempo_bpms else p.bpm
         self._append_tempo_row(int(bar0), float(bpm), fixed=False)
         self.tempo_table.selectRow(self.tempo_table.rowCount() - 1)
+        self._refresh_curve()
         return True
 
     def remove_tempo_node(self, index: int) -> bool:
@@ -1706,6 +1890,9 @@ class TempoMapDialog(QDialog):
         self.tempo_table.removeRow(index)
         self._tempo_bars.pop(index)
         self._tempo_bpms.pop(index)
+        if index < len(self._tempo_ramps):
+            self._tempo_ramps.pop(index)
+        self._refresh_curve()
         return True
 
     def add_sig_node(self, bar0: int | None = None, numerator: int = 4, denominator: int = 4) -> bool:
@@ -1735,6 +1922,16 @@ class TempoMapDialog(QDialog):
             bar0 = 0 if i == 0 else int(bar_spin.value()) - 1
             by_bar[max(0, min(bar0, p.bars - 1))] = int(bpm_spin.value())
         return sorted(by_bar.items())
+
+    def tempo_values_with_ramps(self) -> list[tuple[int, int, str]]:
+        """返回 [(起始小节(0 起), BPM, 过渡方式)]；重复小节以后者为准。"""
+        p = self.project
+        by_bar: dict[int, tuple[int, str]] = {}
+        for i, (bar_spin, bpm_spin, ramp_combo) in enumerate(zip(self._tempo_bars, self._tempo_bpms, self._tempo_ramps)):
+            bar0 = 0 if i == 0 else int(bar_spin.value()) - 1
+            ramp = str(ramp_combo.currentData() or "hold")
+            by_bar[max(0, min(bar0, p.bars - 1))] = (int(bpm_spin.value()), ramp)
+        return [(bar, val[0], val[1]) for bar, val in sorted(by_bar.items())]
 
     def sig_values(self) -> list[tuple[int, int, int]]:
         """返回 [(起始小节(0 起), 分子, 分母)]；0 小节固定为第 1 行。"""

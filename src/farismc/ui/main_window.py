@@ -10,6 +10,7 @@ import tempfile
 import threading
 import time
 import urllib.request
+from collections import OrderedDict
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QSettings, QSize, Qt, QThread, QTimer, QUrl, Signal
@@ -109,8 +110,10 @@ from ..model import (
     Project,
     Track,
     add_audio_clip,
+    add_audio_take,
     add_clip,
     audio_clip_effective_stretch,
+    normalize_audio_comp,
     delete_audio_clip,
     delete_clip,
     duplicate_audio_clip,
@@ -139,7 +142,7 @@ from ..model import (
 )
 from . import icons, theme
 from .widgets import ComboBox, ShortcutSpinBox
-from .audio_dialogs import AudioClipDialog, AudioExportDialog, AudioRecordDialog, MasteringDialog
+from .audio_dialogs import AudioClipDialog, AudioExportDialog, AudioRecordDialog, MasteringDialog, TakeCompDialog
 from .arrangement import (
     TRACK_CLIP_COLORS,
     ArrangementView,
@@ -463,10 +466,13 @@ class ExportRangeDialog(QDialog):
         return self.radio_loop.isChecked()
 
 
+_PLAYBACK_CACHE_MAX_BYTES = 256 * 1024 * 1024
+
+
 class _RenderBridge(QObject):
     """后台渲染线程 → 主线程的结果通道。"""
 
-    finished = Signal(int, object, object)
+    finished = Signal(int, str, object, object, object)
     failed = Signal(int, str)
 
 
@@ -621,6 +627,7 @@ class MainWindow(QMainWindow):
         self._velocity_lane_enabled = _settings_bool(self.settings.value("view/velocity_lane", True), True)
         self._bend_lane_enabled = _settings_bool(self.settings.value("view/bend_lane", False), False)
         self._mod_lane_enabled = _settings_bool(self.settings.value("view/mod_lane", False), False)
+        self._following = _settings_bool(self.settings.value("view/follow_playhead", True), True)
         self._mixer_mode = False
         self._automation_mode = False
         self._arrangement_mode = False
@@ -657,14 +664,18 @@ class MainWindow(QMainWindow):
         self.dirty = False
         self.current_track_index = 0
         self.playhead_beats = 0.0
-        self._following = True
         self._needs_render = False
         self._was_playing = False
         self._render_gen = 0
         self._render_busy = False
-        self._render_pending: tuple[int, Project] | None = None
+        self._render_pending: tuple[int, Project, str] | None = None
+        self._render_cancel: threading.Event | None = None
+        self._render_active_gen: int | None = None
         self._render_label = ""
         self._play_after_render = False
+        self._track_cache = renderer.TrackRenderCache()
+        self._playback_cache: OrderedDict[str, tuple] = OrderedDict()
+        self._playback_cache_bytes = 0
         self._render_bridge = _RenderBridge(self)
         self._render_bridge.finished.connect(self._on_async_render_finished)
         self._render_bridge.failed.connect(self._on_async_render_failed)
@@ -941,6 +952,16 @@ class MainWindow(QMainWindow):
         self.zoom_in_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.zoom_in_btn.clicked.connect(lambda: self.zoom_editor(1))
         hl.addWidget(self.zoom_in_btn)
+        self.follow_btn = QToolButton()
+        self.follow_btn.setObjectName("followBtn")
+        self.follow_btn.setText(t("跟随"))
+        self.follow_btn.setCheckable(True)
+        self.follow_btn.setChecked(self._following)
+        self.follow_btn.setFixedHeight(24)
+        self.follow_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.follow_btn.setToolTip(t("跟随播放进度：播放时视图自动跟随播放头滚动；关闭后可自由滚动 / 拖动到任意位置"))
+        self.follow_btn.toggled.connect(self._on_follow_toggled)
+        hl.addWidget(self.follow_btn)
         el.addWidget(header)
 
         self.editor_stack = QStackedWidget()
@@ -1278,6 +1299,12 @@ class MainWindow(QMainWindow):
         m_view.addAction(self.act_mixer)
         m_view.addAction(self.act_automation)
         m_view.addAction(self.act_arrange)
+        self.act_follow = QAction(t("跟随播放进度"), self)
+        self.act_follow.setCheckable(True)
+        self.act_follow.setChecked(self._following)
+        self.act_follow.setToolTip(t("跟随播放进度：播放时视图自动跟随播放头滚动；关闭后可自由滚动 / 拖动到任意位置"))
+        self.act_follow.toggled.connect(self._on_follow_toggled)
+        m_view.addAction(self.act_follow)
         m_view.addSeparator()
         self.theme_menu = m_view.addMenu(t("主题"))
         self._theme_group = QActionGroup(self)
@@ -1425,6 +1452,8 @@ class MainWindow(QMainWindow):
         cv.audioClipFadeRequested.connect(self.set_audio_clip_fades)
         cv.audioClipToggleRequested.connect(self.toggle_audio_clip_flag)
         cv.audioClipNormalizeRequested.connect(self.normalize_audio_clip)
+        cv.audioClipRecordTakeRequested.connect(self.record_audio_take_for_clip)
+        cv.audioClipTakeCompRequested.connect(self.edit_take_comp_dialog)
         cv.materializeRequested.connect(self._on_materialize_requested)
         cv.seekRequested.connect(self._on_playhead_requested)
         cv.trackSelected.connect(self._on_arrange_track_selected)
@@ -1604,6 +1633,10 @@ class MainWindow(QMainWindow):
         self.snap_combo.setToolTip(t("网格吸附：新建 / 移动 / 调整长度时的最小步长"))
         self.zoom_out_btn.setToolTip(t("缩小时间轴（⌘-）"))
         self.zoom_in_btn.setToolTip(t("放大时间轴（⌘=）"))
+        self.follow_btn.setText(t("跟随"))
+        self.follow_btn.setToolTip(t("跟随播放进度：播放时视图自动跟随播放头滚动；关闭后可自由滚动 / 拖动到任意位置"))
+        self.act_follow.setText(t("跟随播放进度"))
+        self.act_follow.setToolTip(t("跟随播放进度：播放时视图自动跟随播放头滚动；关闭后可自由滚动 / 拖动到任意位置"))
         self.empty_label.setText(t("没有轨道。\n点击左侧「＋ 添加轨道」，新建旋律轨（钢琴卷帘）、鼓组轨（步进鼓机）或音频轨（录音 / 导入音频）。"))
 
         self.menu_file.setTitle(t("文件"))
@@ -1798,6 +1831,19 @@ class MainWindow(QMainWindow):
         self.settings.setValue("view/mod_lane", self._mod_lane_enabled)
         self.settings.sync()
         self._set_status(t("调制车道：显示") if self._mod_lane_enabled else t("调制车道：隐藏"))
+
+    def _on_follow_toggled(self, checked: bool) -> None:
+        self._following = bool(checked)
+        for widget in (self.follow_btn, self.act_follow):
+            if widget.isChecked() != self._following:
+                widget.blockSignals(True)
+                widget.setChecked(self._following)
+                widget.blockSignals(False)
+        self.settings.setValue("view/follow_playhead", self._following)
+        self.settings.sync()
+        if self._following and self.engine.is_playing:
+            self._update_playhead_views(ensure_visible=True)
+        self._set_status(t("跟随播放：开启") if self._following else t("跟随播放：关闭"))
 
     # ================================================================== 最近打开
     def _load_recent_files(self) -> list[str]:
@@ -2215,14 +2261,13 @@ class MainWindow(QMainWindow):
         target = max(0.0, min(min(starts), self.project.total_beats))
         playing = self.engine.is_playing
         if not playing and not self._recording:
-            self._following = True
             self._set_playhead(target, ensure_visible=False)
             self.engine.set_position(int(round(renderer.frames_for_beat(self.project, target))))
         ed = self._current_editor()
         if ed is not None:
             ed.focus_content()
-            if playing:
-                ed.ensure_beat_visible(self.playhead_beats)
+        if playing and self._following:
+            self._update_playhead_views(ensure_visible=True)
 
     def _on_track_changed(self, index: int, param: str) -> None:
         if self._syncing:
@@ -2275,7 +2320,7 @@ class MainWindow(QMainWindow):
             holder = self.current_track()
             if holder is None:
                 return
-        set_lane(holder, param, ed.points(), ed.mode())
+        set_lane(holder, param, ed.points(), ed.mode(), ed.beziers())
         self._commit(f"auto:{getattr(holder, 'id', 'project')}:{param}")
         self._sync_engine_master()
         self.schedule_render()
@@ -2903,7 +2948,10 @@ class MainWindow(QMainWindow):
             return
         if self._render_busy and not self._needs_render:
             self._play_after_render = True
-            self._set_status(t("正在渲染人声，完成后自动播放…"))
+            if self._render_label:
+                self._set_status(t("正在渲染人声，完成后自动播放…"))
+            else:
+                self._set_status(t("正在渲染音频，完成后自动播放…"))
             return
         if self._needs_render or self.engine.buffer_length == 0:
             if not self._render_now():
@@ -2930,7 +2978,6 @@ class MainWindow(QMainWindow):
         self._link_anchor = None
         self.engine.play()
         self._start_midi_clock_output()
-        self._following = True
         self._was_playing = self.engine.is_playing
         self._update_play_action()
 
@@ -2960,8 +3007,7 @@ class MainWindow(QMainWindow):
         self.midi_clock.transport_stop()
         self.engine.set_position(0)
         self._was_playing = False
-        self._following = True
-        self._set_playhead(0.0, ensure_visible=True)
+        self._set_playhead(0.0, ensure_visible=self._following)
         self._update_play_action()
         if was_recording:
             self._render_now()
@@ -3085,7 +3131,6 @@ class MainWindow(QMainWindow):
         total = self.project.total_beats
         if eng.is_playing:
             if not self._was_playing:
-                self._following = True
                 self._start_midi_clock_output()
                 self._update_play_action()
             beats = self.project.seconds_to_beat(eng.position / AUDIO_SR)
@@ -3143,7 +3188,7 @@ class MainWindow(QMainWindow):
         self._was_playing = False
         target = self.project.bar_start_beat(self.project.loop.start_bar) if self.project.loop.enabled else 0.0
         self.engine.set_position(int(round(renderer.frames_for_beat(self.project, target))))
-        self._set_playhead(float(target), ensure_visible=True)
+        self._set_playhead(float(target), ensure_visible=self._following)
         self._update_play_action()
         if was_recording:
             self._render_now()
@@ -3165,7 +3210,7 @@ class MainWindow(QMainWindow):
         self.automation_editor.set_playhead(self.playhead_beats)
         self.arrangement_view.set_playhead(self.playhead_beats)
         if ensure_visible:
-            if self._arrangement_mode:
+            if self.editor_stack.currentWidget() is self.arrangement_view:
                 self.arrangement_view.ensure_beat_visible(self.playhead_beats)
             ed = self._current_editor()
             if ed is not None:
@@ -3192,7 +3237,6 @@ class MainWindow(QMainWindow):
 
     def _on_playhead_requested(self, beats: float) -> None:
         beats = max(0.0, min(float(beats), self.project.total_beats))
-        self._following = True
         if self._link_pending_start is not None:
             self._link_pending_start = (self._link_pending_start[0], float(beats))
         self._set_playhead(beats, ensure_visible=False)
@@ -3399,11 +3443,14 @@ class MainWindow(QMainWindow):
         self._render_timer.start()
 
     def _needs_async_render(self, project: Project) -> bool:
-        """用到外接扩展音色时改到后台线程渲染：say / WORLD / 神经人声每音耗时数百毫秒，同步渲染会卡死界面。"""
+        """渲染较重时（外接扩展音色，或整首渲染预计超过 ~0.3 秒）改到后台线程，避免同步渲染卡住界面。"""
         for track in renderer.audible_tracks(project):
             if track.kind == "melody" and ext_registry.extension_instrument(track.instrument) is not None:
                 return True
-        return False
+        try:
+            return renderer.estimate_render_seconds(project) >= 0.3
+        except Exception:
+            return False
 
     def _extension_voice_label(self) -> str:
         labels: list[str] = []
@@ -3417,33 +3464,86 @@ class MainWindow(QMainWindow):
                     labels.append(label)
         return " / ".join(labels)
 
+    def _playback_key(self) -> str:
+        try:
+            return renderer.playback_fingerprint(self.project)
+        except Exception:
+            return ""
+
+    def _playback_cache_get(self, key: str):
+        entry = self._playback_cache.get(key)
+        if entry is None:
+            return None
+        self._playback_cache.move_to_end(key)
+        return entry
+
+    def _playback_cache_put(self, key: str, buf, meters: dict, warnings: list) -> None:
+        if not key or buf is None:
+            return
+        old = self._playback_cache.pop(key, None)
+        if old is not None:
+            self._playback_cache_bytes -= old[3]
+        size = int(getattr(buf, "nbytes", 0))
+        if size > _PLAYBACK_CACHE_MAX_BYTES:
+            return
+        while self._playback_cache and self._playback_cache_bytes + size > _PLAYBACK_CACHE_MAX_BYTES:
+            _k, evicted = self._playback_cache.popitem(last=False)
+            self._playback_cache_bytes -= evicted[3]
+        self._playback_cache[key] = (buf, meters, list(warnings or []), size)
+        self._playback_cache_bytes += size
+
     def _render_now(self) -> bool:
         """更新播放缓冲；返回 True 表示已同步就绪，False 表示已转交后台线程渲染。"""
         self._render_timer.stop()
+        if self._render_busy and self._render_cancel is not None:
+            self._render_cancel.set()
         self._render_gen += 1
         gen = self._render_gen
+        key = self._playback_key()
+        hit = self._playback_cache_get(key) if key else None
+        if hit is not None:
+            buf, meters, cached_warnings = hit[0], hit[1], hit[2]
+            self._render_pending = None
+            self._needs_render = False
+            self._render_busy = False
+            self._render_active_gen = None
+            self._render_label = ""
+            self._update_render_indicator()
+            play_now = self._play_after_render
+            self._play_after_render = False
+            self._last_plugin_warnings = list(cached_warnings)
+            self._meter_data = meters
+            self._apply_rendered_buffer(buf)
+            if cached_warnings:
+                self._set_status(self._plugin_warning_text(cached_warnings))
+            if play_now and not self.engine.is_playing:
+                self._play()
+            return True
         if self._needs_async_render(self.project):
             self._needs_render = False
             snapshot = copy.deepcopy(self.project)
             if self._render_busy:
-                self._render_pending = (gen, snapshot)
+                self._render_pending = (gen, snapshot, key)
             else:
-                self._start_async_render(gen, snapshot)
+                self._start_async_render(gen, snapshot, key)
             return False
         self._render_pending = None
         self._needs_render = False
+        self._render_busy = False
+        self._render_active_gen = None
         play_now = self._play_after_render
         self._play_after_render = False
         try:
             collect: dict = {}
             warnings: list = []
-            buf = renderer.render_playback(self.project, collect=collect, warnings=warnings)
+            buf = renderer.render_playback(self.project, collect=collect, warnings=warnings, cache=self._track_cache)
             self._meter_data = renderer.compute_meter_levels(collect)
         except Exception:
             self.log.exception("渲染播放缓冲失败")
             self._meter_data = {}
             return True
         self._last_plugin_warnings = warnings
+        self._playback_cache_put(key, buf, self._meter_data, warnings)
         self._apply_rendered_buffer(buf)
         if warnings:
             self._set_status(self._plugin_warning_text(warnings))
@@ -3460,27 +3560,47 @@ class MainWindow(QMainWindow):
     def _update_render_indicator(self) -> None:
         busy = self._render_busy and not self._closing
         self.render_status_label.setVisible(busy)
-        self.render_status_label.setText(
-            t("后台渲染人声：{name}…", name=self._render_label) if busy else ""
-        )
+        if not busy:
+            text = ""
+        elif self._render_label:
+            text = t("后台渲染人声：{name}…", name=self._render_label)
+        else:
+            text = t("后台渲染音频…")
+        self.render_status_label.setText(text)
 
-    def _start_async_render(self, gen: int, snapshot: Project) -> None:
+    def _start_async_render(self, gen: int, snapshot: Project, key: str = "") -> None:
         self._render_busy = True
+        self._render_active_gen = gen
         self._meter_data = {}
         self._render_label = self._extension_voice_label()
+        cancel = threading.Event()
+        self._render_cancel = cancel
         self._update_render_indicator()
-        self._set_status(t("正在后台渲染人声：{name}… 可继续编辑，完成后自动更新播放缓冲", name=self._render_label))
+        if self._render_label:
+            self._set_status(t("正在后台渲染人声：{name}… 可继续编辑，完成后自动更新播放缓冲", name=self._render_label))
+        else:
+            self._set_status(t("正在后台渲染音频… 可继续编辑，完成后自动更新播放缓冲"))
         threading.Thread(
             target=self._async_render_worker,
-            args=(gen, snapshot),
+            args=(gen, snapshot, cancel, key),
             name="farismc-render",
             daemon=True,
         ).start()
 
-    def _async_render_worker(self, gen: int, snapshot: Project) -> None:
+    def _async_render_worker(self, gen: int, snapshot: Project, cancel: threading.Event, key: str = "") -> None:
         try:
             warnings: list = []
-            buf = renderer.render_playback(snapshot, warnings=warnings)
+            collect: dict = {}
+            buf = renderer.render_playback(
+                snapshot, collect=collect, warnings=warnings, cache=self._track_cache, cancel=cancel,
+            )
+            meters = renderer.compute_meter_levels(collect)
+        except renderer.RenderCancelled:
+            try:
+                self._render_bridge.failed.emit(gen, "__cancelled__")
+            except RuntimeError:
+                pass
+            return
         except Exception as exc:  # noqa: BLE001
             self.log.exception("后台渲染播放缓冲失败")
             try:
@@ -3489,21 +3609,30 @@ class MainWindow(QMainWindow):
                 pass
             return
         try:
-            self._render_bridge.finished.emit(gen, buf, warnings)
+            self._render_bridge.finished.emit(gen, key, buf, warnings, meters)
         except RuntimeError:
             pass
 
-    def _on_async_render_finished(self, gen: int, buf, warnings=None) -> None:
+    def _on_async_render_finished(self, gen: int, key: str, buf, warnings=None, meters=None) -> None:
         if self._closing:
             return
+        if key and meters is not None:
+            self._playback_cache_put(key, buf, meters, list(warnings or []))
+        if gen != self._render_active_gen:
+            return
         self._render_busy = False
+        self._render_active_gen = None
         if gen == self._render_gen:
             self._last_plugin_warnings = list(warnings or [])
+            if meters is not None:
+                self._meter_data = meters
             self._apply_rendered_buffer(buf)
             if warnings:
                 self._set_status(self._plugin_warning_text(warnings))
-            else:
+            elif self._render_label:
                 self._set_status(t("人声渲染完成：{name}", name=self._render_label))
+            else:
+                self._set_status(t("音频渲染完成"))
             if self._play_after_render and not self.engine.is_playing:
                 self._play_after_render = False
                 self._play()
@@ -3514,11 +3643,18 @@ class MainWindow(QMainWindow):
     def _on_async_render_failed(self, gen: int, error: str) -> None:
         if self._closing:
             return
+        if gen != self._render_active_gen:
+            return
         self._render_busy = False
+        self._render_active_gen = None
         if gen == self._render_gen:
-            self._needs_render = True
             self._play_after_render = False
-            self._set_status(t("后台渲染失败：{error}", error=error[:80]))
+            if error == "__cancelled__":
+                self._needs_render = True
+                self._set_status(t("渲染已取消"))
+            else:
+                self._needs_render = True
+                self._set_status(t("后台渲染失败：{error}", error=error[:80]))
         self._start_pending_render()
         self._update_render_indicator()
 
@@ -3526,7 +3662,7 @@ class MainWindow(QMainWindow):
         pending = self._render_pending
         self._render_pending = None
         if pending is not None and not self._closing and pending[0] == self._render_gen:
-            self._start_async_render(pending[0], pending[1])
+            self._start_async_render(pending[0], pending[1], pending[2])
 
     # ================================================================== 插件（AU / VST3）
     def _load_plugin_catalog(self, *, refresh: bool = False) -> None:
@@ -4500,6 +4636,8 @@ class MainWindow(QMainWindow):
             sample_rate = dlg.sample_rate()
             params = dlg.range_params()
             stems = dlg.include_stems()
+            dither = dlg.dither_enabled()
+            oversample = dlg.oversample()
         finally:
             self._audio_export_dialog = None
         title = self.project.title or t("未命名工程")
@@ -4507,14 +4645,17 @@ class MainWindow(QMainWindow):
             folder = QFileDialog.getExistingDirectory(self, t("导出分轨：选择目标文件夹"), self._default_dir)
             if not folder:
                 return False
-            ok, result = self.export_stems_to(folder, bit_depth=bit_depth, sample_rate=sample_rate, params=params)
+            ok, result = self.export_stems_to(
+                folder, bit_depth=bit_depth, sample_rate=sample_rate, params=params, dither=dither, oversample=oversample
+            )
             if ok:
                 count, out_dir = result
                 self._default_dir = folder
+                extra = t("（{n}× 过采样）", n=oversample) if int(oversample) > 1 else ""
                 self._msg_info(
                     t("分轨导出完成"),
                     t("已导出 {count} 个 WAV 文件到：\n{path}\n\n（每条轨道一个分轨 + 总混音；{depth} · {sr} Hz · 立体声）",
-                      count=count, path=out_dir, depth=self._bit_depth_label(bit_depth), sr=sample_rate),
+                      count=count, path=out_dir, depth=self._bit_depth_label(bit_depth), sr=sample_rate) + extra,
                 )
             else:
                 self._msg_error(t("导出失败"), str(result))
@@ -4542,13 +4683,15 @@ class MainWindow(QMainWindow):
             return False
         if not path.lower().endswith(".wav"):
             path += ".wav"
-        ok, result = self.export_wav_to(path, bit_depth=bit_depth, sample_rate=sample_rate, **params)
+        ok, result = self.export_wav_to(path, bit_depth=bit_depth, sample_rate=sample_rate, dither=dither,
+                                        oversample=oversample, **params)
         if ok:
             self._default_dir = os.path.dirname(os.path.abspath(path))
+            extra = t("（{n}× 过采样）", n=oversample) if int(oversample) > 1 else ""
             self._msg_info(
                 t("导出完成"),
                 t("已导出到：\n{path}\n\n时长 {duration:.2f} 秒（{sr} Hz · {depth} · 立体声 WAV）",
-                  path=path, duration=result, sr=sample_rate, depth=self._bit_depth_label(bit_depth)),
+                  path=path, duration=result, sr=sample_rate, depth=self._bit_depth_label(bit_depth)) + extra,
             )
         else:
             self._msg_error(t("导出失败"), str(result))
@@ -4556,11 +4699,13 @@ class MainWindow(QMainWindow):
 
     def export_wav_to(self, path: str, loop_only: bool = False, *, start_beat: float | None = None,
                       end_beat: float | None = None, bit_depth: int = 16,
-                      sample_rate: int = AUDIO_SR) -> tuple[bool, float | str]:
+                      sample_rate: int = AUDIO_SR, dither: bool = True,
+                      oversample: int = 1) -> tuple[bool, float | str]:
         try:
             duration = renderer.export_wav(
                 self.project, path, loop_only=loop_only, start_beat=start_beat, end_beat=end_beat,
-                bit_depth=int(bit_depth), sample_rate=int(sample_rate),
+                bit_depth=int(bit_depth), sample_rate=int(sample_rate), dither=bool(dither),
+                oversample=int(oversample),
             )
         except OSError as exc:
             self.log.warning("导出 WAV 失败: %s", exc)
@@ -4589,9 +4734,13 @@ class MainWindow(QMainWindow):
         return True, duration
 
     def export_stems_to(self, folder: str, *, bit_depth: int = 16, sample_rate: int = AUDIO_SR,
-                        params: dict | None = None) -> tuple[bool, object]:
+                        params: dict | None = None, dither: bool = True,
+                        oversample: int = 1) -> tuple[bool, object]:
         params = dict(params or {})
-        kwargs: dict = {"bit_depth": int(bit_depth), "sample_rate": int(sample_rate)}
+        kwargs: dict = {
+            "bit_depth": int(bit_depth), "sample_rate": int(sample_rate),
+            "dither": bool(dither), "oversample": int(oversample),
+        }
         loop = self.project.loop
         if params.get("loop_only") and loop.enabled and loop.end_bar > loop.start_bar:
             s_beat, e_beat = self.project.bar_range_beats(loop.start_bar, loop.end_bar)
@@ -4956,6 +5105,124 @@ class MainWindow(QMainWindow):
         )
         return True
 
+    def _ensure_recordings_dir(self) -> str:
+        if self.current_path:
+            audio_dir = os.path.join(os.path.dirname(self.current_path), "audio")
+        else:
+            audio_dir = os.path.join(os.path.dirname(os.path.abspath(self.recovery_dir)), "recordings")
+        os.makedirs(audio_dir, exist_ok=True)
+        return audio_dir
+
+    def _save_recording_wav(self, audio, sr: int, prefix: str) -> str:
+        audio_dir = self._ensure_recordings_dir()
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        target = os.path.join(audio_dir, f"{prefix}-{stamp}.wav")
+        n = 2
+        while os.path.exists(target):
+            target = os.path.join(audio_dir, f"{prefix}-{stamp}-{n}.wav")
+            n += 1
+        audio_io.write_wav(target, audio, sample_rate=sr, bit_depth=24)
+        return target
+
+    def _record_take_audio(self, track, clip) -> dict | None:
+        """打开录音对话框，从片段起点录制一条 take；返回音频路径（相对工程）、名称与时长。"""
+        if not os.path.isfile(self.project.audio_clip_abs_path(clip)):
+            self._msg_error(t("无法录制 Take"), t("找不到音频文件：{path}", path=clip.path))
+            return None
+        if self.engine.is_playing:
+            self._pause()
+        if (self._needs_render or self.engine.buffer_length == 0) and not self._render_busy:
+            try:
+                self._render_now()
+            except Exception:
+                self.log.exception("录音前预渲染失败")
+        self._set_playhead(float(clip.start))
+        total_beats = max(0.0, float(self.project.total_beats))
+        end_beat = min(total_beats, float(clip.start) + float(clip.length))
+        dlg = AudioRecordDialog(
+            self.engine, self,
+            playback_callbacks=(self._play, self._pause_if_playing),
+            has_project_audio=bool(self.project.tracks),
+        )
+        if hasattr(dlg, "set_context"):
+            try:
+                sig = self.project.signature_at_beat(float(clip.start))
+                dlg.set_context(
+                    track_name=track.name if track is not None else t("音频轨"),
+                    start_s=float(self.project.beat_to_seconds(float(clip.start))),
+                    end_s=float(self.project.beat_to_seconds(end_beat)),
+                    bpm=float(self.project.bpm_at_beat(float(clip.start))),
+                    beats_per_bar=int(sig[0]) if sig else 4,
+                )
+            except Exception:
+                self.log.exception("初始化录音对话框上下文失败")
+        self._audio_record_dialog = dlg
+        try:
+            if dlg.exec() != QDialog.DialogCode.Accepted:
+                return None
+        finally:
+            self._audio_record_dialog = None
+        audio = dlg.recorded_audio
+        sr = int(dlg.recorded_sr or AUDIO_SR)
+        if audio is None or len(audio) == 0:
+            return None
+        try:
+            target = self._save_recording_wav(audio, sr, "take")
+        except Exception as exc:
+            self.log.exception("保存 Take 失败")
+            self._msg_error(t("录音保存失败"), t("无法保存录音文件：{error}", error=exc))
+            return None
+        duration = len(audio) / float(max(1, sr))
+        stored = _audio_rel_path(os.path.abspath(target), self.project.base_dir)
+        existing = {str(getattr(tk, "name", "")) for tk in getattr(clip, "takes", []) or []}
+        n = len(getattr(clip, "takes", []) or []) + 1
+        name = t("Take {n}", n=n)
+        while name in existing:
+            n += 1
+            name = t("Take {n}", n=n)
+        return {"path": stored, "name": name, "duration": duration, "abs_path": target}
+
+    def record_audio_take_for_clip(self, track_index: int, clip_id: str) -> bool:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None or track.kind != AUDIO_KIND:
+            return False
+        info = self._record_take_audio(track, clip)
+        if not info:
+            return False
+        try:
+            take = add_audio_take(self.project, clip, info["abs_path"], name=info["name"], duration=info["duration"])
+        except Exception as exc:
+            self.log.exception("添加 Take 失败")
+            self._msg_error(t("录音保存失败"), t("无法保存录音文件：{error}", error=exc))
+            return False
+        self.arrangement_view.canvas.selected_clip = (track_index, clip.id)
+        self._after_arrange_change(
+            t("已为片段「{name}」添加 {take}（{dur:.2f} 秒，可撤销）", name=clip.name, take=take.name, dur=info["duration"])
+        )
+        self.edit_take_comp_dialog(track_index, clip.id)
+        return True
+
+    def edit_take_comp_dialog(self, track_index: int, clip_id: str) -> bool:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None or track.kind != AUDIO_KIND:
+            return False
+        before = clip.to_dict()
+
+        def _record_cb():
+            return self._record_take_audio(track, clip)
+
+        dlg = TakeCompDialog(self.project, clip, self, record_callback=_record_cb)
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return False
+        vals = dlg.values()
+        clip.takes = [take.copy() for take in vals.get("takes", [])]
+        clip.comp = [list(seg) for seg in vals.get("comp", [])]
+        normalize_audio_comp(clip)
+        if clip.to_dict() == before:
+            return False
+        self._after_arrange_change(t("Take 拼接已更新（可撤销）"))
+        return True
+
     def edit_audio_clip_dialog(self, track_index: int, clip_id: str) -> bool:
         track, clip = self._arrange_clip(track_index, clip_id)
         if clip is None or track.kind != AUDIO_KIND:
@@ -5095,6 +5362,11 @@ class MainWindow(QMainWindow):
         if missing:
             self._msg_error(t("收集文件失败"), t("找不到音频文件：{path}", path=missing[0][1].path))
             return False
+        if hasattr(self.project, "missing_audio_takes"):
+            missing_takes = self.project.missing_audio_takes()
+            if missing_takes:
+                self._msg_error(t("收集文件失败"), t("找不到音频文件：{path}", path=missing_takes[0][2].path))
+                return False
         snapshot = self.project.to_dict()
         old_base = self.project.base_dir
         old_title = self.project.title
@@ -5153,6 +5425,33 @@ class MainWindow(QMainWindow):
                 if self.project.relocate_audio(clip, path):
                     count += 1
             fixed += count
+        if hasattr(self.project, "missing_audio_takes"):
+            groups_t: dict[str, list] = {}
+            for _track, clip, take in self.project.missing_audio_takes():
+                groups_t.setdefault(take.path, []).append((clip, take))
+            for key, items in groups_t.items():
+                box = QMessageBox(self)
+                box.setIcon(QMessageBox.Icon.Warning)
+                box.setWindowTitle(t("找不到音频文件"))
+                box.setText(t("找不到音频文件：\n{path}\n\n是否现在定位该文件？", path=key))
+                btn_locate = box.addButton(t("定位…"), QMessageBox.ButtonRole.AcceptRole)
+                btn_skip = box.addButton(t("跳过"), QMessageBox.ButtonRole.RejectRole)
+                box.setDefaultButton(btn_locate)
+                box.setEscapeButton(btn_skip)
+                box.exec()
+                if box.clickedButton() != btn_locate:
+                    continue
+                base = self.project.base_dir or self._default_dir
+                candidate = os.path.join(base, os.path.basename(key))
+                start = candidate if os.path.isfile(candidate) else (base if os.path.isdir(base) else self._default_dir)
+                path, _ = QFileDialog.getOpenFileName(self, t("定位音频文件"), start, t(AUDIO_FILE_FILTER))
+                if not path:
+                    continue
+                count = 0
+                for clip, take in items:
+                    if self.project.relocate_audio_take(clip, take, path):
+                        count += 1
+                fixed += count
         if fixed:
             self._commit()
             self._rebuild_track_panel()
@@ -5537,10 +5836,9 @@ class MainWindow(QMainWindow):
         self._link_pending_start = None
         self._link_anchor = start_at - start_beat
         self.engine.set_position(int(round(renderer.frames_for_beat(self.project, start_beat))))
-        self._set_playhead(start_beat, ensure_visible=True)
+        self._set_playhead(start_beat, ensure_visible=self._following)
         self.engine.play()
         self._start_midi_clock_output()
-        self._following = True
         self._was_playing = self.engine.is_playing
         self._update_play_action()
 
@@ -6298,12 +6596,13 @@ class MainWindow(QMainWindow):
     def create_tempo_map_dialog(self) -> TempoMapDialog:
         return TempoMapDialog(self.project, self)
 
-    def apply_tempo_map(self, tempo_values: list[tuple[int, int]], sig_values: list[tuple[int, int, int]]) -> bool:
+    def apply_tempo_map(self, tempo_values: list[tuple], sig_values: list[tuple[int, int, int]]) -> bool:
         p = self.project
-        tempo_nodes = [
-            (0.0 if int(bar0) == 0 else p.bar_start_beat(int(bar0)), float(bpm))
-            for bar0, bpm in tempo_values
-        ]
+        tempo_nodes = []
+        for item in tempo_values:
+            bar0, bpm = int(item[0]), float(item[1])
+            ramp = str(item[2]) if len(item) >= 3 and item[2] in ("hold", "linear", "ease") else "hold"
+            tempo_nodes.append((0.0 if bar0 == 0 else p.bar_start_beat(bar0), bpm, ramp))
         changed_tempo = p.set_tempo_map(tempo_nodes)
         changed_sig = p.set_time_signature_map(
             [(int(bar0), int(num), int(den)) for bar0, num, den in sig_values]
@@ -6330,7 +6629,7 @@ class MainWindow(QMainWindow):
         dlg = self.create_tempo_map_dialog()
         if dlg.exec() != QDialog.DialogCode.Accepted:
             return
-        self.apply_tempo_map(dlg.tempo_values(), dlg.sig_values())
+        self.apply_tempo_map(dlg.tempo_values_with_ramps(), dlg.sig_values())
 
     # ---------------- 结构操作（小节区间） ----------------
     def _after_song_structure_change(self, status: str) -> None:
@@ -6488,9 +6787,14 @@ class MainWindow(QMainWindow):
         self._render_gen += 1
         self._preview_gen += 1
         self._preview_loading_id = None
+        if self._render_cancel is not None:
+            self._render_cancel.set()
         self._render_pending = None
         self._play_after_render = False
         self._render_busy = False
+        self._render_active_gen = None
+        self._playback_cache.clear()
+        self._playback_cache_bytes = 0
         self._render_timer.stop()
         self._tick_timer.stop()
         self._autosave_timer.stop()

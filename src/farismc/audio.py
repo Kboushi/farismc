@@ -18,6 +18,10 @@ RELEASE_SECONDS = 0.03
 MAX_VOICES = 24
 LIVE_HOLD_SECONDS = synth.LIVE_HOLD_SECONDS
 MONITOR_RING_SIZE = 16384
+MONITOR_INPUT_BLOCKSIZE = 128  # 监听时输入流用更小缓冲，降低延迟
+MONITOR_DEFAULT_LATENCY_MS = 24
+MONITOR_LATENCY_RANGE_MS = (8, 120)
+MONITOR_LOW_WATER = 160
 SOFT_KNEE = 0.85
 SOFT_CEILING = 0.98
 
@@ -132,6 +136,10 @@ class AudioEngine:
         self._monitor_w = 0
         self._monitor_r = 0
         self._monitor_avail = 0
+        self._monitor_target = int(round(SAMPLE_RATE * MONITOR_DEFAULT_LATENCY_MS / 1000.0))
+        self._monitor_tail = np.zeros(0, dtype=np.float32)
+        self._monitor_phase = 0.0
+        self._monitor_out_active = False
         self._disabled = False
         if enabled and os.environ.get("FARISMC_DISABLE_AUDIO") != "1":
             self._open_stream()
@@ -208,6 +216,7 @@ class AudioEngine:
         monitor: bool = False,
         monitor_gain: float = 0.6,
         wait_for_playback: bool = False,
+        monitor_latency_ms: int = MONITOR_DEFAULT_LATENCY_MS,
     ) -> int:
         """开始录音（返回实际采样率）。设备不可用时抛出 RuntimeError。"""
         if self._disabled:
@@ -219,6 +228,13 @@ class AudioEngine:
         except Exception as exc:
             raise RuntimeError(t("当前环境没有可用的音频设备，无法录音")) from exc
         channels = 2 if int(channels) >= 2 else 1
+        try:
+            latency_ms = int(monitor_latency_ms)
+        except (TypeError, ValueError):
+            latency_ms = MONITOR_DEFAULT_LATENCY_MS
+        lo_ms, hi_ms = MONITOR_LATENCY_RANGE_MS
+        latency_ms = max(lo_ms, min(hi_ms, latency_ms))
+        input_block = MONITOR_INPUT_BLOCKSIZE if monitor else BLOCK_SIZE
 
         def _open(sr: int):
             return sd.InputStream(
@@ -226,7 +242,7 @@ class AudioEngine:
                 channels=channels,
                 samplerate=int(sr),
                 dtype="float32",
-                blocksize=BLOCK_SIZE,
+                blocksize=input_block,
                 callback=self._input_callback,
             )
 
@@ -269,6 +285,10 @@ class AudioEngine:
             self._monitor_w = 0
             self._monitor_r = 0
             self._monitor_avail = 0
+            self._monitor_target = max(256, int(round(SAMPLE_RATE * latency_ms / 1000.0)))
+            self._monitor_tail = np.zeros(0, dtype=np.float32)
+            self._monitor_phase = 0.0
+            self._monitor_out_active = False
             self._recording = True
         return self._rec_sr
 
@@ -279,6 +299,24 @@ class AudioEngine:
                 self._monitor_w = 0
                 self._monitor_r = 0
                 self._monitor_avail = 0
+                self._monitor_out_active = False
+            self._monitor_tail = np.zeros(0, dtype=np.float32)
+            self._monitor_phase = 0.0
+
+    def set_monitor_latency(self, latency_ms: int) -> int:
+        """设置监听抖动缓冲目标时长（8–120 ms），返回实际生效的毫秒数。"""
+        lo_ms, hi_ms = MONITOR_LATENCY_RANGE_MS
+        try:
+            ms = max(lo_ms, min(hi_ms, int(latency_ms)))
+        except (TypeError, ValueError):
+            ms = MONITOR_DEFAULT_LATENCY_MS
+        with self._rec_lock:
+            self._monitor_target = max(256, int(round(SAMPLE_RATE * ms / 1000.0)))
+            if self._monitor_avail > self._monitor_target:
+                excess = self._monitor_avail - self._monitor_target
+                self._monitor_r = (self._monitor_r + excess) % MONITOR_RING_SIZE
+                self._monitor_avail = self._monitor_target
+        return ms
 
     def _stop_recording_stream(self) -> None:
         with self._rec_lock:
@@ -303,6 +341,9 @@ class AudioEngine:
             self._rec_peak = 0.0
             self._rec_rms = 0.0
             self._monitor_avail = 0
+            self._monitor_tail = np.zeros(0, dtype=np.float32)
+            self._monitor_phase = 0.0
+            self._monitor_out_active = False
             self._rec_wait_playback = False
         if not chunks:
             return np.zeros((0, channels), dtype=np.float32), sr
@@ -333,19 +374,53 @@ class AudioEngine:
             self._rec_rms = 0.65 * self._rec_rms + 0.35 * rms
             if self._rec_monitor:
                 mono = data.mean(axis=1).astype(np.float32) * np.float32(self._rec_monitor_gain)
+                mono = self._monitor_resample_locked(mono)
                 n = len(mono)
                 if n >= MONITOR_RING_SIZE:
                     mono = mono[-MONITOR_RING_SIZE:]
                     n = len(mono)
-                write = self._monitor_w
-                first = min(n, MONITOR_RING_SIZE - write)
-                self._monitor_ring[write:write + first] = mono[:first]
-                if n > first:
-                    self._monitor_ring[: n - first] = mono[first:]
-                self._monitor_w = (write + n) % MONITOR_RING_SIZE
-                self._monitor_avail = min(MONITOR_RING_SIZE, self._monitor_avail + n)
-                if self._monitor_avail >= MONITOR_RING_SIZE:
-                    self._monitor_r = self._monitor_w
+                if n > 0:
+                    write = self._monitor_w
+                    first = min(n, MONITOR_RING_SIZE - write)
+                    self._monitor_ring[write:write + first] = mono[:first]
+                    if n > first:
+                        self._monitor_ring[: n - first] = mono[first:]
+                    self._monitor_w = (write + n) % MONITOR_RING_SIZE
+                    self._monitor_avail = min(MONITOR_RING_SIZE, self._monitor_avail + n)
+                    excess = self._monitor_avail - self._monitor_target
+                    if excess > 0:
+                        # 有界抖动缓冲：只保留最新的目标长度，避免两路时钟漂移导致监听延迟越积越大
+                        self._monitor_r = (self._monitor_r + excess) % MONITOR_RING_SIZE
+                        self._monitor_avail = self._monitor_target
+
+    def _monitor_resample_locked(self, mono: np.ndarray) -> np.ndarray:
+        """把录音采样率的监听信号流式重采样到引擎输出采样率（调用方持有 _rec_lock）。"""
+        if self._rec_sr == SAMPLE_RATE:
+            return mono
+        step = float(self._rec_sr) / float(SAMPLE_RATE)
+        buf = np.concatenate([self._monitor_tail, mono]) if self._monitor_tail.size else mono
+        if len(buf) < 2:
+            self._monitor_tail = buf.copy()
+            return np.zeros(0, dtype=np.float32)
+        pos = float(self._monitor_phase)
+        if pos >= len(buf) - 1:
+            pos = float(len(buf) - 2)
+        n_out = int((len(buf) - 1 - pos) / step) + 1
+        if n_out <= 0:
+            self._monitor_tail = buf[-1:].copy()
+            self._monitor_phase = 0.0
+            return np.zeros(0, dtype=np.float32)
+        idx = pos + step * np.arange(n_out, dtype=np.float64)
+        i0 = np.floor(idx).astype(np.int64)
+        frac = (idx - i0).astype(np.float32)
+        i0 = np.clip(i0, 0, len(buf) - 1)
+        i1 = np.minimum(i0 + 1, len(buf) - 1)
+        out = buf[i0] * (1.0 - frac) + buf[i1] * frac
+        next_pos = pos + step * n_out
+        keep = int(np.floor(next_pos))
+        self._monitor_tail = buf[keep:].copy()
+        self._monitor_phase = next_pos - keep
+        return out.astype(np.float32, copy=False)
 
     # ------------------------------------------------------------------ 状态
     @property
@@ -591,11 +666,15 @@ class AudioEngine:
         outdata[:] = out
 
     def _mix_monitor(self, out: np.ndarray) -> None:
-        """把录音监听信号混入输出。"""
+        """把录音监听信号混入输出（带低水位抖动保护，限制监听延迟）。"""
         if not self._rec_monitor:
             return
         with self._rec_lock:
             if not self._rec_monitor or self._monitor_avail <= 0:
+                return
+            low_water = max(MONITOR_LOW_WATER, self._monitor_target // 2)
+            if self._monitor_avail < low_water:
+                self._monitor_out_active = False
                 return
             n = min(len(out), self._monitor_avail)
             r = self._monitor_r
@@ -606,6 +685,12 @@ class AudioEngine:
                 seg[first:] = self._monitor_ring[: n - first]
             self._monitor_r = (r + n) % MONITOR_RING_SIZE
             self._monitor_avail -= n
+            start = not self._monitor_out_active
+            self._monitor_out_active = True
+        if start and n > 0:
+            ramp = min(n, 64)
+            seg = seg.copy()
+            seg[:ramp] *= np.linspace(0.0, 1.0, ramp, dtype=np.float32)
         out[:n, 0] += seg
         out[:n, 1] += seg
         out[:] = soft_limit(out)

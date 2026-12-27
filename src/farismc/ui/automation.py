@@ -12,7 +12,10 @@ from ..model import (
     AUTOMATION_MODES,
     AUTOMATION_PARAMS,
     AUTOMATION_SPECS,
+    BEZIER_HANDLE_RANGE,
+    DEFAULT_BEZIER,
     MASTER_AUTOMATION_PARAMS,
+    bezier_curve_y,
     get_lane,
 )
 from . import theme
@@ -53,11 +56,13 @@ class AutomationCanvas(QWidget):
         self.param = "volume"
         self.mode = "linear"
         self.points: list[list[float]] = []
+        self.beziers: list[list[float]] = []
         self.snap = 0.25
         self.total_beats = 32.0
         self.playhead = 0.0
         self.selected = -1
         self._drag = -1
+        self._bezier_drag: tuple[int, int] | None = None
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setMouseTracking(False)
         self.setMinimumHeight(160)
@@ -66,14 +71,51 @@ class AutomationCanvas(QWidget):
     def _spec(self) -> tuple[str, str, float, float, float]:
         return AUTOMATION_SPECS.get(self.param, AUTOMATION_SPECS["volume"])
 
-    def set_data(self, param: str, points, mode: str, total_beats: float) -> None:
+    @staticmethod
+    def _make_beziers(raw, count: int) -> list[list[float]]:
+        result: list[list[float]] = []
+        items = raw if isinstance(raw, (list, tuple)) else []
+        lo, hi = BEZIER_HANDLE_RANGE
+        for i in range(max(0, int(count))):
+            pair = items[i] if i < len(items) else None
+            if isinstance(pair, (list, tuple)) and len(pair) >= 2:
+                try:
+                    h1, h2 = float(pair[0]), float(pair[1])
+                except (TypeError, ValueError):
+                    h1, h2 = DEFAULT_BEZIER
+            else:
+                h1, h2 = DEFAULT_BEZIER
+            if not math.isfinite(h1):
+                h1 = DEFAULT_BEZIER[0]
+            if not math.isfinite(h2):
+                h2 = DEFAULT_BEZIER[1]
+            result.append([round(max(lo, min(hi, h1)), 4), round(max(lo, min(hi, h2)), 4)])
+        return result
+
+    @staticmethod
+    def _remap_beziers(old_pts, old_bez, new_pts) -> list[list[float]]:
+        old_map: dict[tuple[int, int], list[float]] = {}
+        for i in range(max(0, len(old_pts) - 1)):
+            pair = old_bez[i] if i < len(old_bez) else list(DEFAULT_BEZIER)
+            old_map[(id(old_pts[i]), id(old_pts[i + 1]))] = list(pair)
+        result: list[list[float]] = []
+        for i in range(max(0, len(new_pts) - 1)):
+            result.append(list(old_map.get((id(new_pts[i]), id(new_pts[i + 1])), DEFAULT_BEZIER)))
+        return result
+
+    def set_data(self, param: str, points, mode: str, total_beats: float, beziers=None) -> None:
         self.param = param if param in AUTOMATION_SPECS else "volume"
         self.mode = mode if mode in AUTOMATION_MODES else "linear"
         self.points = [[round(float(b), 4), round(float(v), 4)] for b, v in points]
+        self.beziers = self._make_beziers(beziers, max(0, len(self.points) - 1))
         self.total_beats = max(1.0, float(total_beats))
         self.selected = -1
         self._drag = -1
+        self._bezier_drag = None
         self.update()
+
+    def beziers_data(self) -> list[list[float]]:
+        return [list(p) for p in self._make_beziers(self.beziers, max(0, len(self.points) - 1))]
 
     def set_param(self, param: str) -> None:
         if param in AUTOMATION_SPECS:
@@ -136,6 +178,47 @@ class AutomationCanvas(QWidget):
                 best_d = d
         return best
 
+    def bezier_handles(self) -> list[tuple[int, int, QPointF]]:
+        """当前贝塞尔模式下每段的两个控制柄位置 (段序号, 0/1, 画布坐标)。"""
+        result: list[tuple[int, int, QPointF]] = []
+        if self.mode != "bezier" or len(self.points) < 2:
+            return result
+        curves = self._make_beziers(self.beziers, len(self.points) - 1)
+        for i in range(len(self.points) - 1):
+            b0, v0 = self.points[i]
+            b1, v1 = self.points[i + 1]
+            h1, h2 = curves[i]
+            result.append((i, 0, self.pos_for(b0 + (b1 - b0) / 3.0, v0 + (v1 - v0) * h1)))
+            result.append((i, 1, self.pos_for(b0 + (b1 - b0) * 2.0 / 3.0, v0 + (v1 - v0) * h2)))
+        return result
+
+    def bezier_handle_at(self, pos: QPointF) -> tuple[int, int] | None:
+        best: tuple[int, int] | None = None
+        best_d = HIT_RADIUS
+        for seg, which, pt in self.bezier_handles():
+            d = math.hypot(pt.x() - pos.x(), pt.y() - pos.y())
+            if d <= best_d:
+                best = (seg, which)
+                best_d = d
+        return best
+
+    def set_bezier_handle(self, seg: int, which: int, h: float, *, emit: bool = True) -> bool:
+        if not (0 <= seg < len(self.points) - 1) or which not in (0, 1):
+            return False
+        curves = self._make_beziers(self.beziers, len(self.points) - 1)
+        lo, hi = BEZIER_HANDLE_RANGE
+        if not math.isfinite(float(h)):
+            return False
+        value = round(max(lo, min(hi, float(h))), 4)
+        if abs(curves[seg][which] - value) < 1e-9:
+            return False
+        curves[seg][which] = value
+        self.beziers = curves
+        self.update()
+        if emit:
+            self.changed.emit()
+        return True
+
     # ---------------- 节点编辑（程序接口） ----------------
     def select_point(self, index: int) -> None:
         self.selected = index if 0 <= index < len(self.points) else -1
@@ -152,12 +235,14 @@ class AutomationCanvas(QWidget):
                 if emit:
                     self.changed.emit()
                 return i
+        old_pts = self.points
         new_point = [beat, value]
-        pts = [list(p) for p in self.points]
+        pts = list(old_pts)
         pts.append(new_point)
         pts.sort(key=lambda p: p[0])
-        self.points = pts
-        self.selected = next(i for i, p in enumerate(pts) if p is new_point)
+        self.beziers = self._remap_beziers(old_pts, self.beziers, pts)
+        self.points = [[float(p[0]), float(p[1])] for p in pts]
+        self.selected = next(i for i, p in enumerate(self.points) if abs(p[0] - beat) <= 1e-6)
         self.update()
         if emit:
             self.changed.emit()
@@ -171,12 +256,14 @@ class AutomationCanvas(QWidget):
         old = self.points[index]
         if abs(old[0] - beat) <= 1e-9 and abs(old[1] - value) <= 1e-9:
             return index
+        old_pts = self.points
         moved = [beat, value]
-        rest = [list(p) for i, p in enumerate(self.points) if i != index and abs(self.points[i][0] - beat) > 1e-6]
+        rest = [p for i, p in enumerate(old_pts) if i != index and abs(old_pts[i][0] - beat) > 1e-6]
         rest.append(moved)
         rest.sort(key=lambda p: p[0])
-        self.points = rest
-        self.selected = next(i for i, p in enumerate(rest) if p is moved)
+        self.beziers = self._remap_beziers(old_pts, self.beziers, rest)
+        self.points = [[float(p[0]), float(p[1])] for p in rest]
+        self.selected = next(i for i, p in enumerate(self.points) if abs(p[0] - beat) <= 1e-6)
         self.update()
         if emit:
             self.changed.emit()
@@ -185,7 +272,10 @@ class AutomationCanvas(QWidget):
     def delete_point(self, index: int, *, emit: bool = True) -> None:
         if not (0 <= index < len(self.points)):
             return
-        self.points.pop(index)
+        old_pts = self.points
+        rest = [p for i, p in enumerate(old_pts) if i != index]
+        self.beziers = self._remap_beziers(old_pts, self.beziers, rest)
+        self.points = [[float(p[0]), float(p[1])] for p in rest]
         if self.selected == index:
             self.selected = min(index, len(self.points) - 1)
         elif self.selected > index:
@@ -194,6 +284,7 @@ class AutomationCanvas(QWidget):
             self._drag = -1
         elif self._drag > index:
             self._drag -= 1
+        self._bezier_drag = None
         self.update()
         if emit:
             self.changed.emit()
@@ -203,6 +294,13 @@ class AutomationCanvas(QWidget):
         pos = e.position()
         if e.button() == Qt.MouseButton.LeftButton:
             self.setFocus(Qt.FocusReason.MouseFocusReason)
+            self._bezier_drag = None
+            handle = self.bezier_handle_at(pos) if self.mode == "bezier" else None
+            if handle is not None:
+                self._bezier_drag = handle
+                self._drag = -1
+                e.accept()
+                return
             idx = self.point_at(pos)
             if idx >= 0:
                 self.select_point(idx)
@@ -221,6 +319,17 @@ class AutomationCanvas(QWidget):
             super().mousePressEvent(e)
 
     def mouseMoveEvent(self, e) -> None:
+        if self._bezier_drag is not None and (e.buttons() & Qt.MouseButton.LeftButton):
+            seg, which = self._bezier_drag
+            if 0 <= seg < len(self.points) - 1:
+                _beat, value = self.beat_value_at(e.position())
+                v0 = float(self.points[seg][1])
+                v1 = float(self.points[seg + 1][1])
+                span = v1 - v0
+                if abs(span) > 1e-9:
+                    self.set_bezier_handle(seg, which, (value - v0) / span)
+            e.accept()
+            return
         if self._drag >= 0 and (e.buttons() & Qt.MouseButton.LeftButton):
             beat, value = self.beat_value_at(e.position())
             self._drag = self.move_point(self._drag, self.snap_beat(beat), value)
@@ -231,6 +340,7 @@ class AutomationCanvas(QWidget):
     def mouseReleaseEvent(self, e) -> None:
         if e.button() == Qt.MouseButton.LeftButton:
             self._drag = -1
+            self._bezier_drag = None
             e.accept()
         else:
             super().mouseReleaseEvent(e)
@@ -265,6 +375,24 @@ class AutomationCanvas(QWidget):
                 b1, v1 = pts[i + 1]
                 path.lineTo(self.pos_for(b1, v0))
                 path.lineTo(self.pos_for(b1, v1))
+            path.lineTo(self.pos_for(self.total_beats, pts[-1][1]))
+        elif self.mode in ("ease", "bezier"):
+            curves = self._make_beziers(self.beziers, max(0, len(pts) - 1))
+            path.moveTo(self.pos_for(0.0, pts[0][1]))
+            if pts[0][0] > 0:
+                path.lineTo(self.pos_for(pts[0][0], pts[0][1]))
+            for i in range(len(pts) - 1):
+                b0, v0 = pts[i]
+                b1, v1 = pts[i + 1]
+                steps = max(8, min(44, int((b1 - b0) * 8) + 8))
+                h1, h2 = curves[i] if i < len(curves) else DEFAULT_BEZIER
+                for k in range(1, steps + 1):
+                    t = k / steps
+                    if self.mode == "ease":
+                        s = t * t * (3.0 - 2.0 * t)
+                    else:
+                        s = bezier_curve_y(t, h1, h2)
+                    path.lineTo(self.pos_for(b0 + (b1 - b0) * t, v0 + (v1 - v0) * s))
             path.lineTo(self.pos_for(self.total_beats, pts[-1][1]))
         else:
             path.moveTo(self.pos_for(0.0, pts[0][1]))
@@ -350,6 +478,22 @@ class AutomationCanvas(QWidget):
             p.drawPath(self._curve_path())
             p.restore()
 
+        # 贝塞尔控制柄
+        if self.mode == "bezier" and len(self.points) >= 2:
+            p.save()
+            p.setClipRect(r.adjusted(-1.0, -1.0, 1.0, 1.0))
+            for seg, which, hp in self.bezier_handles():
+                b0, v0 = self.points[seg]
+                b1, v1 = self.points[seg + 1]
+                anchor = self.pos_for(b0 if which == 0 else b1, v0 if which == 0 else v1)
+                pen = QPen(QColor(theme.ACCENT_BORDER), 1.1, Qt.PenStyle.DotLine)
+                p.setPen(pen)
+                p.drawLine(anchor, hp)
+                p.setPen(QPen(QColor(theme.ACCENT_BORDER), 1.4))
+                p.setBrush(QColor(theme.NOTE_SELECTED_BG))
+                p.drawRect(QRectF(hp.x() - 3.2, hp.y() - 3.2, 6.4, 6.4))
+            p.restore()
+
         # 播放头
         if 0.0 <= self.playhead <= self.total_beats:
             x = self.pos_for(self.playhead, lo).x()
@@ -418,7 +562,9 @@ class AutomationEditor(QWidget):
         self.mode_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.mode_combo.addItem(t("线性"), "linear")
         self.mode_combo.addItem(t("保持"), "hold")
-        self.mode_combo.setToolTip(t("插值"))
+        self.mode_combo.addItem(t("缓入缓出"), "ease")
+        self.mode_combo.addItem(t("贝塞尔"), "bezier")
+        self.mode_combo.setToolTip(t("插值：线性 / 保持 / 缓入缓出（S 形平滑过渡）/ 贝塞尔（拖动控制柄调整曲线）"))
         h.addWidget(self.mode_combo)
         h.addSpacing(6)
 
@@ -462,8 +608,9 @@ class AutomationEditor(QWidget):
             lane = get_lane(holder, self._param) if holder is not None else None
             points = [list(p) for p in lane.points] if lane is not None else []
             mode = lane.mode if lane is not None else "linear"
+            beziers = [list(p) for p in lane.beziers] if lane is not None else []
             total = self.project.total_beats if self.project is not None else 32.0
-            self.canvas.set_data(self._param, points, mode, total)
+            self.canvas.set_data(self._param, points, mode, total, beziers)
             self.canvas.set_snap(self._snap)
             self.canvas.set_playhead(self._playhead)
             self.param_combo.blockSignals(True)
@@ -500,6 +647,9 @@ class AutomationEditor(QWidget):
     def points(self) -> list[list[float]]:
         return [[float(b), float(v)] for b, v in self.canvas.points]
 
+    def beziers(self) -> list[list[float]]:
+        return self.canvas.beziers_data()
+
     def set_playhead(self, beats: float) -> None:
         self._playhead = float(beats)
         self.canvas.set_playhead(self._playhead)
@@ -531,8 +681,18 @@ class AutomationEditor(QWidget):
                 self.param_combo.setItemText(i, t(AUTOMATION_SPECS[key][1]))
         for i in range(self.mode_combo.count()):
             data = self.mode_combo.itemData(i)
-            self.mode_combo.setItemText(i, t("线性") if data == "linear" else (t("保持") if data == "hold" else str(data)))
-        self.mode_combo.setToolTip(t("插值"))
+            if data == "linear":
+                text = t("线性")
+            elif data == "hold":
+                text = t("保持")
+            elif data == "ease":
+                text = t("缓入缓出")
+            elif data == "bezier":
+                text = t("贝塞尔")
+            else:
+                text = str(data)
+            self.mode_combo.setItemText(i, text)
+        self.mode_combo.setToolTip(t("插值：线性 / 保持 / 缓入缓出（S 形平滑过渡）/ 贝塞尔（拖动控制柄调整曲线）"))
         for i in range(self.snap_combo.count()):
             if float(self.snap_combo.itemData(i) or 0.0) == 0.0:
                 self.snap_combo.setItemText(i, t("无吸附"))

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import math
+import os
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
@@ -96,37 +98,45 @@ def peak_db(audio: np.ndarray) -> float:
     return 20.0 * math.log10(peak)
 
 
-def _true_peak_channel(x: np.ndarray, oversample: int = 4) -> float:
-    x = np.asarray(x, dtype=np.float64)
-    n = len(x)
+def _oversampled_peak(seg: np.ndarray, oversample: int) -> float:
+    m = len(seg)
+    if m < 2:
+        return float(np.max(np.abs(seg))) if m else 0.0
+    spec = np.fft.rfft(seg)
+    out_len = m * oversample
+    padded = np.zeros(out_len // 2 + 1, dtype=np.complex128)
+    padded[: len(spec)] = spec
+    up = np.fft.irfft(padded, out_len) * oversample
+    return float(np.max(np.abs(up)))
+
+
+def _peak_chunks(x: np.ndarray) -> tuple[float, list[np.ndarray]]:
+    arr = np.asarray(x, dtype=np.float64)
+    n = len(arr)
     if n == 0:
-        return 0.0
+        return 0.0, []
     if n == 1:
-        return float(abs(x[0]))
-    peak = float(np.max(np.abs(x)))
-
-    def _chunk_peak(seg: np.ndarray) -> float:
-        m = len(seg)
-        if m < 2:
-            return float(np.max(np.abs(seg))) if m else 0.0
-        spec = np.fft.rfft(seg)
-        out_len = m * oversample
-        padded = np.zeros(out_len // 2 + 1, dtype=np.complex128)
-        padded[: len(spec)] = spec
-        up = np.fft.irfft(padded, out_len) * oversample
-        return float(np.max(np.abs(up)))
-
+        return float(abs(arr[0])), []
+    peak = float(np.max(np.abs(arr)))
     chunk = 1 << 19
     if n <= chunk:
-        return max(peak, _chunk_peak(x))
+        return peak, [arr]
+    segs: list[np.ndarray] = []
     step = chunk // 2
     for start in range(0, n, step):
-        seg = x[start:start + chunk]
+        seg = arr[start:start + chunk]
         if len(seg) < 2:
             break
-        peak = max(peak, _chunk_peak(seg))
+        segs.append(seg)
         if start + chunk >= n:
             break
+    return peak, segs
+
+
+def _true_peak_channel(x: np.ndarray, oversample: int = 4) -> float:
+    peak, segs = _peak_chunks(x)
+    if segs:
+        peak = max(peak, max(_oversampled_peak(seg, oversample) for seg in segs))
     return peak
 
 
@@ -138,8 +148,21 @@ def true_peak_db(audio: np.ndarray, oversample: int = 4) -> float:
     if arr.ndim == 1:
         arr = arr[:, None]
     peak = 0.0
+    jobs: list[np.ndarray] = []
     for ch in range(arr.shape[1]):
-        peak = max(peak, _true_peak_channel(arr[:, ch], oversample))
+        ch_peak, segs = _peak_chunks(arr[:, ch])
+        if ch_peak > peak:
+            peak = ch_peak
+        jobs.extend(segs)
+    if jobs:
+        workers = min(4, os.cpu_count() or 1, len(jobs))
+        if workers >= 2:
+            with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="farismc-tp") as pool:
+                chunk_peaks = list(pool.map(lambda seg: _oversampled_peak(seg, oversample), jobs))
+        else:
+            chunk_peaks = [_oversampled_peak(seg, oversample) for seg in jobs]
+        if chunk_peaks:
+            peak = max(peak, max(chunk_peaks))
     if peak <= 1e-12:
         return _SILENCE_DB
     return 20.0 * math.log10(peak)

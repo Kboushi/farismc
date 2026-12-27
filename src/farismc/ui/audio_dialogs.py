@@ -7,14 +7,15 @@ import os
 import threading
 
 import numpy as np
-from PySide6.QtCore import QElapsedTimer, QLineF, QObject, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtCore import QElapsedTimer, QLineF, QObject, QPointF, QRectF, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
     QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
+    QFileDialog,
     QFormLayout,
     QFrame,
     QGridLayout,
@@ -32,7 +33,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .. import renderer, synth
+from .. import audio_io, mastering, renderer, synth
 from ..audio import SAMPLE_RATE, list_input_devices, soft_limit
 from ..audio_cleanup import (
     ADAPT_RANGE_PCT,
@@ -71,13 +72,27 @@ from ..model import (
     AUDIO_SOURCE_BPM_RANGE,
     AUDIO_STRETCH_EFFECTIVE_RANGE,
     AUDIO_STRETCH_RANGE,
+    EQ_GAIN_RANGE,
     MASTER_CEILING_RANGE,
     MASTER_LOUDNESS_RANGE,
     MASTER_RELEASE_RANGE,
     MIN_CLIP_BEATS,
+    AudioTake,
     CompSettings,
     EQSettings,
     Project,
+    audio_clip_comp_ranges,
+    audio_clip_comp_segments,
+    audio_clip_effective_stretch,
+    audio_clip_source_bounds,
+    audio_clip_source_offset,
+    audio_clip_source_path,
+    audio_clip_take_by_id,
+    clear_audio_comp,
+    normalize_audio_comp,
+    remove_audio_take,
+    resolve_audio_path,
+    set_audio_comp_segment,
 )
 from . import theme
 from .widgets import ComboBox
@@ -781,9 +796,16 @@ class AudioRecordDialog(QDialog):
         form.addRow(t("通道："), chan_rate_row)
 
         self.monitor_check = QCheckBox(t("输入监听：录音时把输入直接送到输出"))
-        self.monitor_check.setToolTip(t("监听会有延迟；请戴耳机，避免麦克风拾取扬声器产生啸叫"))
+        self.monitor_check.setToolTip(t("低延迟监听（默认缓冲 16 ms）；请戴耳机，避免麦克风拾取扬声器产生啸叫"))
+        self.monitor_latency_combo = ComboBox()
+        self.monitor_latency_combo.addItem(t("低延迟（16 ms）"), 16)
+        self.monitor_latency_combo.addItem(t("标准（32 ms）"), 32)
+        self.monitor_latency_combo.addItem(t("稳定（64 ms）"), 64)
+        self.monitor_latency_combo.setToolTip(t("监听缓冲越小延迟越低，但设备不稳定时更容易出现断续；推荐先用低延迟"))
+        self.monitor_latency_combo.setEnabled(False)
         self.monitor_check.toggled.connect(self._update_monitor_hint)
         form.addRow(t("监听："), self.monitor_check)
+        form.addRow(t("监听缓冲："), self.monitor_latency_combo)
         self.monitor_hint = QLabel(t("输入监听请戴耳机：用扬声器回放会形成啸叫（炸麦），失真时请关闭监听"))
         self.monitor_hint.setWordWrap(True)
         self.monitor_hint.setStyleSheet("color: #e0b23f; font-size: 11px;")
@@ -1326,9 +1348,21 @@ class AudioRecordDialog(QDialog):
                 self.count_in_combo.setCurrentIndex(idx)
 
     def _update_monitor_hint(self, *_args) -> None:
-        self.monitor_hint.setVisible(bool(self.monitor_check.isChecked()))
+        checked = bool(self.monitor_check.isChecked())
+        self.monitor_hint.setVisible(checked)
+        if hasattr(self, "monitor_latency_combo"):
+            self.monitor_latency_combo.setEnabled(checked)
         if self.isVisible():
             QTimer.singleShot(0, self._fit_to_screen)
+
+    def monitor_latency_ms(self) -> int:
+        combo = getattr(self, "monitor_latency_combo", None)
+        if combo is None:
+            return 16
+        try:
+            return int(combo.currentData() or 16)
+        except (TypeError, ValueError):
+            return 16
 
     def _on_more_toggled(self, expanded: bool) -> None:
         self.more_panel.setVisible(bool(expanded))
@@ -1862,7 +1896,8 @@ class AudioRecordDialog(QDialog):
         try:
             try:
                 started_sr = self.engine.start_recording(
-                    device=device, channels=channels, samplerate=sr, monitor=monitor, wait_for_playback=True
+                    device=device, channels=channels, samplerate=sr, monitor=monitor, wait_for_playback=True,
+                    monitor_latency_ms=self.monitor_latency_ms(),
                 )
             except TypeError:
                 return False
@@ -1899,7 +1934,8 @@ class AudioRecordDialog(QDialog):
             scheduled = False
             try:
                 actual_sr = self.engine.start_recording(
-                    device=device, channels=channels, samplerate=sr, monitor=monitor
+                    device=device, channels=channels, samplerate=sr, monitor=monitor,
+                    monitor_latency_ms=self.monitor_latency_ms(),
                 )
             except Exception as exc:
                 self._show_start_error(exc)
@@ -2212,12 +2248,28 @@ class AudioExportDialog(QDialog):
         self.depth_combo = ComboBox()
         for label, value in ((t("16-bit PCM"), 16), (t("24-bit PCM"), 24), (t("32-bit 浮点"), 32)):
             self.depth_combo.addItem(label, value)
+        self.depth_combo.currentIndexChanged.connect(lambda *_a: self._on_format_changed())
         form.addRow(t("位深："), self.depth_combo)
 
         self.rate_combo = ComboBox()
         for sr in (44100, 48000, 96000):
             self.rate_combo.addItem(f"{sr} Hz", sr)
         form.addRow(t("采样率："), self.rate_combo)
+
+        self.oversample_combo = ComboBox()
+        self.oversample_combo.addItem(t("关闭（原始采样率）"), 1)
+        self.oversample_combo.addItem(t("2× 过采样（更平滑的高频）"), 2)
+        self.oversample_combo.addItem(t("4× 过采样（最高精度）"), 4)
+        self.oversample_combo.setToolTip(t("导出前先升频到 2× / 4× 做真峰值限幅与抗混叠降采样，减少高频混叠与削波；导出时间会变长"))
+        self.oversample_combo.currentIndexChanged.connect(lambda *_a: self._on_format_changed())
+        self.oversample_combo.currentIndexChanged.connect(lambda *_a: self.refresh_analysis())
+        form.addRow(t("过采样："), self.oversample_combo)
+
+        self.dither_check = QCheckBox(t("TPDF 抖动（消除量化失真，推荐开启）"))
+        self.dither_check.setChecked(True)
+        self.dither_check.setToolTip(t("在 16/24-bit PCM 转低比特时加入极轻微三角抖动，让弱音与尾音更平滑；32-bit 浮点与 MP3 不需要"))
+        self.dither_check.toggled.connect(lambda _v: self._update_target_label())
+        form.addRow(t("抖动："), self.dither_check)
 
         self.range_combo = ComboBox()
         self.range_combo.addItem(t("整首"), "all")
@@ -2286,18 +2338,35 @@ class AudioExportDialog(QDialog):
             parts.append(t("响度目标 {target:g} LUFS（自动增益）", target=target))
         if limiter:
             parts.append(t("砖墙限幅上限 {ceiling:g} dBFS", ceiling=float(master.ceiling_db)))
+        if self.dither_enabled():
+            parts.append(t("TPDF 抖动"))
+        if self.oversample() > 1:
+            parts.append(t("过采样 {n}×", n=self.oversample()))
         self.target_label.setText(" · ".join(parts) if parts else t("未启用母带处理（可在「文件 → 母带处理…」中设置）"))
 
     def _on_format_changed(self, *_args) -> None:
         is_mp3 = self.format_name() == "mp3"
         self.depth_combo.setEnabled(not is_mp3)
         self.rate_combo.setEnabled(not is_mp3)
+        if hasattr(self, "oversample_combo"):
+            self.oversample_combo.setEnabled(not is_mp3)
+            if is_mp3:
+                self.oversample_combo.setToolTip(t("MP3 由外置编码器固定按 44.1 kHz 编码，过采样仅用于 WAV / 分轨导出"))
+            else:
+                self.oversample_combo.setToolTip(t("导出前先升频到 2× / 4× 做真峰值限幅与抗混叠降采样，减少高频混叠与削波；导出时间会变长"))
+        if not hasattr(self, "dither_check"):
+            return
         if is_mp3:
             self.depth_combo.setToolTip(t("MP3 由外置编码器编码为 16-bit 有损格式"))
             self.rate_combo.setToolTip(t("MP3 固定按 44.1 kHz 编码"))
+            self.dither_check.setEnabled(False)
+            self.dither_check.setToolTip(t("MP3 为有损编码，由编码器内部处理量化"))
         else:
             self.depth_combo.setToolTip("")
             self.rate_combo.setToolTip("")
+            self.dither_check.setEnabled(self.bit_depth() != 32)
+            self.dither_check.setToolTip(t("在 16/24-bit PCM 转低比特时加入极轻微三角抖动，让弱音与尾音更平滑；32-bit 浮点与 MP3 不需要"))
+        self._update_target_label()
 
     def format_name(self) -> str:
         return str(self.format_combo.currentData() or "wav")
@@ -2313,6 +2382,18 @@ class AudioExportDialog(QDialog):
 
     def include_stems(self) -> bool:
         return bool(self.stems_check.isChecked())
+
+    def dither_enabled(self) -> bool:
+        return bool(self.dither_check.isEnabled() and self.dither_check.isChecked() and self.bit_depth() != 32)
+
+    def oversample(self) -> int:
+        widget = getattr(self, "oversample_combo", None)
+        if widget is None or not widget.isEnabled():
+            return 1
+        try:
+            return int(widget.currentData() or 1)
+        except (TypeError, ValueError):
+            return 1
 
     def range_params(self) -> dict:
         kind = self.export_range()
@@ -2333,7 +2414,9 @@ class AudioExportDialog(QDialog):
         self._analysis_result = None
         self.analysis_label.setText(t("正在分析…"))
         self.refresh_btn.setEnabled(False)
-        params = self.range_params()
+        params = dict(self.range_params())
+        if self.oversample() > 1:
+            params["oversample"] = self.oversample()
         project = self.project
 
         def worker() -> None:
@@ -2394,18 +2477,110 @@ class AudioExportDialog(QDialog):
 
 
 # ====================================================================== 母带处理
+class _MatchBridge(QObject):
+    finished = Signal(int, dict)
+    failed = Signal(int, str)
+
+
+class SpectrumMatchWidget(QWidget):
+    """参考匹配曲线：叠加显示当前混音（灰）与参考音频（强调色）的对数频谱轮廓。"""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._cur: list[float] = []
+        self._ref: list[float] = []
+        self.setMinimumHeight(132)
+        self.setToolTip(t("频谱轮廓对比：横轴 40 Hz – 16 kHz，纵轴为相对电平（dB）"))
+
+    def set_profiles(self, current: list[float], reference: list[float]) -> None:
+        self._cur = [float(v) for v in current]
+        self._ref = [float(v) for v in reference]
+        self.update()
+
+    def paintEvent(self, _event) -> None:  # noqa: N802
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        p.fillRect(self.rect(), QColor(theme.PANEL_BG))
+        p.setPen(QPen(QColor(theme.TRACK_BORDER), 1.0))
+        p.drawRect(self.rect().adjusted(0, 0, -1, -1))
+        if not self._cur or not self._ref:
+            p.setPen(QColor(theme.TEXT_DIM))
+            p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, t("选择参考音频后显示频谱对比"))
+            p.end()
+            return
+        r = self.rect().adjusted(34, 12, -12, -20)
+        cur, ref = self._cur, self._ref
+        count = min(len(cur), len(ref))
+        if count < 2:
+            p.end()
+            return
+        cur, ref = cur[:count], ref[:count]
+        lo = min(min(cur), min(ref)) - 1.5
+        hi = max(max(cur), max(ref)) + 1.5
+        if hi - lo < 6.0:
+            mid = 0.5 * (hi + lo)
+            lo, hi = mid - 3.0, mid + 3.0
+
+        def pt(i: int, v: float) -> QPointF:
+            x = r.left() + i / (count - 1) * r.width()
+            y = r.bottom() - (v - lo) / (hi - lo) * r.height()
+            return QPointF(x, y)
+
+        p.setPen(QPen(QColor(theme.GRID_BEAT), 1.0))
+        for level in range(int(math.ceil(lo / 6.0)) * 6, int(hi) + 1, 6):
+            y = r.bottom() - (level - lo) / (hi - lo) * r.height()
+            p.drawLine(QPointF(r.left(), y), QPointF(r.right(), y))
+            p.setPen(QColor(theme.TEXT_DIM))
+            p.drawText(QRectF(0, y - 8, 30, 16), Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, f"{level:+d}")
+            p.setPen(QPen(QColor(theme.GRID_BEAT), 1.0))
+        for freq, label in ((100, "100"), (1000, "1k"), (5000, "5k"), (10000, "10k")):
+            pos = math.log(max(40.0, freq) / 40.0) / math.log(16000.0 / 40.0)
+            x = r.left() + pos * r.width()
+            p.setPen(QPen(QColor(theme.GRID_BEAT), 1.0, Qt.PenStyle.DashLine))
+            p.drawLine(QPointF(x, r.top()), QPointF(x, r.bottom()))
+            p.setPen(QColor(theme.TEXT_DIM))
+            p.drawText(QRectF(x - 14, r.bottom() + 2, 34, 14), Qt.AlignmentFlag.AlignLeft, label)
+        p.setPen(QPen(QColor(theme.TEXT_DIM), 1.8))
+        p.drawPolyline(QPolygonF([pt(i, v) for i, v in enumerate(cur)]))
+        accent = QColor(theme.ACCENT)
+        pen = QPen(accent, 2.2)
+        p.setPen(pen)
+        p.drawPolyline(QPolygonF([pt(i, v) for i, v in enumerate(ref)]))
+        p.setPen(QPen(accent, 2.0))
+        p.drawText(QRectF(r.left() + 6, r.top() + 2, 90, 14), Qt.AlignmentFlag.AlignLeft, t("参考"))
+        p.setPen(QPen(QColor(theme.TEXT_DIM), 2.0))
+        p.drawText(QRectF(r.left() + 56, r.top() + 2, 90, 14), Qt.AlignmentFlag.AlignLeft, t("当前混音"))
+        p.end()
+
+
 class MasteringDialog(QDialog):
     """母带处理：主均衡、总线压缩、砖墙限幅器（上限 / 释放）与响度目标（-14 / -16 / -23 LUFS 预设）。"""
 
     def __init__(self, project: Project, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.project = project
+        self._match_token = 0
+        self._match_bridge = _MatchBridge(self)
+        self._match_bridge.finished.connect(self._on_match_finished)
+        self._match_bridge.failed.connect(self._on_match_failed)
+        self._match_result: dict | None = None
+        self._reference_path = ""
         self.setWindowTitle(t("母带处理"))
         self.setModal(True)
-        self.setMinimumWidth(520)
+        self.setMinimumWidth(600)
+        self.resize(640, 740)
         root = QVBoxLayout(self)
         root.setContentsMargins(16, 14, 16, 12)
         root.setSpacing(10)
+        self._scroll = QScrollArea(self)
+        self._scroll.setWidgetResizable(True)
+        self._scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self._scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        body = QWidget()
+        body_layout = QVBoxLayout(body)
+        body_layout.setContentsMargins(0, 0, 4, 0)
+        body_layout.setSpacing(10)
+        root.addWidget(self._scroll, 1)
 
         # ---- 主均衡 ----
         self.eq_group = QGroupBox(t("主均衡（Master EQ）"))
@@ -2428,7 +2603,7 @@ class MasteringDialog(QDialog):
         eq_box.addLayout(preset_row)
         self.eq_rows = _SliderRows(EQ_ROWS)
         eq_box.addWidget(self.eq_rows)
-        root.addWidget(self.eq_group)
+        body_layout.addWidget(self.eq_group)
 
         # ---- 总线压缩 ----
         self.comp_group = QGroupBox(t("总线压缩（Bus Compressor）"))
@@ -2451,7 +2626,7 @@ class MasteringDialog(QDialog):
         comp_box.addLayout(preset_row)
         self.comp_rows = _SliderRows(COMP_ROWS)
         comp_box.addWidget(self.comp_rows)
-        root.addWidget(self.comp_group)
+        body_layout.addWidget(self.comp_group)
 
         # ---- 砖墙限幅 ----
         self.limiter_group = QGroupBox(t("砖墙限幅器（Brickwall Limiter）"))
@@ -2487,7 +2662,7 @@ class MasteringDialog(QDialog):
         lim_hint.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
         l_grid.addWidget(lim_hint, 2, 0, 1, 4)
         l_grid.setColumnStretch(4, 1)
-        root.addWidget(self.limiter_group)
+        body_layout.addWidget(self.limiter_group)
 
         # ---- 响度目标 ----
         self.loudness_group = QGroupBox(t("响度目标（自动增益）"))
@@ -2517,7 +2692,37 @@ class MasteringDialog(QDialog):
         ld_hint.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
         ld_grid.addWidget(ld_hint, 1, 0, 1, 4)
         ld_grid.setColumnStretch(3, 1)
-        root.addWidget(self.loudness_group)
+        body_layout.addWidget(self.loudness_group)
+
+        # ---- 参考匹配 ----
+        self.ref_group = QGroupBox(t("参考匹配（参考音频频谱与响度）"))
+        rf = QVBoxLayout(self.ref_group)
+        rf.setContentsMargins(12, 16, 12, 10)
+        rf.setSpacing(6)
+        ref_row = QHBoxLayout()
+        self.ref_btn = QPushButton(t("选择参考音频…"))
+        self.ref_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.ref_btn.setToolTip(t("选择一首母带成品作为参考，自动比较频谱轮廓与响度"))
+        self.ref_label = QLabel(t("尚未选择参考音频"))
+        self.ref_label.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
+        self.ref_label.setWordWrap(True)
+        ref_row.addWidget(self.ref_btn)
+        ref_row.addWidget(self.ref_label, 1)
+        rf.addLayout(ref_row)
+        self.match_widget = SpectrumMatchWidget(self)
+        rf.addWidget(self.match_widget)
+        self.match_label = QLabel(t("选择参考音频后，可一键把频谱修正写入主均衡，并把响度目标对齐到参考音频。"))
+        self.match_label.setWordWrap(True)
+        self.match_label.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
+        rf.addWidget(self.match_label)
+        self.apply_match_btn = QPushButton(t("应用匹配到主均衡与响度目标"))
+        self.apply_match_btn.setEnabled(False)
+        self.apply_match_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        apply_row = QHBoxLayout()
+        apply_row.addWidget(self.apply_match_btn)
+        apply_row.addStretch(1)
+        rf.addLayout(apply_row)
+        body_layout.addWidget(self.ref_group)
 
         buttons = QHBoxLayout()
         self.reset_btn = QPushButton(t("重置"))
@@ -2532,6 +2737,7 @@ class MasteringDialog(QDialog):
         box.accepted.connect(self.accept)
         box.rejected.connect(self.reject)
         buttons.addWidget(box)
+        self._scroll.setWidget(body)
         root.addLayout(buttons)
 
         self.eq_rows.changed.connect(self._reset_preset_combos)
@@ -2539,7 +2745,115 @@ class MasteringDialog(QDialog):
         self.eq_preset_combo.currentIndexChanged.connect(self._on_eq_preset)
         self.comp_preset_combo.currentIndexChanged.connect(self._on_comp_preset)
         self.loudness_combo.currentIndexChanged.connect(self._on_loudness_preset)
+        self.ref_btn.clicked.connect(self.choose_reference)
+        self.apply_match_btn.clicked.connect(self.apply_reference_match)
         self._load()
+
+    def choose_reference(self) -> bool:
+        path, _filter = QFileDialog.getOpenFileName(
+            self, t("选择参考音频"), "", t("音频文件 (*.wav *.aif *.aiff *.flac *.mp3 *.m4a)"),
+        )
+        if not path:
+            return False
+        return self.analyze_reference(path)
+
+    def analyze_reference(self, path: str, *, sync: bool = False) -> bool:
+        """分析参考音频与当前工程的频谱/响度差异（可在后台线程运行）。"""
+        if not path:
+            return False
+        self._reference_path = str(path)
+        self._match_token += 1
+        token = self._match_token
+        self._match_result = None
+        self.apply_match_btn.setEnabled(False)
+        self.ref_label.setText(t("正在分析：{name}", name=os.path.basename(str(path))))
+        self.match_label.setText(t("正在分析参考音频与当前混音…"))
+        project = self.project
+
+        def compute() -> dict:
+            ref_audio, ref_sr = audio_io.load_audio(str(path))
+            cur_audio = renderer.render_range(
+                project, 0.0, project.total_beats, master_volume=project.master_volume,
+            )
+            return mastering.reference_match_analysis(cur_audio, renderer.SAMPLE_RATE, ref_audio, ref_sr)
+
+        if sync:
+            try:
+                result = compute()
+            except Exception as exc:  # noqa: BLE001
+                self._on_match_failed(token, str(exc))
+                return False
+            self._on_match_finished(token, result)
+            return self._match_result is not None
+
+        def worker() -> None:
+            try:
+                result = compute()
+            except Exception as exc:  # noqa: BLE001
+                try:
+                    self._match_bridge.failed.emit(token, str(exc))
+                except RuntimeError:
+                    pass
+                return
+            try:
+                self._match_bridge.finished.emit(token, result)
+            except RuntimeError:
+                pass
+
+        threading.Thread(target=worker, name="farismc-reference-match", daemon=True).start()
+        return True
+
+    def _on_match_failed(self, token: int, message: str) -> None:
+        if token != self._match_token:
+            return
+        self._match_result = None
+        self.apply_match_btn.setEnabled(False)
+        self.ref_label.setText(t("尚未选择参考音频"))
+        self.match_label.setText(t("无法分析参考音频：{error}", error=message))
+
+    def _on_match_finished(self, token: int, result: dict) -> None:
+        if token != self._match_token:
+            return
+        self._match_result = dict(result)
+        name = os.path.basename(self._reference_path) if self._reference_path else t("参考音频")
+        self.ref_label.setText(t("参考：{name}", name=name))
+        self.match_widget.set_profiles(result.get("cur_profile") or [], result.get("ref_profile") or [])
+        cur_lufs = float(result.get("current_lufs", float("-inf")))
+        ref_lufs = float(result.get("reference_lufs", float("-inf")))
+        cur_txt = _fmt_db(cur_lufs) + " LUFS" if math.isfinite(cur_lufs) and cur_lufs > -119.9 else t("无声")
+        ref_txt = _fmt_db(ref_lufs) + " LUFS" if math.isfinite(ref_lufs) and ref_lufs > -119.9 else t("无声")
+        self.match_label.setText(t(
+            "当前 {cur} → 参考 {ref} · 建议主均衡 低频 {low:+.1f} dB / 中频 {mid:+.1f} dB / 高频 {high:+.1f} dB",
+            cur=cur_txt, ref=ref_txt,
+            low=float(result.get("low_gain", 0.0)),
+            mid=float(result.get("mid_gain", 0.0)),
+            high=float(result.get("high_gain", 0.0)),
+        ))
+        self.apply_match_btn.setEnabled(True)
+
+    def apply_reference_match(self) -> bool:
+        """把参考匹配建议叠加到主均衡三段增益，并把响度目标对齐参考音频。"""
+        result = self._match_result
+        if not result:
+            return False
+        self.eq_enabled.setChecked(True)
+        for field, key in (("low_gain", "low_gain"), ("mid_gain", "mid_gain"), ("high_gain", "high_gain")):
+            current = float(self.eq_rows.value(field))
+            value = _clamp(current + float(result.get(key, 0.0)), *EQ_GAIN_RANGE)
+            self.eq_rows.set_value(field, round(value, 1))
+        target = float(result.get("loudness_target", 0.0))
+        if target < -0.001:
+            target = round(_clamp(target, *MASTER_LOUDNESS_RANGE), 1)
+            combo_idx = self.loudness_combo.findData(target if target in (-14.0, -16.0, -23.0) else "custom")
+            self.loudness_combo.blockSignals(True)
+            self.loudness_combo.setCurrentIndex(max(0, combo_idx))
+            self.loudness_combo.blockSignals(False)
+            self.loudness_spin.blockSignals(True)
+            self.loudness_spin.setValue(target)
+            self.loudness_spin.blockSignals(False)
+            self.loudness_spin.setEnabled(self.loudness_combo.currentData() == "custom")
+        self.match_label.setText(t("已应用参考匹配：主均衡增益与响度目标已更新，点击「确定」生效。"))
+        return True
 
     def _reset_preset_combos(self, *_args) -> None:
         for combo in (self.eq_preset_combo, self.comp_preset_combo):
@@ -2633,6 +2947,13 @@ class MasteringDialog(QDialog):
         self.loudness_combo.blockSignals(False)
         self.loudness_spin.setValue(-14.0)
         self.loudness_spin.setEnabled(False)
+        self._match_token += 1
+        self._match_result = None
+        self._reference_path = ""
+        self.apply_match_btn.setEnabled(False)
+        self.match_widget.set_profiles([], [])
+        self.ref_label.setText(t("尚未选择参考音频"))
+        self.match_label.setText(t("选择参考音频后，可一键把频谱修正写入主均衡，并把响度目标对齐到参考音频。"))
 
     def values(self) -> dict:
         eq = EQSettings(
@@ -2669,4 +2990,486 @@ class MasteringDialog(QDialog):
             "release_ms": round(_clamp(float(self.release_spin.value()), *MASTER_RELEASE_RANGE), 1),
             "loudness_target": round(target, 2),
             "master_limiter": bool(self.limiter_enabled.isChecked()),
+        }
+
+
+# ====================================================================== Take 拼接
+class _TakeCompCanvas(QWidget):
+    """Take 拼接画布：顶部为拼接结果波形，下面每行是一条 take 的波形；在行上拖动选取时间段。"""
+
+    ROW_LABEL_W = 118.0
+    COMPOSITE_H = 46.0
+    ROW_H = 42.0
+    PAD = 8.0
+
+    rangeChosen = Signal(str, float, float)  # take_id（空 = 原始）, 起始拍, 结束拍
+    rangeCleared = Signal(float)  # 相对拍：点击位置
+
+    def __init__(self, project: Project, clip, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.project = project
+        self.clip = clip
+        self.snap = 0.25
+        self._drag_row: int | None = None
+        self._drag_start = 0.0
+        self._drag_cur = 0.0
+        self._env_cache: dict = {}
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self._update_height()
+
+    def _row_ids(self) -> list[str]:
+        return [""] + [take.id for take in self.clip.takes]
+
+    def _row_count(self) -> int:
+        return 1 + len(self.clip.takes)
+
+    def _content_height(self) -> int:
+        return int(self.PAD * 2 + self.COMPOSITE_H + 6 + self._row_count() * self.ROW_H)
+
+    def _update_height(self) -> None:
+        self.setMinimumHeight(self._content_height())
+        self.updateGeometry()
+
+    def _plot_geometry(self) -> tuple[float, float, float]:
+        left = self.ROW_LABEL_W + self.PAD
+        width = max(10.0, self.width() - left - self.PAD)
+        return left, width, width
+
+    def _beat_to_x(self, rel_beat: float) -> float:
+        left, width, _ = self._plot_geometry()
+        length = max(1e-6, float(self.clip.length))
+        return left + max(0.0, min(rel_beat, length)) / length * width
+
+    def _x_to_beat(self, x: float) -> float:
+        left, width, _ = self._plot_geometry()
+        length = max(1e-6, float(self.clip.length))
+        return max(0.0, min(length, (x - left) / width * length))
+
+    def _snap(self, beat: float) -> float:
+        step = float(self.snap) if self.snap and self.snap > 0 else 0.0
+        if step <= 0:
+            return round(beat, 4)
+        return round(round(beat / step) * step, 4)
+
+    def _row_index_at(self, y: float) -> int | None:
+        top = self.PAD + self.COMPOSITE_H + 6.0
+        if y < top:
+            return None
+        idx = int((y - top) // self.ROW_H)
+        return idx if 0 <= idx < self._row_count() else None
+
+    def _row_rect(self, row: int) -> QRectF:
+        left = self.PAD
+        width = max(10.0, self.width() - left * 2)
+        if row < 0:
+            top = self.PAD
+            height = self.COMPOSITE_H
+        else:
+            top = self.PAD + self.COMPOSITE_H + 6.0 + row * self.ROW_H
+            height = self.ROW_H - 2.0
+        return QRectF(left, top, width, height)
+
+    def _row_take_id(self, row: int) -> str:
+        ids = self._row_ids()
+        return ids[row] if 0 <= row < len(ids) else ""
+
+    def _file_path(self, take_id: str) -> str:
+        rel = audio_clip_source_path(self.clip, take_id)
+        try:
+            return resolve_audio_path(self.project.base_dir, rel)
+        except Exception:
+            return rel
+
+    def _envelope(self, abs_path: str, offset_s: float, end_s: float, buckets: int):
+        try:
+            st = os.stat(abs_path)
+            stat_key = (int(st.st_mtime_ns), int(st.st_size))
+        except OSError:
+            return None
+        end_s = max(offset_s + 1e-4, end_s)
+        key = (abs_path, stat_key, round(offset_s, 4), round(end_s, 4), buckets)
+        if key in self._env_cache:
+            return self._env_cache[key]
+        env = None
+        try:
+            audio, sr = audio_io.load_audio(abs_path)
+        except Exception:
+            audio, sr = None, 0
+        if audio is not None:
+            i0 = max(0, int(round(offset_s * sr)))
+            i1 = min(len(audio), int(round(end_s * sr)))
+            if i1 > i0:
+                env = audio_io.waveform_envelope(audio[i0:i1], buckets)
+        if len(self._env_cache) > 160:
+            self._env_cache.clear()
+        self._env_cache[key] = env
+        return env
+
+    def _draw_env(self, painter: QPainter, env, rect: QRectF, color: QColor) -> None:
+        if env is None or len(env) == 0 or rect.width() <= 0:
+            return
+        mid = rect.center().y()
+        half = max(1.0, rect.height() / 2.0 - 2.0)
+        step = rect.width() / float(len(env))
+        painter.setPen(QPen(color, 1.2))
+        for idx in range(len(env)):
+            x = rect.left() + (idx + 0.5) * step
+            h = max(0.5, min(1.0, float(env[idx])) * half)
+            painter.drawLine(QPointF(x, mid - h), QPointF(x, mid + h))
+
+    def _segment_source_range(self, take_id: str, rel_a: float, rel_b: float) -> tuple[float, float]:
+        bpm = max(1.0, float(self.project.bpm_at_beat(self.clip.start)))
+        stretch = audio_clip_effective_stretch(self.clip, bpm)
+        offset = audio_clip_source_offset(self.clip, take_id)
+        a = offset + rel_a * 60.0 / bpm * stretch
+        b = offset + rel_b * 60.0 / bpm * stretch
+        return max(0.0, a), max(0.0, b)
+
+    def paintEvent(self, _event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
+        painter.fillRect(self.rect(), QColor(theme.PANEL_BG))
+        length = max(1e-6, float(self.clip.length))
+        font = painter.font()
+        font.setPointSize(9)
+        painter.setFont(font)
+
+        # 顶部：拼接结果
+        comp_rect = self._row_rect(-1)
+        painter.setPen(QPen(QColor(theme.TRACK_BORDER), 1))
+        painter.setBrush(QColor(theme.WINDOW_BG))
+        painter.drawRoundedRect(comp_rect, 5, 5)
+        painter.setPen(QColor(theme.ACCENT_BORDER))
+        painter.drawText(
+            QRectF(comp_rect.left() + 8, comp_rect.top(), self.ROW_LABEL_W - 10, comp_rect.height()),
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, t("拼接结果"),
+        )
+        plot_left, plot_w, _ = self._plot_geometry()
+        plot = QRectF(plot_left, comp_rect.top() + 4, plot_w, comp_rect.height() - 8)
+        segments = audio_clip_comp_segments(self.clip)
+        for sa, sb, tid in segments:
+            x1 = max(plot.left(), self._beat_to_x(sa))
+            x2 = min(plot.right(), self._beat_to_x(sb))
+            if x2 - x1 < 0.5:
+                continue
+            sub = QRectF(x1, plot.top(), x2 - x1, plot.height())
+            used = bool(tid)
+            painter.fillRect(sub, QColor(255, 196, 84, 110 if used else 34))
+            take_path = self._file_path(tid)
+            src_a, src_b = self._segment_source_range(tid, sa, sb)
+            if tid:
+                take = audio_clip_take_by_id(self.clip, tid)
+                if take is not None and take.duration > 0:
+                    src_b = min(src_b, float(take.duration))
+            buckets = max(6, min(560, int(sub.width() / 2.0)))
+            env = self._envelope(take_path, src_a, src_b, buckets)
+            self._draw_env(painter, env, sub.adjusted(0, 2, 0, -2), QColor(theme.ACCENT))
+            if used:
+                painter.setPen(QPen(QColor(theme.ACCENT_BORDER), 1.6))
+                painter.drawLine(QPointF(x1 + 0.5, sub.top()), QPointF(x1 + 0.5, sub.bottom()))
+
+        # 每条 take 一行
+        bpm = max(1.0, float(self.project.bpm_at_beat(self.clip.start)))
+        stretch = audio_clip_effective_stretch(self.clip, bpm)
+        ranges = audio_clip_comp_ranges(self.clip)
+        for row in range(self._row_count()):
+            take_id = self._row_take_id(row)
+            rect = self._row_rect(row)
+            painter.setPen(QPen(QColor(theme.TRACK_BORDER), 1))
+            painter.setBrush(QColor(theme.WINDOW_BG))
+            painter.drawRoundedRect(rect, 5, 5)
+            take = audio_clip_take_by_id(self.clip, take_id)
+            label = take.name if take is not None else t("原始")
+            missing = False
+            if take is not None:
+                missing = not os.path.isfile(self._file_path(take_id))
+            painter.setPen(QColor(theme.TEXT_DIM))
+            painter.drawText(
+                QRectF(rect.left() + 8, rect.top(), self.ROW_LABEL_W - 10, rect.height()),
+                Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                label if len(label) <= 16 else label[:15] + "…",
+            )
+            sub = QRectF(plot_left, rect.top() + 3, plot_w, rect.height() - 6)
+            # 该 take 已被用于拼接的区间高亮
+            for sa, sb, tid in ranges:
+                if tid == take_id:
+                    painter.fillRect(
+                        QRectF(self._beat_to_x(sa), sub.top(), max(1.0, self._beat_to_x(sb) - self._beat_to_x(sa)), sub.height()),
+                        QColor(255, 196, 84, 85),
+                    )
+            if missing:
+                painter.setPen(QColor("#d9534f"))
+                painter.drawText(sub, Qt.AlignmentFlag.AlignCenter, t("文件缺失"))
+                continue
+            if take is not None:
+                src_a = float(take.offset)
+                src_b = src_a + length * 60.0 / bpm * stretch
+                if take.duration > 0:
+                    src_b = min(src_b, float(take.duration))
+            else:
+                src_a, src_b = audio_clip_source_bounds(self.clip, bpm)
+            buckets = max(8, min(600, int(sub.width() / 2.0)))
+            env = self._envelope(self._file_path(take_id), src_a, src_b, buckets)
+            if getattr(self.clip, "reverse", False):
+                env = env[::-1] if env is not None else None
+            self._draw_env(painter, env, sub, QColor(theme.ACCENT_STRONG if take_id else theme.TEXT_DIM))
+            # 拖动选区
+            if self._drag_row == row:
+                xa = self._beat_to_x(min(self._drag_start, self._drag_cur))
+                xb = self._beat_to_x(max(self._drag_start, self._drag_cur))
+                if xb - xa >= 1.0:
+                    painter.fillRect(QRectF(xa, sub.top(), xb - xa, sub.height()), QColor(27, 79, 216, 70))
+                    painter.setPen(QPen(QColor(theme.ACCENT_BORDER), 2))
+                    painter.drawRect(QRectF(xa, sub.top(), xb - xa, sub.height()))
+
+        # 底部提示
+        painter.setPen(QColor(theme.TEXT_FAINT))
+        hint = t("在某个 take 行上拖动选择使用区间；右键点击拼接结果可清除该段")
+        painter.drawText(
+            QRectF(self.PAD, self.height() - 18, self.width() - self.PAD * 2, 16),
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, hint,
+        )
+
+    def mousePressEvent(self, event) -> None:
+        pos = event.position()
+        row = self._row_index_at(pos.y())
+        beat = self._snap(self._x_to_beat(pos.x()))
+        if event.button() == Qt.MouseButton.RightButton:
+            if row is None:
+                self.rangeCleared.emit(beat)
+                event.accept()
+                return
+            if row >= 0:
+                self.rangeCleared.emit(beat)
+                event.accept()
+                return
+        if event.button() == Qt.MouseButton.LeftButton and row is not None:
+            self._drag_row = row
+            self._drag_start = beat
+            self._drag_cur = beat
+            self.setCursor(Qt.CursorShape.CrossCursor)
+            self.update()
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event) -> None:
+        if self._drag_row is not None:
+            self._drag_cur = self._snap(self._x_to_beat(event.position().x()))
+            self.update()
+            event.accept()
+            return
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event) -> None:
+        if self._drag_row is not None and event.button() == Qt.MouseButton.LeftButton:
+            row = self._drag_row
+            a = min(self._drag_start, self._drag_cur)
+            b = max(self._drag_start, self._drag_cur)
+            take_id = self._row_take_id(row)
+            self._drag_row = None
+            self.unsetCursor()
+            self.update()
+            if b - a >= 1e-3:
+                self.rangeChosen.emit(take_id, round(a, 4), round(b, 4))
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+
+class TakeCompDialog(QDialog):
+    """Take 拼接编辑器：为片段录制多条 take，并在波形上拖动选择每段使用哪条录音。"""
+
+    def __init__(self, project: Project, clip, parent: QWidget | None = None, *, record_callback=None) -> None:
+        super().__init__(parent)
+        self.project = project
+        self._source = clip
+        self.clip = clip.copy()
+        self._record_callback = record_callback
+        self._updating = False
+        self._last_recorded_take: str = ""
+        self._new_recordings: list[str] = []
+        self.setWindowTitle(t("Take 拼接 — {name}", name=clip.name))
+        self.setModal(True)
+        self.setMinimumWidth(760)
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(18, 16, 18, 14)
+        root.setSpacing(8)
+
+        self.hint_label = QLabel(t(
+            "录制多条 take 后，在上方选择每段使用哪条录音：在 take 行上拖动选择时间段，未选择的区域播放原始音频。"
+        ))
+        self.hint_label.setWordWrap(True)
+        self.hint_label.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 12px;")
+        root.addWidget(self.hint_label)
+
+        bar = QHBoxLayout()
+        bar.setSpacing(8)
+        bar.addWidget(QLabel(t("吸附网格：")))
+        self.snap_combo = ComboBox()
+        self.snap_combo.addItem(t("1/16 拍"), 0.25)
+        self.snap_combo.addItem(t("1/8 拍"), 0.5)
+        self.snap_combo.addItem(t("1/4 拍"), 1.0)
+        sig = project.signature_at_beat(clip.start) if hasattr(project, "signature_at_beat") else (4, 4)
+        beats_per_bar = max(1, int(sig[0]) if sig else 4)
+        self.snap_combo.addItem(t("1 小节（{n} 拍）", n=beats_per_bar), float(beats_per_bar))
+        self.snap_combo.addItem(t("不吸附"), 0.0)
+        bar.addWidget(self.snap_combo)
+        bar.addStretch(1)
+        self.info_label = QLabel("")
+        self.info_label.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
+        bar.addWidget(self.info_label)
+        root.addLayout(bar)
+
+        self.canvas = _TakeCompCanvas(project, self.clip)
+        self.canvas.rangeChosen.connect(self._on_range_chosen)
+        self.canvas.rangeCleared.connect(self._on_range_cleared)
+        self.snap_combo.currentIndexChanged.connect(self._on_snap_changed)
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll.setWidget(self.canvas)
+        self.scroll.setMinimumHeight(230)
+        self.scroll.setMaximumHeight(360)
+        root.addWidget(self.scroll, 1)
+
+        manage = QHBoxLayout()
+        manage.setSpacing(8)
+        manage.addWidget(QLabel(t("Take：", )))
+        self.take_combo = ComboBox()
+        self.take_combo.setMinimumWidth(180)
+        manage.addWidget(self.take_combo, 1)
+        self.delete_take_btn = QPushButton(t("删除所选 Take"))
+        self.delete_take_btn.setToolTip(t("删除这条 take，并把用到它的拼接分段恢复为原始音频"))
+        self.delete_take_btn.clicked.connect(self._on_delete_take)
+        manage.addWidget(self.delete_take_btn)
+        self.record_btn = QPushButton(t("录制新 Take…"))
+        self.record_btn.setToolTip(t("从片段起点开始一边播放工程一边录音，完成后回到这里选择使用区间"))
+        self.record_btn.clicked.connect(self._on_record_take)
+        self.record_btn.setVisible(record_callback is not None)
+        manage.addWidget(self.record_btn)
+        self.clear_btn = QPushButton(t("清除全部拼接"))
+        self.clear_btn.clicked.connect(self._on_clear_all)
+        manage.addWidget(self.clear_btn)
+        root.addLayout(manage)
+
+        self.status_label = QLabel("")
+        self.status_label.setWordWrap(True)
+        self.status_label.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
+        root.addWidget(self.status_label)
+
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(t("确定"))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(t("取消"))
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        root.addWidget(buttons)
+
+        self._refresh()
+
+    def _refresh(self) -> None:
+        self.canvas._update_height()
+        self.take_combo.blockSignals(True)
+        self.take_combo.clear()
+        for idx, take in enumerate(self.clip.takes, start=1):
+            self.take_combo.addItem(f"{idx}. {take.name}", take.id)
+        self.take_combo.blockSignals(False)
+        has_takes = bool(self.clip.takes)
+        self.take_combo.setEnabled(has_takes)
+        self.delete_take_btn.setEnabled(has_takes)
+        comp_count = len(audio_clip_comp_ranges(self.clip))
+        self.clear_btn.setEnabled(bool(self.clip.comp))
+        self.info_label.setText(t("片段长 {beats:g} 拍 · {takes} 条 Take · {segs} 段拼接", beats=float(self.clip.length), takes=len(self.clip.takes), segs=comp_count))
+        self.canvas.update()
+
+    def _on_snap_changed(self, *_args) -> None:
+        self.canvas.snap = float(self.snap_combo.currentData() or 0.0)
+
+    def _on_range_chosen(self, take_id: str, a: float, b: float) -> None:
+        if set_audio_comp_segment(self.clip, a, b, take_id):
+            self._refresh()
+            name = t("原始")
+            take = audio_clip_take_by_id(self.clip, take_id)
+            if take is not None:
+                name = take.name
+            self.status_label.setText(t("已选择「{name}」：{a:.2f} – {b:.2f} 拍", name=name, a=a, b=b))
+        else:
+            self.status_label.setText(t("该区间已经使用这条录音"))
+
+    def _on_range_cleared(self, rel_beat: float) -> None:
+        beat = float(rel_beat)
+        for a, b, _tid in audio_clip_comp_ranges(self.clip):
+            if a - 1e-6 <= beat <= b + 1e-6:
+                if set_audio_comp_segment(self.clip, a, b, ""):
+                    self._refresh()
+                    self.status_label.setText(t("已清除该区间拼接，恢复原始音频"))
+                return
+        self.status_label.setText(t("此处没有拼接分段"))
+
+    def _on_clear_all(self) -> None:
+        if clear_audio_comp(self.clip):
+            self._refresh()
+            self.status_label.setText(t("已清除全部拼接，片段恢复为原始音频"))
+
+    def _on_delete_take(self) -> None:
+        take_id = self.take_combo.currentData()
+        if not take_id:
+            return
+        if remove_audio_take(self.clip, str(take_id)):
+            self._refresh()
+            self.status_label.setText(t("已删除该 Take，用到它的区间已恢复为原始音频"))
+
+    def _on_record_take(self) -> None:
+        if self._record_callback is None:
+            return
+        self._last_recorded_take = ""
+        try:
+            result = self._record_callback()
+        except Exception as exc:
+            logging.getLogger("farismc.ui").warning("录制 Take 失败", exc_info=True)
+            self.status_label.setText(t("录制失败：{error}", error=exc))
+            return
+        if not result:
+            return
+        path = str(result.get("path") or "")
+        if not path:
+            return
+        existing = {tk.name for tk in self.clip.takes}
+        take_name = " ".join(str(result.get("name") or t("录音")).split())[:60] or t("录音")
+        if take_name in existing:
+            n = 2
+            while f"{take_name} ({n})" in existing:
+                n += 1
+            take_name = f"{take_name} ({n})"[:60]
+        take = AudioTake(
+            name=take_name,
+            path=path,
+            duration=round(max(0.0, float(result.get("duration") or 0.0)), 4),
+        )
+        self.clip.takes.append(take)
+        abs_new = str(result.get("abs_path") or "")
+        if abs_new:
+            self._new_recordings.append(abs_new)
+        self._last_recorded_take = take.id
+        self._refresh()
+        idx = self.take_combo.findData(take.id)
+        if idx >= 0:
+            self.take_combo.setCurrentIndex(idx)
+        self.status_label.setText(t("已录制「{name}」（{dur:.2f} 秒），在对应行上拖动选择要使用的区间", name=take.name, dur=take.duration))
+
+    def reject(self) -> None:
+        for path in self._new_recordings:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+        self._new_recordings = []
+        super().reject()
+
+    def values(self) -> dict:
+        normalize_audio_comp(self.clip)
+        return {
+            "takes": [take.copy() for take in self.clip.takes],
+            "comp": [list(seg) for seg in self.clip.comp],
         }

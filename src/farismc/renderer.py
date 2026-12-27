@@ -1,6 +1,8 @@
 """离线渲染与混音：把工程渲染成立体声 PCM 缓冲，并导出 WAV。"""
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 import os
 import re
@@ -9,6 +11,7 @@ import subprocess
 import tempfile
 import threading
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
@@ -40,6 +43,269 @@ MASTER_LANE = "master_volume"
 _AUDIO_CACHE_LOCK = threading.RLock()
 _AUDIO_PROC_CACHE: "OrderedDict[tuple, np.ndarray]" = OrderedDict()
 _AUDIO_CACHE_MAX = 6
+
+_MAX_RENDER_WORKERS = 4
+_TRACK_CACHE_RAM_FRACTION = 0.08
+_TRACK_CACHE_MIN_BYTES = 384 * 1024 * 1024
+_TRACK_CACHE_MAX_BYTES = 1400 * 1024 * 1024
+
+
+class RenderCancelled(Exception):
+    """后台渲染被更新的一次渲染请求取代。"""
+
+
+def _digest(value) -> str:
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str).encode("utf-8")
+    return hashlib.blake2b(payload, digest_size=20).hexdigest()
+
+
+def _physical_memory_bytes() -> int:
+    try:
+        return int(os.sysconf("SC_PAGE_SIZE")) * int(os.sysconf("SC_PHYS_PAGES"))
+    except (ValueError, OSError, AttributeError):
+        return 0
+
+
+class TrackRenderCache:
+    """按轨道指纹缓存轨道信号链处理后的缓冲：切换独奏 / 静音只需重新混音，无需重渲染轨道。"""
+
+    def __init__(self, max_bytes: int | None = None) -> None:
+        if max_bytes is None:
+            ram = _physical_memory_bytes()
+            if ram > 0:
+                max_bytes = int(min(_TRACK_CACHE_MAX_BYTES, max(_TRACK_CACHE_MIN_BYTES, ram * _TRACK_CACHE_RAM_FRACTION)))
+            else:
+                max_bytes = _TRACK_CACHE_MIN_BYTES
+        self.max_bytes = int(max_bytes)
+        self._entries: "OrderedDict[str, tuple[np.ndarray, np.ndarray | None, bool, int]]" = OrderedDict()
+        self._bytes = 0
+        self._lock = threading.RLock()
+
+    def __len__(self) -> int:
+        with self._lock:
+            return len(self._entries)
+
+    @property
+    def nbytes(self) -> int:
+        with self._lock:
+            return self._bytes
+
+    def clear(self) -> None:
+        with self._lock:
+            self._entries.clear()
+            self._bytes = 0
+
+    def get(self, key: str, want_pre: bool = False) -> tuple[np.ndarray, np.ndarray | None] | None:
+        with self._lock:
+            entry = self._entries.get(key)
+            if entry is None:
+                return None
+            buf, pre, pre_ready, _size = entry
+            if want_pre and not pre_ready:
+                return None
+            self._entries.move_to_end(key)
+            return buf, pre
+
+    def put(self, key: str, buf: np.ndarray, pre: np.ndarray | None, pre_ready: bool = False) -> None:
+        size = int(buf.nbytes) + (int(pre.nbytes) if pre is not None else 0)
+        if size > self.max_bytes:
+            return
+        with self._lock:
+            old = self._entries.pop(key, None)
+            if old is not None:
+                self._bytes -= old[3]
+            self._entries[key] = (buf, pre, bool(pre_ready), size)
+            self._bytes += size
+            while self._bytes > self.max_bytes and self._entries:
+                _key, evicted = self._entries.popitem(last=False)
+                self._bytes -= evicted[3]
+
+
+def _track_uses_plugin(track: Track) -> bool:
+    if track.kind != "drum":
+        slot = getattr(track, "plugin_instrument", None)
+        if slot is not None and getattr(slot, "enabled", True):
+            return True
+    for slot in getattr(track, "plugin_effects", None) or []:
+        if getattr(slot, "enabled", True):
+            return True
+    return False
+
+
+def _needs_serial_track(track: Track) -> bool:
+    """插件或外接扩展音色的轨道留在调用线程渲染（插件 / 扩展不一定线程安全）。"""
+    if _track_uses_plugin(track):
+        return True
+    if track.kind == "melody" and track.instrument in VOCAL_INSTRUMENTS:
+        return _extensions.extension_instrument(track.instrument) is not None
+    return False
+
+
+def _render_context_dict(project: Project) -> dict:
+    data = project.to_dict()
+    for key in (
+        "tracks", "title", "master", "returns", "buses", "sections", "chords",
+        "metronome", "loop", "master_volume", "master_limiter",
+    ):
+        data.pop(key, None)
+    return data
+
+
+def _file_fingerprint(path: str) -> list | None:
+    if not path:
+        return None
+    try:
+        st = os.stat(path)
+    except OSError:
+        return [str(path), None, None]
+    return [str(path), int(st.st_mtime_ns), int(st.st_size)]
+
+
+def _sidechain_scope_digest(project: Project) -> str | None:
+    tracks = list(project.tracks)
+    has_sidechain = any(
+        getattr(getattr(t, "comp", None), "enabled", False) and getattr(getattr(t, "comp", None), "sidechain", "")
+        for t in tracks
+    )
+    if not has_sidechain:
+        return None
+    payload = []
+    for track in sorted(tracks, key=lambda x: x.id):
+        data = track.to_dict()
+        for key in (
+            "volume", "pan", "mute", "solo", "name", "sends", "bus",
+            "effect", "effect_mix", "eq", "comp", "automation",
+        ):
+            data.pop(key, None)
+        payload.append(data)
+    return _digest(payload)
+
+
+def _track_render_key(
+    project: Project,
+    track: Track,
+    ctx_digest: str,
+    sidechain_digest: str | None,
+    start_beat: float,
+    end_beat: float,
+    start_frame: int,
+    total_frames: int,
+) -> str:
+    data = track.to_dict()
+    for key in ("mute", "solo", "name", "sends", "bus"):
+        data.pop(key, None)
+    files: list = []
+    if track.kind == AUDIO_KIND:
+        for clip in getattr(track, "audio_clips", []) or []:
+            path = project.audio_clip_abs_path(clip) if hasattr(project, "audio_clip_abs_path") else clip.path
+            files.append(_file_fingerprint(path))
+    elif track.instrument == SAMPLER_INSTRUMENT:
+        path = project.sampler_abs_path(track) if hasattr(project, "sampler_abs_path") else track.sampler.path
+        files.append(_file_fingerprint(path))
+    payload = {
+        "ctx": ctx_digest,
+        "track": data,
+        "files": files,
+        "range": [round(float(start_beat), 9), round(float(end_beat), 9), int(start_frame), int(total_frames)],
+    }
+    if sidechain_digest is not None:
+        payload["raw"] = sidechain_digest
+    return _digest(payload)
+
+
+def playback_fingerprint(project: Project) -> str:
+    """整首播放缓冲的指纹（含轨道 / 混音 / 速度 / 母带 / 外部音频文件状态）。
+
+    总音量、循环区间、标题不影响播放缓冲（由音频引擎实时施加）。
+    """
+    data = project.to_dict()
+    for key in ("title", "loop", "master_volume"):
+        data.pop(key, None)
+    files: list = []
+    for track in getattr(project, "tracks", []) or []:
+        if track.kind == AUDIO_KIND:
+            for clip in getattr(track, "audio_clips", []) or []:
+                path = project.audio_clip_abs_path(clip) if hasattr(project, "audio_clip_abs_path") else clip.path
+                files.append(_file_fingerprint(path))
+        elif track.instrument == SAMPLER_INSTRUMENT:
+            path = project.sampler_abs_path(track) if hasattr(project, "sampler_abs_path") else track.sampler.path
+            files.append(_file_fingerprint(path))
+    base = getattr(project, "base_dir", "")
+    base_abs = os.path.abspath(str(base)) if base else ""
+    return _digest({"project": data, "files": files, "base_dir": base_abs, "sr": int(SAMPLE_RATE)})
+
+
+def _track_sort_cost(track: Track) -> float:
+    """并行渲染的调度优先级：越重的轨道越先提交，减少长任务拖尾。"""
+    if track.kind == AUDIO_KIND:
+        total_beats = sum(float(c.length) for c in getattr(track, "audio_clips", []) or [])
+        return 0.5 + 0.001 * total_beats
+    try:
+        notes = effective_notes(track)
+    except Exception:
+        notes = []
+    if track.kind == "drum":
+        return 0.1 + 0.0006 * len(notes)
+    return 1.0 + _SYNTH_NOTE_COST.get(track.instrument, 0.006) * len(notes)
+
+
+_SYNTH_NOTE_COST = {
+    "piano": 0.0095,
+    "guitar": 0.011,
+    "guzheng": 0.0115,
+    "pipa": 0.0055,
+    "erhu": 0.021,
+    "dizi": 0.0036,
+    "bass": 0.002,
+    "epiano": 0.002,
+    "pad": 0.004,
+    "strings": 0.009,
+    "brass": 0.006,
+    "flute": 0.0036,
+    "clarinet": 0.006,
+    "harp": 0.008,
+}
+
+
+def estimate_render_seconds(project: Project) -> float:
+    """粗估整首播放渲染耗时（秒），用于决定是否转到后台线程渲染。"""
+    try:
+        duration = max(0.5, float(project.song_seconds()))
+    except Exception:
+        duration = 60.0
+    total = 0.05 + 0.0015 * duration
+    for track in audible_tracks(project):
+        if track.kind == AUDIO_KIND:
+            total += 0.10 + 0.0023 * duration
+            continue
+        try:
+            notes = effective_notes(track)
+        except Exception:
+            notes = []
+        if not notes:
+            continue
+        if track.kind == "drum":
+            total += 0.01 + 0.0006 * len(notes)
+            continue
+        weight = _SYNTH_NOTE_COST.get(track.instrument, 0.006)
+        if track.instrument in VOCAL_INSTRUMENTS and _extensions.extension_instrument(track.instrument) is not None:
+            weight = 0.3
+        cost = 0.02
+        for note in notes:
+            try:
+                dur_s = max(0.03, project.beat_to_seconds(note.start + note.length) - project.beat_to_seconds(note.start))
+            except Exception:
+                dur_s = 0.5
+            cost += weight * (0.35 + 0.65 * min(1.0, dur_s))
+        if getattr(track, "eq", None) is not None and track.eq.enabled:
+            cost += 0.05 + 0.0012 * duration
+        total += cost
+    master = getattr(project, "master", None)
+    if master is not None and not master.is_default():
+        total += 0.02 + 0.010 * duration
+    else:
+        total += 0.002 * duration
+    return float(total)
 
 
 def frames_for_beats(beats: float, bpm: float) -> int:
@@ -342,6 +608,12 @@ def _render_plugin_instrument(
     elif mono.size > total_frames:
         mono = mono[:total_frames]
     mono = np.nan_to_num(mono, nan=0.0, posinf=0.0, neginf=0.0)
+    try:
+        latency = int(plugin_host.get_host().latency_samples(_plugin_spec(slot), sample_rate=SAMPLE_RATE))
+    except Exception:
+        latency = 0
+    if 0 < latency < total_frames:
+        mono = np.concatenate([mono[latency:], np.zeros(latency, dtype=np.float32)])
     return np.ascontiguousarray(mono, dtype=np.float32)
 
 
@@ -350,6 +622,7 @@ def _apply_plugin_effects(track: Track, track_buf: np.ndarray, warnings: list | 
     if not slots:
         return track_buf
     host = None
+    total_latency = 0
     for slot in slots:
         try:
             if not plugin_host.is_plugin_active(slot.plugin_id):
@@ -370,8 +643,21 @@ def _apply_plugin_effects(track: Track, track_buf: np.ndarray, warnings: list | 
                 arr = arr[:track_buf.shape[0]]
             arr = np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=0.0)
             track_buf = np.ascontiguousarray(arr, dtype=np.float32)
+            try:
+                total_latency += int(host.latency_samples(_plugin_spec(slot), sample_rate=SAMPLE_RATE))
+            except Exception:
+                pass
         except Exception as exc:  # noqa: BLE001 - 插件故障只旁通当前插件
             _plugin_failure(warnings, track, slot, exc)
+    # 插件延迟补偿（PDC）：整条效果链处理完后按累计延迟左移，使波形与节拍重新对齐
+    if total_latency > 0 and 0 < total_latency < track_buf.shape[0]:
+        track_buf = np.ascontiguousarray(
+            np.concatenate(
+                [track_buf[total_latency:], np.zeros((total_latency, track_buf.shape[1]), dtype=np.float32)],
+                axis=0,
+            ),
+            dtype=np.float32,
+        )
     return track_buf
 
 
@@ -495,9 +781,12 @@ def missing_audio_files(project: Project) -> list[str]:
     return [clip.path or "(?)" for _track, clip in project.missing_audio_clips()]
 
 
-def _processed_audio(project: Project, clip, stretch_eff: float) -> np.ndarray | None:
-    """加载并处理（变调 + 时间拉伸）音频片段的源文件；文件缺失或解码失败返回 None。"""
-    abs_path = project.audio_clip_abs_path(clip) if hasattr(project, "audio_clip_abs_path") else clip.path
+def _processed_audio(project: Project, clip, stretch_eff: float, abs_path_override: str | None = None) -> np.ndarray | None:
+    """加载并处理（变调 + 时间拉伸）音频片段（或指定 take）的源文件；文件缺失或解码失败返回 None。"""
+    if abs_path_override:
+        abs_path = abs_path_override
+    else:
+        abs_path = project.audio_clip_abs_path(clip) if hasattr(project, "audio_clip_abs_path") else clip.path
     try:
         st = os.stat(abs_path)
     except OSError:
@@ -525,23 +814,67 @@ def _processed_audio(project: Project, clip, stretch_eff: float) -> np.ndarray |
     return audio
 
 
+def _comp_segments(clip) -> list[tuple[float, float, str]]:
+    segments = getattr(clip, "comp", None)
+    if not segments or not getattr(clip, "takes", None):
+        return []
+    try:
+        from .model import audio_clip_comp_ranges
+        return audio_clip_comp_ranges(clip)
+    except Exception:
+        return []
+
+
 def audio_clip_peak(project: Project, clip) -> float:
-    """片段实际播放区间（考虑偏移 / 拉伸 / 变调）内的峰值（线性，不含增益与淡化）。"""
+    """片段实际播放区间（考虑偏移 / 拉伸 / 变调 / take 拼接）内的峰值（线性，不含增益与淡化）。"""
     if clip is None or float(clip.length) <= 0:
         return 0.0
     bpm = project.bpm_at_beat(clip.start)
     stretch_eff = audio_clip_effective_stretch(clip, bpm)
-    processed = _processed_audio(project, clip, stretch_eff)
-    if processed is None or len(processed) == 0:
-        return 0.0
-    proc_start = max(0, int(round(float(clip.offset) * stretch_eff * SAMPLE_RATE)))
-    if proc_start >= len(processed):
-        return 0.0
-    out_len = max(1, int(round(float(clip.length) * 60.0 / max(1.0, float(bpm)) * SAMPLE_RATE)))
-    seg = processed[proc_start:proc_start + out_len]
-    if len(seg) == 0:
-        return 0.0
-    return float(np.max(np.abs(seg)))
+    bpm = max(1.0, float(bpm))
+    out_len = max(1, int(round(float(clip.length) * 60.0 / bpm * SAMPLE_RATE)))
+
+    def _seg_peak(processed, proc_start: int, n: int) -> float:
+        if processed is None or len(processed) == 0 or proc_start < 0 or proc_start >= len(processed) or n <= 0:
+            return 0.0
+        seg = processed[proc_start:proc_start + n]
+        if len(seg) == 0:
+            return 0.0
+        return float(np.max(np.abs(seg)))
+
+    def _base_peak(beat_a: float, beat_b: float) -> float:
+        ga = max(0, int(round(beat_a * 60.0 / bpm * SAMPLE_RATE)))
+        gb = min(out_len, int(round(beat_b * 60.0 / bpm * SAMPLE_RATE)))
+        if gb <= ga:
+            return 0.0
+        processed = _processed_audio(project, clip, stretch_eff)
+        proc_start = max(0, int(round((float(clip.offset) + beat_a * 60.0 / bpm * stretch_eff) * SAMPLE_RATE)))
+        return _seg_peak(processed, proc_start, gb - ga)
+
+    comp = _comp_segments(clip)
+    if not comp:
+        return _base_peak(0.0, float(clip.length))
+    peak = 0.0
+    try:
+        from .model import audio_clip_source_offset, audio_clip_source_path, resolve_audio_path
+        prev = 0.0
+        for sa, sb, tid in comp:
+            if sa > prev + 1e-4:
+                peak = max(peak, _base_peak(prev, sa))
+            ga = max(0, int(round(sa * 60.0 / bpm * SAMPLE_RATE)))
+            gb = min(out_len, int(round(sb * 60.0 / bpm * SAMPLE_RATE)))
+            take_path = audio_clip_source_path(clip, tid)
+            abs_take = resolve_audio_path(project.base_dir, take_path) if hasattr(project, "base_dir") else take_path
+            processed = _processed_audio(project, clip, stretch_eff, abs_take)
+            src_off = audio_clip_source_offset(clip, tid) + sa * 60.0 / bpm * stretch_eff
+            if gb > ga:
+                peak = max(peak, _seg_peak(processed, max(0, int(round(src_off * SAMPLE_RATE))), gb - ga))
+            prev = max(prev, sb)
+        if prev < float(clip.length) - 1e-4:
+            peak = max(peak, _base_peak(prev, float(clip.length)))
+    except Exception:
+        pass
+    return peak
 
 
 def _render_track_audio(track: Track, project: Project, start_frame: int, total_frames: int) -> np.ndarray:
@@ -566,20 +899,57 @@ def _render_track_audio(track: Track, project: Project, start_frame: int, total_
             continue
         out_len = clip_end_f - clip_start_f
         seg = processed[proc_start:proc_start + out_len]
+        comp = _comp_segments(clip)
+        if comp:
+            channels = seg.shape[1] if seg.ndim == 2 else 1
+            composite = np.zeros((out_len, channels), dtype=np.float32)
+            n_base = min(len(seg), out_len)
+            if n_base > 0:
+                composite[:n_base] = seg[:n_base].reshape(n_base, channels)
+            try:
+                from .model import audio_clip_source_offset, audio_clip_source_path, resolve_audio_path
+                for sa, sb, tid in comp:
+                    ga = max(0, int(round(sa * 60.0 / max(1.0, float(bpm)) * SAMPLE_RATE)))
+                    gb = min(out_len, int(round(sb * 60.0 / max(1.0, float(bpm)) * SAMPLE_RATE)))
+                    if gb <= ga:
+                        continue
+                    take_path = audio_clip_source_path(clip, tid)
+                    abs_take = resolve_audio_path(project.base_dir, take_path) if hasattr(project, "base_dir") else take_path
+                    take_proc = _processed_audio(project, clip, stretch_eff, abs_take)
+                    take_start = max(0, int(round(
+                        (audio_clip_source_offset(clip, tid) + sa * 60.0 / max(1.0, float(bpm)) * stretch_eff)
+                        * SAMPLE_RATE
+                    )))
+                    take_seg = np.zeros((gb - ga, channels), dtype=np.float32)
+                    if take_proc is not None and len(take_proc) > take_start:
+                        chunk = take_proc[take_start:take_start + (gb - ga)]
+                        m = min(len(chunk), gb - ga)
+                        if m > 0:
+                            take_seg[:m] = chunk[:m].reshape(m, channels)
+                    composite[ga:gb] = take_seg
+                seg = composite
+            except Exception:
+                seg = composite
         if len(seg) == 0:
             continue
+        seg_owned = bool(comp)
         if getattr(clip, "reverse", False):
             seg = np.ascontiguousarray(seg[::-1])
+            seg_owned = True
         if getattr(clip, "invert", False):
             seg = -seg
+            seg_owned = True
         gain = 10.0 ** (float(clip.gain_db) / 20.0)
         if abs(gain - 1.0) > 1e-6:
             seg = seg * np.float32(gain)
+            seg_owned = True
         if clip.fade_in > 1e-9:
             fin_f = frames_for_beat(project, clip.start + clip.fade_in) - frames_for_beat(project, clip.start)
             fin_f = min(int(fin_f), len(seg))
             if fin_f > 1:
-                seg = seg.copy()
+                if not seg_owned:
+                    seg = seg.copy()
+                    seg_owned = True
                 seg[:fin_f] *= np.linspace(0.0, 1.0, fin_f, dtype=np.float32)[:, None]
         if clip.fade_out > 1e-9:
             fout_f = frames_for_beat(project, clip.start + clip.length) - frames_for_beat(
@@ -587,8 +957,9 @@ def _render_track_audio(track: Track, project: Project, start_frame: int, total_
             )
             fout_f = min(int(fout_f), len(seg))
             if fout_f > 1:
-                if seg is processed:
+                if not seg_owned:
                     seg = seg.copy()
+                    seg_owned = True
                 seg[len(seg) - fout_f:] *= np.linspace(1.0, 0.0, fout_f, dtype=np.float32)[:, None]
         dst = max(0, clip_start_f)
         src_off = dst - clip_start_f
@@ -683,20 +1054,50 @@ def _process_audio_track(
     return track_buf, pre_buf
 
 
+def _ramp_inverse_table(beats: float, v0: float, v1: float) -> tuple[np.ndarray, np.ndarray]:
+    """缓入缓出速度段的（秒 -> 拍比例）查找表；内部按 4096 段积分。"""
+    x = np.linspace(0.0, 1.0, 4097)
+    s = x * x * (3.0 - 2.0 * x)
+    bpm = v0 + (v1 - v0) * s
+    inv = 60.0 * beats / np.maximum(bpm, 1e-6)
+    t = np.zeros_like(x)
+    t[1:] = np.cumsum(0.5 * (inv[:-1] + inv[1:]) * np.diff(x))
+    return t, x
+
+
 def _beats_at_frames(start_frame: int, total_frames: int, project: Project) -> np.ndarray:
-    """按速度映射把从 start_frame 开始的每个采样换算成拍位置。"""
+    """按速度映射把从 start_frame 开始的每个采样换算成拍位置（支持保持/线性/缓入缓出过渡）。"""
     times = (np.arange(total_frames, dtype=np.float64) + float(start_frame)) / SAMPLE_RATE
     nodes = project.tempo_nodes()
     if len(nodes) == 1:
         return times * (float(nodes[0].bpm) / 60.0)
-    node_beats = np.array([n.beat for n in nodes], dtype=np.float64)
-    node_secs = np.zeros(len(nodes), dtype=np.float64)
-    for i in range(1, len(nodes)):
-        node_secs[i] = node_secs[i - 1] + (nodes[i].beat - nodes[i - 1].beat) * 60.0 / float(nodes[i - 1].bpm)
-    beats = np.interp(times, node_secs, node_beats)
-    last = times > node_secs[-1]
-    if last.any():
-        beats[last] = node_beats[-1] + (times[last] - node_secs[-1]) * float(nodes[-1].bpm) / 60.0
+    node_secs = np.array([project.beat_to_seconds(n.beat) for n in nodes], dtype=np.float64)
+    beats = np.empty_like(times)
+    filled = np.zeros(times.shape, dtype=bool)
+    for i in range(len(nodes) - 1):
+        n0, n1 = nodes[i], nodes[i + 1]
+        seg_beats = float(n1.beat - n0.beat)
+        if seg_beats <= 1e-9:
+            continue
+        mask = (~filled) & (times < node_secs[i + 1])
+        if not mask.any():
+            continue
+        dt = np.maximum(times[mask] - node_secs[i], 0.0)
+        v0, v1 = float(n0.bpm), float(n1.bpm)
+        ramp = n0.normalized_ramp()
+        if ramp == "linear" and abs(v1 - v0) > 1e-9:
+            vt = v0 * np.exp(dt * (v1 - v0) / (60.0 * seg_beats))
+            frac = (vt - v0) / (v1 - v0)
+        elif ramp == "ease" and abs(v1 - v0) > 1e-9:
+            table_t, table_x = _ramp_inverse_table(seg_beats, v0, v1)
+            frac = np.interp(dt, table_t, table_x)
+        else:
+            frac = dt * v0 / (60.0 * seg_beats)
+        beats[mask] = float(n0.beat) + seg_beats * np.clip(frac, 0.0, 1.0)
+        filled |= mask
+    tail = ~filled
+    if tail.any():
+        beats[tail] = float(nodes[-1].beat) + (times[tail] - node_secs[-1]) * float(nodes[-1].bpm) / 60.0
     return beats
 
 
@@ -706,7 +1107,7 @@ def _lane_curve(holder, param: str, project: Project, start_frame: int, total_fr
     if lane is None:
         return None
     beats = _beats_at_frames(start_frame, total_frames, project)
-    return mixer.automation_values(lane.points, lane.mode, beats, default)
+    return mixer.automation_values(lane.points, lane.mode, beats, default, getattr(lane, "beziers", None))
 
 
 def _process_track(
@@ -882,28 +1283,42 @@ def _apply_delay_mix(buf: np.ndarray, bpm: float, mix_curve: np.ndarray) -> None
 
 
 def _reverb_ir(nfft: int) -> np.ndarray:
-    """合成混响脉冲响应（指数衰减噪声）的 FFT，缓存复用。"""
+    """合成混响脉冲响应（双频段衰减噪声 + 早期反射）的 FFT，缓存复用。"""
     cached = _REVERB_IR_CACHE.get(nfft)
     if cached is not None:
         return cached
     length = int(REVERB_LENGTH_S * SAMPLE_RATE)
-    t = np.arange(length) / SAMPLE_RATE
-    decay = np.exp(-t / REVERB_DECAY_S)
+    t = np.arange(length, dtype=np.float64) / SAMPLE_RATE
+    decay_low = np.exp(-t / max(0.05, REVERB_DECAY_S * 1.25))
+    decay_high = np.exp(-t / max(0.03, REVERB_DECAY_S * 0.55))
+    spec_len = 1 << (length - 1).bit_length()
+    freqs = np.fft.rfftfreq(spec_len, 1.0 / SAMPLE_RATE)
+    fc = 2400.0
+    low_shape = 1.0 / np.sqrt(1.0 + (freqs / fc) ** 4)
+    high_shape = (freqs / fc) / np.sqrt(1.0 + (freqs / fc) ** 4)
+    early_delays = (0.011, 0.017, 0.023, 0.031, 0.043, 0.059, 0.079)
+    early_gains = (0.62, -0.48, 0.40, -0.32, 0.25, -0.19, 0.14)
     ir = np.zeros((2, nfft), dtype=np.float64)
     for ch in range(2):
-        noise = np.random.default_rng(11 + ch).standard_normal(length)
-        # 两级一阶低通压掉脉冲响应的高频，否则卷积会把谐波抹成一片“吹气”噪声
-        warm = noise
-        for _ in range(2):
-            y = warm.copy()
-            a = 0.45
-            for i in range(1, length):
-                y[i] = y[i - 1] + a * (warm[i] - y[i - 1])
-            warm = y
-        impulse = warm * decay
+        rng = np.random.default_rng(11 + ch)
+        noise = rng.standard_normal(length)
+        spectrum = np.fft.rfft(noise, spec_len)
+        low = np.fft.irfft(spectrum * low_shape, spec_len)[:length]
+        high = np.fft.irfft(spectrum * high_shape, spec_len)[:length]
+        tail = low * decay_low + high * decay_high * 0.8
+        # 前 80 ms 加入稀疏早期反射，让空间轮廓更清晰
+        early = np.zeros(length, dtype=np.float64)
+        for d, g in zip(early_delays, early_gains):
+            idx = int((d + (0.0017 if ch else 0.0)) * SAMPLE_RATE)
+            if 0 <= idx < length:
+                early[idx] += g * (1.0 if ch == 0 or int(d * 1000) % 2 == 0 else -1.0)
+        impulse = tail + early * 0.26
         energy = float(np.sqrt(np.sum(impulse ** 2))) or 1.0
         impulse = impulse / energy * 0.5
-        ir[ch, :length] = impulse
+        if length < nfft:
+            ir[ch, :length] = impulse
+        else:
+            ir[ch, :] = impulse[:nfft]
     spec = np.fft.rfft(ir, axis=1)
     _REVERB_IR_CACHE[nfft] = spec
     return spec
@@ -987,7 +1402,7 @@ def _apply_master_chain(buf: np.ndarray, project: Project, settings, start_frame
     lane = get_lane(project, MASTER_LANE)
     if lane is not None:
         beats = _beats_at_frames(start_frame, len(buf), project)
-        curve = mixer.automation_values(lane.points, lane.mode, beats, master)
+        curve = mixer.automation_values(lane.points, lane.mode, beats, master, getattr(lane, "beziers", None))
         curve = np.clip(curve, 0.0, 1.0).astype(np.float32)
         buf = buf * curve[:, None]
     elif master != 1.0:
@@ -1018,17 +1433,22 @@ def render_range(
     include_metronome: bool = False,
     collect: dict | None = None,
     warnings: list | None = None,
+    cache: TrackRenderCache | None = None,
+    cancel: threading.Event | None = None,
 ) -> np.ndarray:
     """渲染 [start_beat, end_beat) 区间，返回 (frames, 2) float32 立体声。
 
     信号流：轨道 →（总线）→ 主输出；发送 → 返回轨（混响 / 延迟）→ 主输出；
     主输出 → 淡入淡出 → 限幅（可选）→ 主音量（存在主音量自动化曲线时以曲线为准）。
     collect 非空时收集各通道处理后的立体声缓冲（供电平表显示，不影响音频）。
+    cache 非空时按轨道指纹缓存处理后的轨道缓冲；cancel 置位时尽快抛出 RenderCancelled。
     """
     start_beat = float(start_beat)
     end_beat = float(end_beat)
     if end_beat <= start_beat:
         end_beat = start_beat + 0.25
+    if cancel is not None and cancel.is_set():
+        raise RenderCancelled()
     start_frame = frames_for_beat(project, start_beat)
     end_frame = frames_for_beat(project, end_beat)
     range_frames = max(1, end_frame - start_frame)
@@ -1039,27 +1459,82 @@ def render_range(
     return_bufs: dict[str, np.ndarray] = {}
     track_bufs: dict[str, np.ndarray] = {}
     raw_cache: dict[str, np.ndarray] = {}
+    raw_lock = threading.Lock()
     by_id = {track.id: track for track in project.tracks}
 
     def raw_for(track_id: str) -> np.ndarray | None:
-        if track_id in raw_cache:
-            return raw_cache[track_id]
+        if not track_id:
+            return None
         src = by_id.get(track_id)
         if src is None:
             return None
-        mono = _render_track_mono(src, project, start_beat, end_beat, start_frame, total_frames, warnings)
-        raw_cache[track_id] = mono
-        return mono
+        with raw_lock:
+            hit = raw_cache.get(track_id)
+            if hit is not None:
+                return hit
+            mono = _render_track_mono(src, project, start_beat, end_beat, start_frame, total_frames, warnings)
+            raw_cache[track_id] = mono
+            return mono
+
+    audible = audible_tracks(project)
+    use_cache = cache is not None
+    ctx_digest = _digest(_render_context_dict(project)) if use_cache else ""
+    sidechain_digest = _sidechain_scope_digest(project) if use_cache else None
+
+    def render_one(track: Track) -> tuple[np.ndarray, np.ndarray | None]:
+        if cancel is not None and cancel.is_set():
+            raise RenderCancelled()
+        sends = getattr(track, "sends", [])
+        want_pre = any(send.pre and send.level > 0 for send in sends)
+        key = None
+        if use_cache and not _track_uses_plugin(track):
+            key = _track_render_key(
+                project, track, ctx_digest, sidechain_digest, start_beat, end_beat, start_frame, total_frames,
+            )
+            hit = cache.get(key, want_pre)
+            if hit is not None:
+                return hit
+        track_buf, pre_buf = _process_track(
+            track, project, start_beat, end_beat, start_frame, total_frames, raw_for, warnings,
+        )
+        track_buf = _apply_plugin_effects(track, track_buf, warnings)
+        if key is not None:
+            cache.put(key, track_buf, pre_buf, want_pre)
+        return track_buf, pre_buf
+
+    track_results: dict[str, tuple[np.ndarray, np.ndarray | None]] = {}
+    parallel: list[Track] = []
+    serial: list[Track] = []
+    for track in audible:
+        (serial if _needs_serial_track(track) else parallel).append(track)
+    workers = min(_MAX_RENDER_WORKERS, os.cpu_count() or 1, len(parallel))
+    if workers >= 2:
+        ordered = sorted(parallel, key=_track_sort_cost, reverse=True)
+        with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="farismc-track") as pool:
+            futures = [pool.submit(render_one, track) for track in ordered]
+            try:
+                for track, future in zip(ordered, futures):
+                    track_results[track.id] = future.result()
+            except BaseException:
+                for future in futures:
+                    future.cancel()
+                raise
+    else:
+        for track in parallel:
+            track_results[track.id] = render_one(track)
+    for track in serial:
+        if cancel is not None and cancel.is_set():
+            raise RenderCancelled()
+        track_results[track.id] = render_one(track)
+    if cancel is not None and cancel.is_set():
+        raise RenderCancelled()
 
     buses = list(getattr(project, "buses", []) or [])
     returns = list(getattr(project, "returns", []) or [])
     bus_ids = {bus.id for bus in buses}
     return_ids = {ret.id for ret in returns}
-    for track in audible_tracks(project):
-        track_buf, pre_buf = _process_track(
-            track, project, start_beat, end_beat, start_frame, total_frames, raw_for, warnings,
-        )
-        track_buf = _apply_plugin_effects(track, track_buf, warnings)
+    for track in audible:
+        track_buf, pre_buf = track_results.pop(track.id)
         if collect is not None:
             track_bufs[track.id] = track_buf
         for send in getattr(track, "sends", []):
@@ -1105,6 +1580,8 @@ def render_range(
         buf += wet
     if include_metronome:
         _mix_metronome(buf, project, start_beat, end_beat, start_frame)
+    if cancel is not None and cancel.is_set():
+        raise RenderCancelled()
     buf = buf[:range_frames]
     _apply_fades(buf)
     master_settings = getattr(project, "master", None)
@@ -1117,7 +1594,7 @@ def render_range(
         lane = get_lane(project, MASTER_LANE)
         if lane is not None:
             beats = _beats_at_frames(start_frame, range_frames, project)
-            curve = mixer.automation_values(lane.points, lane.mode, beats, master)
+            curve = mixer.automation_values(lane.points, lane.mode, beats, master, getattr(lane, "beziers", None))
             curve = np.clip(curve, 0.0, 1.0).astype(np.float32)
             buf = buf * curve[:, None]
         elif master != 1.0:
@@ -1130,7 +1607,13 @@ def render_range(
     return result
 
 
-def render_playback(project: Project, collect: dict | None = None, warnings: list | None = None) -> np.ndarray:
+def render_playback(
+    project: Project,
+    collect: dict | None = None,
+    warnings: list | None = None,
+    cache: TrackRenderCache | None = None,
+    cancel: threading.Event | None = None,
+) -> np.ndarray:
     """播放缓冲：整首曲子（含节拍器、不含总音量——总音量由音频引擎实时施加；主音量自动化已烘焙）。"""
     return render_range(
         project,
@@ -1140,6 +1623,8 @@ def render_playback(project: Project, collect: dict | None = None, warnings: lis
         include_metronome=project.metronome,
         collect=collect,
         warnings=warnings,
+        cache=cache,
+        cancel=cancel,
     )
 
 
@@ -1183,14 +1668,44 @@ def _ensure_audio_files(project: Project) -> None:
         raise ValueError(t("导出失败：找不到音频文件：{path}", path=missing[0]))
 
 
+OVERSAMPLE_FACTORS = (1, 2, 4)
+
+
+def _normalize_oversample(value) -> int:
+    try:
+        factor = int(value)
+    except (TypeError, ValueError):
+        factor = 0
+    if factor not in OVERSAMPLE_FACTORS:
+        raise ValueError(t("过采样倍数仅支持 1× / 2× / 4×"))
+    return factor
+
+
+def _resample_export_buffer(audio: np.ndarray, sample_rate: int, oversample: int = 1) -> np.ndarray:
+    """按导出采样率与过采样倍数处理缓冲：过采样时先升频做真峰值处理，再抗混叠降采样。"""
+    factor = _normalize_oversample(oversample)
+    if factor > 1 and len(audio):
+        hi_sr = SAMPLE_RATE * factor
+        hi = audio_io.resample_audio_hq(audio, SAMPLE_RATE, hi_sr)
+        tp = loudness.true_peak_db(hi)
+        if tp > 0.0:
+            hi = (hi * np.float32(10.0 ** (-tp / 20.0))).astype(np.float32)
+        return audio_io.resample_audio_hq(hi, hi_sr, int(sample_rate))
+    if int(sample_rate) != SAMPLE_RATE:
+        return audio_io.resample_audio(audio, SAMPLE_RATE, int(sample_rate))
+    return audio
+
+
 def _render_export_audio(
     project: Project,
     start_beat: float,
     end_beat: float,
     sample_rate: int = SAMPLE_RATE,
     collect: dict | None = None,
+    oversample: int = 1,
 ) -> tuple[np.ndarray, int]:
-    """渲染导出区间（含主音量与母带链、末尾静音、重采样），返回 (音频, 区间帧数)。"""
+    """渲染导出区间（含主音量与母带链、末尾静音、重采样 / 过采样），返回 (音频, 区间帧数)。"""
+    _normalize_oversample(oversample)
     audio = render_range(
         project,
         start_beat,
@@ -1202,8 +1717,7 @@ def _render_export_audio(
     range_frames = len(audio)
     tail = np.zeros((int(EXPORT_TAIL_SILENCE * SAMPLE_RATE), 2), dtype=np.float32)
     audio = np.concatenate([audio, tail], axis=0)
-    if int(sample_rate) != SAMPLE_RATE:
-        audio = audio_io.resample_audio(audio, SAMPLE_RATE, int(sample_rate))
+    audio = _resample_export_buffer(audio, sample_rate, oversample)
     if len(audio):
         tp = loudness.true_peak_db(audio)
         if tp > 0.0:
@@ -1220,12 +1734,14 @@ def export_wav(
     end_beat: float | None = None,
     bit_depth: int = 16,
     sample_rate: int = SAMPLE_RATE,
+    dither: bool = True,
+    oversample: int = 1,
 ) -> float:
-    """导出 WAV（默认 44.1kHz / 16-bit / 立体声；支持 16/24-bit PCM、32-bit float 与 44.1/48/96 kHz），返回时长（秒）。"""
+    """导出 WAV（默认 44.1kHz / 16-bit / 立体声，PCM 自动启用 TPDF 抖动；oversample 1/2/4 倍过采样），返回时长（秒）。"""
     _ensure_audio_files(project)
     s, e = _resolve_export_range(project, start_beat, end_beat, loop_only)
-    audio, _frames = _render_export_audio(project, s, e, sample_rate=sample_rate)
-    audio_io.write_wav(path, audio, sample_rate=sample_rate, bit_depth=bit_depth)
+    audio, _frames = _render_export_audio(project, s, e, sample_rate=sample_rate, oversample=oversample)
+    audio_io.write_wav(path, audio, sample_rate=sample_rate, bit_depth=bit_depth, dither=bool(dither))
     return len(audio) / float(sample_rate)
 
 
@@ -1235,8 +1751,10 @@ def analyze_export(
     loop_only: bool = False,
     start_beat: float | None = None,
     end_beat: float | None = None,
+    oversample: int = 1,
 ) -> dict:
     """导出前分析：对导出区间（含母带链）估算采样峰值、真峰值与积分响度。"""
+    factor = _normalize_oversample(oversample)
     _ensure_audio_files(project)
     s, e = _resolve_export_range(project, start_beat, end_beat, loop_only)
     audio = render_range(
@@ -1246,6 +1764,10 @@ def analyze_export(
         master_volume=project.master_volume,
         include_metronome=False,
     )
+    if factor > 1 and len(audio):
+        hi_sr = SAMPLE_RATE * factor
+        audio = audio_io.resample_audio_hq(audio, SAMPLE_RATE, hi_sr)
+        return loudness.analyze_loudness(audio, hi_sr)
     return loudness.analyze_loudness(audio, SAMPLE_RATE)
 
 
@@ -1265,12 +1787,17 @@ def export_stems(
     end_beat: float | None = None,
     folder_name: str | None = None,
     include_master: bool = True,
+    dither: bool = True,
+    oversample: int = 1,
 ) -> list[str]:
     """分轨导出：每条可听轨一个独立 WAV（含轨道效果与自动化，不含主总线/母带）+ 总混音；写入 dest_dir/<工程名>/。"""
+    _normalize_oversample(oversample)
     _ensure_audio_files(project)
     s, e = _resolve_export_range(project, start_beat, end_beat, False)
     collect: dict = {}
-    master_audio, range_frames = _render_export_audio(project, s, e, sample_rate=sample_rate, collect=collect)
+    master_audio, range_frames = _render_export_audio(
+        project, s, e, sample_rate=sample_rate, collect=collect, oversample=oversample
+    )
     tail = np.zeros((int(EXPORT_TAIL_SILENCE * SAMPLE_RATE), 2), dtype=np.float32)
 
     def finalize(buf: np.ndarray) -> np.ndarray:
@@ -1278,9 +1805,7 @@ def export_stems(
         if len(seg) < range_frames:
             seg = np.concatenate([seg, np.zeros((range_frames - len(seg), 2), dtype=np.float32)], axis=0)
         seg = np.concatenate([seg, tail], axis=0)
-        if int(sample_rate) != SAMPLE_RATE:
-            seg = audio_io.resample_audio(seg, SAMPLE_RATE, int(sample_rate))
-        return seg
+        return _resample_export_buffer(seg, sample_rate, oversample)
 
     project_name = _safe_filename(project.title, "FarisMC")
     folder = _safe_filename(folder_name if folder_name else (project.title or "FarisMC"), "FarisMC")
@@ -1293,11 +1818,11 @@ def export_stems(
             tbuf = np.zeros((range_frames, 2), dtype=np.float32)
         fname = f"{project_name}_{index:02d}_{_safe_filename(track.name, 'track')}.wav"
         target = os.path.join(out_dir, fname)
-        audio_io.write_wav(target, finalize(tbuf), sample_rate=sample_rate, bit_depth=bit_depth)
+        audio_io.write_wav(target, finalize(tbuf), sample_rate=sample_rate, bit_depth=bit_depth, dither=bool(dither))
         written.append(target)
     if include_master:
         target = os.path.join(out_dir, f"{project_name}_Master.wav")
-        audio_io.write_wav(target, master_audio, sample_rate=sample_rate, bit_depth=bit_depth)
+        audio_io.write_wav(target, master_audio, sample_rate=sample_rate, bit_depth=bit_depth, dither=bool(dither))
         written.append(target)
     return written
 
@@ -1321,6 +1846,7 @@ def export_mp3(
     end_beat: float | None = None,
     bitrate_kbps: int = 320,
     sample_rate: int = SAMPLE_RATE,
+    oversample: int = 1,
 ) -> float:
     """通过外置编码器（ffmpeg / lame）导出 MP3，返回时长（秒）；不可用时抛出 RuntimeError。"""
     encoder = mp3_encoder_available()
@@ -1328,7 +1854,7 @@ def export_mp3(
         raise RuntimeError(t("未找到外置 MP3 编码器（请安装 ffmpeg 或 lame）"))
     _ensure_audio_files(project)
     s, e = _resolve_export_range(project, start_beat, end_beat, loop_only)
-    audio, _frames = _render_export_audio(project, s, e, sample_rate=sample_rate)
+    audio, _frames = _render_export_audio(project, s, e, sample_rate=sample_rate, oversample=oversample)
     rate = int(max(64, min(320, int(bitrate_kbps))))
     out_path = os.fspath(path)
     fd, tmp = tempfile.mkstemp(prefix=".farismc-mp3-", suffix=".wav", dir=os.path.dirname(os.path.abspath(out_path)) or ".")

@@ -1025,12 +1025,17 @@ def _bowed(
         vib = np.zeros(n, dtype=np.float64)
     phase = 2.0 * np.pi * np.cumsum(f0 * (1.0 + depth * vib)) / SAMPLE_RATE
     tone = np.zeros(n, dtype=np.float64)
+    sin_cur = np.sin(phase)
+    sin_prev = np.zeros(n, dtype=np.float64)
+    two_cos = 2.0 * np.cos(phase)
     for k in range(1, harmonics + 1):
         fk = f0 * k
         if fk >= NYQUIST - 300.0:
             break
         amp = (1.0 / (k ** rolloff)) * (_formant_weight(fk, formants) if formants else 1.0)
-        tone += amp * np.sin(k * phase)
+        tone += amp * sin_cur
+        nxt = two_cos * sin_cur - sin_prev
+        sin_prev, sin_cur = sin_cur, nxt
     env = _attack_env(n_hold, n_rel, attack_s, decay_s=decay_s, sustain=sustain)
     return _norm_wave(tone * env)
 
@@ -1089,12 +1094,17 @@ def _brass(
         vib = np.zeros(n, dtype=np.float64)
     phase = 2.0 * np.pi * np.cumsum(freq * (1.0 + depth * vib)) / SAMPLE_RATE
     tone = np.zeros(n, dtype=np.float64)
+    sin_cur = np.sin(phase)
+    sin_prev = np.zeros(n, dtype=np.float64)
+    two_cos = 2.0 * np.cos(phase)
     for k in range(1, harmonics + 1):
         fk = freq * k
         if fk >= NYQUIST - 300.0:
             break
         amp = (1.0 / (k ** rolloff)) * (_formant_weight(fk, formants) if formants else 1.0)
-        tone += amp * np.sin(k * phase)
+        tone += amp * sin_cur
+        nxt = two_cos * sin_cur - sin_prev
+        sin_prev, sin_cur = sin_cur, nxt
     tone = _norm_wave(tone)
     brightness = 0.75 + (drive - 0.75) * (1.0 - np.exp(-t / 0.07))
     driven = np.tanh(brightness * tone)
@@ -1120,13 +1130,24 @@ def _pluck_string(
     n_hold, n_rel, t = _split_t(hold_s, rel_s)
     n = n_hold + n_rel
     tone = np.zeros(n, dtype=np.float64)
+    theta = (2.0 * np.pi * freq) * t
+    sin_cur = np.sin(theta)
+    sin_prev = np.zeros(n, dtype=np.float64)
+    two_cos = 2.0 * np.cos(theta)
+    decay = np.exp(-t / tau)
+    decay_step = np.exp(-(damping / tau) * t)
+    amp_prev = 1.0
     for k in range(1, harmonics + 1):
         fk = freq * k
         if fk >= NYQUIST - 300.0:
             break
         amp = (1.0 / (k ** rolloff)) * (_formant_weight(fk, formants) if formants else 1.0)
-        decay = np.exp(-t * (1.0 + damping * (k - 1)) / tau)
-        tone += amp * decay * np.sin(2.0 * np.pi * fk * t)
+        decay *= amp / amp_prev
+        amp_prev = amp
+        tone += decay * sin_cur
+        nxt = two_cos * sin_cur - sin_prev
+        sin_prev, sin_cur = sin_cur, nxt
+        decay *= decay_step
     if click > 0.0 and n > 8:
         noise = np.random.default_rng(seed).standard_normal(n)
         tone += click * _norm_wave(noise) * np.exp(-t / 0.003)
@@ -1333,13 +1354,15 @@ def _piano(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
     tone = np.zeros(n, dtype=np.float64)
     stretch = 0.0004
     formants = ((220.0, 120.0, 0.35), (1800.0, 900.0, 0.25), (4200.0, 1500.0, 0.12))
+    decay = np.exp(-t / 1.5)
+    decay_step = np.exp(-t / 3.0)
     for k in range(1, 16):
         fk = freq * k * float(np.sqrt(1.0 + stretch * k * k))
         if fk >= NYQUIST - 300.0:
             break
         amp = (1.0 / (k ** 1.25)) * _formant_weight(fk, formants)
-        tau = 1.5 / (1.0 + 0.5 * (k - 1))
-        tone += amp * np.sin(2.0 * np.pi * fk * t) * np.exp(-t / tau)
+        tone += (amp * decay) * np.sin(2.0 * np.pi * fk * t)
+        decay *= decay_step
     thump = np.random.default_rng(41).standard_normal(n) * np.exp(-t / 0.008)
     tone += 0.05 * _norm_wave(thump)
     env = _attack_env(n_hold, n_rel, 0.004)
@@ -2133,9 +2156,7 @@ def render_sampler(
         if over.any():
             pos = np.where(over, loop_start_i + np.mod(pos - loop_end_i, loop_len), pos)
     pos = np.clip(pos, 0.0, float(src.size - 1) - 1e-4)
-    i0 = pos.astype(np.int64)
-    frac = (pos - i0).astype(np.float32)
-    wave = src[i0] * (1.0 - frac) + src[i0 + 1] * frac
+    wave = _resample_cubic(src, pos)
     wave = np.asarray(wave, dtype=np.float64) * _vel_amp(velocity)
     if fade_n > 0 and out_n > fade_n:
         wave[out_n - fade_n:] *= np.linspace(1.0, 0.0, fade_n, endpoint=True)

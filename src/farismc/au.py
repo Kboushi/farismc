@@ -28,6 +28,7 @@ CHUNK_FRAMES = 512
 _K_AUDIO_UNIT_PROPERTY_PARAMETER_LIST = 3
 _K_AUDIO_UNIT_PROPERTY_PARAMETER_INFO = 4
 _K_AUDIO_UNIT_PROPERTY_STREAM_FORMAT = 8
+_K_AUDIO_UNIT_PROPERTY_LATENCY = 15
 _K_AUDIO_UNIT_PROPERTY_SET_RENDER_CALLBACK = 23
 _K_MUSIC_DEVICE_PROPERTY_SOUND_BANK_URL = 1100
 
@@ -578,6 +579,23 @@ class AUInstance:
             log.warning("AU 输入回调异常", exc_info=True)
             return 1
         return 0
+
+    def latency_samples(self) -> int:
+        """查询 AU 报告的处理延迟（秒 -> 采样点），用于插件延迟补偿（PDC）。"""
+        with self._lock:
+            self._ensure_open()
+            value = ctypes.c_double(0.0)
+            size = ctypes.c_uint32(ctypes.sizeof(value))
+            try:
+                err = _AT.AudioUnitGetProperty(
+                    self._unit, _K_AUDIO_UNIT_PROPERTY_LATENCY, _K_SCOPE_GLOBAL, 0,
+                    byref(value), byref(size),
+                )
+            except Exception:
+                return 0
+            if err != 0 or not float(value.value) > 0.0 or not __import__("math").isfinite(float(value.value)):
+                return 0
+            return max(0, int(round(float(value.value) * self.sample_rate)))
 
     def process_effect(self, audio: np.ndarray) -> np.ndarray:
         with self._lock:

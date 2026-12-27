@@ -365,8 +365,8 @@ def apply_eq_automated(
     return out[:n].astype(np.float32 if mono.dtype == np.float32 else mono.dtype, copy=False)
 
 
-def automation_values(points, mode: str, beats: np.ndarray, default: float = 0.0) -> np.ndarray:
-    """按拍位置采样自动化曲线（linear / hold），超出首尾节点时取端点值。"""
+def automation_values(points, mode: str, beats: np.ndarray, default: float = 0.0, beziers=None) -> np.ndarray:
+    """按拍位置采样自动化曲线（linear / hold / ease / bezier），超出首尾节点时取端点值。"""
     b = np.asarray(beats, dtype=np.float64)
     if not points:
         return np.full(b.shape, float(default), dtype=np.float64)
@@ -377,6 +377,36 @@ def automation_values(points, mode: str, beats: np.ndarray, default: float = 0.0
     if mode == "hold":
         idx = np.clip(np.searchsorted(bp, b, side="right") - 1, 0, bp.size - 1)
         return vp[idx]
+    if mode in ("ease", "bezier"):
+        idx = np.clip(np.searchsorted(bp, b, side="right") - 1, 0, bp.size - 2)
+        b0 = bp[idx]
+        b1 = bp[idx + 1]
+        span = np.maximum(b1 - b0, 1e-9)
+        x = np.clip((b - b0) / span, 0.0, 1.0)
+        if mode == "ease":
+            x = x * x * (3.0 - 2.0 * x)
+        else:
+            pairs = np.empty((bp.size - 1, 2), dtype=np.float64)
+            pairs[:, 0] = 0.0
+            pairs[:, 1] = 1.0
+            items = beziers if isinstance(beziers, (list, tuple)) else []
+            for i in range(min(len(items), bp.size - 1)):
+                item = items[i]
+                if isinstance(item, (list, tuple)) and len(item) >= 2:
+                    try:
+                        pairs[i, 0] = float(item[0])
+                        pairs[i, 1] = float(item[1])
+                    except (TypeError, ValueError):
+                        pass
+            pairs = np.clip(pairs, -0.5, 1.5)
+            h1 = pairs[idx, 0]
+            h2 = pairs[idx, 1]
+            u = 1.0 - x
+            x = 3.0 * u * u * x * h1 + 3.0 * u * x * x * h2 + x * x * x
+        out = vp[idx] + (vp[idx + 1] - vp[idx]) * x
+        out = np.where(b < bp[0], vp[0], out)
+        out = np.where(b >= bp[-1], vp[-1], out)
+        return out
     return np.interp(b, bp, vp, left=float(vp[0]), right=float(vp[-1]))
 
 

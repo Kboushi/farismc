@@ -207,12 +207,30 @@ def _tempo_track(project: Project, *, include_markers: bool = True) -> bytes:
         tick = max(0, int(round(project.bar_start_beat(node.bar) * TICKS_PER_BEAT)))
         den_power = int(round(math.log2(max(1, int(node.denominator)))))
         events.append((tick, 0, _meta(0x58, bytes((int(node.numerator) & 0xFF, den_power & 0xFF, 24, 8)))))
-    for node in project.tempo_nodes():
-        tick = max(0, int(round(float(node.beat) * TICKS_PER_BEAT)))
-        us_per_beat = int(round(60_000_000 / max(1.0, float(node.bpm))))
+    def _tempo_event(beat: float, bpm: float) -> None:
+        tick = max(0, int(round(float(beat) * TICKS_PER_BEAT)))
+        us_per_beat = int(round(60_000_000 / max(1.0, float(bpm))))
         us = max(1, min(0xFFFFFF, us_per_beat))
         payload = bytes(((us >> 16) & 0xFF, (us >> 8) & 0xFF, us & 0xFF))
         events.append((tick, 1, _meta(0x51, payload)))
+
+    tempo_nodes = project.tempo_nodes()
+    for i, node in enumerate(tempo_nodes):
+        _tempo_event(node.beat, node.bpm)
+        if i + 1 >= len(tempo_nodes):
+            continue
+        nxt = tempo_nodes[i + 1]
+        ramp = node.normalized_ramp()
+        seg_beats = float(nxt.beat - node.beat)
+        if ramp == "hold" or seg_beats <= 1e-6 or abs(float(nxt.bpm) - float(node.bpm)) < 1e-9:
+            continue
+        # 渐变段写入密集速度事件，让其他 DAW 也能还原渐快 / 渐慢
+        steps = max(2, min(512, int(math.ceil(seg_beats * 8.0))))
+        for k in range(1, steps):
+            x = k / steps
+            beat = float(node.beat) + seg_beats * x
+            bpm = Project._ramp_bpm(node.bpm, nxt.bpm, ramp, x)
+            _tempo_event(beat, bpm)
     if include_markers:
         for sec in sorted(project.sections, key=lambda s: s.bar):
             tick = max(0, int(round(project.bar_start_beat(sec.bar) * TICKS_PER_BEAT)))

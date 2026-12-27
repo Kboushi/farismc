@@ -300,6 +300,8 @@ def qss() -> str:
     }}
     #editorHeader QToolButton:hover {{ background: {TOOLBAR_HOVER_BG}; border-color: {TRACK_BORDER}; }}
     #editorHeader QToolButton:pressed {{ background: {TOOLBAR_PRESSED_BG}; }}
+    #editorHeader QToolButton:checked {{ background: {TOOLBAR_CHECKED_BG}; border-color: {ACCENT_BORDER}; }}
+    #editorHeader QToolButton#followBtn {{ padding: 2px 9px; }}
     #lyricsBar {{ background: transparent; }}
     #lyricsTag {{
         color: {ACCENT}; background: {CHIP_BG}; border-radius: 8px; padding: 1px 8px; font-size: 11px; font-weight: bold;

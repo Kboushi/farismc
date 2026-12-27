@@ -163,6 +163,33 @@ class _Vst3Instance:
             arr = np.concatenate([arr, np.zeros((arr.shape[0], frames - arr.shape[1]), dtype=np.float32)], axis=1)
         return np.ascontiguousarray(arr[:2, :frames].T, dtype=np.float32)
 
+    def latency_samples(self) -> int:
+        """用脉冲响应估计 VST3 效果的延迟采样点，用于插件延迟补偿（PDC）。"""
+        if self.kind != "effect":
+            return 0
+        try:
+            frames = max(2048, int(self._sr))
+            probe = np.zeros((2, frames), dtype=np.float32)
+            probe[:, 0] = 1.0
+            out = self._plugin.process(probe, float(self._sr), buffer_size=8192, reset=True)
+            arr = np.asarray(out, dtype=np.float32)
+            if arr.ndim == 1:
+                arr = arr[None, :]
+            if arr.shape[0] != 2 and arr.shape[1] == 2:
+                arr = arr.T
+            if arr.size == 0:
+                return 0
+            env = np.max(np.abs(arr[: min(2, arr.shape[0])]), axis=0)
+            peak = float(env.max()) if env.size else 0.0
+            if peak <= 1e-9:
+                return 0
+            idx = int(np.argmax(env > max(1e-6, peak * 0.02)))
+            if idx <= 32 or idx >= frames // 2:
+                return 0
+            return idx
+        except Exception:
+            return 0
+
     def close(self) -> None:
         try:
             self._plugin.reset()
@@ -198,6 +225,12 @@ class _AUInstanceWrap:
 
     def render_instrument(self, events, total_frames: int) -> np.ndarray:
         return self._au.render_instrument(events, total_frames)
+
+    def latency_samples(self) -> int:
+        try:
+            return int(self._au.latency_samples())
+        except Exception:
+            return 0
 
     def close(self) -> None:
         self._au.close()
@@ -244,9 +277,13 @@ def serve(reader, writer) -> int:
                 handle = next_handle
                 next_handle += 1
                 instances[handle] = inst
+                try:
+                    latency = max(0, int(inst.latency_samples()))
+                except Exception:
+                    latency = 0
                 _write_frame(writer, {
                     "ok": True, "handle": handle, "kind": getattr(inst, "kind", "effect"),
-                    "params": inst.parameters(),
+                    "params": inst.parameters(), "latency": latency,
                 })
             elif cmd == "params":
                 handle = int(msg.get("handle") or 0)

@@ -509,7 +509,12 @@ class PluginHost:
             if exc.worker_died:
                 self._mark_crashed(plugin_id, str(exc))
             raise
-        inst = {"handle": int(resp.get("handle") or 0), "kind": str(resp.get("kind") or "effect"), "params": None}
+        inst = {
+            "handle": int(resp.get("handle") or 0),
+            "kind": str(resp.get("kind") or "effect"),
+            "params": None,
+            "latency": max(0, int(resp.get("latency") or 0)),
+        }
         self._instances[key] = inst
         return key, inst
 
@@ -519,6 +524,15 @@ class PluginHost:
             return
         self._call({"cmd": "set_params", "handle": inst["handle"], "params": normalized}, timeout=30.0)
         inst["params"] = normalized
+
+    def latency_samples(self, spec: dict, *, sample_rate: int = 44100) -> int:
+        """已加载插件报告的延迟采样点（加载时测定，用于延迟补偿）。"""
+        with self._lock:
+            try:
+                _key, inst = self._get_instance_locked(spec, sample_rate)
+            except Exception:
+                return 0
+            return max(0, int(inst.get("latency") or 0))
 
     def load_instance(self, spec: dict, *, sample_rate: int = 44100, params: dict | None = None) -> list[dict]:
         """加载插件并返回参数列表（用于参数编辑界面）。"""
