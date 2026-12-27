@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Novedades v1.0–v1.3.2 · Guía de FarisMC</title>
+<title>Novedades v1.0–v1.3.3 · Guía de FarisMC</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -51,13 +51,13 @@
       <a href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
-      <a class="active" href="new-features.html">Novedades v1.0–v1.3.2</a>
+      <a class="active" href="new-features.html">Novedades v1.0–v1.3.3</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">Documentación</a> / Novedades v1.0–v1.3.2</p>
-    <h1>Novedades v1.0–v1.3.2</h1>
-    <p class="lead">Este capítulo reúne todas las funciones añadidas a FarisMC desde la v0.9.0 — desde el anfitrión de plugins, la biblioteca de recursos y las herramientas de sincronización de la v1.0, pasando por los paquetes de extensión declarativos (v1.1), hasta el análisis de audio, la limpieza de ruido de grabación, el canto natural por frases y la selección por marco de la rejilla de batería en v1.2–v1.2.3, y al panel de grabación minimalista, la guitarra acústica, las macros de timbre y la edición de forma de onda de clips en v1.2.4 — con las rutas de menú exactas e instrucciones paso a paso. La última sección resume la mejora profesional: rampas de tempo visuales, automatización suave, compensación de latencia de plugins, dither TPDF, ajuste a referencia de mastering y sonidos integrados más ricos. Una segunda ola de la mejora profesional añade comping de tomas múltiples, curvas de automatización Bézier, monitorización de baja latencia con búferes seleccionables y exportación WAV / pistas con sobremuestreo. La v1.3.2 también permite que los nodos de cambio de tempo empiecen en cualquier tiempo dentro de un compás (compás + tiempo, precisión de 0,01 tiempo).</p>
+<p class="crumb"><a href="../index.html">Documentación</a> / Novedades v1.0–v1.3.3</p>
+    <h1>Novedades v1.0–v1.3.3</h1>
+    <p class="lead">Este capítulo reúne todas las funciones añadidas a FarisMC desde la v0.9.0 — desde el anfitrión de plugins, la biblioteca de recursos y las herramientas de sincronización de la v1.0, pasando por los paquetes de extensión declarativos (v1.1), hasta el análisis de audio, la limpieza de ruido de grabación, el canto natural por frases y la selección por marco de la rejilla de batería en v1.2–v1.2.3, y al panel de grabación minimalista, la guitarra acústica, las macros de timbre y la edición de forma de onda de clips en v1.2.4 — con las rutas de menú exactas e instrucciones paso a paso. La última sección resume la mejora profesional: rampas de tempo visuales, automatización suave, compensación de latencia de plugins, dither TPDF, ajuste a referencia de mastering y sonidos integrados más ricos. Una segunda ola de la mejora profesional añade comping de tomas múltiples, curvas de automatización Bézier, monitorización de baja latencia con búferes seleccionables y exportación WAV / pistas con sobremuestreo. La v1.3.2 también permite que los nodos de cambio de tempo empiecen en cualquier tiempo dentro de un compás (compás + tiempo, precisión de 0,01 tiempo). v1.3.3 añade exportación FLAC, AIFF y OGG, tasa de bits MP3 / OGG seleccionable y un cuadro de progreso de exportación cancelable.</p>
     
 <h2 id="plugins">1. Anfitrión de plugins: Audio Units y VST3 (v1.0)</h2>
 <p>FarisMC aloja <strong>Audio Units</strong> de macOS (instrumentos y efectos nativos) y plugins <strong>VST3</strong> (escaneados y cargados mediante el paquete <code>pedalboard</code> integrado). Los plugins se ejecutan en un subproceso aislado: si uno se cuelga, falta o está desactivado simplemente se omite y se avisa en la barra de estado — el proyecto sigue editándose, reproduciéndose y guardándose.</p>
@@ -196,13 +196,21 @@
 <li>En torno a 40–70 % da una sensación de interpretación humana; más alto, el color es más variado. El valor se guarda por pista en el proyecto y <strong>Reset Synth Parameters</strong> lo devuelve a 0 % junto con los demás controles.</li>
 </ul>
 <h2 id="tempo-beats">12. v1.3.2: nodos de cambio de tempo en cualquier tiempo</h2>
-<p>La v1.3.2 elimina la restricción de los inicios de compás en el mapa de tempo: cada nodo puede empezar ahora en cualquier tiempo dentro de cualquier compás, para que los accelerandos, las subidas a mitad de compás y los saltos al tiempo caigan en el momento musical exacto.</p>
+<p>La v1.3.3 elimina la restricción de los inicios de compás en el mapa de tempo: cada nodo puede empezar ahora en cualquier tiempo dentro de cualquier compás, para que los accelerandos, las subidas a mitad de compás y los saltos al tiempo caigan en el momento musical exacto.</p>
 <ul class="checks">
 <li><strong>Posición inicial compás + tiempo:</strong> cada fila de la tabla de tempo usa una <strong>Posición inicial</strong> formada por una casilla de compás y otra de tiempo, con precisión de 0,01 tiempo y pasos de 0,25 tiempo; la casilla de tiempo se limita a la duración del compás y sigue los cambios de compás.</li>
 <li><strong>Todo sigue el tiempo:</strong> la curva de BPM en vivo, la reproducción, el cabezal, el bucle, la exportación WAV y la exportación MIDI integran desde el tiempo exacto del nodo; copiar, insertar y eliminar compases mantienen las posiciones fraccionarias alineadas con la música.</li>
 <li><strong>Compatible y con deshacer:</strong> un nodo en el tiempo 0 se comporta igual que antes, los proyectos guardados por versiones anteriores se abren sin cambios y aplicar el mapa sigue siendo un único paso de deshacer.</li>
 </ul>
-<h2 id="faq">13. Preguntas frecuentes</h2>
+<h2 id="export-formats">13. v1.3.3: Más formatos de exportación y cuadro de progreso</h2>
+<p>v1.3.3 amplía el cuadro Export Audio más allá de WAV y MP3 y muestra un progreso en vivo con botón Cancelar durante la exportación.</p>
+<ul class="checks">
+<li><strong>Cinco formatos en un cuadro:</strong> elige <strong>WAV</strong>, <strong>FLAC</strong> (sin pérdida comprimido), <strong>AIFF</strong> (PCM sin pérdida), <strong>OGG Vorbis</strong> o <strong>MP3</strong>. FLAC y AIFF admiten 16 o 24 bits con dithering TPDF; WAV mantiene PCM de 16/24 bits y flotante de 32 bits; OGG y MP3 son con pérdida a 16 bits y 44.1 kHz.</li>
+<li><strong>Tasa de bits para formatos con pérdida:</strong> elige <strong>128, 192, 256 o 320 kbps</strong> (320 kbps por defecto) para MP3 y OGG. Estos formatos desactivan profundidad, frecuencia, sobrefrecuentación y dithering porque el codificador siempre usa 44.1 kHz / 16 bits; OGG usa el codificador integrado y MP3 prefiere un <code>ffmpeg</code> / <code>lame</code> externo con el integrado como alternativa.</li>
+<li><strong>Progreso y cancelación:</strong> cada exportación de audio o de pistas abre un cuadro de progreso modal con porcentaje, etapa actual (renderizar pistas, mezclar bus y retornos, aplicar masterización, remuestreo, comprobar pico real, escribir o codificar) y botón <strong>Cancelar</strong> (o <kbd>Esc</kbd>). Cancelar detiene el render en segundo plano, limpia los archivos temporales y no toca el archivo existente; la escritura sigue siendo atómica.</li>
+<li><strong>Pistas y rangos sin cambios:</strong> las pistas siguen siendo WAV (con la profundidad y frecuencia elegidas) y también admiten progreso y cancelación; rangos, análisis previo y cadena de masterización no cambian.</li>
+</ul>
+<h2 id="faq">14. Preguntas frecuentes</h2>
 <div class="table-wrap">
 <table><thead><tr><th>Pregunta</th><th>Respuesta</th></tr></thead><tbody><tr><td>El Gestor de plugins no encuentra plugins</td><td>Comprueba que los plugins AU / VST3 estén instalados en las carpetas estándar de sistema o usuario y pulsa Volver a escanear. Las entradas desactivadas se reactivan en la misma lista.</td></tr><tr><td>Mi dispositivo no ve FarisMC Out</td><td>Activa primero <strong>MIDI → Puerto de salida MIDI virtual (FarisMC Out)</strong>; el puerto solo existe mientras FarisMC está en marcha.</td></tr><tr><td>Comparto un paquete pero el destinatario no tiene Python</td><td>Ese es precisamente el objetivo de los paquetes declarativos: <code>pack.json</code> v2 con <code>samples</code> u <code>onnx-tts</code> no necesita Python. Los paquetes Python heredados también se instalan, con un aviso.</td></tr><tr><td>El análisis de audio tarda mucho</td><td>Se ejecuta en segundo plano y la ventana sigue respondiendo. Empieza con una separación de 2 stems o una sola pestaña de transcripción; los resultados aplicados antes de cambiar opciones no se descartan.</td></tr><tr><td>La limpieza de ruido apaga mi voz</td><td>Baja la cantidad de reducción o prueba el preset Instrumento; vuelve a pulsar Optimizar automáticamente tras cambiar opciones y comprueba con ▶ Ruido eliminado.</td></tr><tr><td>Mayús+arrastrar en la rejilla de batería no hace nada</td><td>Mantén Mayús antes de pulsar el botón del ratón sobre una zona vacía o una celda. El arrastre normal sigue pintando golpes, como antes.</td></tr></tbody></table>
 </div>
@@ -211,7 +219,7 @@
       <a class="prev" href="appearance.html"><span class="lbl">← Anterior</span><span class="ttl">Apariencia, idioma y atajos</span></a>
       <a class="next" href="../index.html"><span class="lbl">Volver al inicio →</span><span class="ttl">Documentación</span></a>
     </nav>
-<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.2 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.3 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

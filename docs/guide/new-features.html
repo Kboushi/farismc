@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What's New in v1.0–v1.3.2 · FarisMC User Guide</title>
+<title>What's New in v1.0–v1.3.3 · FarisMC User Guide</title>
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -51,13 +51,13 @@
       <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
-      <a class="active" href="new-features.html">What's New in v1.0–v1.3.2</a>
+      <a class="active" href="new-features.html">What's New in v1.0–v1.3.3</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">Docs Home</a> / What's New in v1.0–v1.3.2</p>
-    <h1>What's New in v1.0–v1.3.2</h1>
-    <p class="lead">This chapter collects every feature added to FarisMC since v0.9.0 — from the plugin host, asset library and sync tools of v1.0 through declarative extension packs (v1.1) to audio analysis, recording noise cleanup, natural phrase-level singing and the drum-grid marquee of v1.2–v1.2.3 and the minimalist recording panel, acoustic guitar, timbre macros and waveform editing of v1.2.4 — with the exact menu paths and step-by-step instructions. Each section links to the dedicated chapter for reference. The final section covers the latest professional upgrade: visual tempo ramps, ease automation, plugin delay compensation, TPDF dither, mastering reference matching and richer built-in sounds. A second wave of the professional upgrade adds take comping with multiple takes, Bezier automation curves, low-latency monitoring with selectable buffers and oversampled WAV / stem export. v1.3.2 also lets tempo change nodes start at any beat inside a bar (bar + beat, 0.01-beat precision).</p>
+<p class="crumb"><a href="../index.html">Docs Home</a> / What's New in v1.0–v1.3.3</p>
+    <h1>What's New in v1.0–v1.3.3</h1>
+    <p class="lead">This chapter collects every feature added to FarisMC since v0.9.0 — from the plugin host, asset library and sync tools of v1.0 through declarative extension packs (v1.1) to audio analysis, recording noise cleanup, natural phrase-level singing and the drum-grid marquee of v1.2–v1.2.3 and the minimalist recording panel, acoustic guitar, timbre macros and waveform editing of v1.2.4 — with the exact menu paths and step-by-step instructions. Each section links to the dedicated chapter for reference. The final section covers the latest professional upgrade: visual tempo ramps, ease automation, plugin delay compensation, TPDF dither, mastering reference matching and richer built-in sounds. A second wave of the professional upgrade adds take comping with multiple takes, Bezier automation curves, low-latency monitoring with selectable buffers and oversampled WAV / stem export. v1.3.2 also lets tempo change nodes start at any beat inside a bar (bar + beat, 0.01-beat precision). v1.3.3 adds FLAC, AIFF and OGG export, selectable MP3 / OGG bitrate and a cancellable export progress dialog.</p>
     
 <h2 id="plugins">1. Plugin Host: Audio Units &amp; VST3 (v1.0)</h2>
 <p>FarisMC hosts macOS <strong>Audio Units</strong> (system-native instruments and effects) and <strong>VST3</strong> plugins (scanned and loaded through the bundled <code>pedalboard</code> package). Plugins run in an isolated worker subprocess, so a plugin that crashes, is missing or has been disabled is simply bypassed and reported in the status bar — the project keeps editing, playing and saving.</p>
@@ -202,7 +202,15 @@
 <li><strong>Everything follows the beat:</strong> the live BPM curve, playback, playhead, loop, WAV export and MIDI export integrate from the exact node beat; copying, inserting and deleting bars keep fractional node positions aligned with the music.</li>
 <li><strong>Compatible and undoable:</strong> a node at beat 0 behaves exactly as before, projects saved by older versions open unchanged, and applying the map stays a single undo step.</li>
 </ul>
-<h2 id="faq">13. FAQ</h2>
+<h2 id="export-formats">13. v1.3.3: More export formats and an export progress dialog</h2>
+<p>v1.3.3 widens the Export Audio dialog beyond WAV and MP3 and shows live progress with a cancel button while exporting.</p>
+<ul class="checks">
+<li><strong>Five formats in one dialog:</strong> choose <strong>WAV</strong>, <strong>FLAC</strong> (lossless compressed), <strong>AIFF</strong> (lossless PCM), <strong>OGG Vorbis</strong> or <strong>MP3</strong>. FLAC and AIFF support 16-bit or 24-bit with TPDF dither; WAV keeps 16/24-bit PCM and 32-bit float; OGG and MP3 are lossy 16-bit at 44.1 kHz.</li>
+<li><strong>Bitrate for lossy formats:</strong> choose <strong>128, 192, 256 or 320 kbps</strong> (default 320 kbps) for MP3 and OGG. Lossy formats disable bit depth, sample rate, oversampling and dither because the encoder always uses 44.1 kHz / 16-bit; OGG uses the built-in encoder and MP3 prefers an external <code>ffmpeg</code> / <code>lame</code> with the built-in encoder as fallback.</li>
+<li><strong>Progress and cancel:</strong> every audio and stem export opens a modal progress dialog with a percentage bar, the current stage (rendering tracks, mixing bus and return effects, applying mastering, resampling, checking true peak, writing or encoding) and a <strong>Cancel</strong> button (also <kbd>Esc</kbd>). Cancelling stops the background render, cleans up temporary files and leaves any existing destination file untouched; saving stays atomic, so a failed export never leaves a half-written file.</li>
+<li><strong>Stems and ranges unchanged:</strong> stems stay WAV (with the selected bit depth and sample rate) and support the same progress and cancellation; export ranges, pre-export peak / loudness analysis and the mastering chain work as before.</li>
+</ul>
+<h2 id="faq">14. FAQ</h2>
 <div class="table-wrap">
 <table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Plugin Manager finds no plugins</td><td>Make sure the AU / VST3 plugins are installed in the standard system or user plugin folders, then click Rescan. Disabled entries can be re-enabled in the same list.</td></tr><tr><td>My device does not see FarisMC Out</td><td>Enable <strong>MIDI → Virtual MIDI output port (FarisMC Out)</strong> first; the port exists only while FarisMC is running.</td></tr><tr><td>I shared a pack but the receiver has no Python</td><td>That is the point of declarative packs: <code>pack.json</code> v2 with <code>samples</code> or <code>onnx-tts</code> needs no Python. Legacy Python packs still install, with a warning.</td></tr><tr><td>Audio analysis takes a long time</td><td>It runs in the background and the window stays responsive. Use a 2-stem separation or a single transcription tab first; results applied before you changed options are discarded.</td></tr><tr><td>Noise processing makes my voice dull</td><td>Lower the reduction amount or try the Instrument preset; turn Auto-Optimize back on after changing options, and check the compare view with ▶ Removed noise.</td></tr><tr><td>Shift+drag in the drum grid does nothing</td><td>Hold Shift before pressing the mouse button on an empty area or a cell. Plain drag still paints hits, as before.</td></tr></tbody></table>
 </div>
@@ -211,7 +219,7 @@
       <a class="prev" href="appearance.html"><span class="lbl">← Previous</span><span class="ttl">Appearance, Language &amp; Shortcuts</span></a>
       <a class="next" href="../index.html"><span class="lbl">Back to home →</span><span class="ttl">Docs Home</span></a>
     </nav>
-<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.2</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.3</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

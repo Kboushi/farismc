@@ -51,16 +51,17 @@
       <a class="active" href="export.html">تصدير الصوت والمقاطع والماستر</a>
       <p class="group">الإعدادات والمراجع</p>
       <a href="appearance.html">المظهر واللغة والاختصارات</a>
-      <a href="new-features.html">الجديد في v1.0–v1.3.2</a>
+      <a href="new-features.html">الجديد في v1.0–v1.3.3</a>
     </nav>
   </aside>
   <main class="content">
 <p class="crumb"><a href="../index.html">التوثيق</a> / تصدير الصوت والمقاطع والماستر</p>
     <h1>تصدير الصوت والمقاطع والماستر</h1>
-    <p class="lead">يحوّل التصدير مشروعك إلى صوت يمكنك مشاركته أو نشره. وتتيح لك نافذة <strong>Export Audio</strong> (تصدير الصوت) الواحدة الاختيار بين <strong>WAV</strong> (16-bit أو 24-bit أو 32-bit عائم؛ 44.1 أو 48 أو 96 kHz)، أو <strong>MP3</strong> (320 kbps عبر مُرمِّز خارجي)، أو <strong>المقاطع المستقلة (stems)</strong> (ملف WAV لكل مسار مسموع إضافة إلى مزيج الماستر، تُحفظ في مجلد)، وذلك على <strong>الأغنية كاملة</strong> أو <strong>منطقة التكرار</strong> أو <strong>المقاطع المحددة في عرض التوزيع</strong>. وقبل الحفظ يحلّل FarisMC النتيجة ويعرض الذروة والذروة الحقيقية والجهارة المتكاملة، وتضيف نافذة <strong>Mastering</strong> (الماستر) إيكولايزر ماستر وضاغط ناقل ومحدِّد سقف صلب وهدف جهارة فوق المزيج النهائي. ولا يُصدَّر بندول الإيقاع أبدًا.</p>
+<p class="lead">يحوّل التصدير مشروعك إلى صوت يمكنك مشاركته أو نشره. وتتيح لك نافذة <strong>Export Audio</strong> (تصدير الصوت) الواحدة الاختيار بين <strong>WAV</strong> (16-bit أو 24-bit أو 32-bit عائم؛ 44.1 أو 48 أو 96 kHz)، أو <strong>FLAC</strong> و<strong>AIFF</strong> (بلا فقدان، 16/24 بت)، أو <strong>OGG Vorbis</strong> و<strong>MP3</strong> (مع فقدان، 128–320 kbps)، أو <strong>المقاطع المستقلة (stems)</strong> (ملف WAV لكل مسار مسموع إضافة إلى مزيج الماستر، تُحفظ في مجلد)، وذلك على <strong>الأغنية كاملة</strong> أو <strong>منطقة التكرار</strong> أو <strong>المقاطع المحددة في عرض التوزيع</strong>. وقبل الحفظ يحلّل FarisMC النتيجة ويعرض الذروة والذروة الحقيقية والجهارة المتكاملة، وتضيف نافذة <strong>Mastering</strong> (الماستر) إيكولايزر ماستر وضاغط ناقل ومحدِّد سقف صلب وهدف جهارة فوق المزيج النهائي. ولا يُصدَّر بندول الإيقاع أبدًا.</p>
     <div class="note"><span class="tag">تحديث</span>تضيف نافذة التصدير <strong>الاستعيان الزائد</strong> (إيقاف / 2× / 4×) لتصدير WAV والمسارات وتحليل ما قبل التصدير — يُرفع المزيج قبل تحديد القمم الحقيقية ثم يعود بمُعيد استعيان FFT مضاد للطيف المرتد لنقاء أعلى (معطّل لـ MP3). راجع <a href="new-features.html#pro">الترقية الاحترافية</a>.</div>
     <div class="note"><span class="tag">تحديث</span>يفعّل تصدير WAV بدقة 16/24 بت <strong>تشويش TPDF</strong> الحتمي افتراضيًا (يمكن إلغاؤه من نافذة التصدير، ومعطّل لـ 32 بت عائم وMP3)؛ وتضيف <a href="export.html#mastering">الماسترينغ</a> <strong>مطابقة المرجع</strong>: حمّل ملفًا مرجعيًا، وقارن الطيفين على الرسم المدمج، ثم طبّق مقترحات كسب EQ وهدف الجهارة بنقرة واحدة. راجع <a href="new-features.html#pro">الترقية الاحترافية</a>.</div>
 
+    <div class="note"><span class="tag">تحديث</span>تتيح نافذة التصدير الآن <strong>WAV وFLAC وAIFF وOGG Vorbis وMP3</strong>: تدعم FLAC وAIFF 16/24 بت مع تشويش TPDF، وتوفر MP3 / OGG اختيار <strong>معدل البت</strong> 128 أو 192 أو 256 أو 320 kbps (تعطّل الصيغ ذات الفقدان عمق البت ومعدل العينات وفرط العينات والتشويش). يعرض كل تصدير صوت أو مسارات منفصلة <strong>نافذة تقدّم</strong> مشروطة بنسبة مئوية والمرحلة الحالية وزر <strong>إلغاء</strong> (وكذلك <kbd>Esc</kbd>)؛ الإلغاء يوقف التوليد وينظّف الملفات المؤقتة ويترك الهدف كما هو. راجع <a href="new-features.html#export-formats">صيغ تصدير أكثر</a>.</div>
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
       <span>تعرض لقطات هذا الفصل الواجهة الإنجليزية؛ وأسماء الواجهة في النص مطابقة لما يظهر في اللقطات. انقر على أي لقطة لتكبيرها.</span>
@@ -68,7 +69,7 @@
     <h2 id="open">1. فتح التصدير</h2>
     <p>لبدء التصدير ثلاث طرق متكافئة — اختر أيًّا منها:</p>
     <ul class="checks">
-      <li><strong>زر شريط الأدوات</strong>: انقر على <strong>أيقونة التنزيل</strong> في يمين شريط الأدوات الرئيسي (الزر قبل الأخير، أي المجاور لزر الترس)؛ وتلميحه «Export audio: WAV / MP3 / stems, with pre-export peak and loudness analysis (⌘E)».</li>
+      <li><strong>زر شريط الأدوات</strong>: انقر على <strong>أيقونة التنزيل</strong> في يمين شريط الأدوات الرئيسي (الزر قبل الأخير، أي المجاور لزر الترس)؛ وتلميحه «Export audio as WAV / FLAC / AIFF / MP3 / OGG or stems, with peak and loudness analysis before export (⌘E)».</li>
       <li><strong>قائمة File</strong>: القائمة <strong>File → Export Audio</strong> (الملف ← تصدير الصوت)، ويظهر بجانبه الاختصار <kbd>⌘E</kbd>.</li>
       <li><strong>الاختصار</strong>: اضغط <kbd>⌘E</kbd> مباشرةً.</li>
     </ul>
@@ -93,7 +94,7 @@
       <table>
         <thead><tr><th>الحقل (الواجهة الإنجليزية)</th><th>الخيارات</th><th>الشرح</th></tr></thead>
         <tbody>
-          <tr><td>Format:</td><td>WAV (lossless PCM / float)<br>MP3 (320 kbps, external encoder)</td><td>نوع ملف الخرج. لا يظهر <strong>MP3</strong> إلا عند تثبيت مُرمِّز خارجي (<code>ffmpeg</code> أو <code>lame</code>)؛ راجع <a href="#formats">الصيغ والمُرمِّز</a>.</td></tr>
+          <tr><td>Format:</td><td>WAV (lossless PCM / float)<br>FLAC (lossless compressed)<br>AIFF (lossless PCM)<br>OGG Vorbis (lossy)<br>MP3 (lossy)</td><td>نوع ملف الخرج. تتوفر FLAC وAIFF وOGG وMP3 عبر المُرمِّز المضمّن، ويستخدم MP3 أيضًا <code>ffmpeg</code> / <code>lame</code> الخارجي عند تثبيته. يُطبَّق <strong>معدل البت</strong> على MP3 / OGG، وتعطّل الصيغ ذات الفقدان عمق البت ومعدل العينات وفرط العينات والتشويش. راجع <a href="#formats">الصيغ والمُرمِّز</a>.</td></tr>
           <tr><td>Bit depth:</td><td>16-bit PCM (default)<br>24-bit PCM<br>32-bit float</td><td>كلمات WAV لكل عينة. تعطي الأعماق الأعلى مساحة أكبر لمزيد من التحرير. وتُعطَّل عند اختيار MP3 (التلميح «MP3 is encoded as a lossy 16-bit format by an external encoder»).</td></tr>
           <tr><td>Sample rate:</td><td>44100 Hz (default)<br>48000 Hz<br>96000 Hz</td><td>معدل عينات WAV. يُولَّد المزيج عند 44.1 kHz ثم تُعاد معالجة معدله (resample) إلى المعدل المختار. ويُعطَّل عند اختيار MP3 (التلميح «MP3 is always encoded at 44.1 kHz»).</td></tr>
           <tr><td>Range:</td><td>Whole song<br>Loop region (bars <i>S</i>–<i>E</i>)<br>Selected bars (<i>S</i>–<i>E</i>)</td><td>الجزء الذي يُصدَّر من الأغنية. لا يظهر «Loop region» إلا عند تفعيل التكرار وامتداده لمازورتين على الأقل؛ ولا يظهر «Selected bars» إلا عند تحديد نطاق مازات في عرض التوزيع (راجع <a href="arrange.html#structure">تحديد نطاق المقاطع</a>). والأرقام هي أرقام مازات تبدأ من 1 ويشمل الطرفان فيها.</td></tr>
@@ -201,7 +202,10 @@
         <thead><tr><th>الصيغة</th><th>المواصفات</th><th>المتطلبات</th></tr></thead>
         <tbody>
           <tr><td>WAV</td><td>WAV بصيغة RIFF غير مضغوط، ستيريو (قناتان)؛ 16-bit PCM (افتراضي) أو 24-bit PCM أو 32-bit IEEE عائم؛ 44.1 kHz (افتراضي) أو 48 kHz أو 96 kHz.</td><td>متاح دائمًا؛ مدمج.</td></tr>
-          <tr><td>MP3</td><td>MPEG-1 Layer III، 320 kbps بمعدل بتات ثابت، ودائمًا 44.1 kHz؛ يولّد FarisMC النطاق باعتباره WAV داخليًا 16-bit / 44.1 kHz ويسلّمه إلى المُرمِّز.</td><td>يتطلب <code>ffmpeg</code> (مع libmp3lame) أو <code>lame</code> في نظام PATH. ولا يظهر خيار MP3 في قائمة Format إلا عندما يعثر FarisMC على أحدهما؛ وإذا اختفى المُرمِّز قبل التصدير يبلّغ المربع «Export Failed: Cannot export MP3: External MP3 encoder not found (please install ffmpeg or lame)». ويفيد الترميز الفاشل «Cannot export MP3: MP3 encoding failed: <i>error</i>».</td></tr>
+          <tr><td>FLAC</td><td>FLAC مضغوط بلا فقدان، ستيريو؛ 16 بت (افتراضي) أو 24 بت؛ 44.1 kHz (افتراضي) أو 48 kHz أو 96 kHz؛ تشويش TPDF مفعّل افتراضيًا.</td><td>متاح دائمًا؛ يُرمَّز بالمُرمِّز المضمّن.</td></tr>
+          <tr><td>AIFF</td><td>AIFF غير مضغوط (PCM)، ستيريو؛ 16 بت (افتراضي) أو 24 بت؛ 44.1 / 48 / 96 kHz؛ تشويش TPDF مفعّل افتراضيًا.</td><td>متاح دائمًا؛ يُرمَّز بالمُرمِّز المضمّن.</td></tr>
+          <tr><td>OGG</td><td>OGG Vorbis، مع فقدان 16 بت، دائمًا 44.1 kHz؛ معدل البت 128 / 192 / 256 / 320 kbps (الافتراضي 320 kbps).</td><td>متاح دائمًا؛ يُرمَّز بالمُرمِّز المضمّن. تُعطَّل عمق البت ومعدل العينات وفرط العينات والتشويش.</td></tr>
+          <tr><td>MP3</td><td>MPEG-1 Layer III، مع فقدان 16 بت، دائمًا 44.1 kHz؛ معدل البت 128 / 192 / 256 / 320 kbps (الافتراضي 320 kbps).</td><td>يستخدم <code>ffmpeg</code> (مع libmp3lame) أو <code>lame</code> في PATH إن وُجد، وإلا المُرمِّز المضمّن. ويفيد الترميز الفاشل «Cannot export MP3: MP3 encoding failed: <i>error</i>».</td></tr>
           <tr><td>Stems</td><td>WAV فقط (راجع <a href="#stems">تصدير المقاطع المستقلة (Stems)</a>).</td><td>متاح دائمًا.</td></tr>
         </tbody>
       </table>
@@ -251,7 +255,7 @@
       <table>
         <thead><tr><th>العَرَض / السؤال</th><th>السبب والمعالجة</th></tr></thead>
         <tbody>
-          <tr><td>لا يوجد خيار MP3 في قائمة Format</td><td>لم يعثر FarisMC على <code>ffmpeg</code> ولا <code>lame</code>. ثبّت أحدهما (مثلًا <code>brew install ffmpeg</code> أو <code>brew install lame</code>)، وأعد تشغيل FarisMC، فيظهر الخيار «MP3 (320 kbps, external encoder)». وعمق البتات ومعدل العينات معطّلان لـ MP3 — فهو دائمًا 320 kbps عند 44.1 kHz.</td></tr>
+          <tr><td>لا يوجد خيار MP3 في قائمة Format</td><td>لم يعثر FarisMC على المُرمِّز المضمّن ولا على مُرمِّز خارجي (<code>ffmpeg</code> / <code>lame</code>). تأكد من أن التطبيق المثبّت يتضمن pedalboard، أو ثبّت ffmpeg / lame وأعد التشغيل؛ فتظهر FLAC وAIFF وOGG وMP3 في قائمة Format. ولـ MP3 وOGG تُعطَّل عمق البت ومعدل العينات وفرط العينات والتشويش — فهي تُرمَّز دائمًا بـ 16 بت / 44.1 kHz؛ اختر معدل البت (128–320 kbps) بجانب Format.</td></tr>
           <tr><td>لا يعرض Range إلا «Whole song»</td><td>لا يظهر خيار «Loop region» إلا أثناء تفعيل التكرار (وأن يمتد لمازورتين على الأقل)، ولا يظهر «Selected bars» إلا أثناء تحديد نطاق مازات في عرض التوزيع. فعّل التكرار بـ <kbd>L</kbd> أو اسحب على مسطرة التوزيع لتحديد مازات.</td></tr>
           <tr><td>يعرض التحليل جهارة لا تساوي الهدف تمامًا</td><td>يُطبَّق الهدف ككسب إجمالي واحد بناءً على الجهارة المتكاملة للنطاق، وقد يقتطع محدِّد السقف الصلب بعده بعض القمم؛ لذا فالفروق الصغيرة (بضعة أعشار من LU) طبيعية. اضغط «Analyze again» بعد تغيير Range أو إعدادات الماستر.</td></tr>
           <tr><td>يقول المربع «Hint: true peak exceeds -0.1 dBTP …»</td><td>محدِّد السقف الصلب متوقف. فعّل «Enable brickwall limiting» من File → Mastering… (السقف −1 dBFS مستحسن)، وانقر OK، ثم أعد فتح نافذة التصدير.</td></tr>
@@ -271,7 +275,7 @@
       <a class="prev" href="midi.html"><span class="lbl">→ الفصل السابق</span><span class="ttl">استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</span></a>
       <a class="next" href="appearance.html"><span class="lbl">الفصل التالي ←</span><span class="ttl">المظهر واللغة والاختصارات</span></a>
     </nav>
-<div class="site-foot">دليل FarisMC · ينطبق على FarisMC v1.3.2 · لقطات الشاشة بواجهة إنجليزية</div>
+<div class="site-foot">دليل FarisMC · ينطبق على FarisMC v1.3.3 · لقطات الشاشة بواجهة إنجليزية</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

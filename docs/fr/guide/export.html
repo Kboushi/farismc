@@ -51,16 +51,17 @@
       <a class="active" href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
-      <a href="new-features.html">Nouveautés v1.0–v1.3.2</a>
+      <a href="new-features.html">Nouveautés v1.0–v1.3.3</a>
     </nav>
   </aside>
   <main class="content">
 <p class="crumb"><a href="../index.html">Documentation</a> / Export audio, stems &amp; mastering</p>
     <h1>Export audio, stems &amp; mastering</h1>
-    <p class="lead">L'export rend votre projet dans un audio que vous pouvez partager ou publier. Une seule boîte de dialogue <strong>Export Audio</strong> vous propose de choisir <strong>WAV</strong> (16 bits, 24 bits ou 32 bits flottant ; 44,1, 48 ou 96 kHz), <strong>MP3</strong> (320 kbps, via un encodeur externe) ou des <strong>stems</strong> (un WAV par piste audible plus le mixage master, enregistrés dans un dossier), sur le <strong>morceau entier</strong>, la <strong>région de boucle</strong> ou les <strong>mesures sélectionnées dans la vue Arrangement</strong>. Avant d'enregistrer, FarisMC analyse le résultat et affiche la crête, la true peak et la loudness intégrée, et la boîte de dialogue <strong>Mastering</strong> ajoute un EQ master, un compresseur de bus, un limiteur brickwall et une cible de loudness au mixage final. Le métronome n'est jamais exporté.</p>
+<p class="lead">L'export rend votre projet dans un audio que vous pouvez partager ou publier. Une seule boîte de dialogue <strong>Export Audio</strong> vous propose de choisir <strong>WAV</strong> (16 bits, 24 bits ou 32 bits flottant ; 44,1, 48 ou 96 kHz), <strong>FLAC</strong> et <strong>AIFF</strong> (sans perte, 16/24 bits), <strong>OGG Vorbis</strong> et <strong>MP3</strong> (avec perte, 128–320 kbps) ou des <strong>stems</strong> (un WAV par piste audible plus le mixage master, enregistrés dans un dossier), sur le <strong>morceau entier</strong>, la <strong>région de boucle</strong> ou les <strong>mesures sélectionnées dans la vue Arrangement</strong>. Avant d'enregistrer, FarisMC analyse le résultat et affiche la crête, la true peak et la loudness intégrée, et la boîte de dialogue <strong>Mastering</strong> ajoute un EQ master, un compresseur de bus, un limiteur brickwall et une cible de loudness au mixage final. Le métronome n'est jamais exporté.</p>
     <div class="note"><span class="tag">Mise à jour</span>La boîte d’export ajoute le <strong>suréchantillonnage</strong> (Désactivé / 2× / 4×) pour l’export WAV, les stems et l’analyse avant export — suréchantillonnage avant limitation true-peak puis rééchantillonnage FFT anti-repliement pour des aigus plus propres (désactivé pour le MP3). Voir <a href="new-features.html#pro">Mise à niveau pro</a>.</div>
     <div class="note"><span class="tag">Mise à jour</span>L’export WAV 16/24 bits active par défaut un <strong>dither TPDF</strong> déterministe (case décochable dans la boîte d’export, désactivé pour le 32 bits flottant et le MP3) ; le <a href="export.html#mastering">mastering</a> ajoute la <strong>correspondance de référence</strong> : chargez un fichier de référence, comparez les deux spectres sur le graphique et appliquez en un clic les gains EQ et la cible de loudness proposés. Voir <a href="new-features.html#pro">Mise à niveau pro</a>.</div>
 
+    <div class="note"><span class="tag">Mise à jour</span>La boîte d'export propose désormais <strong>WAV, FLAC, AIFF, OGG Vorbis et MP3</strong> : FLAC et AIFF acceptent 16/24 bits avec dithering TPDF, MP3 / OGG un choix de <strong>débit</strong> 128, 192, 256 ou 320 kbps (les formats avec perte désactivent profondeur, fréquence, suréchantillonnage et dithering). Chaque export audio ou de stems affiche une <strong>boîte de progression</strong> modale avec pourcentage, étape et bouton <strong>Annuler</strong> (ou <kbd>Échap</kbd>) ; annuler arrête le rendu, supprime les fichiers temporaires et laisse le fichier cible intact. Voir <a href="new-features.html#export-formats">Plus de formats d'export</a>.</div>
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
       <span>Les captures de ce chapitre utilisent l'interface anglaise ; les noms d'interface cités dans le texte correspondent aux captures. Cliquez sur une capture pour l'agrandir.</span>
@@ -69,7 +70,7 @@
     <h2 id="open">1. Ouvrir l'export</h2>
     <p>Trois accès équivalents permettent de lancer un export — choisissez celui que vous préférez :</p>
     <ul class="checks">
-      <li><strong>Bouton de la barre d'outils</strong> : cliquez sur l'<strong>icône de téléchargement</strong> à droite de la barre d'outils principale (avant-dernier bouton, à gauche du bouton engrenage) ; son info-bulle est « Export audio: WAV / MP3 / stems, with pre-export peak and loudness analysis (⌘E) ».</li>
+      <li><strong>Bouton de la barre d'outils</strong> : cliquez sur l'<strong>icône de téléchargement</strong> à droite de la barre d'outils principale (avant-dernier bouton, à gauche du bouton engrenage) ; son info-bulle est « Export audio as WAV / FLAC / AIFF / MP3 / OGG or stems, with peak and loudness analysis before export (⌘E) ».</li>
       <li><strong>Menu File</strong> : <strong>File → Export Audio</strong>, avec le raccourci <kbd>⌘E</kbd> indiqué à droite.</li>
       <li><strong>Raccourci clavier</strong> : appuyez directement sur <kbd>⌘E</kbd>.</li>
     </ul>
@@ -94,7 +95,7 @@
       <table>
         <thead><tr><th>Champ (interface anglaise)</th><th>Options</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td>Format:</td><td>WAV (lossless PCM / float)<br>MP3 (320 kbps, external encoder)</td><td>Le type de fichier de sortie. <strong>MP3</strong> n'apparaît que lorsqu'un encodeur externe (<code>ffmpeg</code> ou <code>lame</code>) est installé ; voir <a href="#formats">Formats et encodeur</a>.</td></tr>
+          <tr><td>Format:</td><td>WAV (lossless PCM / float)<br>FLAC (lossless compressed)<br>AIFF (lossless PCM)<br>OGG Vorbis (lossy)<br>MP3 (lossy)</td><td>Le type de fichier de sortie. FLAC, AIFF, OGG et MP3 sont disponibles via l'encodeur intégré ; MP3 utilise aussi un <code>ffmpeg</code> / <code>lame</code> externe s'il est installé. Le <strong>débit</strong> s'applique à MP3 / OGG ; les formats avec perte désactivent profondeur de bits, fréquence, suréchantillonnage et dithering. Voir <a href="#formats">Formats et encodeur</a>.</td></tr>
           <tr><td>Bit depth:</td><td>16-bit PCM (default)<br>24-bit PCM<br>32-bit float</td><td>Mots par échantillon du WAV. Des profondeurs plus élevées donnent plus de marge pour des retouches ultérieures. Désactivé lorsque MP3 est choisi (info-bulle « MP3 is encoded as a lossy 16-bit format by an external encoder »).</td></tr>
           <tr><td>Sample rate:</td><td>44100 Hz (default)<br>48000 Hz<br>96000 Hz</td><td>Fréquence d'échantillonnage du WAV. Le mixage est rendu à 44,1 kHz puis rééchantillonné à la fréquence choisie. Désactivé lorsque MP3 est choisi (info-bulle « MP3 is always encoded at 44.1 kHz »).</td></tr>
           <tr><td>Range:</td><td>Whole song<br>Loop region (bars <i>S</i>–<i>E</i>)<br>Selected bars (<i>S</i>–<i>E</i>)</td><td>La partie du morceau qui est rendue. « Loop region » n'apparaît que lorsque la boucle est activée avec au moins deux mesures ; « Selected bars » n'apparaît que lorsqu'une plage de mesures est sélectionnée dans la vue Arrangement (voir <a href="arrange.html#structure">Sélection d'une plage de mesures</a>). Les nombres sont des numéros de mesures commençant à 1 et les deux bornes sont incluses.</td></tr>
@@ -202,7 +203,10 @@
         <thead><tr><th>Format</th><th>Spécification</th><th>Prérequis</th></tr></thead>
         <tbody>
           <tr><td>WAV</td><td>RIFF WAV non compressé, stéréo (2 canaux) ; 16 bits PCM (défaut), 24 bits PCM ou 32 bits flottant IEEE ; 44,1 kHz (défaut), 48 kHz ou 96 kHz.</td><td>Toujours disponible ; intégré.</td></tr>
-          <tr><td>MP3</td><td>MPEG-1 Layer III, 320 kbps en débit constant, toujours 44,1 kHz ; FarisMC rend la plage en WAV 16 bits / 44,1 kHz en interne et le confie à l'encodeur.</td><td>Nécessite <code>ffmpeg</code> (avec libmp3lame) ou <code>lame</code> dans le PATH du système. L'entrée MP3 n'apparaît dans la liste Format que lorsque FarisMC en trouve un ; si l'encodeur disparaît avant l'export, la boîte indique « Export Failed: Cannot export MP3: External MP3 encoder not found (please install ffmpeg or lame) ». Un encodage échoué signale « Cannot export MP3: MP3 encoding failed: <i>error</i> ».</td></tr>
+          <tr><td>FLAC</td><td>FLAC compressé sans perte, stéréo ; 16 bits (par défaut) ou 24 bits ; 44,1 kHz (par défaut), 48 kHz ou 96 kHz ; dithering TPDF activé par défaut.</td><td>Toujours disponible ; encodé par l'encodeur intégré.</td></tr>
+          <tr><td>AIFF</td><td>AIFF non compressé (PCM), stéréo ; 16 bits (par défaut) ou 24 bits ; 44,1 / 48 / 96 kHz ; dithering TPDF activé par défaut.</td><td>Toujours disponible ; encodé par l'encodeur intégré.</td></tr>
+          <tr><td>OGG</td><td>OGG Vorbis, avec perte 16 bits, toujours 44,1 kHz ; débit 128 / 192 / 256 / 320 kbps (320 kbps par défaut).</td><td>Toujours disponible ; encodé par l'encodeur intégré. Profondeur de bits, fréquence, suréchantillonnage et dithering sont désactivés.</td></tr>
+          <tr><td>MP3</td><td>MPEG-1 Layer III, avec perte 16 bits, toujours 44,1 kHz ; débit 128 / 192 / 256 / 320 kbps (320 kbps par défaut).</td><td>Utilise <code>ffmpeg</code> (avec libmp3lame) ou <code>lame</code> dans le PATH s'il est présent, sinon l'encodeur intégré. Un encodage échoué signale « Cannot export MP3: MP3 encoding failed: <i>error</i> ».</td></tr>
           <tr><td>Stems</td><td>WAV uniquement (voir <a href="#stems">Export de stems</a>).</td><td>Toujours disponible.</td></tr>
         </tbody>
       </table>
@@ -252,7 +256,7 @@
       <table>
         <thead><tr><th>Symptôme / question</th><th>Cause et solution</th></tr></thead>
         <tbody>
-          <tr><td>Aucune entrée MP3 dans la liste Format</td><td>FarisMC n'a trouvé ni <code>ffmpeg</code> ni <code>lame</code>. Installez-en un (par exemple <code>brew install ffmpeg</code> ou <code>brew install lame</code>), redémarrez FarisMC, et l'entrée « MP3 (320 kbps, external encoder) » apparaît. Bit depth et Sample rate sont désactivés pour MP3 — il est toujours à 320 kbps et 44,1 kHz.</td></tr>
+          <tr><td>Aucune entrée MP3 dans la liste Format</td><td>FarisMC n'a trouvé ni l'encodeur intégré ni un encodeur externe (<code>ffmpeg</code> / <code>lame</code>). Vérifiez que l'application installée inclut pedalboard, ou installez ffmpeg / lame puis redémarrez ; FLAC, AIFF, OGG et MP3 apparaissent alors dans la liste Format. Pour MP3 et OGG, profondeur de bits, fréquence, suréchantillonnage et dithering sont désactivés — ils encodent toujours en 16 bits / 44,1 kHz ; choisissez le débit (128–320 kbps) à côté de Format.</td></tr>
           <tr><td>Range ne propose que « Whole song »</td><td>Le choix « Loop region » n'apparaît que lorsque la boucle est activée (et couvre au moins deux mesures), et « Selected bars » seulement lorsqu'une plage de mesures est sélectionnée dans la vue Arrangement. Activez la boucle avec <kbd>L</kbd> ou faites glisser sur la règle de l'arrangement pour sélectionner des mesures.</td></tr>
           <tr><td>L'analyse affiche une loudness qui n'est pas exactement la cible</td><td>La cible est appliquée comme un gain global unique basé sur la loudness intégrée de la plage, et le limiteur brickwall placé après peut rogner quelques crêtes ; de petits écarts (quelques dixièmes de LU) sont normaux. Appuyez sur « Analyze again » après avoir changé Range ou les réglages de Mastering.</td></tr>
           <tr><td>La boîte affiche « Hint: true peak exceeds -0.1 dBTP … »</td><td>Le limiteur brickwall est désactivé. Activez « Enable brickwall limiting » dans File → Mastering… (plafond −1 dBFS recommandé), cliquez sur OK, puis rouvrez la boîte de dialogue d'export.</td></tr>
@@ -272,7 +276,7 @@
       <a class="prev" href="midi.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Import, export MIDI &amp; clavier externe</span></a>
       <a class="next" href="appearance.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Apparence, langue &amp; raccourcis</span></a>
     </nav>
-<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.2 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.3 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>
