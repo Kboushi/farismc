@@ -51,7 +51,7 @@
       <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
-      <a href="new-features.html">Nouveautés v1.0–v1.2.3</a>
+      <a href="new-features.html">Nouveautés v1.0–v1.2.4</a>
     </nav>
   </aside>
   <main class="content">
@@ -169,6 +169,10 @@
           <tr><td>Supprimer</td><td>Sélectionnez puis appuyez sur <kbd>Delete</kbd> / <kbd>Backspace</kbd>, ou clic droit → <strong>Delete clip</strong> (supprimer l'extrait).</td><td>« Audio clip deleted (undoable) » ; le fichier audio lui-même n'est pas supprimé du disque.</td></tr>
           <tr><td>Effacer la sélection</td><td>Appuyez sur <kbd>Esc</kbd>.</td><td>—</td></tr>
           <tr><td>Modifier les propriétés</td><td>Double-cliquez sur l'extrait, ou clic droit → <strong>Open properties…</strong> (ouvrir les propriétés…).</td><td>Ouvre la boîte « Audio clip — <em>name</em> » (section 6).</td></tr>
+          <tr><td>Inverser</td><td>Clic droit → <strong>Reverse Clip</strong>, ou cochez <strong>Reverse Clip</strong> dans la boîte des propriétés.</td><td>Bascule la lecture à l'envers non destructive ; l'aperçu de forme d'onde et l'audio suivent. Barre d'état : « Clip reversed (undoable) » / « Clip reverse cleared (undoable) ».</td></tr>
+          <tr><td>Inverser la phase</td><td>Clic droit → <strong>Invert Clip</strong>, ou cochez <strong>Invert Clip</strong> dans la boîte des propriétés.</td><td>Bascule l'inversion de phase (180°) ; barre d'état : « Clip phase inverted (undoable) » / « Clip phase inversion cleared (undoable) ».</td></tr>
+          <tr><td>Normaliser</td><td>Clic droit → <strong>Normalize (Peak -1 dB)</strong>.</td><td>Règle le <strong>Gain</strong> de l'extrait pour que la crête la plus forte soit à −1 dBFS ; barre d'état : « Audio clip normalized (peak -1 dB, undoable) ». Si l'extrait est silencieux ou illisible : « Normalization failed: clip is silent or unreadable ».</td></tr>
+          <tr><td>Glisser les poignées de fondu</td><td>Faites glisser la poignée ronde blanche près du bord supérieur, à chaque extrémité de l'extrait.</td><td>La poignée gauche règle <strong>Fade in</strong>, la droite <strong>Fade out</strong> (en temps, alignement 1/4 de temps). L'enveloppe de gain / fondu et la forme d'onde se mettent à jour en direct ; barre d'état : « Clip fades updated (undoable) ».</td></tr>
           <tr><td>Scinder</td><td>Clic droit à la position de coupe → <strong>Split at click</strong> (scinder au clic).</td><td>Conserve au moins 1/4 de temps de chaque côté (sinon l'élément est désactivé et la barre d'état indique « Cannot split here: keep at least 1/4 beat from the clip edges »). La partie droite continue à partir de la même source avec son décalage avancé, conserve le fondu de sortie et démarre sans fondu d'entrée. « Audio clip split here (undoable) ».</td></tr>
         </tbody>
       </table>
@@ -191,10 +195,11 @@
           <tr><td>Length:</td><td>temps</td><td>La durée de l'extrait ; limitée par l'audio source restant après le décalage de début et par la durée du morceau.</td></tr>
           <tr><td>Start offset (source audio):</td><td>secondes</td><td>À quel point de la source l'extrait commence — permet de sauter l'intro silencieuse d'un enregistrement sans modifier le fichier.</td></tr>
           <tr><td>Gain:</td><td>dB, −36 à +24</td><td>Gain de l'extrait appliqué en plus du volume de la piste.</td></tr>
-          <tr><td>Fades: Fade in / Fade out</td><td>temps, 0 à la durée de l'extrait</td><td>Fondu d'entrée linéaire au début de l'extrait et fondu de sortie à la fin, pour éviter les clics et les coupures nettes après un rognage.</td></tr>
+          <tr><td>Fades: Fade in / Fade out</td><td>temps, 0 à la durée de l'extrait</td><td>Fondu d'entrée linéaire au début de l'extrait et fondu de sortie à la fin, pour éviter les clics et les coupures nettes après un rognage. Quand un changement de gain ou des fondus sont actifs, une enveloppe de gain / fondu est dessinée sur l'extrait ; les mêmes fondus se règlent à la souris avec les poignées blanches sur la timeline.</td></tr>
           <tr><td>Pitch:</td><td>±12 demi-tons</td><td>Transpose l'extrait sans changer sa durée (le changement de hauteur est compensé par l'étirement temporel).</td></tr>
           <tr><td>Time stretch:</td><td>×0.5 à ×2.0</td><td>Ralentit (facteur plus petit, plus long) ou accélère (facteur plus grand, plus court) l'audio source sans changer la hauteur (WSOLA).</td></tr>
           <tr><td>Follow project BPM (source tempo: <em>N</em> BPM)</td><td>tempo source 20–400 BPM</td><td>Coché, l'extrait suit le tempo du projet : l'étirement effectif devient <em>Time stretch × source tempo ÷ project BPM</em> (borné à ×0,25–×4,0), de sorte qu'une boucle enregistrée à un autre tempo reste calée.</td></tr>
+          <tr><td>Clip processing: Reverse Clip / Invert Clip</td><td>activé / désactivé</td><td>Cases non destructives : Reverse Clip lit l'extrait à l'envers et Invert Clip inverse sa phase (180°). L'aperçu de forme d'onde est mis à jour immédiatement ; OK applique la modification avec « Audio clip properties updated (undoable) ».</td></tr>
           <tr><td>Mute this clip (excluded from playback and export)</td><td>activé / désactivé</td><td>Met en sourdine uniquement cet extrait ; la piste et ses autres extraits continuent de jouer.</td></tr>
           <tr><td>Ligne d'informations</td><td>—</td><td>Exemple : « Effective stretch ×1.00 · clip plays 5.45 s · uses 5.45 s of source audio (6.00 s total) » et « Gain -3.0 dB · pitch +2.0 semitones » ; lorsque la hauteur, l'étirement ou Follow BPM est utilisé, elle ajoute « Pitch and time stretch (WSOLA) are applied during rendering; long clips may take a few seconds. » (le changement de hauteur et l'étirement temporel WSOLA sont appliqués au rendu ; les extraits longs peuvent prendre quelques secondes).</td></tr>
         </tbody>
@@ -243,7 +248,7 @@
       <a class="prev" href="recording.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Enregistrement &amp; quantification</span></a>
       <a class="next" href="lyrics.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Voix &amp; paroles</span></a>
     </nav>
-<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.2.3 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.2.4 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

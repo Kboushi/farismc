@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Novedades v1.0–v1.2.3 · Guía de FarisMC</title>
+<title>Novedades v1.0–v1.2.4 · Guía de FarisMC</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -51,13 +51,13 @@
       <a href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
-      <a class="active" href="new-features.html">Novedades v1.0–v1.2.3</a>
+      <a class="active" href="new-features.html">Novedades v1.0–v1.2.4</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">Documentación</a> / Novedades v1.0–v1.2.3</p>
-    <h1>Novedades v1.0–v1.2.3</h1>
-    <p class="lead">Este capítulo reúne todas las funciones añadidas a FarisMC desde la v0.9.0 — desde el anfitrión de plugins, la biblioteca de recursos y las herramientas de sincronización de la v1.0, pasando por los paquetes de extensión declarativos (v1.1), hasta el análisis de audio, la limpieza de ruido de grabación, el canto natural por frases y la selección por marco de la rejilla de batería en v1.2–v1.2.3 — con las rutas de menú exactas e instrucciones paso a paso.</p>
+<p class="crumb"><a href="../index.html">Documentación</a> / Novedades v1.0–v1.2.4</p>
+    <h1>Novedades v1.0–v1.2.4</h1>
+    <p class="lead">Este capítulo reúne todas las funciones añadidas a FarisMC desde la v0.9.0 — desde el anfitrión de plugins, la biblioteca de recursos y las herramientas de sincronización de la v1.0, pasando por los paquetes de extensión declarativos (v1.1), hasta el análisis de audio, la limpieza de ruido de grabación, el canto natural por frases y la selección por marco de la rejilla de batería en v1.2–v1.2.3, y al panel de grabación minimalista, la guitarra acústica, las macros de timbre y la edición de forma de onda de clips en v1.2.4 — con las rutas de menú exactas e instrucciones paso a paso.</p>
     
 <h2 id="plugins">1. Anfitrión de plugins: Audio Units y VST3 (v1.0)</h2>
 <p>FarisMC aloja <strong>Audio Units</strong> de macOS (instrumentos y efectos nativos) y plugins <strong>VST3</strong> (escaneados y cargados mediante el paquete <code>pedalboard</code> integrado). Los plugins se ejecutan en un subproceso aislado: si uno se cuelga, falta o está desactivado simplemente se omite y se avisa en la barra de estado — el proyecto sigue editándose, reproduciéndose y guardándose.</p>
@@ -111,7 +111,33 @@
 <table><thead><tr><th>Área</th><th>Cambio</th></tr></thead><tbody><tr><td>Análisis de audio</td><td>Los resultados en segundo plano obsoletos se descartan al cambiar opciones o iniciar un análisis nuevo: un análisis antiguo nunca sobrescribe uno más reciente.</td></tr><tr><td>Campo de tempo (BPM)</td><td>Confirma el valor y pierde el foco automáticamente al hacer clic en otro sitio.</td></tr><tr><td>Paquetes de extensión</td><td>Importar o recargar un paquete limpia la caché de voces, los nuevos sonidos surten efecto de inmediato.</td></tr><tr><td>Rejilla de batería — selección por marco</td><td>Mayús+arrastrar o Mayús+clic selecciona golpes; Supr / Retroceso elimina la selección; Esc la limpia; el clic derecho ofrece <strong>Eliminar seleccionado</strong>; copiar un compás limpia selecciones obsoletas. Ver <a href="drum-machine.html">Rejilla de batería</a>.</td></tr><tr><td>Audio comprimido</td><td>FLAC y MP3 se decodifican con el lector <code>pedalboard</code> integrado — ya no hace falta instalar soundfile opcional.</td></tr><tr><td>Instrumentos</td><td>La lista de instrumentos melódicos reúne ahora 61 instrumentos en categorías plegables (Teclados, Sintetizadores, Cuerdas, Maderas, Metales, Percusión, Instrumentos del mundo, Voz).</td></tr></tbody></table>
 </div>
     
-<h2 id="faq">9. Preguntas frecuentes</h2>
+<h2 id="v124">9. v1.2.4: panel de grabación minimalista, guitarra acústica, macros de timbre y edición de forma de onda (v1.2.4)</h2>
+<p>v1.2.4 se centra en un flujo de grabación más rápido, una nueva guitarra acústica, controles de timbre más completos y edición directa de la forma de onda en los clips de audio.</p>
+<h3>Panel de grabación minimalista</h3>
+<ul class="checks">
+<li><strong>Grabar audio…</strong> en la barra de herramientas abre un panel compacto con la pista y el rango de destino, un botón Iniciar / Detener, la forma de onda en directo de los últimos 12 segundos, el medidor de entrada y un reloj de tiempo transcurrido.</li>
+<li><strong>Más opciones</strong> reúne la cuenta atrás (Desactivada / 1 compás / 2 compases, 1 compás por defecto), <strong>Detener automáticamente al final del proyecto</strong>, dispositivo / canal / frecuencia de muestreo, monitorización, reproducción de referencia y la <strong>Limpieza de ruido después de grabar</strong> opcional (preajuste Voz por defecto).</li>
+<li>La reproducción de referencia o la cuenta atrás terminan antes de empezar a grabar, para que la toma entre a tiempo; si la entrada satura aparece un aviso y las grabaciones pasan por una limitación suave para evitar distorsión dura.</li>
+</ul>
+<h3>Guitarra acústica</h3>
+<ul class="checks">
+<li>Un nuevo instrumento <strong>Guitarra acústica (Acoustic Guitar)</strong> en la categoría <strong>Cuerdas</strong> eleva a 62 los instrumentos melódicos integrados; al importar MIDI, el programa GM 25 (Acoustic Guitar, nylon) se asigna a él. Consulta <a href="instruments.html#builtin">Instrumentos melódicos integrados</a>.</li>
+</ul>
+<h3>Macros de timbre y brillo por velocidad</h3>
+<ul class="checks">
+<li>Instrument Parameters tiene ahora once controles macro: los ocho anteriores más <strong>Tone</strong> (−1.00–1.00 de inclinación espectral, unos ±6 dB), <strong>Vibrato</strong> (0–50 ct de vibrato de tono, que entra 0.12 s después del inicio de la nota a lo largo de 0.22 s para que el ataque siga afinado) y <strong>Vibrato Rate</strong> (3.0–9.0 Hz, 5.5 Hz por defecto). Todos los valores predeterminados siguen siendo neutros.</li>
+<li>La <strong>velocidad</strong> de las notas también matiza ligeramente el timbre: las notas suaves suenan más oscuras y las fuertes más brillantes. Consulta <a href="instruments.html#synth-params">Parámetros de instrumento</a>.</li>
+</ul>
+<h3>Edición de forma de onda de clips de audio</h3>
+<ul class="checks">
+<li>El clic derecho sobre un clip de audio ofrece <strong>Invertir fragmento</strong>, <strong>Invertir fase del fragmento</strong> y <strong>Normalizar (pico -1 dB)</strong>; invertir y cambiar fase son conmutadores no destructivos, también disponibles como casillas en <strong>Procesamiento del fragmento</strong> del diálogo de propiedades.</li>
+<li>Arrastra directamente en la línea de tiempo los <strong>tiradores de fundido de entrada / salida</strong> blancos y redondos cerca del borde superior (ajuste a 1/4 de tiempo); la superposición de envolvente de ganancia / fundido se actualiza al arrastrar. Consulta <a href="audio.html#arrange">Organizar clips de audio</a>.</li>
+</ul>
+<h3>Paquetes de extensión de ejemplo</h3>
+<ul class="checks">
+<li>Hay ejemplos listos para importar en <code>examples/extension-packs/</code>: <code>example-kalimba.fmcpkg</code> (instrumento no vocal de una muestra) y <code>example-sample-voice.fmcpkg</code> (cinco muestras de vocales con asignación de letras y bucle sin cortes), cada uno con un proyecto de demostración y los WAV de origen. Regenéralos con <code>packaging/build_extension_examples.py</code>.</li>
+</ul>
+<h2 id="faq">10. Preguntas frecuentes</h2>
 <div class="table-wrap">
 <table><thead><tr><th>Pregunta</th><th>Respuesta</th></tr></thead><tbody><tr><td>El Gestor de plugins no encuentra plugins</td><td>Comprueba que los plugins AU / VST3 estén instalados en las carpetas estándar de sistema o usuario y pulsa Volver a escanear. Las entradas desactivadas se reactivan en la misma lista.</td></tr><tr><td>Mi dispositivo no ve FarisMC Out</td><td>Activa primero <strong>MIDI → Puerto de salida MIDI virtual (FarisMC Out)</strong>; el puerto solo existe mientras FarisMC está en marcha.</td></tr><tr><td>Comparto un paquete pero el destinatario no tiene Python</td><td>Ese es precisamente el objetivo de los paquetes declarativos: <code>pack.json</code> v2 con <code>samples</code> u <code>onnx-tts</code> no necesita Python. Los paquetes Python heredados también se instalan, con un aviso.</td></tr><tr><td>El análisis de audio tarda mucho</td><td>Se ejecuta en segundo plano y la ventana sigue respondiendo. Empieza con una separación de 2 stems o una sola pestaña de transcripción; los resultados aplicados antes de cambiar opciones no se descartan.</td></tr><tr><td>La limpieza de ruido apaga mi voz</td><td>Baja la cantidad de reducción o prueba el preset Instrumento; vuelve a pulsar Optimizar automáticamente tras cambiar opciones y comprueba con ▶ Ruido eliminado.</td></tr><tr><td>Mayús+arrastrar en la rejilla de batería no hace nada</td><td>Mantén Mayús antes de pulsar el botón del ratón sobre una zona vacía o una celda. El arrastre normal sigue pintando golpes, como antes.</td></tr></tbody></table>
 </div>
@@ -120,7 +146,7 @@
       <a class="prev" href="appearance.html"><span class="lbl">← Anterior</span><span class="ttl">Apariencia, idioma y atajos</span></a>
       <a class="next" href="../index.html"><span class="lbl">Volver al inicio →</span><span class="ttl">Documentación</span></a>
     </nav>
-<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.2.3 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.2.4 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

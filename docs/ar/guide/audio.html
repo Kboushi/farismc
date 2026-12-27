@@ -51,7 +51,7 @@
       <a href="export.html">تصدير الصوت والمقاطع والماستر</a>
       <p class="group">الإعدادات والمراجع</p>
       <a href="appearance.html">المظهر واللغة والاختصارات</a>
-      <a href="new-features.html">الجديد في v1.0–v1.2.3</a>
+      <a href="new-features.html">الجديد في v1.0–v1.2.4</a>
     </nav>
   </aside>
   <main class="content">
@@ -169,6 +169,10 @@
           <tr><td>حذف</td><td>حدّد المقطع واضغط <kbd>Delete</kbd> / <kbd>Backspace</kbd>، أو انقر بزر الفأرة الأيمن → <strong>Delete clip</strong>.</td><td>«Audio clip deleted (undoable)»؛ ولا يُحذف ملف الصوت نفسه من القرص.</td></tr>
           <tr><td>إلغاء التحديد</td><td>اضغط <kbd>Esc</kbd>.</td><td>—</td></tr>
           <tr><td>تحرير الخصائص</td><td>انقر نقرًا مزدوجًا على المقطع، أو انقر بزر الفأرة الأيمن → <strong>Open properties…</strong>.</td><td>يفتح نافذة «Audio clip — <em>name</em>» (القسم 6).</td></tr>
+          <tr><td>عكس</td><td>انقر بزر الفأرة الأيمن → <strong>Reverse Clip</strong>، أو حدّد <strong>Reverse Clip</strong> في نافذة خصائص المقطع.</td><td>يبدّل التشغيل العكسي غير المُدمِّر؛ وتتبع معاينة الموجة والصوت ذلك. شريط الحالة: «Clip reversed (undoable)» / «Clip reverse cleared (undoable)».</td></tr>
+          <tr><td>قلب الطور</td><td>انقر بزر الفأرة الأيمن → <strong>Invert Clip</strong>، أو حدّد <strong>Invert Clip</strong> في نافذة الخصائص.</td><td>يبدّل قلب الطور (180°)؛ شريط الحالة: «Clip phase inverted (undoable)» / «Clip phase inversion cleared (undoable)».</td></tr>
+          <tr><td>تطبيع</td><td>انقر بزر الفأرة الأيمن → <strong>Normalize (Peak -1 dB)</strong>.</td><td>يضبط <strong>Gain</strong> للمقطع بحيث تقع أعلى ذروة عند −1 dBFS؛ شريط الحالة: «Audio clip normalized (peak -1 dB, undoable)». وإذا كان المقطع صامتًا أو غير قابل للقراءة: «Normalization failed: clip is silent or unreadable».</td></tr>
+          <tr><td>سحب مقابض التلاشي</td><td>اسحب المقبض الدائري الأبيض قرب الحافة العلوية عند طرفي المقطع.</td><td>المقبض الأيسر يضبط <strong>Fade in</strong> والأيمن يضبط <strong>Fade out</strong> (بالضربات، بمحاذاة 1/4 ضربة). يتحدّث غلاف الربح / التلاشي والموجة فورًا؛ شريط الحالة: «Clip fades updated (undoable)».</td></tr>
           <tr><td>تقسيم</td><td>انقر بزر الفأرة الأيمن عند موضع التقسيم → <strong>Split at click</strong>.</td><td>يبقي 1/4 ضربة على الأقل في كل جانب (وإلا يُعطَّل العنصر ويقول شريط الحالة «Cannot split here: keep at least 1/4 beat from the clip edges»). ويستمر الجزء الأيمن من المصدر نفسه مع تقدّم موضعه (offset) ويحتفظ بالتلاشي للخروج ويبدأ دون تلاشٍ للدخول. «Audio clip split here (undoable)».</td></tr>
         </tbody>
       </table>
@@ -191,10 +195,11 @@
           <tr><td>Length:</td><td>ضربات</td><td>مدة استمرار المقطع؛ ويحدّها الصوت الأصلي المتبقي بعد موضع البداية وطول الأغنية.</td></tr>
           <tr><td>Start offset (source audio):</td><td>ثوانٍ</td><td>إلى أي مدى داخل ملف الصوت الأصلي يبدأ المقطع — يتيح تخطّي المقدمة الصامتة لتسجيل دون تحرير الملف.</td></tr>
           <tr><td>Gain:</td><td>dB، من −36 إلى +24</td><td>ربح المقطع المطبَّق فوق مستوى صوت المسار.</td></tr>
-          <tr><td>Fades: Fade in / Fade out</td><td>ضربات، من 0 إلى طول المقطع</td><td>تلاشٍ خطي للدخول عند بداية المقطع وتلاشٍ للخروج عند نهايته، لتفادي الطقطقة والانقطاع المفاجئ بعد القصّ.</td></tr>
+          <tr><td>Fades: Fade in / Fade out</td><td>ضربات، من 0 إلى طول المقطع</td><td>تلاشٍ خطي للدخول عند بداية المقطع وتلاشٍ للخروج عند نهايته، لتفادي الطقطقة والانقطاع المفاجئ بعد القصّ. وعند وجود تغيير في الربح أو تلاشٍ يُرسم غلاف للربح / التلاشي على المقطع، ويمكن سحب التلاشي نفسه عبر المقابض البيضاء على الخط الزمني.</td></tr>
           <tr><td>Pitch:</td><td>±12 نصف نغمة</td><td>ينقل المقطع دون تغيير طوله (يُعوَّض تغيّر الطبقة بالتمديد الزمني).</td></tr>
           <tr><td>Time stretch:</td><td>×0.5 إلى ×2.0</td><td>يُبطئ (عامل أصغر، أطول) أو يُسرّع (عامل أكبر، أقصر) الصوت الأصلي دون تغيير الطبقة (WSOLA).</td></tr>
           <tr><td>Follow project BPM (source tempo: <em>N</em> BPM)</td><td>سرعة المصدر 20–400 BPM</td><td>عند تحديده يتبع المقطع سرعة المشروع: يصبح التمديد الفعّال <em>Time stretch × source tempo ÷ project BPM</em> (مقيَّدًا بـ ×0.25–×4.0)، فيبقى اللوب المسجَّل بسرعة أخرى موزونًا.</td></tr>
+          <tr><td>Clip processing: Reverse Clip / Invert Clip</td><td>تشغيل / إيقاف</td><td>مربعا تحديد غير مُدمِّرين: Reverse Clip يعكس المقطع للخلف، وInvert Clip يقلب طوره (180°). تتحدّث معاينة الموجة فورًا؛ وعند النقر على OK يُطبَّق التغيير مع «Audio clip properties updated (undoable)».</td></tr>
           <tr><td>Mute this clip (excluded from playback and export)</td><td>تشغيل / إيقاف</td><td>يكتم هذا المقطع فقط؛ ويستمر المسار ومقاطعه الأخرى في التشغيل.</td></tr>
           <tr><td>Info line</td><td>—</td><td>مثال: «Effective stretch ×1.00 · clip plays 5.45 s · uses 5.45 s of source audio (6.00 s total)» و«Gain -3.0 dB · pitch +2.0 semitones»؛ وعند استخدام الطبقة أو التمديد أو Follow BPM يضيف «Pitch and time stretch (WSOLA) are applied during rendering; long clips may take a few seconds.»</td></tr>
         </tbody>
@@ -243,7 +248,7 @@
       <a class="prev" href="recording.html"><span class="lbl">→ الفصل السابق</span><span class="ttl">التسجيل والتكميم</span></a>
       <a class="next" href="lyrics.html"><span class="lbl">الفصل التالي ←</span><span class="ttl">الغناء والكلمات</span></a>
     </nav>
-<div class="site-foot">دليل FarisMC · ينطبق على FarisMC v1.2.3 · لقطات الشاشة بواجهة إنجليزية</div>
+<div class="site-foot">دليل FarisMC · ينطبق على FarisMC v1.2.4 · لقطات الشاشة بواجهة إنجليزية</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

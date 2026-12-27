@@ -51,7 +51,7 @@
       <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
-      <a href="new-features.html">What's New in v1.0–v1.2.3</a>
+      <a href="new-features.html">What's New in v1.0–v1.2.4</a>
     </nav>
   </aside>
   <main class="content">
@@ -232,7 +232,7 @@
           <tr><td>Can I record the pitch wheel / mod wheel from my MIDI keyboard?</td><td>Yes, while recording a melody track: press <kbd>R</kbd>, play notes and move the wheel or press aftertouch. Pitch bend → the track's pitch bend curve (±2 semitones), mod wheel (CC1) → the modulation curve (0–127), channel aftertouch → the aftertouch curve, other controllers (e.g. CC7, CC11, CC74) → stored per controller number (up to 16 controllers per track). The curves are applied on playback and in audio export, are saved with the project, and are not written to MIDI export.</td></tr>
           <tr><td>Moving the wheels on my MIDI keyboard while playing does nothing</td><td>Live wheel / aftertouch movement is not applied in real time. It is captured only while recording (<kbd>R</kbd>) on a melody track, and takes effect from then on during playback.</td></tr>
           <tr><td>Why don't the exported melody tracks use channel 10?</td><td>Channel 10 is the GM percussion channel and is reserved for drum tracks; melody tracks use the other 15 channels in order (wrapping around when there are more than 15).</td></tr>
-          <tr><td>After importing, the instruments differ from the original file</td><td>FarisMC maps GM program numbers to the closest built-in instrument (see <a href="instruments.html">Instruments, Effects &amp; Extensions</a> for the 61 built-in instruments and the Sampler), so they cannot match one to one. After importing, simply select an instrument again from the instrument drop-down in the track card.</td></tr>
+          <tr><td>After importing, the instruments differ from the original file</td><td>FarisMC maps GM program numbers to the closest built-in instrument (see <a href="instruments.html">Instruments, Effects &amp; Extensions</a> for the 62 built-in instruments and the Sampler), so they cannot match one to one. After importing, simply select an instrument again from the instrument drop-down in the track card.</td></tr>
           <tr><td>After importing, the tempo / time signature did not change</td><td>The file's tempo and time signature are adopted only when importing into the <strong>empty default project</strong>; when appending, the current project's values are kept (the status bar tells you so). If you want to use the file's own tempo / time signature, create a new project first and then import.</td></tr>
           <tr><td>There are fewer tracks after importing than in the file</td><td>Several MIDI tracks that share the same channel are merged into one; channels without notes are ignored; if the current project has fewer than 16 free slots, only the first tracks are imported (the status bar states how many were skipped).</td></tr>
           <tr><td>The status bar says “N out-of-range or unknown notes ignored”</td><td>Melody notes fell outside C1–C7 (MIDI 24–96), or channel 10 contained pitches that do not belong to FarisMC's 24 drum pad keys. Those notes are not imported; all other notes are.</td></tr>
@@ -249,7 +249,7 @@
       <a class="prev" href="automation.html"><span class="lbl">← Previous</span><span class="ttl">Automation Curves</span></a>
       <a class="next" href="export.html"><span class="lbl">Next →</span><span class="ttl">Export Audio, Stems &amp; Mastering</span></a>
     </nav>
-<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.3 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.4 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

@@ -51,7 +51,7 @@
       <a href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
-      <a href="new-features.html">Novedades v1.0–v1.2.3</a>
+      <a href="new-features.html">Novedades v1.0–v1.2.4</a>
     </nav>
   </aside>
   <main class="content">
@@ -169,6 +169,10 @@
           <tr><td>Eliminar</td><td>Selecciona y pulsa <kbd>Delete</kbd> / <kbd>Backspace</kbd>, o clic derecho → <strong>Delete clip</strong> (eliminar clip).</td><td>«Audio clip deleted (undoable)»; el archivo de audio en sí no se elimina del disco.</td></tr>
           <tr><td>Quitar la selección</td><td>Pulsa <kbd>Esc</kbd>.</td><td>—</td></tr>
           <tr><td>Editar propiedades</td><td>Haz doble clic en el clip, o clic derecho → <strong>Open properties…</strong> (abrir propiedades…).</td><td>Abre el diálogo «Audio clip — <em>nombre</em>» (sección 6).</td></tr>
+          <tr><td>Invertir</td><td>Clic derecho → <strong>Reverse Clip</strong>, o marca <strong>Reverse Clip</strong> en el diálogo de propiedades.</td><td>Conmuta la reproducción invertida no destructiva; la vista previa de la forma de onda y el audio la siguen. Barra de estado: «Clip reversed (undoable)» / «Clip reverse cleared (undoable)».</td></tr>
+          <tr><td>Invertir fase</td><td>Clic derecho → <strong>Invert Clip</strong>, o marca <strong>Invert Clip</strong> en el diálogo de propiedades.</td><td>Conmuta la inversión de fase (180°); barra de estado: «Clip phase inverted (undoable)» / «Clip phase inversion cleared (undoable)».</td></tr>
+          <tr><td>Normalizar</td><td>Clic derecho → <strong>Normalize (Peak -1 dB)</strong>.</td><td>Ajusta la <strong>Ganancia</strong> del clip para que el pico más alto quede en −1 dBFS; barra de estado: «Audio clip normalized (peak -1 dB, undoable)». Si el clip está en silencio o no se puede leer: «Normalization failed: clip is silent or unreadable».</td></tr>
+          <tr><td>Arrastrar tiradores de fundido</td><td>Arrastra el tirador circular blanco cerca del borde superior en ambos extremos del clip.</td><td>El tirador izquierdo ajusta <strong>Fade in</strong> y el derecho <strong>Fade out</strong> (en tiempos, ajuste a 1/4 de tiempo). La envolvente de ganancia / fundido y la forma de onda se actualizan en directo; barra de estado: «Clip fades updated (undoable)».</td></tr>
           <tr><td>Dividir</td><td>Clic derecho en la posición de división → <strong>Split at click</strong> (dividir en el punto de clic).</td><td>Mantiene al menos 1/4 de tiempo a cada lado (si no, la opción se desactiva y la barra de estado dice «Cannot split here: keep at least 1/4 beat from the clip edges»). La parte derecha continúa desde el mismo audio original con su desplazamiento avanzado, conserva el fundido de salida y empieza sin fundido de entrada. «Audio clip split here (undoable)».</td></tr>
         </tbody>
       </table>
@@ -191,10 +195,11 @@
           <tr><td>Length:</td><td>tiempos</td><td>Cuánto dura el clip; limitado por el audio original restante tras el desplazamiento de inicio y por la longitud de la canción.</td></tr>
           <tr><td>Start offset (source audio):</td><td>segundos</td><td>Cuánto avanza dentro del archivo de audio original el inicio del clip: permite saltar la introducción silenciosa de una grabación sin editar el archivo.</td></tr>
           <tr><td>Gain:</td><td>dB, −36 a +24</td><td>Ganancia del clip aplicada sobre el volumen de la pista.</td></tr>
-          <tr><td>Fades: Fade in / Fade out</td><td>tiempos, de 0 a la longitud del clip</td><td>Fundido de entrada lineal al inicio del clip y fundido de salida al final, para evitar clics y cortes bruscos tras recortar.</td></tr>
+          <tr><td>Fades: Fade in / Fade out</td><td>tiempos, de 0 a la longitud del clip</td><td>Fundido de entrada lineal al inicio del clip y fundido de salida al final, para evitar clics y cortes bruscos tras recortar. Cuando hay un cambio de ganancia o fundidos activos, se dibuja una envolvente de ganancia / fundido sobre el clip; los mismos fundidos se pueden arrastrar con los tiradores blancos en la línea de tiempo.</td></tr>
           <tr><td>Pitch:</td><td>±12 semitonos</td><td>Transporta el clip sin cambiar su longitud (el cambio de tono se compensa con estiramiento temporal).</td></tr>
           <tr><td>Time stretch:</td><td>×0.5 a ×2.0</td><td>Ralentiza (factor menor, más largo) o acelera (factor mayor, más corto) el audio original sin cambiar el tono (WSOLA).</td></tr>
           <tr><td>Follow project BPM (source tempo: <em>N</em> BPM)</td><td>tempo original 20–400 BPM</td><td>Si se marca, el clip sigue el tempo del proyecto: el estiramiento efectivo pasa a ser <em>Time stretch × source tempo ÷ project BPM</em> (limitado a ×0.25–×4.0), de modo que un bucle grabado a otro tempo se mantiene en compás.</td></tr>
+          <tr><td>Clip processing: Reverse Clip / Invert Clip</td><td>activado / desactivado</td><td>Casillas no destructivas: Reverse Clip reproduce el clip al revés e Invert Clip invierte su fase (180°). La vista previa de la forma de onda se actualiza de inmediato; OK aplica el cambio con «Audio clip properties updated (undoable)».</td></tr>
           <tr><td>Mute this clip (excluded from playback and export)</td><td>activado / desactivado</td><td>Silencia solo este clip; la pista y sus demás clips siguen sonando.</td></tr>
           <tr><td>Línea de información</td><td>—</td><td>Ejemplo: «Effective stretch ×1.00 · clip plays 5.45 s · uses 5.45 s of source audio (6.00 s total)» y «Gain -3.0 dB · pitch +2.0 semitones»; cuando el tono, el estiramiento o Follow BPM están en uso, añade «Pitch and time stretch (WSOLA) are applied during rendering; long clips may take a few seconds.»</td></tr>
         </tbody>
@@ -245,7 +250,7 @@
       <a class="prev" href="recording.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Grabación y cuantización</span></a>
       <a class="next" href="lyrics.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Voces y letras</span></a>
     </nav>
-<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.2.3 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.2.4 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Neuerungen in v1.0–v1.2.3 · FarisMC Benutzerhandbuch</title>
+<title>Neuerungen in v1.0–v1.2.4 · FarisMC Benutzerhandbuch</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -51,13 +51,13 @@
       <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
-      <a class="active" href="new-features.html">Neuerungen in v1.0–v1.2.3</a>
+      <a class="active" href="new-features.html">Neuerungen in v1.0–v1.2.4</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">Dokumentation</a> / Neuerungen in v1.0–v1.2.3</p>
-    <h1>Neuerungen in v1.0–v1.2.3</h1>
-    <p class="lead">Dieses Kapitel bündelt alle Funktionen, die seit v0.9.0 zu FarisMC hinzugekommen sind — vom Plugin-Host, der Asset-Bibliothek und den Sync-Werkzeugen in v1.0 über deklarative Erweiterungspakete (v1.1) bis zu Audioanalyse, Rauschunterdrückung bei Aufnahmen, natürlichem Gesang auf Phrasenebene und der Rahmenauswahl im Drum-Grid in v1.2–v1.2.3 — mit genauen Menüpfaden und Schritt-für-Schritt-Anleitungen.</p>
+<p class="crumb"><a href="../index.html">Dokumentation</a> / Neuerungen in v1.0–v1.2.4</p>
+    <h1>Neuerungen in v1.0–v1.2.4</h1>
+    <p class="lead">Dieses Kapitel bündelt alle Funktionen, die seit v0.9.0 zu FarisMC hinzugekommen sind — vom Plugin-Host, der Asset-Bibliothek und den Sync-Werkzeugen in v1.0 über deklarative Erweiterungspakete (v1.1) bis zu Audioanalyse, Rauschunterdrückung bei Aufnahmen, natürlichem Gesang auf Phrasenebene und der Rahmenauswahl im Drum-Grid in v1.2–v1.2.3 sowie dem minimalistischen Aufnahmepanel, Akustikgitarre, Klangreglern und der Audioclip-Wellenformbearbeitung in v1.2.4 — mit genauen Menüpfaden und Schritt-für-Schritt-Anleitungen.</p>
     
 <h2 id="plugins">1. Plugin-Host: Audio Units &amp; VST3 (v1.0)</h2>
 <p>FarisMC hostet macOS-<strong>Audio Units</strong> (systemeigene Instrumente und Effekte) und <strong>VST3</strong>-Plugins (gescannt und geladen über das mitgelieferte Paket <code>pedalboard</code>). Plugins laufen in einem isolierten Worker-Subprozess: Ein abstürzendes, fehlendes oder deaktiviertes Plugin wird nur umgangen und in der Statusleiste gemeldet — das Projekt bleibt weiter bearbeitbar, abspielbar und speicherbar.</p>
@@ -111,7 +111,33 @@
 <table><thead><tr><th>Bereich</th><th>Änderung</th></tr></thead><tbody><tr><td>Audioanalyse</td><td>Veraltete Hintergrund-Ergebnisse werden verworfen, sobald Optionen geändert oder neue Analysen gestartet werden — ein älterer Lauf überschreibt nie einen neueren.</td></tr><tr><td>Tempo-Feld (BPM)</td><td>Übernimmt den Wert und verliert den Fokus automatisch beim Klick an anderer Stelle.</td></tr><tr><td>Erweiterungspakete</td><td>Import oder Neuladen eines Pakets leert den Stimm-Cache, neue Klänge wirken sofort.</td></tr><tr><td>Drum-Grid — Rahmenauswahl</td><td>Shift+Ziehen oder Shift+Klick wählt Hits aus; Delete / Backspace löscht die Auswahl; Esc hebt sie auf; Rechtsklick bietet <strong>Auswahl löschen</strong>; Taktkopieren bereinigt Auswahlen auf überschriebene Hits. Siehe <a href="drum-machine.html">Drum-Grid</a>.</td></tr><tr><td>Komprimiertes Audio</td><td>FLAC und MP3 werden vom mitgelieferten <code>pedalboard</code>-Reader dekodiert — kein optionales soundfile nötig.</td></tr><tr><td>Instrumente</td><td>Die Melodie-Instrumentenliste umfasst jetzt 61 Instrumente in einklappbaren Kategorien (Tasten, Synth, Streicher, Holzbläser, Blechbläser, Perkussion, Weltmusik, Gesang).</td></tr></tbody></table>
 </div>
     
-<h2 id="faq">9. Häufige Fragen</h2>
+<h2 id="v124">9. v1.2.4: Minimalistisches Aufnahmepanel, Akustikgitarre, Klangregler &amp; Wellenformbearbeitung (v1.2.4)</h2>
+<p>v1.2.4 konzentriert sich auf einen schnelleren Aufnahme-Workflow, eine neue Akustikgitarre, umfangreichere Klangregler und direkte Wellenformbearbeitung an Audioclips.</p>
+<h3>Minimalistisches Aufnahmepanel</h3>
+<ul class="checks">
+<li><strong>Audio aufnehmen…</strong> in der Werkzeugleiste öffnet ein kompaktes Panel mit Zielspur und Bereich, Start-/Stopp-Schaltfläche, Live-Wellenform der letzten 12 Sekunden, Eingangspegelanzeige und Zeituhr.</li>
+<li>Unter <strong>Weitere Optionen</strong> liegen Einzählen (Aus / 1 Takt / 2 Takte, Standard 1 Takt), <strong>Am Projektende automatisch stoppen</strong>, Eingabegerät / Kanal / Abtastrate, Überwachung, Referenzwiedergabe und optional <strong>Rauschbereinigung nach der Aufnahme</strong> (standardmäßig Preset Gesang).</li>
+<li>Referenzwiedergabe bzw. Einzählen laufen vor Aufnahmebeginn, damit die Aufnahme im Takt startet. Bei Übersteuerung erscheint eine Warnung; Aufnahmen werden weich begrenzt, um harte Verzerrung zu vermeiden.</li>
+</ul>
+<h3>Akustikgitarre</h3>
+<ul class="checks">
+<li>Ein neuer Klang <strong>Akustikgitarre (Acoustic Guitar)</strong> in der Kategorie <strong>Streicher</strong> erhöht die Zahl der eingebauten Melodieklänge auf 62; beim MIDI-Import wird GM-Programm 25 (Acoustic Guitar, nylon) darauf abgebildet. Siehe <a href="instruments.html#builtin">Eingebaute Melodieklänge</a>.</li>
+</ul>
+<h3>Klangregler und Dynamik-Helligkeit</h3>
+<ul class="checks">
+<li>Instrument Parameters hat jetzt elf Makro-Regler: die bisherigen acht plus <strong>Tone</strong> (−1,00–1,00 Klangfarbe-Neigung, etwa ±6 dB), <strong>Vibrato</strong> (0–50 ct Tonhöhen-Vibrato, das 0,12 s nach Notenbeginn über 0,22 s einblendet, damit der Anschlag sauber bleibt) und <strong>Vibrato Rate</strong> (3,0–9,0 Hz, Standard 5,5 Hz). Alle Standardwerte bleiben neutral.</li>
+<li>Die Noten-<strong>Anschlagstärke</strong> beeinflusst nun auch leicht die Klangfarbe: leise Noten klingen dunkler, laute heller. Siehe <a href="instruments.html#synth-params">Instrument Parameters</a>.</li>
+</ul>
+<h3>Wellenformbearbeitung für Audioclips</h3>
+<ul class="checks">
+<li>Rechtsklick auf einen Audioclip bietet <strong>Clip umkehren</strong>, <strong>Clip-Phase umkehren</strong> und <strong>Normalisieren (Spitze -1 dB)</strong>; Umkehren und Phasenumkehr sind nicht-destruktive Schalter und auch als Kontrollkästchen unter <strong>Clip-Verarbeitung</strong> im Eigenschaftsdialog verfügbar.</li>
+<li>Ziehen Sie die weißen runden <strong>Ein-/Ausblendgriffe</strong> nahe der Oberkante direkt auf der Timeline (Raster 1/4 Schlag); die Gain-/Fade-Hüllkurve wird beim Ziehen live aktualisiert. Siehe <a href="audio.html#arrange">Audioclips anordnen</a>.</li>
+</ul>
+<h3>Beispiel-Erweiterungspakete</h3>
+<ul class="checks">
+<li>Sofort importierbare Beispiele liegen in <code>examples/extension-packs/</code>: <code>example-kalimba.fmcpkg</code> (nicht-vokales Instrument mit einem Sample) und <code>example-sample-voice.fmcpkg</code> (fünf Vokal-Samples mit Textzuordnung und nahtloser Schleife), jeweils mit Demo-Projekt und Quell-WAVs. Neu bauen mit <code>packaging/build_extension_examples.py</code>.</li>
+</ul>
+<h2 id="faq">10. Häufige Fragen</h2>
 <div class="table-wrap">
 <table><thead><tr><th>Frage</th><th>Antwort</th></tr></thead><tbody><tr><td>Der Plugin-Manager findet keine Plugins</td><td>Stelle sicher, dass AU- / VST3-Plugins in den üblichen System- oder Benutzerordnern installiert sind, und klicke Neu scannen. Deaktivierte Einträge lassen sich in derselben Liste wieder aktivieren.</td></tr><tr><td>Mein Gerät sieht FarisMC Out nicht</td><td>Zuerst <strong>MIDI → Virtueller MIDI-Ausgangsport (FarisMC Out)</strong> aktivieren; der Port existiert nur, solange FarisMC läuft.</td></tr><tr><td>Ich teile ein Paket, aber der Empfänger hat kein Python</td><td>Genau dafür gibt es deklarative Pakete: <code>pack.json</code> v2 mit <code>samples</code> oder <code>onnx-tts</code> braucht kein Python. Alte Python-Pakete installieren weiterhin, mit Warnung.</td></tr><tr><td>Die Audioanalyse dauert lange</td><td>Sie rechnet im Hintergrund und das Fenster bleibt bedienbar. Beginne mit 2-Stem-Trennung oder einem einzelnen Transkriptions-Tab; vor Optionswechsel übernommene Ergebnisse werden nicht verworfen.</td></tr><tr><td>Die Rauschunterdrückung macht meine Stimme dumpf</td><td>Reduktionsmenge verringern oder das Preset Instrument probieren; nach Optionsänderungen erneut Auto-optimieren und die Vergleichsansicht mit ▶ Entferntes Rauschen prüfen.</td></tr><tr><td>Shift+Ziehen im Drum-Grid tut nichts</td><td>Shift vor dem Drücken der Maustaste auf leerer Fläche oder einer Zelle halten. Normales Ziehen malt weiterhin Hits wie bisher.</td></tr></tbody></table>
 </div>
@@ -120,7 +146,7 @@
       <a class="prev" href="appearance.html"><span class="lbl">← Zurück</span><span class="ttl">Darstellung, Sprache &amp; Tastenkürzel</span></a>
       <a class="next" href="../index.html"><span class="lbl">Zur Startseite →</span><span class="ttl">Dokumentation</span></a>
     </nav>
-<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.2.3 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.2.4 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

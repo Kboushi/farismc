@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What's New in v1.0–v1.2.3 · FarisMC User Guide</title>
+<title>What's New in v1.0–v1.2.4 · FarisMC User Guide</title>
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -51,13 +51,13 @@
       <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
-      <a class="active" href="new-features.html">What's New in v1.0–v1.2.3</a>
+      <a class="active" href="new-features.html">What's New in v1.0–v1.2.4</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">Docs Home</a> / What's New in v1.0–v1.2.3</p>
-    <h1>What's New in v1.0–v1.2.3</h1>
-    <p class="lead">This chapter collects every feature added to FarisMC since v0.9.0 — from the plugin host, asset library and sync tools of v1.0 through declarative extension packs (v1.1) to audio analysis, recording noise cleanup, natural phrase-level singing and the drum-grid marquee of v1.2–v1.2.3 — with the exact menu paths and step-by-step instructions. Each section links to the dedicated chapter for reference.</p>
+<p class="crumb"><a href="../index.html">Docs Home</a> / What's New in v1.0–v1.2.4</p>
+    <h1>What's New in v1.0–v1.2.4</h1>
+    <p class="lead">This chapter collects every feature added to FarisMC since v0.9.0 — from the plugin host, asset library and sync tools of v1.0 through declarative extension packs (v1.1) to audio analysis, recording noise cleanup, natural phrase-level singing and the drum-grid marquee of v1.2–v1.2.3 and the minimalist recording panel, acoustic guitar, timbre macros and waveform editing of v1.2.4 — with the exact menu paths and step-by-step instructions. Each section links to the dedicated chapter for reference.</p>
     
 <h2 id="plugins">1. Plugin Host: Audio Units &amp; VST3 (v1.0)</h2>
 <p>FarisMC hosts macOS <strong>Audio Units</strong> (system-native instruments and effects) and <strong>VST3</strong> plugins (scanned and loaded through the bundled <code>pedalboard</code> package). Plugins run in an isolated worker subprocess, so a plugin that crashes, is missing or has been disabled is simply bypassed and reported in the status bar — the project keeps editing, playing and saving.</p>
@@ -111,7 +111,33 @@
 <table><thead><tr><th>Area</th><th>Change</th></tr></thead><tbody><tr><td>Audio analysis</td><td>Stale background results are discarded when options change or a new analysis starts, so an older run never overwrites a newer one.</td></tr><tr><td>Tempo (BPM) field</td><td>Commits the value and drops focus automatically when you click elsewhere.</td></tr><tr><td>Extension packs</td><td>Importing or reloading a pack clears the voice cache, so new sounds take effect immediately.</td></tr><tr><td>Drum machine — marquee selection</td><td>Shift+drag or Shift+click selects hits; Delete / Backspace deletes the selection; Esc clears it; right-click offers <strong>Delete Selected</strong>; copying a bar clears selections pointing at overwritten hits. See <a href="drum-machine.html">Step Sequencer</a>.</td></tr><tr><td>Compressed audio</td><td>FLAC and MP3 are decoded by the bundled <code>pedalboard</code> reader — no optional soundfile install needed.</td></tr><tr><td>Instruments</td><td>The melody instrument list now holds 61 instruments in collapsible categories (Keyboard, Synth, Strings, Woodwinds, Brass, Percussion, World, Vocal).</td></tr></tbody></table>
 </div>
     
-<h2 id="faq">9. FAQ</h2>
+<h2 id="v124">9. v1.2.4: Minimalist Recording Panel, Acoustic Guitar, Timbre &amp; Waveform Editing (v1.2.4)</h2>
+<p>v1.2.4 focuses on a faster recording workflow, a new acoustic guitar, richer timbre controls and direct waveform editing on audio clips.</p>
+<h3>Minimalist recording panel</h3>
+<ul class="checks">
+<li><strong>Record Audio…</strong> in the toolbar opens a compact panel that shows the target track and range, a Start / Stop button, a live 12-second waveform, an input level meter and an elapsed-time clock.</li>
+<li><strong>More options</strong> holds count-in (Off / 1 bar / 2 bars, default 1 bar), <strong>Stop automatically at end of project</strong>, input device / channel / sample rate, monitoring, reference playback and optional <strong>Clean up noise after recording</strong> (Vocal preset by default).</li>
+<li>Reference playback or count-in finishes before recording begins, so the take starts in time. An overload warning appears when the input clips, and recordings are soft-limited to avoid hard distortion.</li>
+</ul>
+<h3>Acoustic Guitar</h3>
+<ul class="checks">
+<li>A new <strong>Acoustic Guitar</strong> instrument in the <strong>Strings</strong> category brings the built-in melody instrument count to 62; MIDI import maps GM program 25 (Acoustic Guitar, nylon) to it. See <a href="instruments.html#builtin">Built-in Melody Instruments</a>.</li>
+</ul>
+<h3>Timbre macros and velocity brightness</h3>
+<ul class="checks">
+<li>Instrument Parameters now has eleven macro controls: the existing eight plus <strong>Tone</strong> (−1.00–1.00 spectral tilt, about ±6 dB), <strong>Vibrato</strong> (0–50 ct pitch vibrato delayed 0.12 s with a 0.22 s fade-in so attacks stay in tune) and <strong>Vibrato Rate</strong> (3.0–9.0 Hz, default 5.5 Hz). All defaults stay neutral.</li>
+<li>Note <strong>velocity</strong> now also subtly brightens the timbre: softer notes are darker, louder notes brighter. See <a href="instruments.html#synth-params">Instrument Parameters</a>.</li>
+</ul>
+<h3>Audio clip waveform editing</h3>
+<ul class="checks">
+<li>Right-click an audio clip for <strong>Reverse Clip</strong>, <strong>Invert Clip</strong> (phase inversion) and <strong>Normalize (Peak -1 dB)</strong>; Reverse and Invert are non-destructive toggles, also available as checkboxes under <strong>Clip processing</strong> in the clip properties dialog.</li>
+<li>Drag the white circular <strong>fade-in / fade-out handles</strong> near the top edge directly on the timeline (snapping to 1/4 beat); a gain / fade envelope overlay updates while you drag. See <a href="audio.html#arrange">Arranging Audio Clips</a>.</li>
+</ul>
+<h3>Example extension packs</h3>
+<ul class="checks">
+<li>Ready-to-import examples live in <code>examples/extension-packs/</code>: <code>example-kalimba.fmcpkg</code> (a one-sample non-vocal instrument) and <code>example-sample-voice.fmcpkg</code> (five vowel samples with lyric mapping and seamless looping), each with a demo project and source WAVs. Rebuild them with <code>packaging/build_extension_examples.py</code>.</li>
+</ul>
+<h2 id="faq">10. FAQ</h2>
 <div class="table-wrap">
 <table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Plugin Manager finds no plugins</td><td>Make sure the AU / VST3 plugins are installed in the standard system or user plugin folders, then click Rescan. Disabled entries can be re-enabled in the same list.</td></tr><tr><td>My device does not see FarisMC Out</td><td>Enable <strong>MIDI → Virtual MIDI output port (FarisMC Out)</strong> first; the port exists only while FarisMC is running.</td></tr><tr><td>I shared a pack but the receiver has no Python</td><td>That is the point of declarative packs: <code>pack.json</code> v2 with <code>samples</code> or <code>onnx-tts</code> needs no Python. Legacy Python packs still install, with a warning.</td></tr><tr><td>Audio analysis takes a long time</td><td>It runs in the background and the window stays responsive. Use a 2-stem separation or a single transcription tab first; results applied before you changed options are discarded.</td></tr><tr><td>Noise processing makes my voice dull</td><td>Lower the reduction amount or try the Instrument preset; turn Auto-Optimize back on after changing options, and check the compare view with ▶ Removed noise.</td></tr><tr><td>Shift+drag in the drum grid does nothing</td><td>Hold Shift before pressing the mouse button on an empty area or a cell. Plain drag still paints hits, as before.</td></tr></tbody></table>
 </div>
@@ -120,7 +146,7 @@
       <a class="prev" href="appearance.html"><span class="lbl">← Previous</span><span class="ttl">Appearance, Language &amp; Shortcuts</span></a>
       <a class="next" href="../index.html"><span class="lbl">Back to home →</span><span class="ttl">Docs Home</span></a>
     </nav>
-<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.3</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.4</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

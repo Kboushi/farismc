@@ -51,13 +51,13 @@
       <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
-      <a href="new-features.html">新功能指南（v1.0–v1.2.3）</a>
+      <a href="new-features.html">新功能指南（v1.0–v1.2.4）</a>
     </nav>
   </aside>
   <main class="content">
 <p class="crumb"><a href="../index.html">文档首页</a> / 音色、效果与扩展</p>
     <h1>音色、效果与扩展</h1>
-    <p class="lead">每条旋律轨都有自己的<strong>音色（Instrument）</strong>与<strong>内置效果（Effect）</strong>：从按分类折叠显示的 61 种内置音色（键盘、合成器、弦乐、木管、铜管、打击乐、民族乐器与人声）或<strong>采样器（Sampler）</strong>里挑选，再按需加上延迟或混响，并在<strong>检查器（Inspector）</strong>面板中微调声音（合成参数、琶音器、音阶锁与采样器）。除此之外，还可以把外接扩展包放到用户目录，为下拉框增加「真人语音演唱」「神经人声」等音色。</p>
+    <p class="lead">每条旋律轨都有自己的<strong>音色（Instrument）</strong>与<strong>内置效果（Effect）</strong>：从按分类折叠显示的 62 种内置音色（键盘、合成器、弦乐、木管、铜管、打击乐、民族乐器与人声）或<strong>采样器（Sampler）</strong>里挑选，再按需加上延迟或混响，并在<strong>检查器（Inspector）</strong>面板中微调声音（合成参数、琶音器、音阶锁与采样器）。除此之外，还可以把外接扩展包放到用户目录，为下拉框增加「真人语音演唱」「神经人声」等音色。</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -76,7 +76,7 @@
       <table>
         <thead><tr><th>控件</th><th>英文界面</th><th>工具提示</th><th>说明</th></tr></thead>
         <tbody>
-          <tr><td>音色（Instrument）</td><td>Electric Piano、Vocal…</td><td>Instrument</td><td>仅旋律轨可选，共 61 种内置音色（按分类折叠显示）加上采样器（以及已安装的扩展音色）。</td></tr>
+          <tr><td>音色（Instrument）</td><td>Electric Piano、Vocal…</td><td>Instrument</td><td>仅旋律轨可选，共 62 种内置音色（按分类折叠显示）加上采样器（以及已安装的扩展音色）。</td></tr>
           <tr><td>音量（Volume）</td><td>Volume</td><td>Track volume 0–100%</td><td>轨道音量 0–100%。</td></tr>
           <tr><td>声像（Pan）</td><td>Pan</td><td>Pan: Left -100 to Center 0 to Right +100</td><td>左 -100 ～ 居中 0 ～ 右 +100。</td></tr>
           <tr><td>效果（Effect）</td><td>None / Delay / Reverb</td><td>Track effect: None / Delay / Reverb</td><td>轨道内置效果：无 / 延迟 / 混响。</td></tr>
@@ -95,7 +95,7 @@
 
     <figure class="shot w-300">
       <img src="../../images/instrument-list.png" alt="音色下拉列表">
-      <figcaption><b>图 13-2</b>　音色下拉面板（按分类折叠显示，默认展开当前音色的分类，点击分类标题展开；共 61 种内置音色，随后是扩展音色与采样器）</figcaption>
+      <figcaption><b>图 13-2</b>　音色下拉面板（按分类折叠显示，默认展开当前音色的分类，点击分类标题展开；共 62 种内置音色，随后是扩展音色与采样器）</figcaption>
     </figure>
 
     <ul class="checks">
@@ -104,7 +104,7 @@
       <li>人声音色（Vocal、Male Vocal 以及已安装的扩展人声音色）会按歌词音节演唱，详见 <a href="lyrics.html">人声与歌词编排</a>。</li>
     </ul>
 
-    <h2 id="builtin">3. 61 种内置旋律音色（按分类折叠）</h2>
+    <h2 id="builtin">3. 62 种内置旋律音色（按分类折叠）</h2>
     <p>下拉面板按分类折叠显示，默认展开当前音色的分类；各分类内的顺序与下表一致。英文名即英文界面中显示的名称，可直接对照截图：</p>
     <div class="table-wrap">
       <table>
@@ -129,7 +129,7 @@
           <tr><td>合唱铺底</td><td>Choir Pad</td></tr>
           <tr><td>贝斯</td><td>Bass</td></tr>
           <tr><td>808 低音</td><td>808 Bass</td></tr>
-          <tr><td rowspan="9">弦乐</td><td>小提琴</td><td>Violin</td></tr>
+          <tr><td rowspan="10">弦乐</td><td>小提琴</td><td>Violin</td></tr>
           <tr><td>中提琴</td><td>Viola</td></tr>
           <tr><td>大提琴</td><td>Cello</td></tr>
           <tr><td>低音提琴</td><td>Double Bass</td></tr>
@@ -138,6 +138,7 @@
           <tr><td>弦乐合奏</td><td>String Ensemble</td></tr>
           <tr><td>弦乐拨奏</td><td>Pizzicato Strings</td></tr>
           <tr><td>竖琴</td><td>Harp</td></tr>
+          <tr><td>木吉他</td><td>Acoustic Guitar</td></tr>
           <tr><td rowspan="10">木管</td><td>长笛</td><td>Flute</td></tr>
           <tr><td>短笛</td><td>Piccolo</td></tr>
           <tr><td>竖笛</td><td>Recorder</td></tr>
@@ -174,7 +175,7 @@
         </tbody>
       </table>
     </div>
-    <p>61 种内置音色之后，面板末尾「其他」分类中是<strong>采样器（Sampler）</strong>——第 62 个选项——可把你自己的 WAV / AIFF 采样当作有音高的音色来演奏（见下方<a href="#sampler">采样器</a>）。</p>
+    <p>62 种内置音色之后，面板末尾「其他」分类中是<strong>采样器（Sampler）</strong>——第 63 个选项——可把你自己的 WAV / AIFF 采样当作有音高的音色来演奏（见下方<a href="#sampler">采样器</a>）。</p>
     <div class="tip">
       <span class="tag">小技巧</span>新建的旋律轨默认使用「电钢琴（Electric Piano）」，新建工程的第一条旋律轨名为「钢琴（Piano）」。鼓组轨使用另外 24 种鼓件音色，见 <a href="drum-machine.html#lanes">24 种鼓件</a>。
     </div>
@@ -223,7 +224,7 @@
       <table>
         <thead><tr><th>检查器中的组</th><th>控制内容</th><th>在哪里听到效果</th><th>详见</th></tr></thead>
         <tbody>
-          <tr><td>Instrument Parameters</td><td>包络与音色的八个宏控件：Attack、Decay、Sustain、Release、Cutoff、Resonance、Detune、Mix</td><td>播放、按键 / 音符试听、导出的音频与分轨</td><td>下方<a href="#synth-params">音色参数</a></td></tr>
+          <tr><td>Instrument Parameters</td><td>包络与音色的十一个宏控件：Attack、Decay、Sustain、Release、Cutoff、Resonance、Detune、Tone、Vibrato、Vibrato Rate、Mix</td><td>播放、按键 / 音符试听、导出的音频与分轨</td><td>下方<a href="#synth-params">音色参数</a></td></tr>
           <tr><td>Arpeggiator</td><td>把和弦变成连续琶音（Up / Down / Up / Down / Random / As Played）</td><td>播放、导出的音频与分轨；你的音符与 MIDI 导出仍保持原来的和弦</td><td><a href="performance.html#arp">琶音器</a></td></tr>
           <tr><td>Scale Lock</td><td>把不在所选调内的钢琴卷帘行置灰</td><td>仅是钢琴卷帘中的视觉提示——绝不会阻止或改动音符</td><td><a href="performance.html#scale">音阶锁（Scale Lock）</a></td></tr>
           <tr><td>Sampler</td><td>加载 WAV / AIFF 采样并设置其根音、键位范围与循环</td><td>播放、导出的音频与分轨</td><td>下方<a href="#sampler">采样器</a></td></tr>
@@ -231,8 +232,8 @@
       </table>
     </div>
 
-    <h3 id="synth-params">6.1 音色参数（Attack、Decay、Sustain、Release、Cutoff、Resonance、Detune、Mix）</h3>
-    <p><strong>Instrument Parameters</strong> 组中的八个数值框塑造轨道音色的声音——内置音色、扩展音色与采样器都一样。每个框都有上下箭头；也可以直接输入数值后按 <kbd>Return</kbd>。</p>
+    <h3 id="synth-params">6.1 音色参数（Attack、Decay、Sustain、Release、Cutoff、Resonance、Detune、Tone、Vibrato、Vibrato Rate、Mix）</h3>
+    <p><strong>Instrument Parameters</strong> 组中的十一个数值框塑造轨道音色的声音——内置音色、扩展音色与采样器都一样。每个框都有上下箭头；也可以直接输入数值后按 <kbd>Return</kbd>。音符力度也会轻微改变明暗：较轻的音符更暗，较重的音符更明亮。</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>控件</th><th>范围</th><th>默认值</th><th>作用</th></tr></thead>
@@ -244,13 +245,16 @@
           <tr><td>Cutoff</td><td>200–20000 Hz</td><td>20000 Hz</td><td>低通滤波截止频率：数值越低，声音越暗、越圆润。</td></tr>
           <tr><td>Resonance</td><td>0.30–12.0</td><td>0.7</td><td>截止频率附近的强调（数值越高，滤波峰越尖锐、越有「人声感」）。</td></tr>
           <tr><td>Detune</td><td>0–50 ct</td><td>0 ct</td><td>加入略微失谐的副本（以音分为单位），让声音更厚实，带合唱感。</td></tr>
+          <tr><td>Tone</td><td>−1.00–1.00</td><td>0.00</td><td>音色明暗倾斜：正值让声音更明亮（高频最多约 +6 dB），负值让声音更温暖、更暗（最多约 −6 dB）。</td></tr>
+          <tr><td>Vibrato</td><td>0–50 ct</td><td>0 ct</td><td>音高颤音深度（音分）。颤音在音符开始 0.12 秒后渐入（过渡 0.22 秒），因此起音保持准音。</td></tr>
+          <tr><td>Vibrato Rate</td><td>3.0–9.0 Hz</td><td>5.5 Hz</td><td>颤音速度（每秒周期数，仅在 Vibrato 大于 0 时生效）。</td></tr>
           <tr><td>Mix</td><td>0.00–1.00</td><td>1.00</td><td>原始声音（0.00）与滤波 / 失谐信号（1.00）之间的比例。</td></tr>
         </tbody>
       </table>
     </div>
     <ul class="checks">
-      <li>所有默认值都是<strong>中性</strong>的：八个框都保持默认值时，音色听感与之前完全一致（没有滤波、没有失谐、没有额外包络）。</li>
-      <li><strong>Reset Synth Parameters</strong>（八个框正下方的按钮）一键把八个值恢复默认。</li>
+      <li>所有默认值都是<strong>中性</strong>的：十一个框都保持默认值时，音色听感与之前完全一致（没有滤波、没有失谐、没有额外包络）。</li>
+      <li><strong>Reset Synth Parameters</strong>（十一个框正下方的按钮）一键把十一个值恢复默认。</li>
       <li>参数按轨道保存在工程中，随轨道一起走（复制、撤销 / 重做、保存 / 重新打开）。</li>
     </ul>
     <div class="tip">
@@ -397,7 +401,7 @@ cp extensions/macos_voice.py extensions/sing_voice.py extensions/neural_voice.py
       <a class="prev" href="transport.html"><span class="lbl">← 上一章</span><span class="ttl">播放、循环与节拍器</span></a>
       <a class="next" href="mixer.html"><span class="lbl">下一章 →</span><span class="ttl">混音台：均衡、压缩、总线与发送</span></a>
     </nav>
-<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.4 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

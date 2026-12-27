@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>新功能指南（v1.0–v1.2.3） · FarisMC 操作文档</title>
+<title>新功能指南（v1.0–v1.2.4） · FarisMC 操作文档</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -51,13 +51,13 @@
       <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
-      <a class="active" href="new-features.html">新功能指南（v1.0–v1.2.3）</a>
+      <a class="active" href="new-features.html">新功能指南（v1.0–v1.2.4）</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">文档首页</a> / 新功能指南（v1.0–v1.2.3）</p>
-    <h1>新功能指南（v1.0–v1.2.3）</h1>
-    <p class="lead">本章汇总 FarisMC 自 v0.9.0 以来的全部新增功能——从 v1.0 的插件宿主、素材库与同步工具，到 v1.1 的声明式扩展包，再到 v1.2–v1.2.3 的音频分析、录音噪音处理、乐句级自然歌声与步进鼓机框选——给出准确的菜单路径与分步操作，并链接到对应的详细章节。</p>
+<p class="crumb"><a href="../index.html">文档首页</a> / 新功能指南（v1.0–v1.2.4）</p>
+    <h1>新功能指南（v1.0–v1.2.4）</h1>
+    <p class="lead">本章汇总 FarisMC 自 v0.9.0 以来的全部新增功能——从 v1.0 的插件宿主、素材库与同步工具，到 v1.1 的声明式扩展包，再到 v1.2–v1.2.4 的音频分析、录音噪音处理、乐句级自然歌声与步进鼓机框选，以及 v1.2.4 的极简录音面板、木吉他、音色宏与音频波形编辑——给出准确的菜单路径与分步操作，并链接到对应的详细章节。</p>
     
 <h2 id="plugins">1. 插件宿主：AU 与 VST3（v1.0）</h2>
 <p>FarisMC 支持 macOS 原生 <strong>Audio Unit</strong>（系统自带的乐器与效果）与 <strong>VST3</strong> 插件（通过内置 <code>pedalboard</code> 扫描与加载）。插件运行在隔离的工作子进程中：某个插件崩溃、缺失或被停用时只会旁通该插件并在状态栏提示，工程仍可继续编辑、播放与保存。</p>
@@ -111,7 +111,33 @@
 <table><thead><tr><th>方面</th><th>改动</th></tr></thead><tbody><tr><td>音频分析</td><td>更改选项或开始新的分析时丢弃过期的后台结果，旧分析不会覆盖新结果。</td></tr><tr><td>速度（BPM）输入框</td><td>点击其他位置时自动提交数值并失焦。</td></tr><tr><td>扩展包</td><td>导入或重新加载扩展包后清除音色缓存，新声音立即生效。</td></tr><tr><td>步进鼓机——框选</td><td>Shift+拖动或 Shift+单击加选鼓点；Delete / Backspace 批量删除所选；Esc 清除选择；右键提供<strong>删除所选</strong>；复制小节时清理指向被覆盖鼓点的选择。详见 <a href="drum-machine.html">步进鼓机</a>。</td></tr><tr><td>压缩音频</td><td>FLAC 与 MP3 由内置 <code>pedalboard</code> 解码，无需再安装可选的 soundfile。</td></tr><tr><td>音色</td><td>旋律音色扩展为 61 种，按类别折叠显示（键盘、合成器、弦乐、木管、铜管、打击乐、民族乐器与人声）。</td></tr></tbody></table>
 </div>
     
-<h2 id="faq">9. 常见问题</h2>
+<h2 id="v124">9. v1.2.4：极简录音面板、木吉他、音色宏与波形编辑（v1.2.4）</h2>
+<p>v1.2.4 带来更快的录音流程、新的木吉他音色、更丰富的音色控制，以及可直接在音频片段上进行的波形编辑。</p>
+<h3>极简录音面板</h3>
+<ul class="checks">
+<li>工具栏的<strong>录制音频…</strong>打开紧凑的录音面板：显示录音目标轨道与范围、开始 / 停止按钮、最近 12 秒实时波形、输入电平表与计时。</li>
+<li><strong>更多选项</strong>中包含预备拍（关 / 1 小节 / 2 小节，默认 1 小节）、<strong>录到工程末尾自动停止</strong>、输入设备 / 声道 / 采样率、监听、参考播放，以及可选的<strong>录音后降噪处理</strong>（默认使用人声预设）。</li>
+<li>录音前会先完成参考播放或预备拍，让录音准时开始；输入过载时显示警告，录音还会经过软限幅保护，避免硬削波失真。</li>
+</ul>
+<h3>木吉他</h3>
+<ul class="checks">
+<li><strong>弦乐</strong>分类新增<strong>木吉他（Acoustic Guitar）</strong>，内置旋律音色增至 62 种；导入 MIDI 时 GM 25（Acoustic Guitar, nylon）会映射到它。详见<a href="instruments.html#builtin">内置旋律音色</a>。</li>
+</ul>
+<h3>音色宏与力度明暗</h3>
+<ul class="checks">
+<li>Instrument Parameters 现在共有十一个宏控件：原有八个之外新增 <strong>Tone</strong>（−1.00–1.00 音色明暗倾斜，约 ±6 dB）、<strong>Vibrato</strong>（0–50 ct 音高颤音，延迟 0.12 秒并在 0.22 秒内渐入，起音保持准确）与 <strong>Vibrato Rate</strong>（3.0–9.0 Hz，默认 5.5 Hz）。默认值全部保持中性。</li>
+<li>音符<strong>力度</strong>现在也会细微改变明暗：较轻的音符更暗，较重的音符更明亮。详见<a href="instruments.html#synth-params">音色参数</a>。</li>
+</ul>
+<h3>音频片段波形编辑</h3>
+<ul class="checks">
+<li>右键音频片段可选择<strong>倒放片段（Reverse Clip）</strong>、<strong>反相片段（Invert Clip）</strong>与<strong>归一化（峰值 -1 dB）</strong>；倒放与反相是非破坏性开关，也可在片段属性对话框的<strong>片段处理</strong>中勾选。</li>
+<li>直接拖动片段两端靠近上边缘的白色圆形<strong>淡入 / 淡出手柄</strong>（吸附到 1/4 拍），拖动时增益 / 淡入淡出包络叠层实时更新。详见<a href="audio.html#arrange">编排音频片段</a>。</li>
+</ul>
+<h3>示例扩展包</h3>
+<ul class="checks">
+<li>可直接导入的示例位于 <code>examples/extension-packs/</code>：<code>example-kalimba.fmcpkg</code>（单个采样的非人声音色）与 <code>example-sample-voice.fmcpkg</code>（五个元音采样，支持歌词映射与无缝循环），各自附带示例工程与源 WAV。可用 <code>packaging/build_extension_examples.py</code> 重新生成。</li>
+</ul>
+<h2 id="faq">10. 常见问题</h2>
 <div class="table-wrap">
 <table><thead><tr><th>问题</th><th>解答</th></tr></thead><tbody><tr><td>插件管理找不到插件</td><td>确认 AU / VST3 插件已安装在系统或用户的默认插件目录，然后点「重新扫描」。被停用的条目可在同一列表中重新启用。</td></tr><tr><td>其他软件看不到 FarisMC Out</td><td>先启用 <strong>MIDI → 虚拟 MIDI 输出端口（FarisMC Out）</strong>；该端口只在 FarisMC 运行时存在。</td></tr><tr><td>我分享了扩展包，但对方没有 Python</td><td>这正是声明式扩展包的意义：<code>pack.json</code> v2 搭配 <code>samples</code> 或 <code>onnx-tts</code> 不需要 Python。旧版 Python 扩展包仍可安装，但会给出提示。</td></tr><tr><td>音频分析耗时较长</td><td>它在后台线程计算，窗口保持可响应。可以先只做 2 轨分离或单个标签页的扒谱；更改选项前已应用的结果不会被丢弃。</td></tr><tr><td>降噪后声音发闷</td><td>降低降噪强度或改用「乐器」预设；改动选项后可再点「一键优化」，并用「▶ 去除的噪音」检查残差。</td></tr><tr><td>鼓机里 Shift+拖动没反应</td><td>请先按住 Shift 再在空白区域或格子上按下鼠标。普通拖动仍然是连续涂抹鼓点，与以前一致。</td></tr></tbody></table>
 </div>
@@ -120,7 +146,7 @@
       <a class="prev" href="appearance.html"><span class="lbl">← 上一章</span><span class="ttl">外观、语言与快捷键</span></a>
       <a class="next" href="../index.html"><span class="lbl">回到首页 →</span><span class="ttl">文档首页</span></a>
     </nav>
-<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.4 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

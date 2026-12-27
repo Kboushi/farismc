@@ -51,7 +51,7 @@
       <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
-      <a href="new-features.html">新功能指南（v1.0–v1.2.3）</a>
+      <a href="new-features.html">新功能指南（v1.0–v1.2.4）</a>
     </nav>
   </aside>
   <main class="content">
@@ -232,7 +232,7 @@
           <tr><td>可以录制 MIDI 键盘上的弯音轮 / 调制轮吗？</td><td>可以，在录音旋律轨时：按 <kbd>R</kbd>，弹奏音符并转动轮子或按下触后。弯音 → 轨道的弯音曲线（±2 半音），调制轮（CC1）→ 调制曲线（0–127），通道触后 → 触后曲线，其他控制器（如 CC7、CC11、CC74）→ 按控制器编号保存（每轨最多 16 个控制器）。这些曲线会在播放和音频导出时应用，随工程保存，但不会写入 MIDI 导出。</td></tr>
           <tr><td>弹奏时转动 MIDI 键盘上的轮子没有反应</td><td>实时的轮子 / 触后变化不会即时应用。它只在旋律轨录音（<kbd>R</kbd>）时被采集，并从此后的播放开始生效。</td></tr>
           <tr><td>导出的旋律轨为什么没有用第 10 通道</td><td>第 10 通道是 GM 打击乐通道，固定留给鼓组轨；旋律轨依次使用其余 15 个通道（超过 15 条时循环使用）。</td></tr>
-          <tr><td>导入后音色和原文件不同</td><td>FarisMC 把 GM 音色编号映射到最接近的内置音色（61 种内置音色与采样器见 <a href="instruments.html">音色、效果与扩展</a>），无法一一对应。导入后在轨道卡片的音色下拉框里重新选择即可。</td></tr>
+          <tr><td>导入后音色和原文件不同</td><td>FarisMC 把 GM 音色编号映射到最接近的内置音色（62 种内置音色与采样器见 <a href="instruments.html">音色、效果与扩展</a>），无法一一对应。导入后在轨道卡片的音色下拉框里重新选择即可。</td></tr>
           <tr><td>导入后速度 / 拍号没有跟着变</td><td>只有导入到<strong>空白默认工程</strong>时才会采用文件里的速度和拍号；追加导入时沿用当前工程（状态栏会有提示）。想用文件自带的速度 / 拍号，请先新建工程再导入。</td></tr>
           <tr><td>导入后轨道比文件里少</td><td>多个 MIDI 轨道共用同一通道时会合并为一条；没有音符的通道会被忽略；当前工程剩余空位不足 16 条时只导入前面的轨道（状态栏会说明跳过了几条）。</td></tr>
           <tr><td>状态栏提示「超出音域或未识别的音符已忽略：N 个」</td><td>旋律音符超出了 C1–C7（MIDI 24–96），或第 10 通道上有音高不属于 FarisMC 的 24 个鼓垫键位。这些音符不会被导入，其余音符正常。</td></tr>
@@ -249,7 +249,7 @@
       <a class="prev" href="automation.html"><span class="lbl">← 上一章</span><span class="ttl">自动化曲线</span></a>
       <a class="next" href="export.html"><span class="lbl">下一章 →</span><span class="ttl">导出音频、分轨与母带</span></a>
     </nav>
-<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.4 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

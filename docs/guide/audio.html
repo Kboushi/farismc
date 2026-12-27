@@ -51,7 +51,7 @@
       <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
-      <a href="new-features.html">What's New in v1.0–v1.2.3</a>
+      <a href="new-features.html">What's New in v1.0–v1.2.4</a>
     </nav>
   </aside>
   <main class="content">
@@ -219,6 +219,10 @@
           <tr><td>Delete</td><td>Select and press <kbd>Delete</kbd> / <kbd>Backspace</kbd>, or right-click → <strong>Delete clip</strong>.</td><td>“Audio clip deleted (undoable)”; the audio file itself is not deleted from disk.</td></tr>
           <tr><td>Clear selection</td><td>Press <kbd>Esc</kbd>.</td><td>—</td></tr>
           <tr><td>Edit properties</td><td>Double-click the clip, or right-click → <strong>Open properties…</strong>.</td><td>Opens the “Audio clip — <em>name</em>” dialog (section 6).</td></tr>
+          <tr><td>Reverse</td><td>Right-click → <strong>Reverse Clip</strong>, or tick <strong>Reverse Clip</strong> in the clip properties dialog.</td><td>Toggles non-destructive reverse playback; the waveform preview and audio follow it. Status: “Clip reversed (undoable)” / “Clip reverse cleared (undoable)”.</td></tr>
+          <tr><td>Invert phase</td><td>Right-click → <strong>Invert Clip</strong>, or tick <strong>Invert Clip</strong> in the clip properties dialog.</td><td>Toggles phase inversion (180°); status: “Clip phase inverted (undoable)” / “Clip phase inversion cleared (undoable)”.</td></tr>
+          <tr><td>Normalize</td><td>Right-click → <strong>Normalize (Peak -1 dB)</strong>.</td><td>Sets the clip <strong>Gain</strong> so the loudest peak sits at −1 dBFS; status: “Audio clip normalized (peak -1 dB, undoable)”. If the clip is silent or unreadable: “Normalization failed: clip is silent or unreadable”.</td></tr>
+          <tr><td>Drag fade handles</td><td>Drag the white circular handle near the top edge at either end of the clip.</td><td>The left handle sets <strong>Fade in</strong>, the right handle sets <strong>Fade out</strong> (in beats, snapping to 1/4 beat). The gain / fade envelope overlay and waveform update live; status: “Clip fades updated (undoable)”.</td></tr>
           <tr><td>Split</td><td>Right-click at the split position → <strong>Split at click</strong>.</td><td>Keeps at least 1/4 beat on each side (otherwise the item is disabled and the status bar says “Cannot split here: keep at least 1/4 beat from the clip edges”). The right part continues from the same source with its offset advanced, keeps the fade-out and starts without a fade-in. “Audio clip split here (undoable)”.</td></tr>
         </tbody>
       </table>
@@ -241,10 +245,11 @@
           <tr><td>Length:</td><td>beats</td><td>How long the clip lasts; limited by the remaining source audio after the start offset and by the song length.</td></tr>
           <tr><td>Start offset (source audio):</td><td>seconds</td><td>How far into the original audio file the clip begins — lets you skip the silent intro of a recording without editing the file.</td></tr>
           <tr><td>Gain:</td><td>dB, −36 to +24</td><td>Clip gain applied on top of the track volume.</td></tr>
-          <tr><td>Fades: Fade in / Fade out</td><td>beats, 0 to clip length</td><td>Linear fade-in at the clip start and fade-out at the clip end, avoiding clicks and abrupt cut-offs after trims.</td></tr>
+          <tr><td>Fades: Fade in / Fade out</td><td>beats, 0 to clip length</td><td>Linear fade-in at the clip start and fade-out at the clip end, avoiding clicks and abrupt cut-offs after trims. When a gain change or fades are active, a gain / fade envelope is drawn on the clip; the same fades can be dragged directly with the white handles on the timeline.</td></tr>
           <tr><td>Pitch:</td><td>±12 semitones</td><td>Transposes the clip without changing its length (pitch shift is compensated by time stretching).</td></tr>
           <tr><td>Time stretch:</td><td>×0.5 to ×2.0</td><td>Slows down (smaller factor, longer) or speeds up (larger factor, shorter) the source audio without changing pitch (WSOLA).</td></tr>
           <tr><td>Follow project BPM (source tempo: <em>N</em> BPM)</td><td>source tempo 20–400 BPM</td><td>When ticked, the clip follows the project tempo: the effective stretch becomes <em>Time stretch × source tempo ÷ project BPM</em> (clamped to ×0.25–×4.0), so a loop recorded at another tempo stays in time.</td></tr>
+          <tr><td>Clip processing: Reverse Clip / Invert Clip</td><td>on / off</td><td>Non-destructive checkboxes: Reverse Clip plays the clip backwards and Invert Clip flips its phase (180°). The waveform preview updates immediately; OK applies the change with “Audio clip properties updated (undoable)”.</td></tr>
           <tr><td>Mute this clip (excluded from playback and export)</td><td>on / off</td><td>Mutes only this clip; the track and its other clips keep playing.</td></tr>
           <tr><td>Info line</td><td>—</td><td>Example: “Effective stretch ×1.00 · clip plays 5.45 s · uses 5.45 s of source audio (6.00 s total)” and “Gain -3.0 dB · pitch +2.0 semitones”; when pitch, stretch or Follow BPM is in use it adds “Pitch and time stretch (WSOLA) are applied during rendering; long clips may take a few seconds.”</td></tr>
         </tbody>
@@ -293,7 +298,7 @@
       <a class="prev" href="recording.html"><span class="lbl">← Previous</span><span class="ttl">Recording &amp; Quantize</span></a>
       <a class="next" href="lyrics.html"><span class="lbl">Next →</span><span class="ttl">Vocals &amp; Lyrics</span></a>
     </nav>
-<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.3 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.4 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

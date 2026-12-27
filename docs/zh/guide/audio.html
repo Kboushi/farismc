@@ -51,7 +51,7 @@
       <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
-      <a href="new-features.html">新功能指南（v1.0–v1.2.3）</a>
+      <a href="new-features.html">新功能指南（v1.0–v1.2.4）</a>
     </nav>
   </aside>
   <main class="content">
@@ -219,6 +219,10 @@
           <tr><td>删除</td><td>选中后按 <kbd>Delete</kbd> / <kbd>Backspace</kbd>，或右键 → <strong>删除片段（Delete clip）</strong>。</td><td>「Audio clip deleted (undoable)」；磁盘上的音频文件本身不会被删除。</td></tr>
           <tr><td>清除选择</td><td>按 <kbd>Esc</kbd>。</td><td>—</td></tr>
           <tr><td>编辑属性</td><td>双击片段，或右键 → <strong>打开属性…（Open properties…）</strong>。</td><td>打开「Audio clip — <em>name</em>」对话框（第 6 节）。</td></tr>
+          <tr><td>倒放</td><td>右键 → <strong>倒放片段（Reverse Clip）</strong>，或在片段属性对话框中勾选<strong>倒放片段</strong>。</td><td>切换非破坏性倒放；波形预览与音频同步倒放。状态栏：「Clip reversed (undoable)」/「Clip reverse cleared (undoable)」。</td></tr>
+          <tr><td>反相</td><td>右键 → <strong>反相片段（Invert Clip）</strong>，或在片段属性对话框中勾选<strong>反相片段</strong>。</td><td>切换相位反转（180°）；状态栏：「Clip phase inverted (undoable)」/「Clip phase inversion cleared (undoable)」。</td></tr>
+          <tr><td>归一化</td><td>右键 → <strong>归一化（峰值 -1 dB）</strong>。</td><td>自动调整片段的<strong>增益（Gain）</strong>，使最大峰值位于 −1 dBFS；状态栏：「Audio clip normalized (peak -1 dB, undoable)」。片段为静音或无法读取时提示「Normalization failed: clip is silent or unreadable」。</td></tr>
+          <tr><td>拖动淡入手柄</td><td>拖动片段两端靠近上边缘的白色圆形手柄。</td><td>左侧手柄调整<strong>淡入（Fade in）</strong>，右侧手柄调整<strong>淡出（Fade out）</strong>（以拍为单位，吸附到 1/4 拍）。增益 / 淡入淡出包络叠层与波形实时更新；状态栏：「Clip fades updated (undoable)」。</td></tr>
           <tr><td>拆分</td><td>在拆分位置右键 → <strong>在点击处拆分（Split at click）</strong>。</td><td>两侧各至少保留 1/4 拍（否则该菜单项不可用，状态栏提示「Cannot split here: keep at least 1/4 beat from the clip edges」）。右侧部分从同一源音频继续，偏移相应前进，保留淡出且不带淡入。「Audio clip split here (undoable)」。</td></tr>
         </tbody>
       </table>
@@ -241,10 +245,11 @@
           <tr><td>Length:</td><td>拍</td><td>片段持续多久；受起始偏移之后剩余源音频与歌曲长度的限制。</td></tr>
           <tr><td>Start offset (source audio):</td><td>秒</td><td>片段从原始音频文件的哪个位置开始——无需编辑文件即可跳过录音开头的静音。</td></tr>
           <tr><td>Gain:</td><td>dB，−36 至 +24</td><td>叠加在轨道音量之上的片段增益。</td></tr>
-          <tr><td>Fades: Fade in / Fade out</td><td>拍，0 至片段长度</td><td>在片段开头线性淡入、结尾线性淡出，避免爆音以及裁剪后的突兀截断。</td></tr>
+          <tr><td>Fades: Fade in / Fade out</td><td>拍，0 至片段长度</td><td>在片段开头线性淡入、结尾线性淡出，避免爆音以及裁剪后的突兀截断。当增益变化或淡入淡出生效时，片段上会绘制增益 / 淡入淡出包络叠层；同样的淡入淡出也可在时间线上直接拖动白色手柄调整。</td></tr>
           <tr><td>Pitch:</td><td>±12 个半音</td><td>在不改变长度的前提下为片段移调（通过时间拉伸补偿音高变化）。</td></tr>
           <tr><td>Time stretch:</td><td>×0.5 至 ×2.0</td><td>在不改变音高的前提下放慢（系数更小、更长）或加快（系数更大、更短）源音频（WSOLA）。</td></tr>
           <tr><td>Follow project BPM (source tempo: <em>N</em> BPM)</td><td>源速度 20–400 BPM</td><td>勾选后片段跟随工程速度：有效拉伸变为 <em>Time stretch × source tempo ÷ project BPM</em>（限制在 ×0.25–×4.0），因此以其他速度录制的循环也能保持对齐。</td></tr>
+          <tr><td>Clip processing: Reverse Clip / Invert Clip</td><td>开 / 关</td><td>非破坏性复选框：Reverse Clip 倒放片段，Invert Clip 反转相位（180°）。波形预览立即更新；点击确定后应用并显示「Audio clip properties updated (undoable)」。</td></tr>
           <tr><td>Mute this clip (excluded from playback and export)</td><td>开 / 关</td><td>仅静音此片段；轨道及其余片段照常播放。</td></tr>
           <tr><td>信息行</td><td>—</td><td>例如「Effective stretch ×1.00 · clip plays 5.45 s · uses 5.45 s of source audio (6.00 s total)」与「Gain -3.0 dB · pitch +2.0 semitones」；当启用了音高、拉伸或 Follow BPM 时会加上「Pitch and time stretch (WSOLA) are applied during rendering; long clips may take a few seconds.」</td></tr>
         </tbody>
@@ -293,7 +298,7 @@
       <a class="prev" href="recording.html"><span class="lbl">← 上一章</span><span class="ttl">录音与量化</span></a>
       <a class="next" href="lyrics.html"><span class="lbl">下一章 →</span><span class="ttl">人声与歌词编排</span></a>
     </nav>
-<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.4 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

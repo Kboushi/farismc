@@ -51,7 +51,7 @@
       <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
-      <a href="new-features.html">Nouveautés v1.0–v1.2.3</a>
+      <a href="new-features.html">Nouveautés v1.0–v1.2.4</a>
     </nav>
   </aside>
   <main class="content">
@@ -232,7 +232,7 @@
           <tr><td>Puis-je enregistrer la molette de pitch / modulation de mon clavier MIDI ?</td><td>Oui, pendant l'enregistrement d'une piste mélodique : appuyez sur <kbd>R</kbd>, jouez des notes et déplacez la molette ou exercez un aftertouch. Pitch bend → la courbe de pitch bend de la piste (±2 demi-tons), molette de modulation (CC1) → la courbe de modulation (0–127), aftertouch de canal → la courbe d'aftertouch, autres contrôleurs (par ex. CC7, CC11, CC74) → stockés par numéro de contrôleur (jusqu'à 16 contrôleurs par piste). Les courbes sont appliquées en lecture et à l'export audio, sont enregistrées avec le projet et ne sont pas écrites à l'export MIDI.</td></tr>
           <tr><td>Déplacer les molettes de mon clavier MIDI en jouant ne fait rien</td><td>Le mouvement des molettes / de l'aftertouch en direct n'est pas appliqué en temps réel. Il n'est capturé que pendant l'enregistrement (<kbd>R</kbd>) sur une piste mélodique, et prend effet ensuite pendant la lecture.</td></tr>
           <tr><td>Pourquoi les pistes mélodiques exportées n'utilisent-elles pas le canal 10 ?</td><td>Le canal 10 est le canal de percussions GM, réservé en permanence aux pistes batterie ; les pistes mélodiques utilisent tour à tour les 15 autres canaux (en boucle au-delà de 15 pistes).</td></tr>
-          <tr><td>Après l'import, la sonorité diffère de celle du fichier d'origine</td><td>FarisMC associe les numéros de sonorité GM à la sonorité intégrée la plus proche (les 61 sonorités intégrées et le Sampler sont décrits dans <a href="instruments.html">Instruments, effets &amp; extensions</a>), sans correspondance exacte possible. Après l'import, sélectionnez simplement la sonorité souhaitée dans la liste déroulante de la carte de la piste.</td></tr>
+          <tr><td>Après l'import, la sonorité diffère de celle du fichier d'origine</td><td>FarisMC associe les numéros de sonorité GM à la sonorité intégrée la plus proche (les 62 sonorités intégrées et le Sampler sont décrits dans <a href="instruments.html">Instruments, effets &amp; extensions</a>), sans correspondance exacte possible. Après l'import, sélectionnez simplement la sonorité souhaitée dans la liste déroulante de la carte de la piste.</td></tr>
           <tr><td>Après l'import, le tempo / la mesure n'ont pas changé</td><td>Le tempo et la mesure du fichier ne sont repris que lors d'un import dans un <strong>projet vierge par défaut</strong> ; en import par ajout, ceux du projet actuel sont conservés (la barre d'état le signale). Pour utiliser le tempo / la mesure du fichier, créez d'abord un nouveau projet, puis importez.</td></tr>
           <tr><td>Après l'import, il y a moins de pistes que dans le fichier</td><td>Plusieurs pistes MIDI partageant le même canal sont fusionnées en une seule ; les canaux sans note sont ignorés ; si le projet n'a pas assez de places pour atteindre 16 pistes, seules les premières pistes sont importées (la barre d'état précise combien ont été ignorées).</td></tr>
           <tr><td>La barre d'état signale « (<em>N</em> out-of-range or unknown notes ignored) »</td><td>Des notes mélodiques sortaient de la plage C1–C7 (MIDI 24–96), ou des hauteurs du canal 10 ne correspondaient à aucune des 24 touches de pads de FarisMC. Ces notes ne sont pas importées ; les autres le sont normalement.</td></tr>
@@ -249,7 +249,7 @@
       <a class="prev" href="automation.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Courbes d'automatisation</span></a>
       <a class="next" href="export.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Export audio, stems &amp; mastering</span></a>
     </nav>
-<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.2.3 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.2.4 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

@@ -51,7 +51,7 @@
       <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
-      <a href="new-features.html">Neuerungen in v1.0–v1.2.3</a>
+      <a href="new-features.html">Neuerungen in v1.0–v1.2.4</a>
     </nav>
   </aside>
   <main class="content">
@@ -169,6 +169,10 @@
           <tr><td>Löschen</td><td>Auswählen und <kbd>Delete</kbd> / <kbd>Backspace</kbd> drücken oder Rechtsklick → <strong>Delete clip</strong>.</td><td>„Audio clip deleted (undoable)“; die Audiodatei selbst wird nicht von der Festplatte gelöscht.</td></tr>
           <tr><td>Auswahl aufheben</td><td><kbd>Esc</kbd> drücken.</td><td>—</td></tr>
           <tr><td>Eigenschaften bearbeiten</td><td>Doppelklick auf den Clip oder Rechtsklick → <strong>Open properties…</strong>.</td><td>Öffnet den Dialog „Audio clip — <em>name</em>“ (Abschnitt 6).</td></tr>
+          <tr><td>Umkehren</td><td>Rechtsklick → <strong>Reverse Clip</strong>, oder im Eigenschaftsdialog <strong>Reverse Clip</strong> ankreuzen.</td><td>Schaltet die nicht-destruktive Rückwärtswiedergabe um; Wellenformvorschau und Audio folgen ihr. Status: „Clip rückwärts abgespielt (widerrufbar)“ / „Clip-Rückwärts aufgehoben (widerrufbar)“.</td></tr>
+          <tr><td>Phase umkehren</td><td>Rechtsklick → <strong>Invert Clip</strong>, oder im Eigenschaftsdialog <strong>Invert Clip</strong> ankreuzen.</td><td>Schaltet die Phasenumkehr (180°) um; Status: „Clip-Phase umgekehrt (widerrufbar)“ / „Clip-Phasenumkehr aufgehoben (widerrufbar)“.</td></tr>
+          <tr><td>Normalisieren</td><td>Rechtsklick → <strong>Normalize (Peak -1 dB)</strong>.</td><td>Setzt den Clip-<strong>Gain</strong> so, dass die höchste Spitze bei −1 dBFS liegt; Status: „Audio-Clip normalisiert (Spitze -1 dB, widerrufbar)“. Bei stillem oder nicht lesbarem Clip: „Normalisierung fehlgeschlagen: Clip ist stumm oder nicht lesbar“.</td></tr>
+          <tr><td>Ein-/Ausblendgriffe ziehen</td><td>Den weißen runden Griff nahe der Oberkante an beiden Clipenden ziehen.</td><td>Der linke Griff setzt <strong>Fade in</strong>, der rechte <strong>Fade out</strong> (in Schlägen, Raster 1/4 Schlag). Gain-/Fade-Hüllkurve und Wellenform werden live aktualisiert; Status: „Clip-Fades aktualisiert (widerrufbar)“.</td></tr>
           <tr><td>Teilen</td><td>Rechtsklick an der Teilposition → <strong>Split at click</strong>.</td><td>Lässt mindestens 1/4 Schlag auf jeder Seite (andernfalls ist der Eintrag deaktiviert, und die Statusleiste meldet „Cannot split here: keep at least 1/4 beat from the clip edges“). Der rechte Teil setzt aus derselben Quelle mit vorgeschobenem Offset fort, behält das Ausblenden und startet ohne Einblenden. „Audio clip split here (undoable)“.</td></tr>
         </tbody>
       </table>
@@ -191,10 +195,11 @@
           <tr><td>Length:</td><td>Schläge</td><td>Wie lange der Clip dauert; begrenzt durch das verbleibende Quellaudio nach dem Start-Offset und durch die Liedlänge.</td></tr>
           <tr><td>Start offset (source audio):</td><td>Sekunden</td><td>Wie weit hinten im Original-Audiofile der Clip beginnt – so überspringen Sie das stille Intro einer Aufnahme, ohne die Datei zu bearbeiten.</td></tr>
           <tr><td>Gain:</td><td>dB, −36 bis +24</td><td>Clip-Gain, das zusätzlich zur Spurlautstärke angewendet wird.</td></tr>
-          <tr><td>Fades: Fade in / Fade out</td><td>Schläge, 0 bis Cliplänge</td><td>Lineares Einblenden am Clipanfang und Ausblenden am Clipende, vermeidet Knackser und abrupte Abschnitte nach Kürzungen.</td></tr>
+          <tr><td>Fades: Fade in / Fade out</td><td>Schläge, 0 bis Cliplänge</td><td>Lineares Einblenden am Clipanfang und Ausblenden am Clipende, vermeidet Knackser und abrupte Abschnitte nach Kürzungen. Ist eine Gain-Änderung oder ein Fade aktiv, wird eine Gain-/Fade-Hüllkurve auf dem Clip gezeichnet; dieselben Fades lassen sich auf der Timeline über die weißen Griffe ziehen.</td></tr>
           <tr><td>Pitch:</td><td>±12 Halbtöne</td><td>Transponiert den Clip, ohne seine Länge zu ändern (die Tonhöhenverschiebung wird durch Zeitdehnung ausgeglichen).</td></tr>
           <tr><td>Time stretch:</td><td>×0.5 bis ×2.0</td><td>Verlangsamt (kleinerer Faktor, länger) oder beschleunigt (größerer Faktor, kürzer) das Quellaudio, ohne die Tonhöhe zu ändern (WSOLA).</td></tr>
           <tr><td>Follow project BPM (source tempo: <em>N</em> BPM)</td><td>Quelltempo 20–400 BPM</td><td>Ist es angehakt, folgt der Clip dem Projekttempo: Die effektive Dehnung wird <em>Time stretch × Quelltempo ÷ Projekt-BPM</em> (begrenzt auf ×0.25–×4.0), sodass ein in einem anderen Tempo aufgenommener Loop im Takt bleibt.</td></tr>
+          <tr><td>Clip processing: Reverse Clip / Invert Clip</td><td>aus / an</td><td>Nicht-destruktive Kontrollkästchen: Reverse Clip spielt den Clip rückwärts ab, Invert Clip dreht seine Phase um (180°). Die Wellenformvorschau aktualisiert sich sofort; OK übernimmt die Änderung mit „Audio clip properties updated (undoable)“.</td></tr>
           <tr><td>Mute this clip (excluded from playback and export)</td><td>aus / an</td><td>Schaltet nur diesen Clip stumm; die Spur und ihre anderen Clips spielen weiter.</td></tr>
           <tr><td>Infozeile</td><td>—</td><td>Beispiel: „Effective stretch ×1.00 · clip plays 5.45 s · uses 5.45 s of source audio (6.00 s total)“ und „Gain -3.0 dB · pitch +2.0 semitones“; sind Pitch, Stretch oder Follow BPM im Einsatz, ergänzt sie „Pitch and time stretch (WSOLA) are applied during rendering; long clips may take a few seconds.“</td></tr>
         </tbody>
@@ -243,7 +248,7 @@
       <a class="prev" href="recording.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Aufnahme &amp; Quantisierung</span></a>
       <a class="next" href="lyrics.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Gesang &amp; Songtext</span></a>
     </nav>
-<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.2.3 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.2.4 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

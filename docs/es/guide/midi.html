@@ -51,7 +51,7 @@
       <a href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
-      <a href="new-features.html">Novedades v1.0–v1.2.3</a>
+      <a href="new-features.html">Novedades v1.0–v1.2.4</a>
     </nav>
   </aside>
   <main class="content">
@@ -232,7 +232,7 @@
           <tr><td>¿Puedo grabar la rueda de pitch / de modulación de mi teclado MIDI?</td><td>Sí, mientras grabas en una pista melódica: pulsa <kbd>R</kbd>, toca notas y mueve la rueda o pulsa la aftertouch. El pitch bend → la curva de pitch bend de la pista (±2 semitonos), la rueda de modulación (CC1) → la curva de modulación (0–127), la aftertouch de canal → la curva de aftertouch, y otros controles (p. ej., CC7, CC11, CC74) → se guardan por número de control (hasta 16 controles por pista). Las curvas se aplican en la reproducción y en la exportación de audio, se guardan con el proyecto y no se escriben en la exportación MIDI.</td></tr>
           <tr><td>Mover las ruedas del teclado MIDI mientras toco no hace nada</td><td>El movimiento de ruedas / aftertouch en directo no se aplica en tiempo real. Solo se captura mientras grabas (<kbd>R</kbd>) en una pista melódica, y surte efecto desde ese momento durante la reproducción.</td></tr>
           <tr><td>¿Por qué las pistas melódicas exportadas no usan el canal 10?</td><td>El canal 10 es el canal de percusión GM y está reservado siempre para las pistas de batería; las pistas melódicas usan por turnos los otros 15 canales (si hay más de 15, se repiten).</td></tr>
-          <tr><td>El sonido es distinto del archivo original tras importar</td><td>FarisMC asigna cada número de sonido GM al sonido integrado más cercano (consulta los 61 sonidos integrados y el Sampler en <a href="instruments.html">instrumentos, efectos y extensiones</a>), así que no hay correspondencia uno a uno. Después de importar, vuelve a elegirlo en el desplegable de sonido de la tarjeta de pista.</td></tr>
+          <tr><td>El sonido es distinto del archivo original tras importar</td><td>FarisMC asigna cada número de sonido GM al sonido integrado más cercano (consulta los 62 sonidos integrados y el Sampler en <a href="instruments.html">instrumentos, efectos y extensiones</a>), así que no hay correspondencia uno a uno. Después de importar, vuelve a elegirlo en el desplegable de sonido de la tarjeta de pista.</td></tr>
           <tr><td>El tempo o el compás no cambian tras importar</td><td>Solo se adoptan el tempo y el compás del archivo cuando se importa en un <strong>proyecto predeterminado en blanco</strong>; al añadir pistas se conservan los del proyecto actual (la barra de estado lo indica). Si quieres usar el tempo y el compás del archivo, crea primero un proyecto nuevo y luego importa.</td></tr>
           <tr><td>Hay menos pistas de las que hay en el archivo</td><td>Varias pistas MIDI que comparten canal se combinan en una; los canales sin notas se ignoran; si al proyecto actual le quedan menos de 16 huecos libres, solo se importan las primeras pistas (la barra de estado indica cuántas se omitieron).</td></tr>
           <tr><td>La barra de estado avisa «se ignoraron N notas fuera de rango o desconocidas»</td><td>Hay notas melódicas fuera de C1–C7 (MIDI 24–96), o en el canal 10 hay alturas que no pertenecen a las 24 teclas de los pads de batería de FarisMC. Esas notas no se importan; el resto sí.</td></tr>
@@ -249,7 +249,7 @@
       <a class="prev" href="automation.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Curvas de automatización</span></a>
       <a class="next" href="export.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Exportación de audio, stems y masterización</span></a>
     </nav>
-<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.2.3 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.2.4 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>
