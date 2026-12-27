@@ -51,7 +51,7 @@
       <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
-      <a href="new-features.html">Neuerungen in v1.0–v1.3.1</a>
+      <a href="new-features.html">Neuerungen in v1.0–v1.3.2</a>
     </nav>
   </aside>
   <main class="content">
@@ -238,7 +238,7 @@
     <p>Jump, Rename, Move Up/Down, Set as loop range und Delete sind deaktiviert, wenn keine Zeile ausgewählt ist. Die Liste aktualisiert sich nach jeder Änderung sofort, und alle Bearbeitungen aus diesem Fenster lassen sich mit <kbd>⌘Z</kbd> rückgängig machen.</p>
 
     <h2 id="tempo">6. Tempo- &amp; Taktart-Map</h2>
-    <p>Standardmäßig hat ein Lied ein Tempo und eine Taktart. Die Tempo- &amp; Taktart-Map erlaubt bis zu <strong>8 Tempowechsel</strong> (40–240 BPM) und bis zu <strong>8 Taktartwechsel</strong> an beliebigen Takten – zum Beispiel ein langsames Intro, das beim Refrain schneller wird, oder ein 3/4-Takt vor der Bridge. Öffnen Sie den Dialog über <strong>Arrange → Tempo &amp; meter map…</strong>, die Kopfzeilen-Schaltfläche <strong>Tempo &amp; meter…</strong> oder Rechtsklick ins Taktlineal → Tempo &amp; meter map….</p>
+    <p>Standardmäßig hat ein Lied ein Tempo und eine Taktart. Die Tempo- &amp; Taktart-Map erlaubt bis zu <strong>8 Tempowechsel</strong> (40–240 BPM) und bis zu <strong>8 Taktartwechsel</strong> an beliebigen Takten; jeder Tempoknoten kann auf jedem Schlag innerhalb eines Takts liegen (Takt + Schlag, 0,01-Schlag-genau) – zum Beispiel ein langsames Intro, das beim Refrain schneller wird, oder ein 3/4-Takt vor der Bridge. Öffnen Sie den Dialog über <strong>Arrange → Tempo &amp; meter map…</strong>, die Kopfzeilen-Schaltfläche <strong>Tempo &amp; meter…</strong> oder Rechtsklick ins Taktlineal → Tempo &amp; meter map….</p>
 
     <figure class="shot w-720 center">
       <img src="../../images/dialog-tempo-map.png" alt="Dialog Tempo &amp; time-signature map mit einer Tempo-Tabelle (Start bar, BPM), einer Taktart-Tabelle (Start bar, Time Signature), Schaltflächen zum Hinzufügen/Entfernen von Knoten, einem Hinweistext und OK / Cancel">
@@ -249,9 +249,9 @@
       <table>
         <thead><tr><th>Teil des Dialogs</th><th>Details</th></tr></thead>
         <tbody>
-          <tr><td>Tempo-Map (40–240 BPM, bis 8 Knoten)</td><td>Tabelle mit den Spalten <strong>Start bar</strong> und <strong>BPM</strong>. Die erste Zeile ist bei Takt 1 festgelegt und bestimmt das Grundtempo (derselbe Wert wie das BPM-Feld der Symbolleiste). <strong>Add tempo node</strong> legt eine neue Zeile an: standardmäßig ein Takt nach dem letzten Knoten, mit dessen BPM – bearbeiten Sie dann Starttakt und BPM. <strong>Remove tempo node</strong> löscht die markierte Zeile; die Takt-1-Zeile kann nicht entfernt werden.</td></tr>
+          <tr><td>Tempo-Map (40–240 BPM, bis 8 Knoten, schlaggenaue Positionen)</td><td>Tabelle mit den Spalten <strong>Start position</strong>, <strong>BPM</strong> und <strong>Transition to next</strong>. <strong>Start position</strong> kombiniert ein Taktfeld mit einem Schlagfeld (0,01-Schlag-Genauigkeit, Schritt 0,25 Schlag, begrenzt auf die Taktlänge), sodass ein Knoten auf jedem Schlag innerhalb des Takts beginnen kann; die erste Zeile ist bei Takt 1, Schlag 0 festgelegt und bestimmt das Grundtempo (derselbe Wert wie das BPM-Feld der Symbolleiste). <strong>Add tempo node</strong> legt eine neue Zeile an: standardmäßig einen Takt nach dem letzten Knoten (innerhalb des Lieds begrenzt), mit dessen BPM – bearbeiten Sie dann Startposition und BPM. <strong>Remove tempo node</strong> löscht die markierte Zeile; die Takt-1-Zeile kann nicht entfernt werden.</td></tr>
           <tr><td>Taktart-Map (nach Takt, bis 8 Wechselknoten)</td><td>Tabelle mit den Spalten <strong>Start bar</strong> und <strong>Time Signature</strong>. Verfügbar sind 4/4, 3/4, 2/4, 5/4 und 6/4. Die Takt-1-Zeile ist auf die Grundtaktart des Projekts festgelegt; <strong>Add meter node</strong> / <strong>Remove meter node</strong> funktionieren wie die Tempo-Schaltflächen.</td></tr>
-          <tr><td>Hinweiszeile</td><td><em>Time conversion is piecewise-integrated from beats to seconds; all tracks, WAV export and MIDI export use this tempo and meter map.</em> (Die Zeitumrechnung wird stückweise von Schlägen in Sekunden integriert; alle Spuren, der WAV-Export und der MIDI-Export verwenden diese Tempo- und Taktart-Map.)</td></tr>
+          <tr><td>Hinweiszeile</td><td><em>Time conversion is piecewise-integrated from beats to seconds; tempo nodes can sit on any beat inside a bar, and all tracks, WAV export and MIDI export use this tempo and meter map.</em> (Die Zeitumrechnung wird stückweise von Schlägen in Sekunden integriert; alle Spuren, der WAV-Export und der MIDI-Export verwenden diese Tempo- und Taktart-Map.)</td></tr>
           <tr><td>OK / Cancel</td><td>OK wendet die Map auf das Lied an und schließt den Dialog; Cancel verwirft die Bearbeitungen.</td></tr>
         </tbody>
       </table>
@@ -262,7 +262,7 @@
       <li><strong>Zeitbasierte Umrechnungen</strong> – Sekundenanzeige, Loop-Timing, Audiolänge beim Export, MIDI-Export-Timing, Längen und Dehnung von Audioclips – werden stückweise über die Tempo-Knoten von Schlägen in Sekunden integriert; ein Tempowechsel ändert also, wie lange die Takte danach dauern.</li>
       <li><strong>Taktartwechsel</strong> ändern ab diesem Takt, wie viele Schläge jeder Takt enthält; Lineal, Taktnummerierung und Taktlängen-Rechnung in jedem Editor folgen der Map.</li>
       <li>Das <strong>BPM</strong>-Feld der Symbolleiste bearbeitet den Tempo-Knoten bei Takt 1; das Taktart-Feld der Symbolleiste bearbeitet die effektive Taktart am Liedanfang. Beide behalten ihr bisheriges Verhalten für Lieder ohne zusätzliche Knoten.</li>
-      <li>Projekte mit einem einzigen Tempo verhalten sich genau wie zuvor – die Map ist dann einfach ein Knoten bei Takt 1. Landen beim Anwenden zwei Knoten im Dialog auf demselben Starttakt, gewinnt der letzte; Starttakte über das Liedende hinaus werden auf das Lied begrenzt.</li>
+      <li>Projekte mit einem einzigen Tempo verhalten sich genau wie zuvor – die Map ist dann einfach ein Knoten bei Takt 1. Landen beim Anwenden zwei Knoten im Dialog auf derselben Startposition, gewinnt der letzte; Positionen über das Liedende hinaus werden auf das Lied begrenzt.</li>
       <li>Akkordmarkierungen, Clips, Abschnitte und die Tempo-/Taktart-Maps werden alle in der Projektdatei gespeichert; Tempo- und Taktartwechsel werden auch vom MIDI-Export und Audioexport berücksichtigt (siehe <a href="export.html">Audioexport, Stems &amp; Mastering</a>).</li>
     </ul>
 
@@ -294,7 +294,7 @@
       <a class="prev" href="performance.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</span></a>
       <a class="next" href="transport.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Wiedergabe, Loop &amp; Metronom</span></a>
     </nav>
-<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.1 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.2 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

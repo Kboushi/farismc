@@ -51,7 +51,7 @@
       <a href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
-      <a href="new-features.html">Novedades v1.0–v1.3.1</a>
+      <a href="new-features.html">Novedades v1.0–v1.3.2</a>
     </nav>
   </aside>
   <main class="content">
@@ -238,7 +238,7 @@
     <p>Jump, Rename, Move Up/Down, Set as loop range y Delete están desactivados cuando no hay ninguna fila seleccionada. La lista se actualiza de inmediato tras cada cambio, y todas las ediciones de esta ventana se pueden deshacer con <kbd>⌘Z</kbd>.</p>
 
     <h2 id="tempo">6. Mapa de tempo y compás</h2>
-    <p>De forma predeterminada, una canción tiene un solo tempo y un solo compás. El mapa de tempo y compás permite añadir hasta <strong>8 cambios de tempo</strong> (40–240 BPM) y hasta <strong>8 cambios de compás</strong> en cualquier compás, por ejemplo una introducción lenta que se acelera en el estribillo o un compás de 3/4 antes del puente. Abre el diálogo desde <strong>Arrange → Tempo &amp; meter map…</strong>, el botón <strong>Tempo &amp; meter…</strong> de la cabecera, o clic derecho en la regla de compases → Tempo &amp; meter map….</p>
+    <p>De forma predeterminada, una canción tiene un solo tempo y un solo compás. El mapa de tempo y compás permite añadir hasta <strong>8 cambios de tempo</strong> (40–240 BPM) y hasta <strong>8 cambios de compás</strong> en cualquier compás, y cada nodo de tempo puede situarse en cualquier tiempo dentro de un compás (compás + tiempo, precisión de 0,01 tiempo), por ejemplo una introducción lenta que se acelera en el estribillo o un compás de 3/4 antes del puente. Abre el diálogo desde <strong>Arrange → Tempo &amp; meter map…</strong>, el botón <strong>Tempo &amp; meter…</strong> de la cabecera, o clic derecho en la regla de compases → Tempo &amp; meter map….</p>
 
     <figure class="shot w-720 center">
       <img src="../../images/dialog-tempo-map.png" alt="Diálogo Tempo &amp; time-signature map con una tabla de tempo (Start bar, BPM) y una tabla de compás (Start bar, Time Signature), botones para añadir / quitar nodos, una indicación explicativa y OK / Cancel">
@@ -249,9 +249,9 @@
       <table>
         <thead><tr><th>Parte del diálogo</th><th>Detalles</th></tr></thead>
         <tbody>
-          <tr><td>Mapa de tempo (40–240 BPM, hasta 8 nodos)</td><td>Tabla con las columnas <strong>Start bar</strong> y <strong>BPM</strong>. La primera fila está fija en el compás 1 y fija el tempo base (el mismo valor que el cuadro BPM de la barra de herramientas). <strong>Add tempo node</strong> crea una fila nueva: por defecto en el compás siguiente al último nodo y con el BPM del último nodo; después edita su compás de inicio y su BPM. <strong>Remove tempo node</strong> elimina la fila resaltada; la fila del compás 1 no se puede quitar.</td></tr>
+          <tr><td>Mapa de tempo (40–240 BPM, hasta 8 nodos, posiciones precisas al tiempo)</td><td>Tabla con las columnas <strong>Start position</strong>, <strong>BPM</strong> y <strong>Transition to next</strong>. <strong>Start position</strong> combina una casilla de compás y una de tiempo (precisión de 0,01 tiempo, paso de 0,25 tiempo, limitado a la duración del compás), de modo que un nodo puede empezar en cualquier tiempo dentro del compás; la primera fila está fija en el compás 1, tiempo 0 y fija el tempo base (el mismo valor que el cuadro BPM de la barra de herramientas). <strong>Add tempo node</strong> crea una fila nueva: por defecto un compás después del último nodo (limitado dentro de la canción), con el BPM del último nodo; después edita su posición inicial y su BPM. <strong>Remove tempo node</strong> elimina la fila resaltada; la fila del compás 1 no se puede quitar.</td></tr>
           <tr><td>Mapa de compás (por compás, hasta 8 nodos de cambio)</td><td>Tabla con las columnas <strong>Start bar</strong> y <strong>Time Signature</strong>. Los compases disponibles son 4/4, 3/4, 2/4, 5/4 y 6/4. La fila del compás 1 está fija al compás base del proyecto; <strong>Add meter node</strong> / <strong>Remove meter node</strong> funcionan como los botones de tempo.</td></tr>
-          <tr><td>Línea de indicación</td><td><em>Time conversion is piecewise-integrated from beats to seconds; all tracks, WAV export and MIDI export use this tempo and meter map.</em></td></tr>
+          <tr><td>Línea de indicación</td><td><em>Time conversion is piecewise-integrated from beats to seconds; tempo nodes can sit on any beat inside a bar, and all tracks, WAV export and MIDI export use this tempo and meter map.</em></td></tr>
           <tr><td>OK / Cancel</td><td>OK aplica el mapa a la canción y cierra el diálogo; Cancel descarta los cambios.</td></tr>
         </tbody>
       </table>
@@ -262,7 +262,7 @@
       <li><strong>Las conversiones basadas en tiempo</strong> —visualización de segundos, duración del bucle, longitud de la exportación de audio, tiempo de la exportación MIDI, longitudes y estiramiento de los clips de audio— se integran por tramos de tiempos a segundos a través de los nodos de tempo, así que un cambio de tempo altera cuánto duran los compases posteriores.</li>
       <li><strong>Los cambios de compás</strong> cambian cuántos tiempos contiene cada compás a partir de ese compás; la regla, la numeración de compases y la aritmética de longitudes de compás de todos los editores siguen el mapa.</li>
       <li>El cuadro <strong>BPM</strong> de la barra de herramientas edita el nodo de tempo del compás 1; el cuadro de compás de la barra de herramientas edita el compás efectivo al inicio de la canción. Ambos mantienen su comportamiento actual en canciones sin nodos adicionales.</li>
-      <li>Los proyectos guardados con un solo tempo se comportan exactamente igual que antes: el mapa es simplemente un nodo en el compás 1. Si dos nodos del diálogo acaban en el mismo compás de inicio al aplicarlo, prevalece el último; los compases de inicio más allá del final de la canción se limitan al final de la canción.</li>
+      <li>Los proyectos guardados con un solo tempo se comportan exactamente igual que antes: el mapa es simplemente un nodo en el compás 1. Si dos nodos del diálogo acaban en la misma posición inicial al aplicarlo, prevalece el último; las posiciones más allá del final de la canción se limitan al final de la canción.</li>
       <li>Los marcadores de acorde, los clips, las secciones y los mapas de tempo / compás se guardan en el archivo del proyecto; los cambios de tempo y compás también los respetan la exportación MIDI y la exportación de audio (consulta <a href="export.html">Exportación de audio, stems y masterización</a>).</li>
     </ul>
 
@@ -296,7 +296,7 @@
       <a class="prev" href="performance.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Expresión, herramientas rítmicas y acordes</span></a>
       <a class="next" href="transport.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Reproducción, bucle y metrónomo</span></a>
     </nav>
-<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.1 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.2 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

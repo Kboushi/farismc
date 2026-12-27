@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Neuerungen in v1.0–v1.3.1 · FarisMC Benutzerhandbuch</title>
+<title>Neuerungen in v1.0–v1.3.2 · FarisMC Benutzerhandbuch</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -51,13 +51,13 @@
       <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
-      <a class="active" href="new-features.html">Neuerungen in v1.0–v1.3.1</a>
+      <a class="active" href="new-features.html">Neuerungen in v1.0–v1.3.2</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">Dokumentation</a> / Neuerungen in v1.0–v1.3.1</p>
-    <h1>Neuerungen in v1.0–v1.3.1</h1>
-    <p class="lead">Dieses Kapitel bündelt alle Funktionen, die seit v0.9.0 zu FarisMC hinzugekommen sind — vom Plugin-Host, der Asset-Bibliothek und den Sync-Werkzeugen in v1.0 über deklarative Erweiterungspakete (v1.1) bis zu Audioanalyse, Rauschunterdrückung bei Aufnahmen, natürlichem Gesang auf Phrasenebene und der Rahmenauswahl im Drum-Grid in v1.2–v1.2.3 sowie dem minimalistischen Aufnahmepanel, Akustikgitarre, Klangreglern und der Audioclip-Wellenformbearbeitung in v1.2.4 — mit genauen Menüpfaden und Schritt-für-Schritt-Anleitungen. Der letzte Abschnitt fasst das aktuelle Profi-Upgrade zusammen: sichtbare Tempo-Ramps, weiche Automation, Plugin-Latenzausgleich, TPDF-Dither, Mastering-Referenzabgleich und reichere eingebaute Klänge. Eine zweite Welle des Profi-Upgrades ergänzt Take-Comping mit mehreren Takes, Bezier-Automationskurven, Monitoring mit geringer Latenz und wählbaren Puffern sowie WAV- und Stem-Export mit Überabtastung.</p>
+<p class="crumb"><a href="../index.html">Dokumentation</a> / Neuerungen in v1.0–v1.3.2</p>
+    <h1>Neuerungen in v1.0–v1.3.2</h1>
+    <p class="lead">Dieses Kapitel bündelt alle Funktionen, die seit v0.9.0 zu FarisMC hinzugekommen sind — vom Plugin-Host, der Asset-Bibliothek und den Sync-Werkzeugen in v1.0 über deklarative Erweiterungspakete (v1.1) bis zu Audioanalyse, Rauschunterdrückung bei Aufnahmen, natürlichem Gesang auf Phrasenebene und der Rahmenauswahl im Drum-Grid in v1.2–v1.2.3 sowie dem minimalistischen Aufnahmepanel, Akustikgitarre, Klangreglern und der Audioclip-Wellenformbearbeitung in v1.2.4 — mit genauen Menüpfaden und Schritt-für-Schritt-Anleitungen. Der letzte Abschnitt fasst das aktuelle Profi-Upgrade zusammen: sichtbare Tempo-Ramps, weiche Automation, Plugin-Latenzausgleich, TPDF-Dither, Mastering-Referenzabgleich und reichere eingebaute Klänge. Eine zweite Welle des Profi-Upgrades ergänzt Take-Comping mit mehreren Takes, Bezier-Automationskurven, Monitoring mit geringer Latenz und wählbaren Puffern sowie WAV- und Stem-Export mit Überabtastung. v1.3.2 erlaubt außerdem Tempowechsel-Knoten auf jedem Schlag innerhalb eines Takts (Takt + Schlag, 0,01-Schlag-genau).</p>
     
 <h2 id="plugins">1. Plugin-Host: Audio Units &amp; VST3 (v1.0)</h2>
 <p>FarisMC hostet macOS-<strong>Audio Units</strong> (systemeigene Instrumente und Effekte) und <strong>VST3</strong>-Plugins (gescannt und geladen über das mitgelieferte Paket <code>pedalboard</code>). Plugins laufen in einem isolierten Worker-Subprozess: Ein abstürzendes, fehlendes oder deaktiviertes Plugin wird nur umgangen und in der Statusleiste gemeldet — das Projekt bleibt weiter bearbeitbar, abspielbar und speicherbar.</p>
@@ -143,6 +143,7 @@
 <ul class="checks">
 <li>Öffne <strong>Arrangieren → Tempo- und Taktart-Map…</strong> (oder <strong>Tempo &amp; Taktart…</strong> in der Arrangier-Werkzeugleiste): Oben zeigt ein Live-Diagramm die BPM-Kurve über dem Taktgitter mit Punkten für die Tempoknoten.</li>
 <li>Für jeden Knoten wählst du den Übergang zum nächsten: <strong>Halten</strong>, <strong>Linear verlaufend</strong> oder <strong>Weich ein-/ausblenden</strong> (sanftes Beschleunigen / Abbremsen entlang einer S-Kurve). Wiedergabe, Abspielkopf, Loop sowie WAV- und MIDI-Export folgen der integrierten Rampe; der MIDI-Export schreibt dichte Tempo-Events über Rampen, damit andere DAWs dieselbe Kurve hören.</li>
+<li>Tempo-Knoten sind nicht mehr auf Taktgrenzen beschränkt: Die <strong>Startposition</strong> jeder Zeile kombiniert ein Taktfeld und ein Schlagfeld (0,01-Schlag-Genauigkeit, Schritt 0,25 Schlag), sodass eine Tempoänderung auf jedem Schlag innerhalb eines Takts beginnen kann; Kurve, Wiedergabe, Loop, WAV-/MIDI-Export und Positionen nach dem Kopieren / Einfügen / Löschen von Takten folgen der Schlagposition.</li>
 </ul>
 <h3>Automation mit weichem Ein-/Ausblenden</h3>
 <ul class="checks">
@@ -194,7 +195,14 @@
 <li>Beim Rendern erhält jede Note eine deterministische Variation aus Position, Tonhöhe und Anschlagstärke: einige Cents Tonhöhenabweichung, etwa ±1–3 dB Pegel, Klangfarbe-Neigung, Ausklangdauer sowie etwas Anschlagsrauschen bei gezupften / angeschlagenen Klängen. Dieselbe Note klingt immer gleich, verschiedene (und wiederholte) Noten bekommen jeweils eigenen Charakter.</li>
 <li>Etwa 40–70 % wirkt wie von Hand gespielt; höhere Werte sind farbiger. Der Wert wird pro Spur im Projekt gespeichert, und <strong>Reset Synth Parameters</strong> setzt ihn zusammen mit den anderen Reglern auf 0 % zurück.</li>
 </ul>
-<h2 id="faq">12. Häufige Fragen</h2>
+<h2 id="tempo-beats">12. v1.3.2: Tempowechsel-Knoten auf jeder Schlagposition</h2>
+<p>v1.3.2 hebt die Beschränkung der Tempo-Map auf Taktgrenzen auf: Jeder Tempoknoten kann jetzt auf jedem Schlag innerhalb jedes Takts beginnen, sodass Accelerandi, Beschleunigungen zur Taktmitte und Sprünge auf Schlagebene exakt am musikalischen Moment sitzen.</p>
+<ul class="checks">
+<li><strong>Startposition aus Takt + Schlag:</strong> Jede Zeile der Tempo-Tabelle nutzt eine <strong>Startposition</strong> aus Taktfeld und Schlagfeld mit 0,01-Schlag-Genauigkeit und 0,25-Schlag-Schritten; das Schlagfeld ist auf die Taktlänge begrenzt und folgt Taktartwechseln.</li>
+<li><strong>Alles folgt dem Schlag:</strong> Live-BPM-Kurve, Wiedergabe, Abspielkopf, Loop sowie WAV- und MIDI-Export integrieren ab der exakten Knotenposition; Kopieren, Einfügen und Löschen von Takten halten gebrochene Knotenpositionen an der Musik ausgerichtet.</li>
+<li><strong>Kompatibel und widerrufbar:</strong> Ein Knoten bei Schlag 0 verhält sich genau wie zuvor, ältere Projekte öffnen unverändert, und das Anwenden der Map bleibt ein einzelner Undo-Schritt.</li>
+</ul>
+<h2 id="faq">13. Häufige Fragen</h2>
 <div class="table-wrap">
 <table><thead><tr><th>Frage</th><th>Antwort</th></tr></thead><tbody><tr><td>Der Plugin-Manager findet keine Plugins</td><td>Stelle sicher, dass AU- / VST3-Plugins in den üblichen System- oder Benutzerordnern installiert sind, und klicke Neu scannen. Deaktivierte Einträge lassen sich in derselben Liste wieder aktivieren.</td></tr><tr><td>Mein Gerät sieht FarisMC Out nicht</td><td>Zuerst <strong>MIDI → Virtueller MIDI-Ausgangsport (FarisMC Out)</strong> aktivieren; der Port existiert nur, solange FarisMC läuft.</td></tr><tr><td>Ich teile ein Paket, aber der Empfänger hat kein Python</td><td>Genau dafür gibt es deklarative Pakete: <code>pack.json</code> v2 mit <code>samples</code> oder <code>onnx-tts</code> braucht kein Python. Alte Python-Pakete installieren weiterhin, mit Warnung.</td></tr><tr><td>Die Audioanalyse dauert lange</td><td>Sie rechnet im Hintergrund und das Fenster bleibt bedienbar. Beginne mit 2-Stem-Trennung oder einem einzelnen Transkriptions-Tab; vor Optionswechsel übernommene Ergebnisse werden nicht verworfen.</td></tr><tr><td>Die Rauschunterdrückung macht meine Stimme dumpf</td><td>Reduktionsmenge verringern oder das Preset Instrument probieren; nach Optionsänderungen erneut Auto-optimieren und die Vergleichsansicht mit ▶ Entferntes Rauschen prüfen.</td></tr><tr><td>Shift+Ziehen im Drum-Grid tut nichts</td><td>Shift vor dem Drücken der Maustaste auf leerer Fläche oder einer Zelle halten. Normales Ziehen malt weiterhin Hits wie bisher.</td></tr></tbody></table>
 </div>
@@ -203,7 +211,7 @@
       <a class="prev" href="appearance.html"><span class="lbl">← Zurück</span><span class="ttl">Darstellung, Sprache &amp; Tastenkürzel</span></a>
       <a class="next" href="../index.html"><span class="lbl">Zur Startseite →</span><span class="ttl">Dokumentation</span></a>
     </nav>
-<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.1 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.2 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

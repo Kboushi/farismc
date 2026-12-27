@@ -51,7 +51,7 @@
       <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
-      <a href="new-features.html">What's New in v1.0–v1.3.1</a>
+      <a href="new-features.html">What's New in v1.0–v1.3.2</a>
     </nav>
   </aside>
   <main class="content">
@@ -238,7 +238,7 @@
     <p>Jump, Rename, Move Up/Down, Set as loop range and Delete are disabled when no row is selected. The list updates immediately after every change, and all edits from this window can be undone with <kbd>⌘Z</kbd>.</p>
 
     <h2 id="tempo">6. Tempo &amp; Time-Signature Map</h2>
-    <p>By default a song has one tempo and one time signature. The tempo &amp; meter map lets you add up to <strong>8 tempo changes</strong> (40–240 BPM) and up to <strong>8 time-signature changes</strong> at any bars — for example a slow intro that speeds up at the chorus, or a bar of 3/4 before the bridge. Open the dialog from <strong>Arrange → Tempo &amp; meter map…</strong>, the header's <strong>Tempo &amp; meter…</strong> button, or right-click the bar ruler → Tempo &amp; meter map….</p>
+    <p>By default a song has one tempo and one time signature. The tempo &amp; meter map lets you add up to <strong>8 tempo changes</strong> (40–240 BPM) and up to <strong>8 time-signature changes</strong> at any bars — and each tempo node can sit on any beat inside a bar (bar + beat, 0.01-beat precision) — for example a slow intro that speeds up at the chorus, or a bar of 3/4 before the bridge. Open the dialog from <strong>Arrange → Tempo &amp; meter map…</strong>, the header's <strong>Tempo &amp; meter…</strong> button, or right-click the bar ruler → Tempo &amp; meter map….</p>
 
     <figure class="shot w-720 center">
       <img src="../images/dialog-tempo-map.png" alt="Tempo &amp; time-signature map dialog with a tempo table (Start bar, BPM) and a time-signature table (Start bar, Time Signature), add/remove node buttons, explanatory hint and OK / Cancel">
@@ -249,9 +249,9 @@
       <table>
         <thead><tr><th>Part of the dialog</th><th>Details</th></tr></thead>
         <tbody>
-          <tr><td>Tempo map (40–240 BPM, up to 8 nodes)</td><td>Table with <strong>Start bar</strong> and <strong>BPM</strong> columns. The first row is fixed at bar 1 and sets the base tempo (the same value as the toolbar's BPM box). <strong>Add tempo node</strong> creates a new row: by default at the bar after the last node, with the last node's BPM — then edit its start bar and BPM. <strong>Remove tempo node</strong> deletes the highlighted row; the bar-1 row cannot be removed.</td></tr>
+          <tr><td>Tempo map (40–240 BPM, up to 8 nodes, beat-accurate positions)</td><td>Table with <strong>Start position</strong>, <strong>BPM</strong> and <strong>Transition to next</strong> columns. <strong>Start position</strong> pairs a bar box with a beat box (0.01-beat precision, 0.25-beat step, clamped to the bar's length), so a node can start on any beat within the bar; the first row is fixed at bar 1, beat 0 and sets the base tempo (the same value as the toolbar's BPM box). <strong>Add tempo node</strong> creates a new row: by default one bar after the last node (clamped inside the song), with the last node's BPM — then edit its start position and BPM. <strong>Remove tempo node</strong> deletes the highlighted row; the bar-1 row cannot be removed.</td></tr>
           <tr><td>Time-signature map (by bar, up to 8 change nodes)</td><td>Table with <strong>Start bar</strong> and <strong>Time Signature</strong> columns. Available signatures are 4/4, 3/4, 2/4, 5/4 and 6/4. The bar-1 row is fixed to the project's base signature; <strong>Add meter node</strong> / <strong>Remove meter node</strong> work like the tempo buttons.</td></tr>
-          <tr><td>Hint line</td><td><em>Time conversion is piecewise-integrated from beats to seconds; all tracks, WAV export and MIDI export use this tempo and meter map.</em></td></tr>
+          <tr><td>Hint line</td><td><em>Time conversion is piecewise-integrated from beats to seconds; tempo nodes can sit on any beat inside a bar, and all tracks, WAV export and MIDI export use this tempo and meter map.</em></td></tr>
           <tr><td>OK / Cancel</td><td>OK applies the map to the song and closes the dialog; Cancel discards the edits.</td></tr>
         </tbody>
       </table>
@@ -262,7 +262,7 @@
       <li><strong>Time-based conversions</strong> — seconds display, loop timing, audio export length, MIDI export timing, audio clip lengths and stretch — are integrated piecewise from beats to seconds across the tempo nodes, so a tempo change alters how long the bars after it last.</li>
       <li><strong>Time-signature changes</strong> change how many beats each bar contains from that bar on; the ruler, bar numbering and bar-length arithmetic in every editor follow the map.</li>
       <li>The toolbar <strong>BPM</strong> box edits the bar-1 tempo node; the toolbar time-signature box edits the effective signature at the start of the song. Both keep their existing behaviour for songs without extra nodes.</li>
-      <li>Projects saved with a single tempo behave exactly as before — the map is simply one node at bar 1. If two nodes in the dialog end up on the same start bar when applied, the last one wins; start bars beyond the end of the song are clamped to the song.</li>
+      <li>Projects saved with a single tempo behave exactly as before — the map is simply one node at bar 1. If two nodes in the dialog end up on the same start position when applied, the last one wins; positions beyond the end of the song are clamped to the song.</li>
       <li>Chord markers, clips, sections and the tempo/meter maps are all stored in the project file; tempo and meter changes are also honoured by MIDI export and audio export (see <a href="export.html">Export Audio, Stems &amp; Mastering</a>).</li>
     </ul>
 
@@ -294,7 +294,7 @@
       <a class="prev" href="performance.html"><span class="lbl">← Previous</span><span class="ttl">Expression, Rhythm Tools &amp; Chords</span></a>
       <a class="next" href="transport.html"><span class="lbl">Next →</span><span class="ttl">Playback, Loop &amp; Metronome</span></a>
     </nav>
-<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.1 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.2 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nouveautés v1.0–v1.3.1 · Guide FarisMC</title>
+<title>Nouveautés v1.0–v1.3.2 · Guide FarisMC</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -51,13 +51,13 @@
       <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
-      <a class="active" href="new-features.html">Nouveautés v1.0–v1.3.1</a>
+      <a class="active" href="new-features.html">Nouveautés v1.0–v1.3.2</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">Documentation</a> / Nouveautés v1.0–v1.3.1</p>
-    <h1>Nouveautés v1.0–v1.3.1</h1>
-    <p class="lead">Ce chapitre rassemble toutes les fonctions ajoutées à FarisMC depuis la v0.9.0 — de l'hôte de plugins, la bibliothèque d'assets et les outils de synchronisation de la v1.0 aux packs d'extension déclaratifs (v1.1), puis à l'analyse audio, au nettoyage du bruit d'enregistrement, au chant naturel par phrase et au lasso de la grille de batterie en v1.2–v1.2.3, puis au panneau d'enregistrement minimaliste, à la guitare acoustique, aux macros de timbre et à l'édition de forme d'onde des extraits en v1.2.4 — avec les chemins de menus exacts et des instructions pas à pas. La dernière section présente la mise à niveau pro : rampes de tempo visuelles, automatisation douce, compensation de latence des plugins, dither TPDF, correspondance avec une référence de mastering et sons intégrés plus riches. Une deuxième vague de la mise à niveau pro ajoute le montage de prises multiples, les courbes d’automatisation Bézier, l’écoute à faible latence avec tampons au choix et l’export WAV / stems suréchantillonné.</p>
+<p class="crumb"><a href="../index.html">Documentation</a> / Nouveautés v1.0–v1.3.2</p>
+    <h1>Nouveautés v1.0–v1.3.2</h1>
+    <p class="lead">Ce chapitre rassemble toutes les fonctions ajoutées à FarisMC depuis la v0.9.0 — de l'hôte de plugins, la bibliothèque d'assets et les outils de synchronisation de la v1.0 aux packs d'extension déclaratifs (v1.1), puis à l'analyse audio, au nettoyage du bruit d'enregistrement, au chant naturel par phrase et au lasso de la grille de batterie en v1.2–v1.2.3, puis au panneau d'enregistrement minimaliste, à la guitare acoustique, aux macros de timbre et à l'édition de forme d'onde des extraits en v1.2.4 — avec les chemins de menus exacts et des instructions pas à pas. La dernière section présente la mise à niveau pro : rampes de tempo visuelles, automatisation douce, compensation de latence des plugins, dither TPDF, correspondance avec une référence de mastering et sons intégrés plus riches. Une deuxième vague de la mise à niveau pro ajoute le montage de prises multiples, les courbes d’automatisation Bézier, l’écoute à faible latence avec tampons au choix et l’export WAV / stems suréchantillonné. La v1.3.2 permet aussi aux nœuds de changement de tempo de commencer sur n'importe quel temps d'une mesure (mesure + temps, précision 0,01 temps).</p>
     
 <h2 id="plugins">1. Hôte de plugins : Audio Units &amp; VST3 (v1.0)</h2>
 <p>FarisMC héberge les <strong>Audio Units</strong> macOS (instruments et effets natifs) et les plugins <strong>VST3</strong> (analysés et chargés via le paquet <code>pedalboard</code> intégré). Les plugins tournent dans un sous-processus isolé : un plugin qui plante, manque ou est désactivé est simplement contourné et signalé dans la barre d'état — le projet reste éditable, lisible et enregistrable.</p>
@@ -143,6 +143,7 @@
 <ul class="checks">
 <li>Ouvrez <strong>Arrangement → Carte du tempo et de la signature rythmique…</strong> (ou <strong>Tempo et mesure…</strong> dans la barre d’outils d’arrangement) : la partie supérieure affiche désormais une courbe BPM en direct sur la grille des mesures, avec des points pour les nœuds de tempo.</li>
 <li>Pour chaque nœud, choisissez la transition vers le suivant : <strong>Maintien</strong>, <strong>Linéaire</strong> ou <strong>Entrée/sortie douce</strong> (accélération / décélération en courbe en S). Lecture, tête de lecture, boucle, exports WAV et MIDI suivent la rampe intégrée ; l’export MIDI écrit des événements de tempo denses sur les rampes pour que les autres DAW entendent la même courbe.</li>
+<li>Les nœuds de tempo ne sont plus limités aux débuts de mesure : la <strong>Position de début</strong> de chaque ligne combine une case mesure et une case temps (précision 0,01 temps, pas de 0,25 temps), pour qu'un changement de tempo commence sur n'importe quel temps d'une mesure ; la courbe, la lecture, la boucle, les exports WAV / MIDI et les positions conservées après copier / insérer / supprimer des mesures suivent la position en temps.</li>
 </ul>
 <h3>Automatisation en entrée/sortie douce</h3>
 <ul class="checks">
@@ -194,7 +195,14 @@
 <li>Au rendu, chaque note reçoit une variation déterministe issue de sa position, de sa hauteur et de sa vélocité : quelques cents de dérive, environ ±1–3 dB de niveau, une inclinaison du timbre, la longueur de résonance et un peu de bruit de pincement / d'attaque sur les instruments pincés et frappés. Une même note sonne toujours pareil, mais chaque note différente (et répétée) a son propre caractère.</li>
 <li>Environ 40–70 % donne une sensation de jeu humain ; plus haut, les couleurs sont plus marquées. La valeur est enregistrée par piste dans le projet, et <strong>Reset Synth Parameters</strong> la ramène à 0 % avec les autres réglages.</li>
 </ul>
-<h2 id="faq">12. FAQ</h2>
+<h2 id="tempo-beats">12. v1.3.2 : nœuds de changement de tempo à n'importe quel temps</h2>
+<p>La v1.3.2 supprime la limite des débuts de mesure dans la carte de tempo : chaque nœud peut désormais commencer sur n'importe quel temps à l'intérieur d'une mesure, pour que les accelerandos, les relances à mi-mesure et les sauts au temps près tombent au moment musical exact.</p>
+<ul class="checks">
+<li><strong>Position de début mesure + temps :</strong> chaque ligne du tableau de tempo utilise une <strong>Position de début</strong> composée d'une case mesure et d'une case temps, avec une précision de 0,01 temps et des pas de 0,25 temps ; la case temps est plafonnée à la longueur de la mesure et suit les changements de signature rythmique.</li>
+<li><strong>Tout suit le temps :</strong> la courbe BPM en direct, la lecture, la tête de lecture, la boucle, l'export WAV et l'export MIDI intègrent depuis le temps exact du nœud ; copier, insérer et supprimer des mesures gardent les positions fractionnaires alignées sur la musique.</li>
+<li><strong>Compatible et annulable :</strong> un nœud au temps 0 se comporte exactement comme avant, les projets enregistrés par les anciennes versions s'ouvrent inchangés et l'application de la carte reste une seule étape d'annulation.</li>
+</ul>
+<h2 id="faq">13. FAQ</h2>
 <div class="table-wrap">
 <table><thead><tr><th>Question</th><th>Réponse</th></tr></thead><tbody><tr><td>Le Gestionnaire de plugins ne trouve aucun plugin</td><td>Vérifiez que les plugins AU / VST3 sont installés dans les dossiers standard système ou utilisateur, puis cliquez Relancer l'analyse. Les entrées désactivées se réactivent dans la même liste.</td></tr><tr><td>Mon appareil ne voit pas FarisMC Out</td><td>Activez d'abord <strong>MIDI → Port de sortie MIDI virtuel (FarisMC Out)</strong> ; le port n'existe que tant que FarisMC tourne.</td></tr><tr><td>Je partage un pack mais le destinataire n'a pas Python</td><td>C'est justement le but des packs déclaratifs : <code>pack.json</code> v2 avec <code>samples</code> ou <code>onnx-tts</code> ne nécessite pas Python. Les packs Python hérités s'installent toujours, avec un avertissement.</td></tr><tr><td>L'analyse audio prend longtemps</td><td>Elle s'exécute en arrière-plan et la fenêtre reste réactive. Commencez par une séparation 2 stems ou un seul onglet de transcription ; les résultats appliqués avant un changement d'option ne sont pas effacés.</td></tr><tr><td>Le nettoyage rend ma voix étouffée</td><td>Baissez le niveau de réduction ou essayez le préréglage Instrument ; relancez Optimisation auto après un changement d'option et contrôlez avec ▶ Bruit retiré.</td></tr><tr><td>Maj+glisser dans la grille de batterie ne fait rien</td><td>Maintenez Maj avant d'appuyer sur le bouton de la souris sur une zone vide ou une cellule. Le glisser simple peint toujours les frappes, comme avant.</td></tr></tbody></table>
 </div>
@@ -203,7 +211,7 @@
       <a class="prev" href="appearance.html"><span class="lbl">← Précédent</span><span class="ttl">Apparence, langue &amp; raccourcis</span></a>
       <a class="next" href="../index.html"><span class="lbl">Retour à l'accueil →</span><span class="ttl">Documentation</span></a>
     </nav>
-<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.1 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.2 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>
