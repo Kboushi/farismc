@@ -96,7 +96,7 @@ from ..model import (
     set_audio_comp_segment,
 )
 from . import theme
-from .widgets import ComboBox
+from .widgets import ComboBox, RotaryKnob
 from .mixer import COMP_ROWS, EQ_ROWS
 
 _EQ_FIELDS = ("low_gain", "low_freq", "mid_gain", "mid_freq", "mid_q", "high_gain", "high_freq")
@@ -714,7 +714,7 @@ class AudioRecordDialog(QDialog):
         self.engine = engine
         self.setWindowTitle(t("录制音频"))
         self.setModal(True)
-        self.setMinimumWidth(560)
+        self.setMinimumWidth(620)
         self.recorded_audio: np.ndarray | None = None
         self.recorded_sr: int = 44100
         self._recording = False
@@ -735,6 +735,8 @@ class AudioRecordDialog(QDialog):
         self._capturing = False
         self._capture_sr: int = 44100
         self._syncing_noise = False
+        self._noise_knobs: list[RotaryKnob] = []
+        self._active_tab = 0
         self._capture_timer = QTimer(self)
         self._capture_timer.setSingleShot(True)
         self._capture_timer.timeout.connect(self.finish_noise_capture)
@@ -817,36 +819,39 @@ class AudioRecordDialog(QDialog):
         self.playback_check.setEnabled(self._playback_start is not None and has_project_audio)
         form.addRow(t("参考播放："), self.playback_check)
 
-        self.noise_group = QGroupBox(t("噪音处理（录音设备）"))
-        noise_form = QFormLayout(self.noise_group)
-        noise_form.setHorizontalSpacing(14)
-        noise_form.setVerticalSpacing(5)
+        self.noise_toggle_check = QCheckBox(t("录音后降噪处理（可选）"))
+        self.noise_toggle_check.setToolTip(t("录音完成后自动去除底噪、电源哼声和低频轰鸣；默认使用人声预设"))
+        self.noise_toggle_check.setChecked(False)
 
+        self.noise_group = QGroupBox(t("噪音处理（录音设备）"))
+        noise_layout = QVBoxLayout(self.noise_group)
+        noise_layout.setContentsMargins(10, 8, 10, 8)
+        noise_layout.setSpacing(6)
+
+        preset_row = QHBoxLayout()
+        preset_row.setSpacing(8)
+        preset_row.addWidget(QLabel(t("场景预设：")))
         self.noise_preset_combo = ComboBox()
         self.noise_preset_combo.setMinimumWidth(220)
         self.noise_preset_combo.setToolTip(t("按录制内容选择方案；选择预设后仍可微调下方参数"))
         for key in NOISE_PRESET_KEYS:
             self.noise_preset_combo.addItem(t(NOISE_PRESET_LABELS[key]), key)
-        noise_form.addRow(t("场景预设："), self.noise_preset_combo)
+        preset_row.addWidget(self.noise_preset_combo, 1)
+        noise_layout.addLayout(preset_row)
 
         self.noise_desc_label = QLabel("")
         self.noise_desc_label.setWordWrap(True)
         self.noise_desc_label.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
-        noise_form.addRow(self.noise_desc_label)
+        noise_layout.addWidget(self.noise_desc_label)
 
-        self.noise_reduction_slider = QSlider(Qt.Orientation.Horizontal)
-        self.noise_reduction_slider.setRange(*REDUCTION_RANGE_DB)
-        self.noise_reduction_slider.setToolTip(
+        self.noise_reduction_spin = QSpinBox()
+        self.noise_reduction_spin.setRange(*REDUCTION_RANGE_DB)
+        self.noise_reduction_spin.setSingleStep(1)
+        self.noise_reduction_spin.setSuffix(" dB")
+        self.noise_reduction_spin.setToolTip(
             t("谱降噪强度：越大越安静，但过大会让声音发闷、出现水声")
         )
-        self.noise_reduction_label = QLabel("0 dB")
-        self.noise_reduction_label.setFixedWidth(48)
-        self.noise_reduction_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        reduction_row = QHBoxLayout()
-        reduction_row.setSpacing(8)
-        reduction_row.addWidget(self.noise_reduction_slider, 1)
-        reduction_row.addWidget(self.noise_reduction_label)
-        noise_form.addRow(t("降噪强度："), reduction_row)
+        reduction_cell = self._make_knob_cell(self.noise_reduction_spin, label=t("降噪强度："), default=12)
 
         self.smart_btn = QPushButton(t("一键优化"))
         self.smart_btn.setAutoDefault(False)
@@ -860,7 +865,6 @@ class AudioRecordDialog(QDialog):
         smart_row.setSpacing(8)
         smart_row.addWidget(self.smart_btn)
         smart_row.addWidget(self.smart_label, 1)
-        noise_form.addRow(t("智能优化："), smart_row)
 
         self.capture_btn = QPushButton(t("采集环境底噪"))
         self.capture_btn.setAutoDefault(False)
@@ -875,66 +879,69 @@ class AudioRecordDialog(QDialog):
         capture_row.setSpacing(8)
         capture_row.addWidget(self.capture_btn)
         capture_row.addWidget(self.capture_label, 1)
-        noise_form.addRow(t("环境底噪："), capture_row)
+        actions_col = QVBoxLayout()
+        actions_col.setContentsMargins(0, 0, 0, 0)
+        actions_col.setSpacing(6)
+        actions_col.addLayout(smart_row)
+        actions_col.addLayout(capture_row)
+        actions_row = QHBoxLayout()
+        actions_row.setContentsMargins(0, 0, 0, 0)
+        actions_row.setSpacing(10)
+        actions_row.addWidget(reduction_cell, 0, Qt.AlignmentFlag.AlignTop)
+        actions_row.addLayout(actions_col, 1)
+        noise_layout.addLayout(actions_row)
 
-        self.pro_mode_check = QCheckBox(t("专业模式（展开精细参数与残差试听）"))
-        noise_form.addRow(self.pro_mode_check)
-
+        # ---------- 专业面板 ----------
         self.pro_panel = QWidget()
-        pro_form = QFormLayout(self.pro_panel)
-        pro_form.setContentsMargins(0, 0, 0, 0)
-        pro_form.setHorizontalSpacing(14)
-        pro_form.setVerticalSpacing(4)
+        pro_outer = QVBoxLayout(self.pro_panel)
+        pro_outer.setContentsMargins(0, 0, 0, 0)
+        pro_outer.setSpacing(8)
+        pro_group = QGroupBox(t("噪音处理（录音设备）"))
+        pro_layout = QVBoxLayout(pro_group)
+        pro_layout.setContentsMargins(10, 8, 10, 8)
+        pro_layout.setSpacing(6)
 
-        self.noise_mix_slider = QSlider(Qt.Orientation.Horizontal)
-        self.noise_mix_slider.setRange(*MIX_RANGE_PCT)
-        self.noise_mix_slider.setToolTip(t("干湿混合比例：0% 只保留原声，100% 完全使用处理结果"))
-        self.noise_mix_slider.setMinimumWidth(70)
-        self.noise_mix_label = QLabel("100%")
-        self.noise_mix_label.setFixedWidth(40)
-        self.noise_mix_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self.pro_noise_toggle_check = QCheckBox(t("录音后降噪处理（可选）"))
+        self.pro_noise_toggle_check.setToolTip(self.noise_toggle_check.toolTip())
+        self.pro_noise_toggle_check.setChecked(False)
+        self.pro_noise_preset_combo = ComboBox()
+        self.pro_noise_preset_combo.setMinimumWidth(200)
+        self.pro_noise_preset_combo.setToolTip(self.noise_preset_combo.toolTip())
+        for key in NOISE_PRESET_KEYS:
+            self.pro_noise_preset_combo.addItem(t(NOISE_PRESET_LABELS[key]), key)
+        pro_header = QHBoxLayout()
+        pro_header.setSpacing(8)
+        pro_header.addWidget(self.pro_noise_toggle_check)
+        pro_header.addStretch(1)
+        pro_header.addWidget(QLabel(t("场景预设：")))
+        pro_header.addWidget(self.pro_noise_preset_combo)
+        pro_layout.addLayout(pro_header)
+        self.pro_noise_desc_label = QLabel("")
+        self.pro_noise_desc_label.setWordWrap(True)
+        self.pro_noise_desc_label.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
+        pro_layout.addWidget(self.pro_noise_desc_label)
 
-        self.noise_adapt_slider = QSlider(Qt.Orientation.Horizontal)
-        self.noise_adapt_slider.setRange(*ADAPT_RANGE_PCT)
-        self.noise_adapt_slider.setMinimumWidth(70)
-        self.noise_adapt_slider.setToolTip(
+        self.pro_noise_reduction_spin = QSpinBox()
+        self.pro_noise_reduction_spin.setRange(*REDUCTION_RANGE_DB)
+        self.pro_noise_reduction_spin.setSingleStep(1)
+        self.pro_noise_reduction_spin.setSuffix(" dB")
+        self.pro_noise_reduction_spin.setToolTip(self.noise_reduction_spin.toolTip())
+
+        self.noise_mix_spin = QSpinBox()
+        self.noise_mix_spin.setRange(*MIX_RANGE_PCT)
+        self.noise_mix_spin.setSingleStep(1)
+        self.noise_mix_spin.setSuffix(" %")
+        self.noise_mix_spin.setToolTip(t("干湿混合比例：0% 只保留原声，100% 完全使用处理结果"))
+        self.noise_mix_spin.setValue(100)
+
+        self.noise_adapt_spin = QSpinBox()
+        self.noise_adapt_spin.setRange(*ADAPT_RANGE_PCT)
+        self.noise_adapt_spin.setSingleStep(1)
+        self.noise_adapt_spin.setSuffix(" %")
+        self.noise_adapt_spin.setToolTip(
             t("适应底噪随时间变化（0% 只用固定底噪谱，100% 更积极跟随环境变化）")
         )
-        self.noise_adapt_label = QLabel("0%")
-        self.noise_adapt_label.setFixedWidth(40)
-        self.noise_adapt_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-
-        mix_adapt_row = QWidget()
-        mix_adapt_layout = QHBoxLayout(mix_adapt_row)
-        mix_adapt_layout.setContentsMargins(0, 0, 0, 0)
-        mix_adapt_layout.setSpacing(12)
-        mix_box = QHBoxLayout()
-        mix_box.setSpacing(6)
-        mix_box.addWidget(QLabel(t("干湿混合：")))
-        mix_box.addWidget(self.noise_mix_slider, 1)
-        mix_box.addWidget(self.noise_mix_label)
-        adapt_box = QHBoxLayout()
-        adapt_box.setSpacing(6)
-        adapt_box.addWidget(QLabel(t("自适应底噪：")))
-        adapt_box.addWidget(self.noise_adapt_slider, 1)
-        adapt_box.addWidget(self.noise_adapt_label)
-        mix_adapt_layout.addLayout(mix_box, 1)
-        mix_adapt_layout.addLayout(adapt_box, 1)
-        pro_form.addRow(mix_adapt_row)
-
-        self.noise_fft_combo = ComboBox()
-        self.noise_fft_combo.setToolTip(t("谱降噪的 FFT 窗长：越小瞬态越清晰，越大频率分辨率越高"))
-        self.noise_fft_combo.addItem(t("1024（瞬态清晰）"), 1024)
-        self.noise_fft_combo.addItem(t("2048（均衡）"), 2048)
-        self.noise_fft_combo.addItem(t("4096（频率精细）"), 4096)
-        self.stereo_link_check = QCheckBox(t("立体声联动（保持声像）"))
-        self.stereo_link_check.setToolTip(t("左右声道共用同一降噪增益，保持声像稳定；关闭后各声道独立处理"))
-        spectral_row = QHBoxLayout()
-        spectral_row.setSpacing(10)
-        spectral_row.addWidget(self.noise_fft_combo)
-        spectral_row.addWidget(self.stereo_link_check)
-        spectral_row.addStretch(1)
-        pro_form.addRow(t("谱分析窗："), spectral_row)
+        self.noise_adapt_spin.setValue(0)
 
         self.noise_highpass_spin = QSpinBox()
         self.noise_highpass_spin.setRange(*HIGHPASS_RANGE_HZ)
@@ -944,36 +951,12 @@ class AudioRecordDialog(QDialog):
         self.noise_highpass_spin.setToolTip(
             t("切除低频轰鸣（空调、桌面震动、近讲喷麦）；人声一般 80 Hz 左右，乐器 60 Hz 左右")
         )
-        self.noise_hp_order_combo = ComboBox()
-        for order_val, label_text in ((2, "2 阶（12 dB/oct）"), (4, "4 阶（24 dB/oct）"), (6, "6 阶（36 dB/oct）")):
-            self.noise_hp_order_combo.addItem(t(label_text), order_val)
-        self.noise_hp_order_combo.setToolTip(t("高通滤波阶数：2 阶 12 dB/oct 更平缓，4 阶 24 dB/oct 常用，6 阶 36 dB/oct 更陡"))
-        hp_row = QHBoxLayout()
-        hp_row.setSpacing(8)
-        hp_row.addWidget(self.noise_highpass_spin)
-        hp_row.addWidget(QLabel(t("阶数：")))
-        hp_row.addWidget(self.noise_hp_order_combo)
-        hp_row.addStretch(1)
-        pro_form.addRow(t("高通滤波："), hp_row)
+        self.noise_highpass_spin.setValue(80)
 
-        self.noise_hum_combo = ComboBox()
-        self.noise_hum_combo.addItem(t("不启用"), "off")
-        self.noise_hum_combo.addItem(t("自动"), "auto")
-        self.noise_hum_combo.addItem("50 Hz", "50")
-        self.noise_hum_combo.addItem("60 Hz", "60")
-        self.noise_hum_combo.setToolTip(
-            t("消除电源 50/60 Hz 交流哼声及其谐波；「自动」会根据录音判断")
-        )
         self.noise_hum_harmonics_spin = QSpinBox()
         self.noise_hum_harmonics_spin.setRange(*HUM_HARMONICS_RANGE)
         self.noise_hum_harmonics_spin.setToolTip(t("电源哼声消除的谐波次数（1 表示只消除基频，最多 8 次）"))
-        hum_row = QHBoxLayout()
-        hum_row.setSpacing(8)
-        hum_row.addWidget(self.noise_hum_combo)
-        hum_row.addWidget(QLabel(t("谐波次数：")))
-        hum_row.addWidget(self.noise_hum_harmonics_spin)
-        hum_row.addStretch(1)
-        pro_form.addRow(t("电源哼声消除："), hum_row)
+        self.noise_hum_harmonics_spin.setValue(4)
 
         self.noise_gate_spin = QSpinBox()
         self.noise_gate_spin.setRange(*GATE_MARGIN_RANGE_DB)
@@ -984,59 +967,39 @@ class AudioRecordDialog(QDialog):
             t("把低于「底噪 + 该值」的安静片段进一步压低，用于去掉人声间隙里的底噪；0 为关闭。"
               "底噪自动估计，若整段录音都是持续声音则自动不启用")
         )
+        self.noise_gate_spin.setValue(6)
         gate_tip = t("噪声门参数：比例越大压得越狠；启动越快越不吞字头；保持用于保留尾音后再关闭；释放决定关闭速度；范围决定最多压低多少 dB")
         self.gate_ratio_spin = QDoubleSpinBox()
         self.gate_ratio_spin.setRange(*GATE_RATIO_RANGE)
         self.gate_ratio_spin.setDecimals(1)
         self.gate_ratio_spin.setSingleStep(0.1)
         self.gate_ratio_spin.setToolTip(gate_tip)
+        self.gate_ratio_spin.setValue(3.5)
         self.gate_attack_spin = QDoubleSpinBox()
         self.gate_attack_spin.setRange(*GATE_ATTACK_RANGE_MS)
         self.gate_attack_spin.setDecimals(1)
         self.gate_attack_spin.setSingleStep(0.5)
         self.gate_attack_spin.setSuffix(" ms")
         self.gate_attack_spin.setToolTip(gate_tip)
+        self.gate_attack_spin.setValue(3.0)
         self.gate_hold_spin = QSpinBox()
         self.gate_hold_spin.setRange(*GATE_HOLD_RANGE_MS)
         self.gate_hold_spin.setSingleStep(10)
         self.gate_hold_spin.setSuffix(" ms")
         self.gate_hold_spin.setToolTip(gate_tip)
+        self.gate_hold_spin.setValue(0)
         self.gate_release_spin = QSpinBox()
         self.gate_release_spin.setRange(*GATE_RELEASE_RANGE_MS)
         self.gate_release_spin.setSingleStep(10)
         self.gate_release_spin.setSuffix(" ms")
         self.gate_release_spin.setToolTip(gate_tip)
+        self.gate_release_spin.setValue(140)
         self.gate_range_spin = QSpinBox()
         self.gate_range_spin.setRange(*GATE_RANGE_RANGE_DB)
         self.gate_range_spin.setSingleStep(5)
         self.gate_range_spin.setSuffix(" dB")
         self.gate_range_spin.setToolTip(gate_tip)
-        gate_grid = QGridLayout()
-        gate_grid.setHorizontalSpacing(6)
-        gate_grid.setVerticalSpacing(4)
-        for spin, width in (
-            (self.noise_gate_spin, 72),
-            (self.gate_ratio_spin, 72),
-            (self.gate_attack_spin, 84),
-            (self.gate_hold_spin, 82),
-            (self.gate_release_spin, 82),
-            (self.gate_range_spin, 82),
-        ):
-            spin.setMaximumWidth(width)
-        gate_grid.addWidget(QLabel(t("门限（高于底噪）")), 0, 0)
-        gate_grid.addWidget(self.noise_gate_spin, 0, 1)
-        gate_grid.addWidget(QLabel(t("比例")), 0, 2)
-        gate_grid.addWidget(self.gate_ratio_spin, 0, 3)
-        gate_grid.addWidget(QLabel(t("启动")), 0, 4)
-        gate_grid.addWidget(self.gate_attack_spin, 0, 5)
-        gate_grid.addWidget(QLabel(t("保持")), 1, 0)
-        gate_grid.addWidget(self.gate_hold_spin, 1, 1)
-        gate_grid.addWidget(QLabel(t("释放")), 1, 2)
-        gate_grid.addWidget(self.gate_release_spin, 1, 3)
-        gate_grid.addWidget(QLabel(t("范围")), 1, 4)
-        gate_grid.addWidget(self.gate_range_spin, 1, 5)
-        gate_grid.setColumnStretch(6, 1)
-        pro_form.addRow(t("噪声门参数："), gate_grid)
+        self.gate_range_spin.setValue(60)
 
         self.declick_spin = QSpinBox()
         self.declick_spin.setRange(*DECLICK_RANGE_PCT)
@@ -1044,27 +1007,104 @@ class AudioRecordDialog(QDialog):
         self.declick_spin.setSuffix(" %")
         self.declick_spin.setSpecialValueText(t("不启用"))
         self.declick_spin.setToolTip(t("去除麦克风磕碰、静电等短促咔哒声；0% 为关闭，过高可能损伤瞬态"))
+        self.declick_spin.setValue(0)
         self.deess_spin = QSpinBox()
         self.deess_spin.setRange(*DEESS_RANGE_DB)
         self.deess_spin.setSingleStep(1)
         self.deess_spin.setSuffix(" dB")
         self.deess_spin.setSpecialValueText(t("不启用"))
         self.deess_spin.setToolTip(t("压制人声齿音（s/sh 等高频过强）的峰值；0 为关闭，一般 3~6 dB"))
-        repair_row = QHBoxLayout()
-        repair_row.setSpacing(8)
-        repair_row.addWidget(QLabel(t("去咔哒：")))
-        repair_row.addWidget(self.declick_spin)
-        repair_row.addWidget(QLabel(t("去齿音：")))
-        repair_row.addWidget(self.deess_spin)
-        repair_row.addStretch(1)
-        pro_form.addRow(t("高级修复："), repair_row)
+        self.deess_spin.setValue(0)
 
-        noise_form.addRow(self.pro_panel)
+        self.noise_fft_combo = ComboBox()
+        self.noise_fft_combo.setToolTip(t("谱降噪的 FFT 窗长：越小瞬态越清晰，越大频率分辨率越高"))
+        self.noise_fft_combo.addItem(t("1024（瞬态清晰）"), 1024)
+        self.noise_fft_combo.addItem(t("2048（均衡）"), 2048)
+        self.noise_fft_combo.addItem(t("4096（频率精细）"), 4096)
+        self.noise_fft_combo.setMinimumWidth(150)
+        self.stereo_link_check = QCheckBox(t("立体声联动（保持声像）"))
+        self.stereo_link_check.setToolTip(t("左右声道共用同一降噪增益，保持声像稳定；关闭后各声道独立处理"))
+        self.stereo_link_check.setChecked(True)
+        self.noise_hp_order_combo = ComboBox()
+        for order_val, label_text in ((2, "2 阶（12 dB/oct）"), (4, "4 阶（24 dB/oct）"), (6, "6 阶（36 dB/oct）")):
+            self.noise_hp_order_combo.addItem(t(label_text), order_val)
+        self.noise_hp_order_combo.setToolTip(t("高通滤波阶数：2 阶 12 dB/oct 更平缓，4 阶 24 dB/oct 常用，6 阶 36 dB/oct 更陡"))
+        self.noise_hum_combo = ComboBox()
+        self.noise_hum_combo.addItem(t("不启用"), "off")
+        self.noise_hum_combo.addItem(t("自动"), "auto")
+        self.noise_hum_combo.addItem("50 Hz", "50")
+        self.noise_hum_combo.addItem("60 Hz", "60")
+        self.noise_hum_combo.setToolTip(
+            t("消除电源 50/60 Hz 交流哼声及其谐波；「自动」会根据录音判断")
+        )
+        self.noise_hum_combo.setMinimumWidth(110)
+
+        pro_grid = QGridLayout()
+        pro_grid.setContentsMargins(0, 2, 0, 2)
+        pro_grid.setHorizontalSpacing(4)
+        pro_grid.setVerticalSpacing(6)
+        top_cells = (
+            self._make_knob_cell(self.pro_noise_reduction_spin, label=t("降噪强度："), default=12),
+            self._make_knob_cell(self.noise_mix_spin, label=t("干湿混合："), default=100),
+            self._make_knob_cell(self.noise_adapt_spin, label=t("自适应底噪："), default=0),
+            self._make_knob_cell(self.noise_highpass_spin, label=t("高通滤波："), default=80),
+            self._make_knob_cell(self.noise_hum_harmonics_spin, label=t("谐波次数："), default=4),
+        )
+        for col, cell in enumerate(top_cells):
+            pro_grid.addWidget(cell, 0, col)
+        gate_title = QLabel(t("噪声门参数："))
+        gate_title.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
+        pro_grid.addWidget(gate_title, 1, 0, 1, 5)
+        gate_cells = (
+            self._make_knob_cell(self.noise_gate_spin, label=t("门限（高于底噪）"), default=6),
+            self._make_knob_cell(self.gate_ratio_spin, label=t("比例"), default=3.5),
+            self._make_knob_cell(self.gate_attack_spin, label=t("启动"), default=3.0),
+            self._make_knob_cell(self.gate_hold_spin, label=t("保持"), default=0),
+            self._make_knob_cell(self.gate_release_spin, label=t("释放"), default=140),
+        )
+        for col, cell in enumerate(gate_cells):
+            pro_grid.addWidget(cell, 2, col)
+        repair_cells = (
+            self._make_knob_cell(self.gate_range_spin, label=t("范围"), default=60),
+            self._make_knob_cell(self.declick_spin, label=t("去咔哒："), default=0),
+            self._make_knob_cell(self.deess_spin, label=t("去齿音："), default=0),
+        )
+        for col, cell in enumerate(repair_cells):
+            pro_grid.addWidget(cell, 3, col)
+        pro_layout.addLayout(pro_grid)
+
+        spectral_row = QHBoxLayout()
+        spectral_row.setSpacing(8)
+        spectral_row.addWidget(QLabel(t("谱分析窗：")))
+        spectral_row.addWidget(self.noise_fft_combo)
+        spectral_row.addSpacing(6)
+        spectral_row.addWidget(QLabel(t("阶数：")))
+        spectral_row.addWidget(self.noise_hp_order_combo)
+        spectral_row.addStretch(1)
+        pro_layout.addLayout(spectral_row)
+
+        hum_row = QHBoxLayout()
+        hum_row.setSpacing(8)
+        hum_row.addWidget(QLabel(t("电源哼声消除：")))
+        hum_row.addWidget(self.noise_hum_combo)
+        hum_row.addSpacing(10)
+        hum_row.addWidget(self.stereo_link_check)
+        hum_row.addStretch(1)
+        pro_layout.addLayout(hum_row)
+
+        pro_outer.addWidget(pro_group)
         self.pro_panel.setVisible(False)
 
+        self.noise_toggle_check.toggled.connect(self._on_noise_toggle)
+        self.noise_toggle_check.toggled.connect(self.pro_noise_toggle_check.setChecked)
+        self.pro_noise_toggle_check.toggled.connect(self.noise_toggle_check.setChecked)
         self.noise_preset_combo.currentIndexChanged.connect(self._on_noise_preset_changed)
+        self.pro_noise_preset_combo.currentIndexChanged.connect(self._on_pro_preset_changed)
+        self.noise_reduction_spin.valueChanged.connect(self.pro_noise_reduction_spin.setValue)
+        self.pro_noise_reduction_spin.valueChanged.connect(self.noise_reduction_spin.setValue)
         for w in (
-            self.noise_reduction_slider,
+            self.noise_reduction_spin,
+            self.pro_noise_reduction_spin,
             self.noise_gate_spin,
             self.noise_highpass_spin,
             self.noise_hum_harmonics_spin,
@@ -1073,8 +1113,8 @@ class AudioRecordDialog(QDialog):
             self.gate_range_spin,
             self.declick_spin,
             self.deess_spin,
-            self.noise_mix_slider,
-            self.noise_adapt_slider,
+            self.noise_mix_spin,
+            self.noise_adapt_spin,
         ):
             w.valueChanged.connect(self._on_noise_control_changed)
         for w in (self.gate_ratio_spin, self.gate_attack_spin):
@@ -1082,12 +1122,6 @@ class AudioRecordDialog(QDialog):
         for w in (self.noise_hum_combo, self.noise_fft_combo, self.noise_hp_order_combo):
             w.currentIndexChanged.connect(self._on_noise_control_changed)
         self.stereo_link_check.toggled.connect(self._on_noise_control_changed)
-        self.pro_mode_check.toggled.connect(self._on_pro_mode_toggled)
-
-        self.noise_toggle_check = QCheckBox(t("录音后降噪处理（可选）"))
-        self.noise_toggle_check.setToolTip(t("录音完成后自动去除底噪、电源哼声和低频轰鸣；默认使用人声预设"))
-        self.noise_toggle_check.setChecked(False)
-        self.noise_toggle_check.toggled.connect(self._on_noise_toggle)
         self.noise_group.setVisible(False)
 
         self.permission_label = QLabel(t(
@@ -1171,27 +1205,38 @@ class AudioRecordDialog(QDialog):
         panel_layout.addWidget(self.target_label)
         panel_layout.addWidget(self.status_label)
 
-        # 次要选项默认收起，保持面板清爽
-        self.more_btn = QPushButton("▸ " + t("更多选项"))
-        self.more_btn.setCheckable(True)
-        self.more_btn.setChecked(False)
-        self.more_btn.setAutoDefault(False)
-        self.more_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.more_btn.setStyleSheet(
-            f"QPushButton {{ background: transparent; border: none; color: {theme.ACCENT};"
-            " font-size: 12px; padding: 2px 0; text-align: left; }"
-            f"QPushButton:hover {{ text-decoration: underline; }}"
-        )
-        self.more_btn.toggled.connect(self._on_more_toggled)
         self.device_summary = QLabel("")
         self.device_summary.setStyleSheet(f"color: {theme.TEXT_FAINT}; font-size: 11px;")
         self.channels_combo.currentIndexChanged.connect(self._update_device_summary)
         self.rate_combo.currentIndexChanged.connect(self._update_device_summary)
-        toggle_row = QHBoxLayout()
-        toggle_row.setSpacing(8)
-        toggle_row.addWidget(self.more_btn)
-        toggle_row.addStretch(1)
-        toggle_row.addWidget(self.device_summary)
+
+        self.normal_tab_btn = QPushButton(t("普通"))
+        self.pro_tab_btn = QPushButton(t("专业"))
+        tab_style = (
+            "QPushButton { background: transparent; border: 1px solid transparent; border-radius: 6px;"
+            f" padding: 5px 18px; color: {theme.TEXT_DIM}; font-size: 12px; font-weight: 600; }}"
+            f"QPushButton:hover {{ background: {theme.TOOLBAR_HOVER_BG}; color: {theme.TEXT_STRONG}; }}"
+            f"QPushButton:checked {{ background: {theme.TOOLBAR_CHECKED_BG}; color: {theme.ACCENT};"
+            f" border-color: {theme.ACCENT}; }}"
+        )
+        for btn in (self.normal_tab_btn, self.pro_tab_btn):
+            btn.setCheckable(True)
+            btn.setAutoDefault(False)
+            btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            btn.setMinimumWidth(72)
+            btn.setStyleSheet(tab_style)
+        self.normal_tab_btn.setChecked(True)
+        self.normal_tab_btn.setToolTip(t("普通设置：输入设备、监听、预备拍与常用降噪参数"))
+        self.pro_tab_btn.setToolTip(t("专业设置：全部精细降噪参数与残差试听"))
+        self.normal_tab_btn.clicked.connect(lambda: self._switch_tab(0))
+        self.pro_tab_btn.clicked.connect(lambda: self._switch_tab(1))
+
+        tab_row = QHBoxLayout()
+        tab_row.setSpacing(6)
+        tab_row.addWidget(self.normal_tab_btn)
+        tab_row.addWidget(self.pro_tab_btn)
+        tab_row.addStretch(1)
+        tab_row.addWidget(self.device_summary)
 
         more_row = QHBoxLayout()
         more_row.setSpacing(8)
@@ -1201,17 +1246,34 @@ class AudioRecordDialog(QDialog):
         more_row.addWidget(self.auto_stop_check)
         more_row.addStretch(1)
 
-        self.more_panel = QWidget()
-        more_layout = QVBoxLayout(self.more_panel)
-        more_layout.setContentsMargins(0, 0, 0, 0)
-        more_layout.setSpacing(8)
-        more_layout.addLayout(more_row)
-        more_layout.addWidget(self.permission_label)
-        more_layout.addLayout(form)
-        more_layout.addWidget(self.monitor_hint)
-        more_layout.addWidget(self.noise_toggle_check)
-        more_layout.addWidget(self.noise_group)
-        self.more_panel.setVisible(False)
+        knob_hint_text = t("拖动旋钮或直接输入数值；滚轮微调，双击旋钮恢复默认值")
+
+        self.normal_panel = QWidget()
+        normal_layout = QVBoxLayout(self.normal_panel)
+        normal_layout.setContentsMargins(0, 0, 0, 0)
+        normal_layout.setSpacing(8)
+        normal_layout.addLayout(more_row)
+        normal_layout.addWidget(self.permission_label)
+        normal_layout.addLayout(form)
+        normal_layout.addWidget(self.monitor_hint)
+        normal_layout.addWidget(self.noise_toggle_check)
+        normal_layout.addWidget(self.noise_group)
+        normal_hint = QLabel(knob_hint_text)
+        normal_hint.setWordWrap(True)
+        normal_hint.setStyleSheet(f"color: {theme.TEXT_FAINT}; font-size: 11px;")
+        normal_layout.addWidget(normal_hint)
+
+        pro_hint = QLabel(knob_hint_text)
+        pro_hint.setWordWrap(True)
+        pro_hint.setStyleSheet(f"color: {theme.TEXT_FAINT}; font-size: 11px;")
+        self.pro_panel.layout().addWidget(pro_hint)
+
+        self.panels = QWidget()
+        panels_layout = QVBoxLayout(self.panels)
+        panels_layout.setContentsMargins(0, 0, 0, 0)
+        panels_layout.setSpacing(0)
+        panels_layout.addWidget(self.normal_panel)
+        panels_layout.addWidget(self.pro_panel)
 
         self.box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self._ok_btn = self.box.button(QDialogButtonBox.StandardButton.Ok)
@@ -1230,8 +1292,8 @@ class AudioRecordDialog(QDialog):
         root.setContentsMargins(18, 10, 18, 6)
         root.setSpacing(8)
         root.addWidget(record_panel)
-        root.addLayout(toggle_row)
-        root.addWidget(self.more_panel)
+        root.addLayout(tab_row)
+        root.addWidget(self.panels)
         root.addWidget(self.take_group)
         root.addStretch(1)
 
@@ -1266,6 +1328,72 @@ class AudioRecordDialog(QDialog):
         if not self._devices:
             self._set_status(t("当前环境没有可用的音频输入设备，无法录音"), error=True)
             self.record_btn.setEnabled(False)
+
+    def _make_knob_cell(self, spin, *, label: str, default: float | None = None) -> QWidget:
+        knob = RotaryKnob(self)
+        knob.setRange(float(spin.minimum()), float(spin.maximum()))
+        knob.setSingleStep(float(spin.singleStep()))
+        if isinstance(spin, QDoubleSpinBox):
+            knob.setDecimals(spin.decimals())
+        else:
+            knob.setDecimals(0)
+        knob.setSuffix(spin.suffix())
+        knob.setDefaultValue(float(spin.value()) if default is None else float(default))
+        knob.setValue(float(spin.value()))
+        knob.setToolTip(spin.toolTip())
+        knob.setAccessibleName(label.rstrip("：:"))
+        spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        spin.setMinimumWidth(76)
+        spin.setMaximumWidth(94)
+        spin.setKeyboardTracking(False)
+        spin.valueChanged.connect(lambda v, k=knob: k.setValue(float(v)))
+        if isinstance(spin, QDoubleSpinBox):
+            knob.valueChanged.connect(spin.setValue)
+        else:
+            knob.valueChanged.connect(lambda v, sp=spin: sp.setValue(int(round(v))))
+        self._noise_knobs.append(knob)
+        cell = QWidget()
+        cell.setFixedWidth(104)
+        layout = QVBoxLayout(cell)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(1)
+        lab = QLabel(label)
+        lab.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
+        lab.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
+        layout.addWidget(lab)
+        knob_row = QHBoxLayout()
+        knob_row.setContentsMargins(0, 0, 0, 0)
+        knob_row.setSpacing(0)
+        knob_row.addStretch(1)
+        knob_row.addWidget(knob)
+        knob_row.addStretch(1)
+        layout.addLayout(knob_row)
+        spin_row = QHBoxLayout()
+        spin_row.setContentsMargins(0, 0, 0, 0)
+        spin_row.setSpacing(0)
+        spin_row.addStretch(1)
+        spin_row.addWidget(spin)
+        spin_row.addStretch(1)
+        layout.addLayout(spin_row)
+        cell.setToolTip(spin.toolTip())
+        return cell
+
+    def _switch_tab(self, index: int) -> None:
+        index = 1 if int(index) == 1 else 0
+        self._active_tab = index
+        if (index == 1 and hasattr(self, "noise_toggle_check")
+                and self.noise_toggle_check.isEnabled() and not self.noise_toggle_check.isChecked()):
+            self.noise_toggle_check.setChecked(True)
+        if hasattr(self, "normal_tab_btn"):
+            self.normal_tab_btn.setChecked(index == 0)
+            self.pro_tab_btn.setChecked(index == 1)
+        if hasattr(self, "normal_panel"):
+            self.normal_panel.setVisible(index == 0)
+            self.pro_panel.setVisible(index == 1)
+        if hasattr(self, "preview_residual_btn"):
+            self.preview_residual_btn.setVisible(index == 1)
+        if self.isVisible():
+            QTimer.singleShot(0, self._fit_to_screen)
 
     def _fit_to_screen(self) -> None:
         if not hasattr(self, "_scroll") or not hasattr(self, "_content"):
@@ -1364,12 +1492,6 @@ class AudioRecordDialog(QDialog):
             return int(combo.currentData() or 16)
         except (TypeError, ValueError):
             return 16
-
-    def _on_more_toggled(self, expanded: bool) -> None:
-        self.more_panel.setVisible(bool(expanded))
-        self.more_btn.setText(("▾ " if expanded else "▸ ") + t("更多选项"))
-        if self.isVisible():
-            QTimer.singleShot(0, self._fit_to_screen)
 
     def _update_device_summary(self, *_args) -> None:
         dev = self._current_device()
@@ -1480,16 +1602,18 @@ class AudioRecordDialog(QDialog):
             base_enabled = not self._recording and not self._capturing and not self._counting_in
         preset = str(self.noise_preset_combo.currentData() or "off")
         active = bool(base_enabled) and preset != "off"
-        self.noise_preset_combo.setEnabled(bool(base_enabled))
-        self.pro_mode_check.setEnabled(active)
-        for w in (
-            self.noise_reduction_slider,
+        for w in (self.noise_preset_combo, self.pro_noise_preset_combo,
+                  self.noise_toggle_check, self.pro_noise_toggle_check):
+            w.setEnabled(bool(base_enabled))
+        controls = [
+            self.noise_reduction_spin,
+            self.pro_noise_reduction_spin,
             self.noise_gate_spin,
             self.noise_highpass_spin,
             self.noise_hum_combo,
             self.capture_btn,
-            self.noise_mix_slider,
-            self.noise_adapt_slider,
+            self.noise_mix_spin,
+            self.noise_adapt_spin,
             self.noise_fft_combo,
             self.stereo_link_check,
             self.noise_hp_order_combo,
@@ -1501,8 +1625,11 @@ class AudioRecordDialog(QDialog):
             self.gate_range_spin,
             self.declick_spin,
             self.deess_spin,
-        ):
+        ]
+        for w in controls:
             w.setEnabled(active)
+        for knob in self._noise_knobs:
+            knob.setEnabled(active)
         has_take = self._raw_audio is not None and len(self._raw_audio) > 0
         self.smart_btn.setEnabled(active and has_take)
         self._update_preview_enabled(base_enabled)
@@ -1514,30 +1641,14 @@ class AudioRecordDialog(QDialog):
         for btn in (self.preview_raw_btn, self.preview_proc_btn, self.preview_residual_btn, self.preview_stop_btn):
             btn.setEnabled(ready)
 
-    def _on_pro_mode_toggled(self, checked: bool) -> None:
-        if checked and hasattr(self, "noise_toggle_check"):
-            if not self.noise_toggle_check.isChecked():
-                self.noise_toggle_check.setChecked(True)
-            if not self.more_btn.isChecked():
-                self.more_btn.setChecked(True)
-        self.pro_panel.setVisible(bool(checked))
-        self.preview_residual_btn.setVisible(bool(checked))
-        if self.isVisible():
-            QTimer.singleShot(0, self._fit_to_screen)
-
-    def _update_noise_value_labels(self) -> None:
-        self.noise_reduction_label.setText(f"{int(self.noise_reduction_slider.value())} dB")
-        self.noise_mix_label.setText(f"{int(self.noise_mix_slider.value())}%")
-        self.noise_adapt_label.setText(f"{int(self.noise_adapt_slider.value())}%")
-
     def _apply_noise_settings(self, settings: NoiseSettings) -> None:
         self._syncing_noise = True
         try:
-            self.noise_reduction_slider.setValue(int(round(settings.reduction_db)))
+            self.noise_reduction_spin.setValue(int(round(settings.reduction_db)))
             self.noise_gate_spin.setValue(int(round(settings.gate_margin_db)))
             self.noise_highpass_spin.setValue(int(round(settings.highpass_hz)))
-            self.noise_mix_slider.setValue(int(round(settings.mix * 100.0)))
-            self.noise_adapt_slider.setValue(int(round(settings.adapt * 100.0)))
+            self.noise_mix_spin.setValue(int(round(settings.mix * 100.0)))
+            self.noise_adapt_spin.setValue(int(round(settings.adapt * 100.0)))
             self.noise_hum_harmonics_spin.setValue(int(round(settings.hum_harmonics)))
             self.gate_ratio_spin.setValue(float(settings.gate_ratio))
             self.gate_attack_spin.setValue(float(settings.gate_attack_ms))
@@ -1555,20 +1666,37 @@ class AudioRecordDialog(QDialog):
                 if idx >= 0:
                     combo.setCurrentIndex(idx)
             self.stereo_link_check.setChecked(bool(settings.stereo_link))
-            self._update_noise_value_labels()
         finally:
             self._syncing_noise = False
         self._update_noise_controls_enabled()
         self._on_noise_control_changed()
 
+    def _sync_preset_combo(self, combo, index: int) -> None:
+        if combo.currentIndex() == index:
+            return
+        combo.blockSignals(True)
+        combo.setCurrentIndex(index)
+        combo.blockSignals(False)
+
+    def _on_pro_preset_changed(self, *_args) -> None:
+        if self._syncing_noise:
+            return
+        index = self.pro_noise_preset_combo.currentIndex()
+        if index >= 0 and index != self.noise_preset_combo.currentIndex():
+            self.noise_preset_combo.setCurrentIndex(index)
+
     def _on_noise_preset_changed(self, *_args) -> None:
         key = str(self.noise_preset_combo.currentData() or "off")
-        self.noise_desc_label.setText(_noise_preset_description(key))
+        desc = _noise_preset_description(key)
+        self.noise_desc_label.setText(desc)
+        if hasattr(self, "pro_noise_desc_label"):
+            self.pro_noise_desc_label.setText(desc)
+        if hasattr(self, "pro_noise_preset_combo"):
+            self._sync_preset_combo(self.pro_noise_preset_combo, self.noise_preset_combo.currentIndex())
         self._apply_noise_settings(preset_settings(key))
         self._update_smart_hint()
 
     def _on_noise_control_changed(self, *_args) -> None:
-        self._update_noise_value_labels()
         if self._syncing_noise or self._recording or self._capturing:
             return
         if self._raw_audio is not None and len(self._raw_audio) > 0:
@@ -1582,14 +1710,14 @@ class AudioRecordDialog(QDialog):
             preset=key,
             highpass_hz=float(self.noise_highpass_spin.value()),
             hum_mode=str(self.noise_hum_combo.currentData() or "off"),
-            reduction_db=float(self.noise_reduction_slider.value()),
+            reduction_db=float(self.noise_reduction_spin.value()),
             gate_margin_db=float(self.noise_gate_spin.value()),
-            mix=float(self.noise_mix_slider.value()) / 100.0,
+            mix=float(self.noise_mix_spin.value()) / 100.0,
             highpass_order=int(self.noise_hp_order_combo.currentData() or 4),
             hum_harmonics=int(self.noise_hum_harmonics_spin.value()),
             spectral_fft=int(self.noise_fft_combo.currentData() or 2048),
             stereo_link=bool(self.stereo_link_check.isChecked()),
-            adapt=float(self.noise_adapt_slider.value()) / 100.0,
+            adapt=float(self.noise_adapt_spin.value()) / 100.0,
             gate_ratio=float(self.gate_ratio_spin.value()),
             gate_attack_ms=float(self.gate_attack_spin.value()),
             gate_hold_ms=float(self.gate_hold_spin.value()),

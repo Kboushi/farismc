@@ -1,13 +1,16 @@
 """共享基础控件。"""
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QPoint, Qt
-from PySide6.QtGui import QGuiApplication
+import math
+
+from PySide6.QtCore import QEvent, QLineF, QPoint, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QGuiApplication, QPainter, QPen
 from PySide6.QtWidgets import (
     QComboBox,
     QFrame,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -318,3 +321,237 @@ class InstrumentComboBox(ComboBox):
         if popup is self._popup:
             self._popup = None
         popup.deleteLater()
+
+
+class RotaryKnob(QWidget):
+    """旋钮：上下拖动 / 滚轮 / 方向键调整数值，双击恢复默认值。"""
+
+    valueChanged = Signal(float)
+
+    def __init__(
+        self,
+        parent: QWidget | None = None,
+        *,
+        minimum: float = 0.0,
+        maximum: float = 100.0,
+        value: float = 0.0,
+        step: float = 1.0,
+        decimals: int = 0,
+        suffix: str = "",
+    ) -> None:
+        super().__init__(parent)
+        self._min = float(minimum)
+        self._max = float(maximum) if float(maximum) > float(minimum) else float(minimum) + 1.0
+        self._step = max(1e-9, abs(float(step)))
+        self._decimals = max(0, int(decimals))
+        self._suffix = str(suffix)
+        self._value = self._quantize(float(value))
+        self._default = self._value
+        self._drag_y: float | None = None
+        self._drag_value = self._value
+        self._wheel_accum = 0
+        self.setFixedSize(44, 44)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setCursor(Qt.CursorShape.SizeVerCursor)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+
+    def sizeHint(self) -> QSize:
+        return QSize(44, 44)
+
+    def value(self) -> float:
+        return self._value
+
+    def minimum(self) -> float:
+        return self._min
+
+    def maximum(self) -> float:
+        return self._max
+
+    def setRange(self, minimum: float, maximum: float) -> None:
+        self._min = float(minimum)
+        self._max = float(maximum) if float(maximum) > float(minimum) else float(minimum) + 1.0
+        self._default = min(max(self._default, self._min), self._max)
+        self._value = self._quantize(self._value)
+        self.update()
+
+    def singleStep(self) -> float:
+        return self._step
+
+    def setSingleStep(self, step: float) -> None:
+        self._step = max(1e-9, abs(float(step)))
+
+    def decimals(self) -> int:
+        return self._decimals
+
+    def setDecimals(self, decimals: int) -> None:
+        self._decimals = max(0, int(decimals))
+
+    def setSuffix(self, suffix: str) -> None:
+        self._suffix = str(suffix)
+
+    def defaultValue(self) -> float:
+        return self._default
+
+    def setDefaultValue(self, value: float) -> None:
+        self._default = self._quantize(float(value))
+
+    def _quantize(self, value: float) -> float:
+        value = min(max(float(value), self._min), self._max)
+        return round(value, max(self._decimals, 6))
+
+    def _snap(self, value: float) -> float:
+        value = min(max(float(value), self._min), self._max)
+        steps = round((value - self._min) / self._step)
+        snapped = self._min + steps * self._step
+        return self._quantize(snapped)
+
+    def setValue(self, value: float) -> None:
+        self.setValueInternal(value, emit=True)
+
+    def setValueInternal(self, value: float, *, emit: bool) -> None:
+        quantized = self._quantize(float(value))
+        if abs(quantized - self._value) <= 1e-9:
+            return
+        self._value = quantized
+        self.update()
+        if emit:
+            self.valueChanged.emit(quantized)
+
+    def _fraction(self) -> float:
+        span = self._max - self._min
+        if span <= 0:
+            return 0.0
+        return min(max((self._value - self._min) / span, 0.0), 1.0)
+
+    def _format_value(self) -> str:
+        text = f"{self._value:.{self._decimals}f}"
+        return f"{text}{self._suffix}"
+
+    def paintEvent(self, _event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        enabled = self.isEnabled()
+        rect = QRectF(self.rect()).adjusted(1.0, 1.0, -1.0, -1.0)
+        side = min(rect.width(), rect.height())
+        cx = rect.center().x()
+        cy = rect.center().y()
+        radius = side / 2.0 - 3.0
+        arc_rect = QRectF(cx - radius, cy - radius, radius * 2.0, radius * 2.0)
+        start_deg = 225.0
+        span_deg = -270.0
+        track_color = QColor(theme.TRACK_BORDER)
+        accent = QColor(theme.ACCENT) if enabled else QColor(theme.TEXT_FAINT)
+        if self.hasFocus():
+            accent = QColor(theme.ACCENT_STRONG) if enabled else accent
+        track_pen = QPen(track_color, 3.6)
+        track_pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        painter.setPen(track_pen)
+        painter.drawArc(arc_rect, int(round(start_deg * 16)), int(round(span_deg * 16)))
+        frac = self._fraction()
+        if frac > 0.001:
+            value_pen = QPen(accent, 3.6)
+            value_pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            painter.setPen(value_pen)
+            painter.drawArc(arc_rect, int(round(start_deg * 16)), int(round(span_deg * frac * 16)))
+        body_radius = max(4.0, radius - 6.0)
+        body_rect = QRectF(cx - body_radius, cy - body_radius, body_radius * 2.0, body_radius * 2.0)
+        painter.setPen(QPen(QColor(theme.ACCENT_BORDER if self.hasFocus() and enabled else theme.TRACK_BORDER), 1.0))
+        painter.setBrush(QColor(theme.PANEL_BG))
+        painter.drawEllipse(body_rect)
+        angle = math.radians(start_deg + span_deg * frac)
+        inner = body_radius * 0.18
+        outer = body_radius * 0.88
+        x1 = cx + math.cos(angle) * inner
+        y1 = cy - math.sin(angle) * inner
+        x2 = cx + math.cos(angle) * outer
+        y2 = cy - math.sin(angle) * outer
+        pointer_pen = QPen(accent, 2.4)
+        pointer_pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        painter.setPen(pointer_pen)
+        painter.drawLine(QLineF(x1, y1, x2, y2))
+        painter.end()
+
+    def _apply_drag(self, y: float, modifiers) -> None:
+        if self._drag_y is None:
+            return
+        span = self._max - self._min
+        pixels = 620.0 if modifiers & Qt.KeyboardModifier.ShiftModifier else 150.0
+        delta = (self._drag_y - y) / pixels * span
+        self.setValue(self._snap(self._drag_value + delta))
+
+    def focusInEvent(self, event) -> None:
+        super().focusInEvent(event)
+        self.update()
+
+    def focusOutEvent(self, event) -> None:
+        super().focusOutEvent(event)
+        self.update()
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and self.isEnabled():
+            self.setFocus(Qt.FocusReason.MouseFocusReason)
+            self._drag_y = float(event.position().y())
+            self._drag_value = self._value
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event) -> None:
+        if self._drag_y is not None and event.buttons() & Qt.MouseButton.LeftButton:
+            self._apply_drag(float(event.position().y()), event.modifiers())
+            event.accept()
+            return
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._drag_y = None
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+    def mouseDoubleClickEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and self.isEnabled():
+            self.setValue(self._default)
+            event.accept()
+            return
+        super().mouseDoubleClickEvent(event)
+
+    def wheelEvent(self, event) -> None:
+        if not self.isEnabled():
+            event.ignore()
+            return
+        delta = event.angleDelta().y()
+        if not delta:
+            event.ignore()
+            return
+        self._wheel_accum += delta
+        steps = int(self._wheel_accum / 120)
+        if steps:
+            self._wheel_accum -= steps * 120
+            mult = 10.0 if event.modifiers() & Qt.KeyboardModifier.ControlModifier else 1.0
+            self.setValue(self._snap(self._value + steps * self._step * mult))
+        event.accept()
+
+    def keyPressEvent(self, event) -> None:
+        if not self.isEnabled():
+            super().keyPressEvent(event)
+            return
+        key = event.key()
+        step = self._step * (10.0 if event.modifiers() & Qt.KeyboardModifier.ShiftModifier else 1.0)
+        if key in (Qt.Key.Key_Up, Qt.Key.Key_Right):
+            self.setValue(self._snap(self._value + step))
+        elif key in (Qt.Key.Key_Down, Qt.Key.Key_Left):
+            self.setValue(self._snap(self._value - step))
+        elif key == Qt.Key.Key_PageUp:
+            self.setValue(self._snap(self._value + (self._max - self._min) * 0.1))
+        elif key == Qt.Key.Key_PageDown:
+            self.setValue(self._snap(self._value - (self._max - self._min) * 0.1))
+        elif key == Qt.Key.Key_Home:
+            self.setValue(self._min)
+        elif key == Qt.Key.Key_End:
+            self.setValue(self._max)
+        else:
+            super().keyPressEvent(event)
+            return
+        event.accept()

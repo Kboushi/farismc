@@ -1918,7 +1918,7 @@ def _apply_natural_variation(wave: np.ndarray, natural: float, seed: int, instru
         return arr
     rng = np.random.default_rng(int(seed) & 0xFFFFFFFF)
     n = arr.size
-    cents = float(rng.uniform(-1.0, 1.0)) * (1.5 + 7.5 * amt)
+    cents = float(rng.uniform(-1.0, 1.0)) * (0.6 + 2.4 * amt)
     if abs(cents) > 1e-3:
         arr = _resample_linear(arr, 2.0 ** (cents / 1200.0))
     arr = arr * (10.0 ** (float(rng.uniform(-1.0, 1.0)) * (0.8 + 2.2 * amt) / 20.0))
