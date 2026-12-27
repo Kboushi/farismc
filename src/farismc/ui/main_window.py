@@ -142,7 +142,15 @@ from ..model import (
 )
 from . import icons, theme
 from .widgets import ComboBox, ShortcutSpinBox
-from .audio_dialogs import AudioClipDialog, AudioExportDialog, AudioRecordDialog, MasteringDialog, TakeCompDialog
+from .audio_dialogs import (
+    AudioClipDialog,
+    AudioExportDialog,
+    AudioRecordDialog,
+    ExportProgressBridge,
+    ExportProgressDialog,
+    MasteringDialog,
+    TakeCompDialog,
+)
 from .arrangement import (
     TRACK_CLIP_COLORS,
     ArrangementView,
@@ -868,7 +876,7 @@ class MainWindow(QMainWindow):
         tb.addSeparator()
         self.act_export = QAction(t("导出音频"), self)
         self.act_export.setShortcut(QKeySequence("Ctrl+E"))
-        self.act_export.setToolTip(t("导出音频：WAV / MP3 / 分轨，导出前分析峰值与响度（⌘E）"))
+        self.act_export.setToolTip(t("导出音频：WAV / FLAC / AIFF / MP3 / OGG / 分轨，导出前分析峰值与响度（⌘E）"))
         self.act_export.triggered.connect(self.export_wav_interactive)
         tb.addAction(self.act_export)
 
@@ -1623,7 +1631,7 @@ class MainWindow(QMainWindow):
         self.vol_label.setText(t("总音量"))
         self.master_slider.setToolTip(t("总音量 0–100%"))
         self.act_export.setText(t("导出音频"))
-        self.act_export.setToolTip(t("导出音频：WAV / MP3 / 分轨，导出前分析峰值与响度（⌘E）"))
+        self.act_export.setToolTip(t("导出音频：WAV / FLAC / AIFF / MP3 / OGG / 分轨，导出前分析峰值与响度（⌘E）"))
         self.act_settings.setText(t("设置…"))
         self.act_settings.setToolTip(t("工程名称、小节总数、循环区间"))
 
@@ -4625,6 +4633,104 @@ class MainWindow(QMainWindow):
             return t("32-bit 浮点")
         return f"{int(bit_depth)}-bit PCM"
 
+    _EXPORT_EXTENSIONS = {"wav": ".wav", "flac": ".flac", "aiff": ".aiff", "mp3": ".mp3", "ogg": ".ogg"}
+
+    def _export_filter(self, fmt: str) -> str:
+        return {
+            "wav": t("WAV 音频 (*.wav)"),
+            "flac": t("FLAC 音频 (*.flac)"),
+            "aiff": t("AIFF 音频 (*.aiff)"),
+            "mp3": t("MP3 音频 (*.mp3)"),
+            "ogg": t("OGG 音频 (*.ogg)"),
+        }.get(fmt, t("WAV 音频 (*.wav)"))
+
+    def _on_export_progress(self, fraction: float, message: str) -> None:
+        dialog = getattr(self, "_export_progress_dialog", None)
+        if dialog is not None:
+            dialog.set_progress(fraction, message)
+
+    def _on_export_finished(self, result: object) -> None:
+        state = getattr(self, "_export_progress_state", None)
+        if state is not None:
+            state["status"] = "ok"
+            state["payload"] = result
+        dialog = getattr(self, "_export_progress_dialog", None)
+        if dialog is not None:
+            dialog.finish_ok()
+
+    def _on_export_failed(self, message: str) -> None:
+        state = getattr(self, "_export_progress_state", None)
+        if state is not None:
+            state["status"] = "error"
+            state["payload"] = message
+        dialog = getattr(self, "_export_progress_dialog", None)
+        if dialog is not None:
+            dialog.finish_ok()
+
+    def _on_export_cancelled(self) -> None:
+        state = getattr(self, "_export_progress_state", None)
+        if state is not None:
+            state["status"] = "cancelled"
+            state["payload"] = None
+        dialog = getattr(self, "_export_progress_dialog", None)
+        if dialog is not None:
+            dialog.finish_aborted()
+
+    def _run_export_task(self, title: str, fn) -> tuple[str, object]:
+        """在后台线程执行导出并显示带进度与取消的模态进度框。返回 ("ok", 结果) / ("error", 错误消息) / ("cancelled", None)。"""
+        dialog = ExportProgressDialog(self, title=title)
+        bridge = ExportProgressBridge(self)
+        cancel = threading.Event()
+        state: dict = {"status": "cancelled", "payload": None}
+        self._export_progress_dialog = dialog
+        self._export_progress_state = state
+        dialog.cancel_requested.connect(cancel.set)
+        bridge.progress.connect(self._on_export_progress)
+        bridge.finished.connect(self._on_export_finished)
+        bridge.failed.connect(self._on_export_failed)
+        bridge.cancelled.connect(self._on_export_cancelled)
+
+        def worker() -> None:
+            def report(fraction: float, message: str = "") -> None:
+                try:
+                    bridge.progress.emit(float(fraction), str(message))
+                except RuntimeError:
+                    pass
+            try:
+                result = fn(report, cancel)
+            except renderer.RenderCancelled:
+                try:
+                    bridge.cancelled.emit()
+                except RuntimeError:
+                    pass
+                return
+            except Exception as exc:
+                self.log.warning("导出失败: %s", exc)
+                try:
+                    bridge.failed.emit(str(exc))
+                except RuntimeError:
+                    pass
+                return
+            try:
+                bridge.finished.emit(result)
+            except RuntimeError:
+                pass
+
+        thread = threading.Thread(target=worker, name="farismc-export", daemon=True)
+        thread.start()
+        try:
+            dialog.exec()
+        finally:
+            thread.join(timeout=2.0)
+            self._export_progress_dialog = None
+            self._export_progress_state = None
+            try:
+                bridge.deleteLater()
+            except RuntimeError:
+                pass
+            dialog.deleteLater()
+        return state["status"], state["payload"]
+
     def export_wav_interactive(self) -> bool:
         dlg = AudioExportDialog(self.project, self, selection_range=self._arrange_range)
         self._audio_export_dialog = dlg
@@ -4638,6 +4744,7 @@ class MainWindow(QMainWindow):
             stems = dlg.include_stems()
             dither = dlg.dither_enabled()
             oversample = dlg.oversample()
+            bitrate = dlg.bitrate_kbps()
         finally:
             self._audio_export_dialog = None
         title = self.project.title or t("未命名工程")
@@ -4645,9 +4752,20 @@ class MainWindow(QMainWindow):
             folder = QFileDialog.getExistingDirectory(self, t("导出分轨：选择目标文件夹"), self._default_dir)
             if not folder:
                 return False
-            ok, result = self.export_stems_to(
-                folder, bit_depth=bit_depth, sample_rate=sample_rate, params=params, dither=dither, oversample=oversample
+            status, payload = self._run_export_task(
+                t("导出分轨"),
+                lambda report, cancel: self.export_stems_to(
+                    folder, bit_depth=bit_depth, sample_rate=sample_rate, params=params, dither=dither,
+                    oversample=oversample, progress=report, cancel=cancel,
+                ),
             )
+            if status == "cancelled":
+                self._set_status(t("已取消导出"))
+                return False
+            if status == "error":
+                self._msg_error(t("导出失败"), str(payload))
+                return False
+            ok, result = payload
             if ok:
                 count, out_dir = result
                 self._default_dir = folder
@@ -4660,42 +4778,66 @@ class MainWindow(QMainWindow):
             else:
                 self._msg_error(t("导出失败"), str(result))
             return ok
-        if fmt == "mp3":
-            suggested = os.path.join(self._default_dir, f"{title}.mp3")
-            path, _ = QFileDialog.getSaveFileName(self, t("导出 MP3"), suggested, t("MP3 音频 (*.mp3)"))
-            if not path:
-                return False
-            if not path.lower().endswith(".mp3"):
-                path += ".mp3"
-            ok, result = self.export_mp3_to(path, **params)
-            if ok:
-                self._default_dir = os.path.dirname(os.path.abspath(path))
-                self._msg_info(
-                    t("导出完成"),
-                    t("已导出到：\n{path}\n\n时长 {duration:.2f} 秒（44.1 kHz · 320 kbps MP3）", path=path, duration=result),
-                )
-            else:
-                self._msg_error(t("导出失败"), str(result))
-            return ok
-        suggested = os.path.join(self._default_dir, f"{title}.wav")
-        path, _ = QFileDialog.getSaveFileName(self, t("导出 WAV"), suggested, t("WAV 音频 (*.wav)"))
+        ext = self._EXPORT_EXTENSIONS.get(fmt, ".wav")
+        fmt_label = fmt.upper()
+        suggested = os.path.join(self._default_dir, f"{title}{ext}")
+        path, _ = QFileDialog.getSaveFileName(self, t("导出 {fmt}", fmt=fmt_label), suggested, self._export_filter(fmt))
         if not path:
             return False
-        if not path.lower().endswith(".wav"):
-            path += ".wav"
-        ok, result = self.export_wav_to(path, bit_depth=bit_depth, sample_rate=sample_rate, dither=dither,
-                                        oversample=oversample, **params)
+        if not path.lower().endswith(ext):
+            path += ext
+        status, payload = self._run_export_task(
+            t("导出 {fmt}", fmt=fmt_label),
+            lambda report, cancel: self.export_audio_to(
+                path, fmt=fmt, bit_depth=bit_depth, sample_rate=sample_rate, dither=dither,
+                oversample=oversample, bitrate_kbps=bitrate, progress=report, cancel=cancel, **params,
+            ),
+        )
+        if status == "cancelled":
+            self._set_status(t("已取消导出"))
+            return False
+        if status == "error":
+            self._msg_error(t("导出失败"), str(payload))
+            return False
+        ok, result = payload
         if ok:
             self._default_dir = os.path.dirname(os.path.abspath(path))
-            extra = t("（{n}× 过采样）", n=oversample) if int(oversample) > 1 else ""
-            self._msg_info(
-                t("导出完成"),
-                t("已导出到：\n{path}\n\n时长 {duration:.2f} 秒（{sr} Hz · {depth} · 立体声 WAV）",
-                  path=path, duration=result, sr=sample_rate, depth=self._bit_depth_label(bit_depth)) + extra,
-            )
+            if fmt in renderer.EXPORT_LOSSY_FORMATS:
+                detail = t("已导出到：\n{path}\n\n时长 {duration:.2f} 秒（44.1 kHz · {kbps} kbps {fmt}）",
+                           path=path, duration=result, kbps=bitrate, fmt=fmt_label)
+            else:
+                extra = t("（{n}× 过采样）", n=oversample) if int(oversample) > 1 else ""
+                detail = t("已导出到：\n{path}\n\n时长 {duration:.2f} 秒（{sr} Hz · {depth} · 立体声 {fmt}）",
+                           path=path, duration=result, sr=sample_rate, depth=self._bit_depth_label(bit_depth),
+                           fmt=fmt_label) + extra
+            self._msg_info(t("导出完成"), detail)
         else:
             self._msg_error(t("导出失败"), str(result))
         return ok
+
+    def export_audio_to(self, path: str, *, fmt: str = "wav", loop_only: bool = False,
+                        start_beat: float | None = None, end_beat: float | None = None,
+                        bit_depth: int = 16, sample_rate: int = AUDIO_SR, dither: bool = True,
+                        oversample: int = 1, bitrate_kbps: int = 320,
+                        progress=None, cancel=None) -> tuple[bool, float | str]:
+        fmt = str(fmt or "wav").lower()
+        try:
+            duration = renderer.export_audio(
+                self.project, path, fmt=fmt, loop_only=loop_only, start_beat=start_beat, end_beat=end_beat,
+                bit_depth=int(bit_depth), sample_rate=int(sample_rate), dither=bool(dither),
+                oversample=int(oversample), bitrate_kbps=int(bitrate_kbps),
+                progress=progress, cancel=cancel,
+            )
+        except renderer.RenderCancelled:
+            raise
+        except (OSError, RuntimeError, ValueError) as exc:
+            self.log.warning("导出 %s 失败: %s", fmt.upper(), exc)
+            return False, t("无法导出音频：{error}", error=exc)
+        except Exception as exc:
+            self.log.exception("导出 %s 失败", fmt.upper())
+            return False, t("无法导出音频：{error}", error=exc)
+        self._set_status(t("已导出 {name}（{duration:.2f} 秒）", name=os.path.basename(path), duration=duration))
+        return True, duration
 
     def export_wav_to(self, path: str, loop_only: bool = False, *, start_beat: float | None = None,
                       end_beat: float | None = None, bit_depth: int = 16,
@@ -4735,11 +4877,12 @@ class MainWindow(QMainWindow):
 
     def export_stems_to(self, folder: str, *, bit_depth: int = 16, sample_rate: int = AUDIO_SR,
                         params: dict | None = None, dither: bool = True,
-                        oversample: int = 1) -> tuple[bool, object]:
+                        oversample: int = 1, progress=None, cancel=None) -> tuple[bool, object]:
         params = dict(params or {})
         kwargs: dict = {
             "bit_depth": int(bit_depth), "sample_rate": int(sample_rate),
             "dither": bool(dither), "oversample": int(oversample),
+            "progress": progress, "cancel": cancel,
         }
         loop = self.project.loop
         if params.get("loop_only") and loop.enabled and loop.end_bar > loop.start_bar:
@@ -4751,6 +4894,8 @@ class MainWindow(QMainWindow):
             kwargs["end_beat"] = float(params["end_beat"])
         try:
             files = renderer.export_stems(self.project, folder, **kwargs)
+        except renderer.RenderCancelled:
+            raise
         except Exception as exc:
             self.log.warning("导出分轨失败: %s", exc)
             return False, t("无法导出分轨：{error}", error=exc)

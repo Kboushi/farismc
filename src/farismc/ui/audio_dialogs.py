@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMessageBox,
     QPushButton,
+    QProgressBar,
     QScrollArea,
     QSizePolicy,
     QSlider,
@@ -2210,6 +2211,84 @@ class _AnalysisBridge(QObject):
     failed = Signal(int, str)
 
 
+class ExportProgressBridge(QObject):
+    """后台导出线程 → 主线程的信号桥（跨线程自动排队到主线程）。"""
+
+    progress = Signal(float, str)
+    finished = Signal(object)
+    failed = Signal(str)
+    cancelled = Signal()
+
+
+class ExportProgressDialog(QDialog):
+    """导出进度框：阶段文本 + 进度条 + 取消按钮；取消/关闭窗口会请求中断导出，等待后台确认后才关闭。"""
+
+    cancel_requested = Signal()
+
+    def __init__(self, parent: QWidget | None = None, *, title: str = "") -> None:
+        super().__init__(parent)
+        self._done = False
+        self.setWindowTitle(title or t("正在导出…"))
+        self.setModal(True)
+        self.setMinimumWidth(440)
+        self.setWindowFlag(Qt.WindowType.WindowContextHelpButtonHint, False)
+        self.label = QLabel(t("准备导出…"))
+        self.label.setWordWrap(True)
+        self.label.setMinimumHeight(36)
+        self.bar = QProgressBar()
+        self.bar.setRange(0, 1000)
+        self.bar.setValue(0)
+        self.bar.setTextVisible(True)
+        self.bar.setFormat("%p%")
+        self.cancel_btn = QPushButton(t("取消"))
+        self.cancel_btn.setAutoDefault(False)
+        self.cancel_btn.setDefault(False)
+        self.cancel_btn.clicked.connect(self.request_cancel)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        row.addWidget(self.cancel_btn)
+        root = QVBoxLayout(self)
+        root.setContentsMargins(20, 16, 20, 14)
+        root.setSpacing(10)
+        root.addWidget(self.label)
+        root.addWidget(self.bar)
+        root.addLayout(row)
+
+    def set_progress(self, fraction: float, text: str = "") -> None:
+        if self._done:
+            return
+        value = int(round(max(0.0, min(1.0, float(fraction))) * 1000))
+        if value > self.bar.value():
+            self.bar.setValue(value)
+        if text:
+            self.label.setText(text)
+
+    def request_cancel(self) -> None:
+        if self._done:
+            return
+        self.cancel_btn.setEnabled(False)
+        self.label.setText(t("正在取消…"))
+        self.cancel_requested.emit()
+
+    def reject(self) -> None:  # noqa: N802
+        if self._done:
+            super().reject()
+        else:
+            self.request_cancel()
+
+    def finish_ok(self) -> None:
+        if self._done:
+            return
+        self._done = True
+        self.accept()
+
+    def finish_aborted(self) -> None:
+        if self._done:
+            return
+        self._done = True
+        QDialog.reject(self)
+
+
 class AudioExportDialog(QDialog):
     """导出音频：位深 / 采样率 / 导出范围 / 分轨导出，并在导出前显示峰值、真峰值与积分响度。"""
 
@@ -2239,15 +2318,18 @@ class AudioExportDialog(QDialog):
 
         self.format_combo = ComboBox()
         self.format_combo.addItem(t("WAV（无损 PCM / 浮点）"), "wav")
+        if renderer.export_format_available("flac"):
+            self.format_combo.addItem(t("FLAC（无损压缩）"), "flac")
+            self.format_combo.addItem(t("AIFF（无损 PCM）"), "aiff")
+            self.format_combo.addItem(t("OGG Vorbis（有损压缩）"), "ogg")
         self.mp3_available = bool(renderer.mp3_encoder_available())
         if self.mp3_available:
-            self.format_combo.addItem(t("MP3（320 kbps，外置编码器）"), "mp3")
+            self.format_combo.addItem(t("MP3（有损压缩）"), "mp3")
         self.format_combo.currentIndexChanged.connect(self._on_format_changed)
         form.addRow(t("格式："), self.format_combo)
 
         self.depth_combo = ComboBox()
-        for label, value in ((t("16-bit PCM"), 16), (t("24-bit PCM"), 24), (t("32-bit 浮点"), 32)):
-            self.depth_combo.addItem(label, value)
+        self._fill_depth_combo("wav")
         self.depth_combo.currentIndexChanged.connect(lambda *_a: self._on_format_changed())
         form.addRow(t("位深："), self.depth_combo)
 
@@ -2255,6 +2337,14 @@ class AudioExportDialog(QDialog):
         for sr in (44100, 48000, 96000):
             self.rate_combo.addItem(f"{sr} Hz", sr)
         form.addRow(t("采样率："), self.rate_combo)
+
+        self.bitrate_combo = ComboBox()
+        for kbps in (128, 192, 256, 320):
+            self.bitrate_combo.addItem(f"{kbps} kbps", kbps)
+        self.bitrate_combo.setCurrentIndex(self.bitrate_combo.findData(320))
+        self.bitrate_combo.setToolTip(t("仅用于 MP3 / OGG 有损格式；无损格式忽略此项"))
+        self.bitrate_combo.currentIndexChanged.connect(lambda *_a: self._update_target_label())
+        form.addRow(t("码率："), self.bitrate_combo)
 
         self.oversample_combo = ComboBox()
         self.oversample_combo.addItem(t("关闭（原始采样率）"), 1)
@@ -2344,23 +2434,57 @@ class AudioExportDialog(QDialog):
             parts.append(t("过采样 {n}×", n=self.oversample()))
         self.target_label.setText(" · ".join(parts) if parts else t("未启用母带处理（可在「文件 → 母带处理…」中设置）"))
 
-    def _on_format_changed(self, *_args) -> None:
-        is_mp3 = self.format_name() == "mp3"
-        self.depth_combo.setEnabled(not is_mp3)
-        self.rate_combo.setEnabled(not is_mp3)
-        if hasattr(self, "oversample_combo"):
-            self.oversample_combo.setEnabled(not is_mp3)
-            if is_mp3:
-                self.oversample_combo.setToolTip(t("MP3 由外置编码器固定按 44.1 kHz 编码，过采样仅用于 WAV / 分轨导出"))
+    _DEPTH_CHOICES = {"wav": (16, 24, 32), "aiff": (16, 24), "flac": (16, 24), "mp3": (16,), "ogg": (16,)}
+
+    def _fill_depth_combo(self, fmt: str, preferred: int | None = None) -> None:
+        allowed = self._DEPTH_CHOICES.get(fmt, (16, 24))
+        current = preferred if preferred is not None else self.depth_combo.currentData()
+        existing = tuple(self.depth_combo.itemData(i) for i in range(self.depth_combo.count()))
+        if existing == allowed and current in allowed:
+            return
+        self.depth_combo.blockSignals(True)
+        self.depth_combo.clear()
+        for depth in allowed:
+            if depth == 32:
+                label = t("32-bit 浮点")
+            elif depth == 24:
+                label = t("24-bit PCM")
             else:
-                self.oversample_combo.setToolTip(t("导出前先升频到 2× / 4× 做真峰值限幅与抗混叠降采样，减少高频混叠与削波；导出时间会变长"))
+                label = t("16-bit PCM")
+            self.depth_combo.addItem(label, depth)
+        if current in allowed:
+            target = current
+        elif isinstance(current, int):
+            target = max((d for d in allowed if d <= current), default=allowed[0])
+        else:
+            target = allowed[0]
+        self.depth_combo.setCurrentIndex(max(0, self.depth_combo.findData(target)))
+        self.depth_combo.blockSignals(False)
+
+    def _on_format_changed(self, *_args) -> None:
+        fmt = self.format_name()
+        lossy = fmt in renderer.EXPORT_LOSSY_FORMATS
+        self._fill_depth_combo(fmt, preferred=16 if lossy else None)
+        if not hasattr(self, "oversample_combo"):
+            return
+        self.depth_combo.setEnabled(not lossy)
+        self.rate_combo.setEnabled(not lossy)
+        if hasattr(self, "bitrate_combo"):
+            self.bitrate_combo.setEnabled(lossy)
+        self.oversample_combo.setEnabled(not lossy)
+        if fmt == "ogg":
+            self.oversample_combo.setToolTip(t("OGG 固定按 44.1 kHz 编码，过采样仅用于 WAV / 分轨导出"))
+        elif fmt == "mp3":
+            self.oversample_combo.setToolTip(t("MP3 固定按 44.1 kHz 编码，过采样仅用于 WAV / 分轨导出"))
+        else:
+            self.oversample_combo.setToolTip(t("导出前先升频到 2× / 4× 做真峰值限幅与抗混叠降采样，减少高频混叠与削波；导出时间会变长"))
         if not hasattr(self, "dither_check"):
             return
-        if is_mp3:
-            self.depth_combo.setToolTip(t("MP3 由外置编码器编码为 16-bit 有损格式"))
-            self.rate_combo.setToolTip(t("MP3 固定按 44.1 kHz 编码"))
+        if lossy:
+            self.depth_combo.setToolTip(t("有损格式固定为 16-bit 编码"))
+            self.rate_combo.setToolTip(t("有损格式固定按 44.1 kHz 编码"))
             self.dither_check.setEnabled(False)
-            self.dither_check.setToolTip(t("MP3 为有损编码，由编码器内部处理量化"))
+            self.dither_check.setToolTip(t("有损格式由编码器内部处理量化，不需要抖动"))
         else:
             self.depth_combo.setToolTip("")
             self.rate_combo.setToolTip("")
@@ -2371,11 +2495,27 @@ class AudioExportDialog(QDialog):
     def format_name(self) -> str:
         return str(self.format_combo.currentData() or "wav")
 
+    def is_lossy(self) -> bool:
+        return self.format_name() in renderer.EXPORT_LOSSY_FORMATS
+
     def bit_depth(self) -> int:
+        if self.is_lossy():
+            return 16
         return int(self.depth_combo.currentData() or 16)
 
     def sample_rate(self) -> int:
+        if self.is_lossy():
+            return 44100
         return int(self.rate_combo.currentData() or 44100)
+
+    def bitrate_kbps(self) -> int:
+        widget = getattr(self, "bitrate_combo", None)
+        if widget is None:
+            return 320
+        try:
+            return int(widget.currentData() or 320)
+        except (TypeError, ValueError):
+            return 320
 
     def export_range(self) -> str:
         return str(self.range_combo.currentData() or "all")

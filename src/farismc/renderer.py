@@ -1443,6 +1443,7 @@ def render_range(
     warnings: list | None = None,
     cache: TrackRenderCache | None = None,
     cancel: threading.Event | None = None,
+    progress=None,
 ) -> np.ndarray:
     """渲染 [start_beat, end_beat) 区间，返回 (frames, 2) float32 立体声。
 
@@ -1450,6 +1451,7 @@ def render_range(
     主输出 → 淡入淡出 → 限幅（可选）→ 主音量（存在主音量自动化曲线时以曲线为准）。
     collect 非空时收集各通道处理后的立体声缓冲（供电平表显示，不影响音频）。
     cache 非空时按轨道指纹缓存处理后的轨道缓冲；cancel 置位时尽快抛出 RenderCancelled。
+    progress 非空时以 progress(0..1, 已本地化的阶段文本) 报告进度。
     """
     start_beat = float(start_beat)
     end_beat = float(end_beat)
@@ -1488,6 +1490,22 @@ def render_range(
     use_cache = cache is not None
     ctx_digest = _digest(_render_context_dict(project)) if use_cache else ""
     sidechain_digest = _sidechain_scope_digest(project) if use_cache else None
+    progress_total = len(audible)
+    progress_lock = threading.Lock()
+    progress_done = 0
+
+    def note_track_done(track: Track) -> None:
+        nonlocal progress_done
+        if progress is None:
+            return
+        with progress_lock:
+            progress_done += 1
+            done = progress_done
+        _report_progress(
+            progress,
+            0.80 * done / max(1, progress_total),
+            t("正在渲染轨道 {done}/{total}：{name}", done=done, total=progress_total, name=track.name),
+        )
 
     def render_one(track: Track) -> tuple[np.ndarray, np.ndarray | None]:
         if cancel is not None and cancel.is_set():
@@ -1501,6 +1519,7 @@ def render_range(
             )
             hit = cache.get(key, want_pre)
             if hit is not None:
+                note_track_done(track)
                 return hit
         track_buf, pre_buf = _process_track(
             track, project, start_beat, end_beat, start_frame, total_frames, raw_for, warnings,
@@ -1508,6 +1527,7 @@ def render_range(
         track_buf = _apply_plugin_effects(track, track_buf, warnings)
         if key is not None:
             cache.put(key, track_buf, pre_buf, want_pre)
+        note_track_done(track)
         return track_buf, pre_buf
 
     track_results: dict[str, tuple[np.ndarray, np.ndarray | None]] = {}
@@ -1536,6 +1556,7 @@ def render_range(
         track_results[track.id] = render_one(track)
     if cancel is not None and cancel.is_set():
         raise RenderCancelled()
+    _report_progress(progress, 0.82, t("正在混合总线与返回效果…"))
 
     buses = list(getattr(project, "buses", []) or [])
     returns = list(getattr(project, "returns", []) or [])
@@ -1590,6 +1611,7 @@ def render_range(
         _mix_metronome(buf, project, start_beat, end_beat, start_frame)
     if cancel is not None and cancel.is_set():
         raise RenderCancelled()
+    _report_progress(progress, 0.90, t("正在应用母带处理…"))
     buf = buf[:range_frames]
     _apply_fades(buf)
     master_settings = getattr(project, "master", None)
@@ -1612,6 +1634,7 @@ def render_range(
         collect["master"] = result
         for track_id, tbuf in track_bufs.items():
             collect[f"track:{track_id}"] = tbuf
+    _report_progress(progress, 1.0, "")
     return result
 
 
@@ -1704,6 +1727,50 @@ def _resample_export_buffer(audio: np.ndarray, sample_rate: int, oversample: int
     return audio
 
 
+EXPORT_FORMATS: tuple[str, ...] = ("wav", "flac", "aiff", "mp3", "ogg")
+EXPORT_LOSSY_FORMATS: tuple[str, ...] = ("mp3", "ogg")
+
+
+def _report_progress(progress, fraction: float, message: str = "") -> None:
+    if progress is None:
+        return
+    try:
+        progress(max(0.0, min(1.0, float(fraction))), message)
+    except Exception:
+        pass
+
+
+def _scaled_progress(progress, start: float, span: float):
+    if progress is None:
+        return None
+    return lambda frac, message="": _report_progress(progress, start + span * float(frac), message)
+
+
+def _check_cancel(cancel: threading.Event | None) -> None:
+    if cancel is not None and cancel.is_set():
+        raise RenderCancelled()
+
+
+def _pedalboard_audio_file():
+    try:
+        from pedalboard.io import AudioFile  # type: ignore
+    except Exception:
+        return None
+    return AudioFile
+
+
+def export_format_available(fmt: str) -> bool:
+    """该导出格式在当前环境是否可用（WAV 始终可用；FLAC/AIFF/OGG 依赖内置 pedalboard；MP3 回退到 pedalboard）。"""
+    fmt = str(fmt or "").lower()
+    if fmt == "wav":
+        return True
+    if fmt == "mp3":
+        return bool(mp3_encoder_available())
+    if fmt in ("flac", "aiff", "ogg"):
+        return _pedalboard_audio_file() is not None
+    return False
+
+
 def _render_export_audio(
     project: Project,
     start_beat: float,
@@ -1711,9 +1778,15 @@ def _render_export_audio(
     sample_rate: int = SAMPLE_RATE,
     collect: dict | None = None,
     oversample: int = 1,
+    progress=None,
+    cancel: threading.Event | None = None,
 ) -> tuple[np.ndarray, int]:
-    """渲染导出区间（含主音量与母带链、末尾静音、重采样 / 过采样），返回 (音频, 区间帧数)。"""
-    _normalize_oversample(oversample)
+    """渲染导出区间（含主音量与母带链、末尾静音、重采样 / 过采样），返回 (音频, 区间帧数)。
+
+    progress 收到映射到 0..0.62 的渲染进度（其余权重留给重采样、真峰值与写入/编码）。
+    """
+    factor = _normalize_oversample(oversample)
+    _check_cancel(cancel)
     audio = render_range(
         project,
         start_beat,
@@ -1721,16 +1794,188 @@ def _render_export_audio(
         master_volume=project.master_volume,
         include_metronome=False,
         collect=collect,
+        cancel=cancel,
+        progress=_scaled_progress(progress, 0.0, 0.62),
     )
+    _check_cancel(cancel)
     range_frames = len(audio)
     tail = np.zeros((int(EXPORT_TAIL_SILENCE * SAMPLE_RATE), 2), dtype=np.float32)
     audio = np.concatenate([audio, tail], axis=0)
+    if factor > 1:
+        _report_progress(progress, 0.64, t("正在重采样输出（{n}× 过采样）…", n=factor))
+    else:
+        _report_progress(progress, 0.64, t("正在处理导出缓冲…"))
     audio = _resample_export_buffer(audio, sample_rate, oversample)
+    _check_cancel(cancel)
+    _report_progress(progress, 0.88, t("正在检查真峰值…"))
     if len(audio):
         tp = loudness.true_peak_db(audio)
         if tp > 0.0:
             audio = (audio * np.float32(10.0 ** (-tp / 20.0))).astype(np.float32)
     return audio, range_frames
+
+
+def _apply_export_dither(audio: np.ndarray, bit_depth: int) -> np.ndarray:
+    """给 16/24-bit 无损编码（FLAC / AIFF）加与 WAV 一致的 TPDF 抖动，按块处理以控制峰值内存。"""
+    arr = np.array(np.asarray(audio, dtype=np.float32), copy=True)
+    if arr.ndim == 1:
+        arr = arr[:, None]
+    if arr.size == 0:
+        return arr
+    lsb = np.float32(1.0 / float(1 << (int(bit_depth) - 1)))
+    rng = np.random.default_rng(20260103 + int(bit_depth))
+    block = 1 << 20
+    for start in range(0, arr.shape[0], block):
+        seg = arr[start:start + block]
+        noise = (rng.random(seg.shape, dtype=np.float32) - rng.random(seg.shape, dtype=np.float32)) * lsb
+        seg += noise
+        np.clip(seg, -1.0, 1.0, out=seg)
+    return arr
+
+
+def _encode_with_pedalboard(
+    audio: np.ndarray,
+    sample_rate: int,
+    out_path: str,
+    fmt: str,
+    *,
+    bit_depth: int = 16,
+    bitrate_kbps: int = 320,
+    progress=None,
+    cancel: threading.Event | None = None,
+    base: float = 0.0,
+    span: float = 1.0,
+    label: str = "",
+) -> None:
+    """用内置 pedalboard 编码 FLAC / AIFF / OGG / MP3（分块写入，可报告进度与取消），原子替换目标文件。"""
+    AudioFile = _pedalboard_audio_file()
+    if AudioFile is None:
+        raise RuntimeError(t("当前环境不支持编码 {fmt} 文件（缺少内置音频编码器 pedalboard）", fmt=fmt.upper()))
+    data = np.asarray(audio, dtype=np.float32)
+    if data.ndim == 1:
+        data = data[:, None]
+    if data.shape[1] == 1:
+        data = np.repeat(data, 2, axis=1)
+    elif data.shape[1] > 2:
+        data = data[:, :2]
+    frames = int(data.shape[0])
+    channels = int(data.shape[1])
+    kwargs: dict = {}
+    if fmt in ("flac", "aiff"):
+        depth = int(bit_depth)
+        if depth not in (16, 24):
+            depth = 24 if depth > 24 else 16
+        kwargs["bit_depth"] = depth
+    elif fmt in ("mp3", "ogg"):
+        kwargs["quality"] = int(max(64, min(320, int(bitrate_kbps))))
+    name = label or os.path.basename(out_path)
+    directory = os.path.dirname(os.path.abspath(out_path)) or "."
+    fd, tmp = tempfile.mkstemp(prefix=".farismc-export-", suffix=f".{fmt}", dir=directory)
+    os.close(fd)
+    block = max(1024, int(sample_rate) // 2)
+    total_blocks = max(1, (frames + block - 1) // block)
+    try:
+        with AudioFile(tmp, "w", samplerate=int(sample_rate), num_channels=channels, **kwargs) as fh:
+            for index in range(total_blocks):
+                _check_cancel(cancel)
+                start = index * block
+                chunk = np.ascontiguousarray(data[start:start + block].T)
+                fh.write(chunk)
+                _report_progress(
+                    progress, base + span * ((index + 1) / total_blocks), t("正在编码 {name}", name=name)
+                )
+        _check_cancel(cancel)
+        os.replace(tmp, out_path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _encode_mp3_external(
+    audio: np.ndarray, sample_rate: int, out_path: str, encoder: str, bitrate_kbps: int = 320
+) -> None:
+    rate = int(max(64, min(320, int(bitrate_kbps))))
+    fd, tmp = tempfile.mkstemp(prefix=".farismc-mp3-", suffix=".wav", dir=os.path.dirname(os.path.abspath(out_path)) or ".")
+    os.close(fd)
+    try:
+        audio_io.write_wav(tmp, audio, sample_rate=sample_rate, bit_depth=16)
+        if os.path.basename(encoder).lower().startswith("ffmpeg"):
+            cmd = [encoder, "-y", "-loglevel", "error", "-i", tmp, "-codec:a", "libmp3lame", "-b:a", f"{rate}k", out_path]
+        else:
+            cmd = [encoder, "-b", str(rate), tmp, out_path]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True)
+        except OSError as exc:
+            raise RuntimeError(t("MP3 编码失败：{error}", error=exc)) from None
+        if proc.returncode != 0 or not os.path.isfile(out_path):
+            detail = (proc.stderr or proc.stdout or "").strip().splitlines()
+            raise RuntimeError(t("MP3 编码失败：{error}", error=detail[-1] if detail else proc.returncode))
+    finally:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+
+
+def export_audio(
+    project: Project,
+    path: str | os.PathLike,
+    *,
+    fmt: str = "wav",
+    loop_only: bool = False,
+    start_beat: float | None = None,
+    end_beat: float | None = None,
+    bit_depth: int = 16,
+    sample_rate: int = SAMPLE_RATE,
+    dither: bool = True,
+    oversample: int = 1,
+    bitrate_kbps: int = 320,
+    progress=None,
+    cancel: threading.Event | None = None,
+) -> float:
+    """导出音频：WAV / FLAC / AIFF（16/24-bit 无损，WAV 另支持 32-bit 浮点）或 MP3 / OGG（有损）。
+
+    progress 非空时以 progress(0..1, 阶段文本) 报告进度；cancel 置位时尽快抛出 RenderCancelled 并清理临时文件。
+    返回时长（秒）。
+    """
+    fmt = str(fmt or "wav").lower()
+    if fmt not in EXPORT_FORMATS:
+        raise ValueError(t("不支持的导出格式：{fmt}", fmt=fmt))
+    encoder = mp3_encoder_available() if fmt == "mp3" else ""
+    if fmt == "mp3" and not encoder:
+        raise RuntimeError(t("未找到外置 MP3 编码器（请安装 ffmpeg 或 lame）"))
+    if fmt == "ogg" and _pedalboard_audio_file() is None:
+        raise RuntimeError(t("当前环境不支持编码 {fmt} 文件（缺少内置音频编码器 pedalboard）", fmt=fmt.upper()))
+    _check_cancel(cancel)
+    _report_progress(progress, 0.0, t("准备导出…"))
+    _ensure_audio_files(project)
+    s, e = _resolve_export_range(project, start_beat, end_beat, loop_only)
+    audio, _frames = _render_export_audio(
+        project, s, e, sample_rate=sample_rate, oversample=oversample, progress=progress, cancel=cancel
+    )
+    _check_cancel(cancel)
+    name = os.path.basename(os.fspath(path))
+    if fmt == "wav":
+        _report_progress(progress, 0.95, t("正在写入 {name}", name=name))
+        audio_io.write_wav(path, audio, sample_rate=sample_rate, bit_depth=int(bit_depth), dither=bool(dither))
+    elif fmt == "mp3" and not encoder.startswith("pedalboard"):
+        _report_progress(progress, 0.95, t("正在编码 {name}", name=name))
+        _encode_mp3_external(audio, int(sample_rate), os.fspath(path), encoder, int(bitrate_kbps))
+    else:
+        _report_progress(progress, 0.95, t("正在编码 {name}", name=name))
+        encoded = audio
+        if fmt in ("flac", "aiff") and dither and int(bit_depth) in (16, 24):
+            encoded = _apply_export_dither(audio, int(bit_depth))
+        _encode_with_pedalboard(
+            encoded, int(sample_rate), os.fspath(path), fmt,
+            bit_depth=int(bit_depth), bitrate_kbps=int(bitrate_kbps),
+            progress=progress, cancel=cancel, base=0.95, span=0.049, label=name,
+        )
+    _report_progress(progress, 1.0, t("导出完成"))
+    return len(audio) / float(sample_rate)
 
 
 def export_wav(
@@ -1744,13 +1989,15 @@ def export_wav(
     sample_rate: int = SAMPLE_RATE,
     dither: bool = True,
     oversample: int = 1,
+    progress=None,
+    cancel: threading.Event | None = None,
 ) -> float:
     """导出 WAV（默认 44.1kHz / 16-bit / 立体声，PCM 自动启用 TPDF 抖动；oversample 1/2/4 倍过采样），返回时长（秒）。"""
-    _ensure_audio_files(project)
-    s, e = _resolve_export_range(project, start_beat, end_beat, loop_only)
-    audio, _frames = _render_export_audio(project, s, e, sample_rate=sample_rate, oversample=oversample)
-    audio_io.write_wav(path, audio, sample_rate=sample_rate, bit_depth=bit_depth, dither=bool(dither))
-    return len(audio) / float(sample_rate)
+    return export_audio(
+        project, path, fmt="wav", loop_only=loop_only, start_beat=start_beat, end_beat=end_beat,
+        bit_depth=bit_depth, sample_rate=sample_rate, dither=dither, oversample=oversample,
+        progress=progress, cancel=cancel,
+    )
 
 
 def analyze_export(
@@ -1797,14 +2044,18 @@ def export_stems(
     include_master: bool = True,
     dither: bool = True,
     oversample: int = 1,
+    progress=None,
+    cancel: threading.Event | None = None,
 ) -> list[str]:
     """分轨导出：每条可听轨一个独立 WAV（含轨道效果与自动化，不含主总线/母带）+ 总混音；写入 dest_dir/<工程名>/。"""
     _normalize_oversample(oversample)
+    _check_cancel(cancel)
     _ensure_audio_files(project)
     s, e = _resolve_export_range(project, start_beat, end_beat, False)
     collect: dict = {}
     master_audio, range_frames = _render_export_audio(
-        project, s, e, sample_rate=sample_rate, collect=collect, oversample=oversample
+        project, s, e, sample_rate=sample_rate, collect=collect, oversample=oversample,
+        progress=_scaled_progress(progress, 0.0, 0.50), cancel=cancel,
     )
     tail = np.zeros((int(EXPORT_TAIL_SILENCE * SAMPLE_RATE), 2), dtype=np.float32)
 
@@ -1820,28 +2071,44 @@ def export_stems(
     out_dir = os.path.join(os.fspath(dest_dir), folder)
     os.makedirs(out_dir, exist_ok=True)
     written: list[str] = []
-    for index, track in enumerate(audible_tracks(project), 1):
+    tracks = audible_tracks(project)
+    total_steps = max(1, len(tracks) + (1 if include_master else 0))
+    step = 0
+    for index, track in enumerate(tracks, 1):
+        _check_cancel(cancel)
         tbuf = collect.get(f"track:{track.id}")
         if tbuf is None:
             tbuf = np.zeros((range_frames, 2), dtype=np.float32)
         fname = f"{project_name}_{index:02d}_{_safe_filename(track.name, 'track')}.wav"
         target = os.path.join(out_dir, fname)
+        _report_progress(
+            progress,
+            0.50 + 0.44 * (step / total_steps),
+            t("正在写入分轨 {done}/{total}：{name}", done=index, total=len(tracks), name=track.name),
+        )
         audio_io.write_wav(target, finalize(tbuf), sample_rate=sample_rate, bit_depth=bit_depth, dither=bool(dither))
         written.append(target)
+        step += 1
     if include_master:
+        _check_cancel(cancel)
+        _report_progress(progress, 0.50 + 0.44 * (step / total_steps), t("正在写入总混音…"))
         target = os.path.join(out_dir, f"{project_name}_Master.wav")
         audio_io.write_wav(target, master_audio, sample_rate=sample_rate, bit_depth=bit_depth, dither=bool(dither))
         written.append(target)
+        step += 1
+    _report_progress(progress, 1.0, t("导出完成"))
     return written
 
 
-# ---------------------------------------------------------------- MP3（外置编码器）
+# ---------------------------------------------------------------- MP3 / 有损编码
 def mp3_encoder_available() -> str:
-    """返回可用的外置 MP3 编码器路径（ffmpeg / lame），没有则返回空字符串。"""
+    """返回可用的 MP3 编码器：优先外置 ffmpeg / lame，否则用内置 pedalboard（返回 "pedalboard"）；都没有返回空字符串。"""
     for name in ("ffmpeg", "lame"):
         found = shutil.which(name)
         if found:
             return found
+    if _pedalboard_audio_file() is not None:
+        return "pedalboard"
     return ""
 
 
@@ -1855,34 +2122,12 @@ def export_mp3(
     bitrate_kbps: int = 320,
     sample_rate: int = SAMPLE_RATE,
     oversample: int = 1,
+    progress=None,
+    cancel: threading.Event | None = None,
 ) -> float:
-    """通过外置编码器（ffmpeg / lame）导出 MP3，返回时长（秒）；不可用时抛出 RuntimeError。"""
-    encoder = mp3_encoder_available()
-    if not encoder:
-        raise RuntimeError(t("未找到外置 MP3 编码器（请安装 ffmpeg 或 lame）"))
-    _ensure_audio_files(project)
-    s, e = _resolve_export_range(project, start_beat, end_beat, loop_only)
-    audio, _frames = _render_export_audio(project, s, e, sample_rate=sample_rate, oversample=oversample)
-    rate = int(max(64, min(320, int(bitrate_kbps))))
-    out_path = os.fspath(path)
-    fd, tmp = tempfile.mkstemp(prefix=".farismc-mp3-", suffix=".wav", dir=os.path.dirname(os.path.abspath(out_path)) or ".")
-    os.close(fd)
-    try:
-        audio_io.write_wav(tmp, audio, sample_rate=sample_rate, bit_depth=16)
-        if os.path.basename(encoder).lower().startswith("ffmpeg"):
-            cmd = [encoder, "-y", "-loglevel", "error", "-i", tmp, "-codec:a", "libmp3lame", "-b:a", f"{rate}k", out_path]
-        else:
-            cmd = [encoder, "-b", str(rate), tmp, out_path]
-        try:
-            proc = subprocess.run(cmd, capture_output=True, text=True)
-        except OSError as exc:
-            raise RuntimeError(t("MP3 编码失败：{error}", error=exc)) from None
-        if proc.returncode != 0 or not os.path.isfile(out_path):
-            detail = (proc.stderr or proc.stdout or "").strip().splitlines()
-            raise RuntimeError(t("MP3 编码失败：{error}", error=detail[-1] if detail else proc.returncode))
-    finally:
-        try:
-            os.unlink(tmp)
-        except OSError:
-            pass
-    return len(audio) / float(sample_rate)
+    """导出 MP3（优先外置 ffmpeg / lame，没有则用内置踏板编码器），返回时长（秒）；编码器不可用时抛出 RuntimeError。"""
+    return export_audio(
+        project, path, fmt="mp3", loop_only=loop_only, start_beat=start_beat, end_beat=end_beat,
+        bit_depth=16, sample_rate=sample_rate, dither=False, oversample=oversample,
+        bitrate_kbps=bitrate_kbps, progress=progress, cancel=cancel,
+    )
