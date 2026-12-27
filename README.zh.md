@@ -2,17 +2,17 @@
 
 [English](README.md) | **简体中文** | [العربية](README.ar.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md)
 
-<img src="https://raw.githubusercontent.com/Kboushi/farismc/main/src/farismc/assets/icon.png" width="120" alt="FarisMC 图标">
+<img src="https://kboushi.github.io/farismc/images/icon.png" width="120" alt="FarisMC 图标">
 
 FarisMC 是一款用 Python、PySide6 和 NumPy 开发的 macOS 本地桌面音乐制作工具，原生支持 Apple Silicon 芯片，界面完整支持六种语言：简体中文、English、العربية（阿拉伯语，从右到左）、Deutsch、Français、Español。首次启动时手动选择界面语言（默认预选 macOS 系统语言），之后可以随时在**视图 → 语言**中切换，软件会记住你的选择。
 
 ## 截图
 
-![FarisMC 主界面：轨道、钢琴卷帘、歌词、力度通道与音色检查器](docs/images/main-window.png)
+![FarisMC 主界面：轨道、钢琴卷帘、歌词、力度通道与音色检查器](https://kboushi.github.io/farismc/images/main-window.png)
 
-![编排视图：整首 24 小节的片段、段落与标记](docs/images/arrangement-view.png)
+![编排视图：整首 24 小节的片段、段落与标记](https://kboushi.github.io/farismc/images/arrangement-view.png)
 
-![混音台：通道条、总线、混响与延迟返回、主限幅器与电平表](docs/images/mixer-view.png)
+![混音台：通道条、总线、混响与延迟返回、主限幅器与电平表](https://kboushi.github.io/farismc/images/mixer-view.png)
 
 ## 操作文档
 

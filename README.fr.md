@@ -2,17 +2,17 @@
 
 [English](README.md) | [简体中文](README.zh.md) | [العربية](README.ar.md) | [Deutsch](README.de.md) | **Français** | [Español](README.es.md)
 
-<img src="https://raw.githubusercontent.com/Kboushi/farismc/main/src/farismc/assets/icon.png" width="120" alt="FarisMC icon">
+<img src="https://kboushi.github.io/farismc/images/icon.png" width="120" alt="FarisMC icon">
 
 FarisMC est une application de bureau locale de création musicale pour macOS, développée avec Python, PySide6 et NumPy. Elle fonctionne nativement sur les Mac Apple Silicon et dispose d'une interface complète en six langues : 简体中文, English, العربية (de droite à gauche), Deutsch, Français et Español. Au premier lancement, vous choisissez la langue de l'interface (la langue de votre macOS est présélectionnée) ; vous pouvez en changer à tout moment dans **Présentation → Langue**, et l'application mémorise votre choix.
 
 ## Captures d'écran
 
-![Fenêtre principale de FarisMC : pistes, piano roll, paroles, voie de vélocité et inspecteur d'instrument](docs/images/main-window.png)
+![Fenêtre principale de FarisMC : pistes, piano roll, paroles, voie de vélocité et inspecteur d'instrument](https://kboushi.github.io/farismc/images/main-window.png)
 
-![Vue Arrangement : clips, sections et marqueurs sur un morceau de 24 mesures](docs/images/arrangement-view.png)
+![Vue Arrangement : clips, sections et marqueurs sur un morceau de 24 mesures](https://kboushi.github.io/farismc/images/arrangement-view.png)
 
-![Mixeur : tranches de canal, bus, retours reverb et delay, limiteur maître et vumètres](docs/images/mixer-view.png)
+![Mixeur : tranches de canal, bus, retours reverb et delay, limiteur maître et vumètres](https://kboushi.github.io/farismc/images/mixer-view.png)
 
 ## Documentation
 
