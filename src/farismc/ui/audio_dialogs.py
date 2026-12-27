@@ -182,7 +182,7 @@ class _SliderRows(QWidget):
 
 # ====================================================================== 音频片段
 class AudioClipDialog(QDialog):
-    """音频片段属性：位置 / 裁剪、增益、淡入淡出、静音、变调（±12 半音）、时间拉伸与跟随 BPM。"""
+    """音频片段属性：位置 / 裁剪、增益、淡入淡出、静音、变调（±12 半音）、时间拉伸、跟随 BPM 与倒放 / 反相。"""
 
     def __init__(self, project: Project, track, clip, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -281,6 +281,15 @@ class AudioClipDialog(QDialog):
         self.muted_check = QCheckBox(t("静音此片段（不参与播放与导出）"))
         form.addRow("", self.muted_check)
 
+        proc_row = QHBoxLayout()
+        proc_row.setSpacing(12)
+        self.reverse_check = QCheckBox(t("倒放片段"))
+        self.invert_check = QCheckBox(t("反相片段"))
+        proc_row.addWidget(self.reverse_check)
+        proc_row.addWidget(self.invert_check)
+        proc_row.addStretch(1)
+        form.addRow(t("片段处理："), proc_row)
+
         self.info_label = QLabel("")
         self.info_label.setWordWrap(True)
         self.info_label.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
@@ -328,6 +337,8 @@ class AudioClipDialog(QDialog):
             self.source_bpm_spin.setValue(float(clip.source_bpm) if clip.source_bpm > 0 else 120.0)
             self.source_bpm_spin.setEnabled(bool(clip.follow_bpm))
             self.muted_check.setChecked(bool(clip.muted))
+            self.reverse_check.setChecked(bool(getattr(clip, "reverse", False)))
+            self.invert_check.setChecked(bool(getattr(clip, "invert", False)))
         finally:
             self._updating = False
 
@@ -420,6 +431,8 @@ class AudioClipDialog(QDialog):
             "stretch": round(float(self.stretch_spin.value()), 4),
             "follow_bpm": follow,
             "source_bpm": round(float(self.source_bpm_spin.value()), 2) if follow else 0.0,
+            "reverse": bool(self.reverse_check.isChecked()),
+            "invert": bool(self.invert_check.isChecked()),
         }
 
 

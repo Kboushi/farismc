@@ -525,6 +525,25 @@ def _processed_audio(project: Project, clip, stretch_eff: float) -> np.ndarray |
     return audio
 
 
+def audio_clip_peak(project: Project, clip) -> float:
+    """片段实际播放区间（考虑偏移 / 拉伸 / 变调）内的峰值（线性，不含增益与淡化）。"""
+    if clip is None or float(clip.length) <= 0:
+        return 0.0
+    bpm = project.bpm_at_beat(clip.start)
+    stretch_eff = audio_clip_effective_stretch(clip, bpm)
+    processed = _processed_audio(project, clip, stretch_eff)
+    if processed is None or len(processed) == 0:
+        return 0.0
+    proc_start = max(0, int(round(float(clip.offset) * stretch_eff * SAMPLE_RATE)))
+    if proc_start >= len(processed):
+        return 0.0
+    out_len = max(1, int(round(float(clip.length) * 60.0 / max(1.0, float(bpm)) * SAMPLE_RATE)))
+    seg = processed[proc_start:proc_start + out_len]
+    if len(seg) == 0:
+        return 0.0
+    return float(np.max(np.abs(seg)))
+
+
 def _render_track_audio(track: Track, project: Project, start_frame: int, total_frames: int) -> np.ndarray:
     """把音频轨上的所有音频片段混成 (total_frames, 2) 立体声缓冲（含片段增益与淡入淡出）。"""
     buf = np.zeros((total_frames, 2), dtype=np.float32)
@@ -549,6 +568,10 @@ def _render_track_audio(track: Track, project: Project, start_frame: int, total_
         seg = processed[proc_start:proc_start + out_len]
         if len(seg) == 0:
             continue
+        if getattr(clip, "reverse", False):
+            seg = np.ascontiguousarray(seg[::-1])
+        if getattr(clip, "invert", False):
+            seg = -seg
         gain = 10.0 ** (float(clip.gain_db) / 20.0)
         if abs(gain - 1.0) > 1e-6:
             seg = seg * np.float32(gain)

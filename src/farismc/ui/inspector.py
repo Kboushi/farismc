@@ -32,6 +32,9 @@ PARAM_LABELS: dict[str, str] = {
     "cutoff": "截止频率 Cutoff",
     "resonance": "共振 Resonance",
     "detune": "失谐 Detune",
+    "tone": "音色明暗 Tone",
+    "vibrato": "颤音 Vibrato",
+    "vibrato_rate": "颤音速率 Vibrato Rate",
     "mix": "干湿比 Mix",
 }
 _PARAM_STEPS: dict[str, tuple[float, int, str]] = {
@@ -42,6 +45,9 @@ _PARAM_STEPS: dict[str, tuple[float, int, str]] = {
     "cutoff": (50.0, 0, " Hz"),
     "resonance": (0.1, 1, ""),
     "detune": (1.0, 0, " ct"),
+    "tone": (0.05, 2, ""),
+    "vibrato": (1.0, 0, " ct"),
+    "vibrato_rate": (0.1, 1, " Hz"),
     "mix": (0.01, 2, ""),
 }
 

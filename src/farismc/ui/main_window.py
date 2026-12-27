@@ -74,6 +74,7 @@ from ..audio import SAMPLE_RATE as AUDIO_SR
 from ..audio import AudioEngine
 from ..commands import UndoStack
 from ..model import (
+    AUDIO_GAIN_RANGE,
     AUDIO_KIND,
     AUDIO_MAX_LENGTH_BEATS,
     DRUM_INSTRUMENT,
@@ -1418,6 +1419,9 @@ class MainWindow(QMainWindow):
         cv.clipJumpRequested.connect(self.jump_to_clip)
         cv.audioClipEditRequested.connect(self.edit_audio_clip_dialog)
         cv.audioClipSplitRequested.connect(self.split_audio_clip_at)
+        cv.audioClipFadeRequested.connect(self.set_audio_clip_fades)
+        cv.audioClipToggleRequested.connect(self.toggle_audio_clip_flag)
+        cv.audioClipNormalizeRequested.connect(self.normalize_audio_clip)
         cv.materializeRequested.connect(self._on_materialize_requested)
         cv.seekRequested.connect(self._on_playhead_requested)
         cv.trackSelected.connect(self._on_arrange_track_selected)
@@ -4959,6 +4963,8 @@ class MainWindow(QMainWindow):
         clip.stretch = float(vals["stretch"])
         clip.follow_bpm = bool(vals["follow_bpm"])
         clip.source_bpm = float(vals["source_bpm"])
+        clip.reverse = bool(vals.get("reverse", clip.reverse))
+        clip.invert = bool(vals.get("invert", clip.invert))
         track.audio_clips.sort(key=lambda c: c.start)
         if clip.to_dict() == before:
             return False
@@ -4976,6 +4982,50 @@ class MainWindow(QMainWindow):
         self.arrangement_view.canvas.selected_clip = (track_index, right.id)
         self._after_arrange_change(t("已在此处分割音频片段（可撤销）"))
         return True
+
+    def set_audio_clip_fades(self, track_index: int, clip_id: str, fade_in: float, fade_out: float) -> bool:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None or track.kind != AUDIO_KIND:
+            return False
+        new_in = round(max(0.0, min(float(fade_in), float(clip.length))), 4)
+        new_out = round(max(0.0, min(float(fade_out), float(clip.length))), 4)
+        if abs(new_in - clip.fade_in) < 1e-9 and abs(new_out - clip.fade_out) < 1e-9:
+            return False
+        clip.fade_in = new_in
+        clip.fade_out = new_out
+        self._after_arrange_change(t("片段淡入淡出已更新（可撤销）"))
+        return True
+
+    def toggle_audio_clip_flag(self, track_index: int, clip_id: str, flag: str) -> bool:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None or track.kind != AUDIO_KIND or flag not in ("reverse", "invert"):
+            return False
+        new_value = not bool(getattr(clip, flag, False))
+        setattr(clip, flag, new_value)
+        if flag == "reverse":
+            status = t("片段已倒放（可撤销）") if new_value else t("已取消片段倒放（可撤销）")
+        else:
+            status = t("片段已反相（可撤销）") if new_value else t("已取消片段反相（可撤销）")
+        self._after_arrange_change(status)
+        return True
+
+    def normalize_audio_clip(self, track_index: int, clip_id: str) -> bool:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None or track.kind != AUDIO_KIND:
+            return False
+        peak = renderer.audio_clip_peak(self.project, clip)
+        if peak <= 1e-6:
+            self._set_status(t("归一化失败：片段为静音或无法读取"))
+            return False
+        gain_db = max(AUDIO_GAIN_RANGE[0], min(AUDIO_GAIN_RANGE[1], -1.0 - 20.0 * math.log10(peak)))
+        new_gain = round(gain_db, 2)
+        changed = abs(new_gain - float(clip.gain_db)) > 1e-9
+        clip.gain_db = new_gain
+        if changed:
+            self._after_arrange_change(t("音频片段已归一化（峰值 -1 dB，可撤销）"))
+        else:
+            self._set_status(t("音频片段已归一化（峰值 -1 dB，可撤销）"))
+        return changed
 
     def mastering_dialog(self) -> bool:
         before_master = self.project.master.to_dict()

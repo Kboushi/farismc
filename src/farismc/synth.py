@@ -26,6 +26,9 @@ SYNTH_PARAM_SPECS: list[tuple[str, float, float, float]] = [
     ("cutoff", 200.0, 20000.0, 20000.0),
     ("resonance", 0.3, 12.0, 0.7),
     ("detune", 0.0, 50.0, 0.0),
+    ("tone", -1.0, 1.0, 0.0),
+    ("vibrato", 0.0, 80.0, 0.0),
+    ("vibrato_rate", 3.0, 9.0, 5.5),
     ("mix", 0.0, 1.0, 1.0),
 ]
 SYNTH_PARAM_DEFAULTS: dict[str, float] = {name: default for name, _lo, _hi, default in SYNTH_PARAM_SPECS}
@@ -72,10 +75,29 @@ def _resample_linear(wave: np.ndarray, ratio: float) -> np.ndarray:
     return np.interp(idx, np.arange(n, dtype=np.float64), np.asarray(wave, dtype=np.float64))
 
 
+def _tilt_curve(freqs: np.ndarray, amount: float, sample_rate: int = SAMPLE_RATE) -> np.ndarray:
+    """对数频率轴上的倾斜增益：低频 10^-amount、高频 10^+amount（amount=0.5 约 ±10 dB）。"""
+    nyq = max(40.0, float(sample_rate) * 0.5)
+    x = np.log2(np.maximum(freqs, 20.0) / 20.0) / float(np.log2(nyq / 20.0))
+    x = np.clip(x, 0.0, 1.0)
+    return 10.0 ** (float(amount) * (2.0 * x - 1.0))
+
+
+def _apply_tilt(wave: np.ndarray, amount: float, sample_rate: int = SAMPLE_RATE) -> np.ndarray:
+    """零相位频谱倾斜（正 amount 提亮高频并削弱低频，负 amount 变暖）。"""
+    arr = np.asarray(wave, dtype=np.float64)
+    n = len(arr)
+    if n < 8 or abs(amount) < 1e-6:
+        return arr
+    freqs = np.fft.rfftfreq(n, 1.0 / float(sample_rate))
+    return np.fft.irfft(np.fft.rfft(arr) * _tilt_curve(freqs, amount, sample_rate), n=n)
+
+
 def apply_synth_params(wave: np.ndarray, params: object, *, hold_s: float | None = None,
                        release_s: float = 0.0, sample_rate: int = SAMPLE_RATE) -> np.ndarray:
-    """把宏参数作用到已渲染波形：Cutoff/Resonance 零相位低通、Detune 微失谐叠加、
-    Mix 干湿混合、Attack/Decay/Sustain/Release 音量包络。参数为中性时返回原波形（不改结果）。"""
+    """把宏参数作用到已渲染波形：Cutoff/Resonance 零相位低通、Tone 频谱倾斜、Vibrato 颤音（频率调制）、
+    Detune 微失谐叠加、Mix 干湿混合、Attack/Decay/Sustain/Release 音量包络。
+    参数为中性时返回原波形（不改结果）。"""
     clean = sanitize_synth_params(params)
     arr = np.asarray(wave, dtype=np.float64)
     if not clean or arr.size == 0:
@@ -85,14 +107,31 @@ def apply_synth_params(wave: np.ndarray, params: object, *, hold_s: float | None
     n = len(arr)
     dry = arr.copy()
     wet = arr.copy()
+    vibrato = float(resolved["vibrato"])
+    if vibrato > 1e-6 and n > 1:
+        rate = max(0.5, float(resolved["vibrato_rate"]))
+        t_arr = np.arange(n, dtype=np.float64) / float(sample_rate)
+        ramp = np.minimum(1.0, t_arr / 0.08)
+        cents = vibrato * ramp * np.sin(2.0 * np.pi * rate * t_arr)
+        ratio = 2.0 ** (cents / 1200.0)
+        pos = np.empty(n, dtype=np.float64)
+        pos[0] = 0.0
+        np.cumsum(ratio[:-1], out=pos[1:])
+        wet = np.interp(np.minimum(pos, float(n - 1)), np.arange(n, dtype=np.float64), wet)
     cutoff = float(resolved["cutoff"])
     resonance = float(resolved["resonance"])
-    if cutoff < 19999.5 or abs(resonance - SYNTH_PARAM_DEFAULTS["resonance"]) > 1e-6:
+    tone = float(resolved["tone"])
+    use_filter = cutoff < 19999.5 or abs(resonance - SYNTH_PARAM_DEFAULTS["resonance"]) > 1e-6
+    use_tilt = abs(tone) > 1e-6
+    if use_filter or use_tilt:
         freqs = np.fft.rfftfreq(n, 1.0 / float(sample_rate))
-        q = max(0.3, resonance)
-        w = freqs / max(50.0, cutoff)
-        mag = 1.0 / np.sqrt((1.0 - w * w) ** 2 + (w / q) ** 2)
-        mag = np.minimum(mag, 3.5)
+        mag = _tilt_curve(freqs, 0.5 * tone, sample_rate) if use_tilt else None
+        if use_filter:
+            q = max(0.3, resonance)
+            w = freqs / max(50.0, cutoff)
+            low = 1.0 / np.sqrt((1.0 - w * w) ** 2 + (w / q) ** 2)
+            low = np.minimum(low, 3.5)
+            mag = low if mag is None else mag * low
         wet = np.fft.irfft(np.fft.rfft(wet) * mag, n=n)
     detune = float(resolved["detune"])
     if detune > 1e-9:
@@ -1811,8 +1850,9 @@ _melodic_cache: dict[tuple, np.ndarray] = {}
 def render_melodic(instrument: str, pitch: int, duration_s: float, velocity: int,
                    params: dict | None = None) -> np.ndarray:
     """渲染一个旋律音（含释放尾音），返回单声道 float32。外接扩展音色由扩展渲染，失败回退电钢琴。
-    params 为可选乐器宏参数（Attack / Decay / Sustain / Release / Cutoff / Resonance / Detune / Mix）；
-    为空或全为默认值时走原有渲染与缓存，结果与旧版本完全一致。"""
+    params 为可选乐器宏参数（Attack / Decay / Sustain / Release / Cutoff / Resonance / Detune /
+    Tone / Vibrato / Vibrato Rate / Mix）；力度还会影响音色明暗（越响越亮、越轻越暖）。
+    参数为空或全为默认值时走基础渲染与缓存。"""
     clean_params = sanitize_synth_params(params)
     params_key = _params_cache_key(clean_params)
     if instrument not in _BUILDERS:
@@ -1855,7 +1895,11 @@ def render_melodic(instrument: str, pitch: int, duration_s: float, velocity: int
     wave = _choir_render(pitch, render_hold, release_s, "ah") if instrument == "vocal" else None
     if wave is None:
         wave = _BUILDERS[instrument](freq, render_hold, release_s)
-    wave = np.asarray(wave, dtype=np.float64) * (_MELODIC_GAIN[instrument] * _vel_amp(velocity))
+    wave = np.asarray(wave, dtype=np.float64)
+    vel_tilt = _clamp((velocity - 100) / 90.0, -0.3, 0.3)
+    if abs(vel_tilt) > 1e-3:
+        wave = _apply_tilt(wave, vel_tilt)
+    wave = wave * (_MELODIC_GAIN[instrument] * _vel_amp(velocity))
     if params_key:
         wave = apply_synth_params(wave, clean_params, hold_s=hold_s, release_s=release_s)
     peak = float(np.max(np.abs(wave))) if wave.size else 0.0

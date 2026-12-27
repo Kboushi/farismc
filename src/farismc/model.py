@@ -1836,7 +1836,8 @@ class AudioClip:
     offset：从原音频的第几秒开始（原音频时间，不受拉伸影响）；
     duration：原音频总时长（秒）；
     stretch：手动时间拉伸（0.5–2.0）；follow_bpm 时还会按 source_bpm / 当前 BPM 自动伸缩；
-    fade_in / fade_out：淡入 / 淡出长度（拍）；muted：片段静音。
+    fade_in / fade_out：淡入 / 淡出长度（拍）；muted：片段静音；
+    reverse / invert：非破坏性片段处理（倒放 / 极性反相），渲染时生效，可随时撤销。
     """
 
     id: str = field(default_factory=new_id)
@@ -1854,6 +1855,8 @@ class AudioClip:
     stretch: float = 1.0
     follow_bpm: bool = False
     source_bpm: float = 0.0
+    reverse: bool = False
+    invert: bool = False
 
     def end(self) -> float:
         return self.start + self.length
@@ -1884,6 +1887,10 @@ class AudioClip:
         if self.follow_bpm:
             data["follow_bpm"] = True
             data["source_bpm"] = round(float(self.source_bpm), 2)
+        if self.reverse:
+            data["reverse"] = True
+        if self.invert:
+            data["invert"] = True
         return data
 
     def copy(self) -> "AudioClip":
@@ -1935,6 +1942,8 @@ class AudioClip:
             stretch=stretch,
             follow_bpm=follow_bpm,
             source_bpm=source_bpm,
+            reverse=_as_bool(data.get("reverse"), False),
+            invert=_as_bool(data.get("invert"), False),
         )
 
 
@@ -2055,28 +2064,54 @@ def _audio_length_limit(clip: AudioClip, offset: float, bpm: float) -> float:
 
 
 def trim_audio_clip_right(project: "Project", clip: AudioClip, new_end: float) -> bool:
-    """裁剪片段右边缘到 new_end（拍），不超过原音频可用长度。"""
+    """裁剪片段右边缘到 new_end（拍），不超过原音频可用长度（倒放片段向源起点方向扩展）。"""
     total = project.total_beats
     bpm = project.bpm_at_beat(clip.start)
-    max_len = _audio_length_limit(clip, clip.offset, bpm)
-    max_end = min(total, clip.start + max_len)
+    if clip.reverse:
+        if clip.duration <= 0:
+            max_end = total
+        else:
+            stretch = audio_clip_effective_stretch(clip, bpm)
+            max_len = clip.length + max(0.0, clip.offset) * stretch * bpm / 60.0
+            max_end = min(total, clip.start + max_len)
+    else:
+        max_len = _audio_length_limit(clip, clip.offset, bpm)
+        max_end = min(total, clip.start + max_len)
     new_end = round(_clamp(float(new_end), clip.start + MIN_CLIP_BEATS, max(clip.start + MIN_CLIP_BEATS, max_end)), 4)
     new_len = round(new_end - clip.start, 4)
     if new_len < MIN_CLIP_BEATS or abs(new_len - clip.length) < 1e-9:
         return False
+    if clip.reverse:
+        stretch = audio_clip_effective_stretch(clip, bpm)
+        new_offset = clip.offset - (new_len - clip.length) * 60.0 / bpm * stretch
+        clip.offset = round(max(0.0, new_offset), 4)
     clip.length = new_len
     clip.fade_in = min(clip.fade_in, new_len)
     clip.fade_out = min(clip.fade_out, new_len)
     return True
 
 
+def audio_clip_left_room(clip: AudioClip, bpm: float) -> float:
+    """片段左边缘还能向左扩展/裁剪的拍数（受原音频可用长度限制）。"""
+    if clip.duration <= 0:
+        return float("inf")
+    stretch = audio_clip_effective_stretch(clip, bpm)
+    if clip.reverse:
+        _start_s, end_s = audio_clip_source_bounds(clip, bpm)
+        room_s = max(0.0, float(clip.duration) - end_s)
+    else:
+        room_s = max(0.0, float(clip.offset))
+    return room_s * stretch * bpm / 60.0
+
+
 def trim_audio_clip_left(project: "Project", clip: AudioClip, new_start: float) -> bool:
-    """裁剪片段左边缘到 new_start（拍）：向右裁剪会相应前移原音频起点，向左最多扩展到 offset=0。"""
+    """裁剪片段左边缘到 new_start（拍）：普通片段向右裁剪会前移原音频起点（向左最多到 offset=0）；
+    倒放片段左边缘对应源末尾，裁剪只改变源窗口长度（向左最多到原音频结尾）。"""
     total = project.total_beats
     bpm = project.bpm_at_beat(min(clip.start, max(0.0, float(new_start))))
     stretch = audio_clip_effective_stretch(clip, bpm)
     old_end = clip.start + clip.length
-    max_left = clip.start - clip.offset * bpm / (60.0 * stretch)
+    max_left = clip.start - audio_clip_left_room(clip, bpm)
     lo = max(0.0, max_left)
     hi = old_end - MIN_CLIP_BEATS
     if hi < lo:
@@ -2085,12 +2120,12 @@ def trim_audio_clip_left(project: "Project", clip: AudioClip, new_start: float) 
     delta = new_start - clip.start
     if abs(delta) < 1e-9:
         return False
-    new_offset = clip.offset + delta * 60.0 / bpm * stretch
-    new_offset = round(max(0.0, new_offset), 4)
     new_len = round(old_end - new_start, 4)
     if new_len < MIN_CLIP_BEATS:
         return False
-    clip.offset = new_offset
+    if not clip.reverse:
+        new_offset = clip.offset + delta * 60.0 / bpm * stretch
+        clip.offset = round(max(0.0, new_offset), 4)
     clip.start = new_start
     clip.length = new_len
     clip.fade_in = min(clip.fade_in, new_len)
@@ -2111,13 +2146,14 @@ def split_audio_clip(project: "Project", track: Track, clip: AudioClip, at_beat:
     right_len = round(clip.start + clip.length - at, 4)
     if left_len < MIN_CLIP_BEATS or right_len < MIN_CLIP_BEATS:
         return None
+    consumed_left = left_len * 60.0 / bpm * stretch
     right = AudioClip(
         id=new_id(),
         name=clip.name,
         path=clip.path,
         start=at,
         length=right_len,
-        offset=round(clip.offset + left_len * 60.0 / bpm * stretch, 4),
+        offset=round(clip.offset + consumed_left, 4),
         duration=clip.duration,
         gain_db=clip.gain_db,
         fade_in=0.0,
@@ -2127,7 +2163,15 @@ def split_audio_clip(project: "Project", track: Track, clip: AudioClip, at_beat:
         stretch=clip.stretch,
         follow_bpm=clip.follow_bpm,
         source_bpm=clip.source_bpm,
+        reverse=clip.reverse,
+        invert=clip.invert,
     )
+    if clip.reverse:
+        # 倒放时时间线左半对应源窗口后段：交换两个片段的源偏移以保持听感连续
+        consumed_right = right_len * 60.0 / bpm * stretch
+        right.offset = round(clip.offset, 4)
+        clip.offset = round(min(clip.duration, clip.offset + consumed_right) if clip.duration > 0
+                            else clip.offset + consumed_right, 4)
     clip.length = left_len
     clip.fade_in = min(clip.fade_in, left_len)
     clip.fade_out = 0.0 if clip.fade_out > left_len else clip.fade_out

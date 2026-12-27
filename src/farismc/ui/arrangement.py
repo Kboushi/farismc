@@ -5,7 +5,7 @@ import math
 import os
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QFontMetrics, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QColor, QFontMetrics, QPainter, QPainterPath, QPen, QPolygonF
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -46,6 +46,7 @@ from ..model import (
     Project,
     Section,
     audio_clip_effective_stretch,
+    audio_clip_left_room,
     audio_clip_source_bounds,
     clip_source_notes,
     find_audio_clip,
@@ -87,6 +88,8 @@ DEFAULT_CLIP_NAMES: list[str] = [""]
 AUDIO_CLIP_COLOR = "#2f9fb3"
 AUDIO_CLIP_MUTED_COLOR = "#7a869a"
 AUDIO_DRAG_SNAP_BEATS = 0.25
+FADE_HANDLE_R = 3.5
+FADE_HANDLE_HIT = 8.0
 
 
 def clip_base_color(track_index: int, clip) -> str:
@@ -124,6 +127,9 @@ class ArrangementCanvas(QWidget):
     clipJumpRequested = Signal(int, str, float)
     audioClipEditRequested = Signal(int, str)
     audioClipSplitRequested = Signal(int, str, float)
+    audioClipFadeRequested = Signal(int, str, float, float)  # 轨道序号, 片段 id, 淡入（拍）, 淡出（拍）
+    audioClipToggleRequested = Signal(int, str, str)  # 轨道序号, 片段 id, reverse / invert
+    audioClipNormalizeRequested = Signal(int, str)
     materializeRequested = Signal(int)
     seekRequested = Signal(float)
     trackSelected = Signal(int)
@@ -662,6 +668,10 @@ class ArrangementCanvas(QWidget):
             parts.append(f"{stretch:.2f}×")
         if clip.follow_bpm:
             parts.append(t("跟随 BPM"))
+        if getattr(clip, "reverse", False):
+            parts.append(t("倒放"))
+        if getattr(clip, "invert", False):
+            parts.append(t("反相"))
         if parts:
             text = f"{text} · " + " · ".join(parts)
         return text
@@ -698,6 +708,8 @@ class ArrangementCanvas(QWidget):
                 fx = self.beat_to_x(clip.start + clip.length - clip.fade_out)
                 painter.drawLine(QPointF(max(fx, rect.left() + 1), rect.top() + 15),
                                  QPointF(rect.right() - 1, rect.bottom() - 2))
+        if not missing and p is not None and rect.width() >= 12 and rect.height() >= 18:
+            self._paint_audio_envelope(painter, clip, rect, inner)
 
         if rect.width() >= 34:
             font = painter.font()
@@ -749,6 +761,8 @@ class ArrangementCanvas(QWidget):
             self._audio_wave_cache[key] = env
         if env is None or len(env) == 0:
             return
+        if getattr(clip, "reverse", False):
+            env = env[::-1]
         mid = inner.center().y()
         half = inner.height() / 2.0
         step = inner.width() / float(len(env))
@@ -759,6 +773,49 @@ class ArrangementCanvas(QWidget):
             x = inner.left() + (idx + 0.5) * step
             h = max(0.5, min(1.0, float(env[idx])) * half)
             painter.drawLine(QPointF(x, mid - h), QPointF(x, mid + h))
+
+    def _fade_handle_positions(self, rect: QRectF, clip) -> tuple[QPointF, QPointF]:
+        r = FADE_HANDLE_R
+        y = rect.top() + r + 2.0
+        x1 = min(max(self.beat_to_x(clip.start + float(clip.fade_in)), rect.left() + r + 1), rect.right() - r - 1)
+        x2 = min(max(self.beat_to_x(clip.start + clip.length - float(clip.fade_out)), rect.left() + r + 1),
+                 rect.right() - r - 1)
+        return QPointF(x1, y), QPointF(x2, y)
+
+    def _fade_handle_at(self, rect: QRectF, clip, pos: QPointF) -> str | None:
+        for name, pt in zip(("fade-in", "fade-out"), self._fade_handle_positions(rect, clip)):
+            if abs(pos.x() - pt.x()) <= FADE_HANDLE_HIT and abs(pos.y() - pt.y()) <= FADE_HANDLE_HIT:
+                return name
+        return None
+
+    def _paint_audio_envelope(self, painter: QPainter, clip, rect: QRectF, inner: QRectF) -> None:
+        length = max(1e-6, float(clip.length))
+        gain = 10.0 ** (float(clip.gain_db) / 20.0)
+        fi = max(0.0, min(float(clip.fade_in), length))
+        fo = max(0.0, min(float(clip.fade_out), length))
+        if abs(float(clip.gain_db)) > 0.01 or fi > 1e-9 or fo > 1e-9:
+            mid = inner.center().y()
+            half = max(1.0, inner.height() / 2.0 - 1.0)
+
+            def pt(beat_rel: float, amp: float) -> QPointF:
+                frac = min(1.0, max(0.0, beat_rel / length))
+                return QPointF(inner.left() + frac * inner.width(), mid - half * max(0.0, min(1.0, amp)))
+
+            pts = [pt(0.0, gain if fi <= 1e-9 else 0.0)]
+            if fi > 1e-9:
+                pts.append(pt(fi, gain))
+            if fo > 1e-9:
+                pts.append(pt(max(fi, length - fo), gain))
+            pts.append(pt(length, gain if fo <= 1e-9 else 0.0))
+            pen = QPen(QColor(255, 255, 255, 215), 1.4)
+            painter.setPen(pen)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawPolyline(QPolygonF(pts))
+        p_in, p_out = self._fade_handle_positions(rect, clip)
+        painter.setPen(QPen(QColor(16, 42, 52, 220), 1.0))
+        painter.setBrush(QColor(255, 255, 255, 235))
+        for pt in (p_in, p_out):
+            painter.drawEllipse(pt, FADE_HANDLE_R, FADE_HANDLE_R)
 
     def _paint_sections(self, painter: QPainter, p: Project) -> None:
         self._section_rects = []
@@ -949,7 +1006,10 @@ class ArrangementCanvas(QWidget):
         self.clipSelected.emit(row, real.id, real.start)
         rect = self._clip_rect(row, real, self.row_rect(row).top())
         is_audio = p.tracks[row].kind == AUDIO_KIND
-        if x >= rect.right() - EDGE_GRAB:
+        fade_mode = self._fade_handle_at(rect, real, pos) if is_audio else None
+        if fade_mode is not None:
+            mode = fade_mode
+        elif x >= rect.right() - EDGE_GRAB:
             mode = "resize"
         elif x <= rect.left() + EDGE_GRAB and not bool(getattr(real, "loop", False)):
             mode = "left-resize"
@@ -963,6 +1023,8 @@ class ArrangementCanvas(QWidget):
             "orig_start": float(real.start),
             "orig_length": float(real.length),
             "orig_bar": p.bar_at_beat(real.start),
+            "orig_fade_in": float(getattr(real, "fade_in", 0.0)),
+            "orig_fade_out": float(getattr(real, "fade_out", 0.0)),
             "duplicate": bool(event.modifiers() & Qt.KeyboardModifier.AltModifier) and not is_audio,
             "preview": None,
             "moved": False,
@@ -1007,6 +1069,30 @@ class ArrangementCanvas(QWidget):
             return super().mouseMoveEvent(event)
         pos = event.position()
         mode = drag["mode"]
+        if mode in ("fade-in", "fade-out"):
+            row = drag["row"]
+            cid = drag["clip_id"]
+            track = self.project.tracks[row] if 0 <= row < len(self.project.tracks) else None
+            clip = find_audio_clip(track, cid) if (track is not None and track.kind == AUDIO_KIND) else None
+            if clip is None:
+                self.update()
+                return
+            snap = AUDIO_DRAG_SNAP_BEATS
+            delta = self.x_to_beat(pos.x()) - self.x_to_beat(drag["press_x"])
+            if mode == "fade-in":
+                val = round((drag["orig_fade_in"] + delta) / snap) * snap
+            else:
+                val = round((drag["orig_fade_out"] - delta) / snap) * snap
+            val = round(max(0.0, min(float(clip.length), val)), 4)
+            if mode == "fade-in":
+                if abs(val - clip.fade_in) > 1e-9:
+                    drag["moved"] = True
+                    clip.fade_in = val
+            elif abs(val - clip.fade_out) > 1e-9:
+                drag["moved"] = True
+                clip.fade_out = val
+            self.update()
+            return
         if mode == "section":
             if abs(pos.x() - drag["start_pos"].x()) > 6 or abs(pos.y() - drag["start_pos"].y()) > 6:
                 self._drag = None
@@ -1079,7 +1165,10 @@ class ArrangementCanvas(QWidget):
                 stretch_eff = audio_clip_effective_stretch(clip, bpm)
                 if mode == "resize":
                     if clip.duration > 0:
-                        max_len = max(0.0, float(clip.duration) - float(clip.offset)) * stretch_eff * bpm / 60.0
+                        if getattr(clip, "reverse", False):
+                            max_len = (float(clip.length) + max(0.0, float(clip.offset)) * stretch_eff * bpm / 60.0)
+                        else:
+                            max_len = max(0.0, float(clip.duration) - float(clip.offset)) * stretch_eff * bpm / 60.0
                         max_end = min(p.total_beats, orig_start + max_len)
                     else:
                         max_end = p.total_beats
@@ -1091,7 +1180,8 @@ class ArrangementCanvas(QWidget):
                     drag["preview"] = QRectF(start_x, row_top + CLIP_PAD_Y, max(4.0, end_x - start_x), ROW_H - CLIP_PAD_Y * 2)
                 else:
                     old_end = orig_start + orig_len
-                    lo = max(0.0, orig_start - float(clip.offset) * bpm / (60.0 * max(1e-6, stretch_eff)))
+                    left_room = audio_clip_left_room(clip, bpm)
+                    lo = 0.0 if math.isinf(left_room) else max(0.0, orig_start - left_room)
                     hi = max(lo, old_end - MIN_CLIP_BEATS)
                     start_beat = round(raw / snap) * snap
                     start_beat = max(lo, min(hi, start_beat))
@@ -1127,6 +1217,30 @@ class ArrangementCanvas(QWidget):
         if drag is None or self.project is None:
             return super().mouseReleaseEvent(event)
         mode = drag["mode"]
+        if mode in ("fade-in", "fade-out"):
+            row = drag["row"]
+            cid = drag["clip_id"]
+            track = self.project.tracks[row] if 0 <= row < len(self.project.tracks) else None
+            clip = find_audio_clip(track, cid) if (track is not None and track.kind == AUDIO_KIND) else None
+            if clip is None:
+                self.update()
+                return
+            orig_in = float(drag.get("orig_fade_in", 0.0))
+            orig_out = float(drag.get("orig_fade_out", 0.0))
+            changed = bool(drag.get("moved")) and (
+                abs(clip.fade_in - orig_in) > 1e-9 or abs(clip.fade_out - orig_out) > 1e-9
+            )
+            if changed:
+                new_in = float(clip.fade_in)
+                new_out = float(clip.fade_out)
+                clip.fade_in = orig_in
+                clip.fade_out = orig_out
+                self.audioClipFadeRequested.emit(row, cid, new_in, new_out)
+            else:
+                clip.fade_in = orig_in
+                clip.fade_out = orig_out
+            self.update()
+            return
         if mode == "section":
             sec = drag.get("section")
             if sec is not None:
@@ -1210,6 +1324,14 @@ class ArrangementCanvas(QWidget):
             act_split = menu.addAction(t("在单击处分割"))
             act_split.setEnabled(can_split)
             menu.addSeparator()
+            act_rev = menu.addAction(t("倒放片段"))
+            act_rev.setCheckable(True)
+            act_rev.setChecked(bool(getattr(clip, "reverse", False)))
+            act_inv = menu.addAction(t("反相片段"))
+            act_inv.setCheckable(True)
+            act_inv.setChecked(bool(getattr(clip, "invert", False)))
+            act_norm = menu.addAction(t("归一化（峰值 -1 dB）"))
+            menu.addSeparator()
             act_dup = menu.addAction(t("复制片段"))
             act_del = menu.addAction(t("删除片段"))
             chosen = menu.exec(global_pos)
@@ -1217,6 +1339,12 @@ class ArrangementCanvas(QWidget):
                 self.audioClipEditRequested.emit(row, clip.id)
             elif chosen is act_split and can_split:
                 self.audioClipSplitRequested.emit(row, clip.id, beat)
+            elif chosen is act_rev:
+                self.audioClipToggleRequested.emit(row, clip.id, "reverse")
+            elif chosen is act_inv:
+                self.audioClipToggleRequested.emit(row, clip.id, "invert")
+            elif chosen is act_norm:
+                self.audioClipNormalizeRequested.emit(row, clip.id)
             elif chosen is act_dup:
                 self.clipDuplicateRequested.emit(row, clip.id)
             elif chosen is act_del:
