@@ -5,15 +5,17 @@ import json
 import math
 import os
 import re
+import shutil
 import tempfile
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import performance
 from .i18n import t
 
 PROJECT_FORMAT = "farismc-project"
-PROJECT_VERSION = 3
+PROJECT_VERSION = 5
 PROJECT_EXT = ".fmc"
 
 MIDI_MIN = 24  # C1
@@ -68,6 +70,16 @@ MELODIC_INSTRUMENTS: list[tuple[str, str]] = [
     ("glockenspiel", "钟琴"),
     ("tubular_bells", "管钟"),
 ]
+SAMPLER_INSTRUMENT = "sampler"
+# 可供轨道选择的乐器（内置合成器 + 用户采样器）
+INSTRUMENT_CHOICES: list[tuple[str, str]] = MELODIC_INSTRUMENTS + [(SAMPLER_INSTRUMENT, "采样器")]
+
+
+def instrument_choices() -> list[tuple[str, str]]:
+    """当前可选乐器（包含动态加载的扩展音色与采样器）。"""
+    return [(key, label) for key, label in MELODIC_INSTRUMENTS if key != SAMPLER_INSTRUMENT] + [
+        (SAMPLER_INSTRUMENT, "采样器")
+    ]
 # 每轨内置效果：(键, 中文名)，"none" 表示关闭
 TRACK_EFFECTS: list[tuple[str, str]] = [
     ("none", "无"),
@@ -117,7 +129,7 @@ SECTION_KINDS: list[tuple[str, str]] = [
 ]
 _SECTION_KEYS = {key for key, _ in SECTION_KINDS}
 _HEX_COLOR_RE = re.compile(r"^#[0-9a-f]{6}$")
-_MELODIC_KEYS = {key for key, _ in MELODIC_INSTRUMENTS}
+_MELODIC_KEYS = {key for key, _ in INSTRUMENT_CHOICES}
 _EFFECT_KEYS = {key for key, _ in TRACK_EFFECTS}
 
 
@@ -150,6 +162,8 @@ def lyric_text(lyric: str) -> str:
 
 
 def instrument_display_name(name: str) -> str:
+    if name == SAMPLER_INSTRUMENT:
+        return "采样器"
     for key, label in MELODIC_INSTRUMENTS:
         if key == name:
             return label
@@ -224,6 +238,18 @@ MASTER_AUTOMATION_PARAMS: list[tuple[str, str, float, float, float]] = [
 AUTOMATION_SPECS: dict[str, tuple[str, str, float, float, float]] = {
     spec[0]: spec for spec in AUTOMATION_PARAMS + MASTER_AUTOMATION_PARAMS
 }
+# ---------- 音频轨 / 母带常量 ----------
+AUDIO_KIND = "audio"
+AUDIO_PITCH_RANGE = (-12.0, 12.0)
+AUDIO_STRETCH_RANGE = (0.5, 2.0)
+AUDIO_STRETCH_EFFECTIVE_RANGE = (0.25, 4.0)
+AUDIO_GAIN_RANGE = (-36.0, 24.0)
+AUDIO_SOURCE_BPM_RANGE = (20.0, 400.0)
+AUDIO_MAX_CLIPS_PER_TRACK = 32
+AUDIO_MAX_LENGTH_BEATS = 4096.0
+MASTER_CEILING_RANGE = (-6.0, -0.1)
+MASTER_RELEASE_RANGE = (10.0, 1000.0)
+MASTER_LOUDNESS_RANGE = (-30.0, 0.0)  # 0 = 关闭响度目标
 
 
 @dataclass(eq=False)
@@ -330,6 +356,50 @@ class CompSettings:
             makeup=read("makeup", 0.0, *COMP_MAKEUP_RANGE, 2),
             sidechain=sidechain,
             sidechain_hp=hp,
+        )
+
+
+@dataclass(eq=False)
+class MasterSettings:
+    """母带处理链：主均衡、总线压缩、砖墙限幅器（上限 / 释放）与响度目标（LUFS 自动增益）。"""
+
+    eq: EQSettings = field(default_factory=EQSettings)
+    comp: CompSettings = field(default_factory=CompSettings)
+    ceiling_db: float = -1.0  # 限幅上限 dBFS（-6.0 ~ -0.1）
+    release_ms: float = 80.0  # 限幅器释放（ms）
+    loudness_target: float = 0.0  # LUFS（-30 ~ 0，0 = 关闭自动增益；常用 -14 / -16 / -23）
+
+    def to_dict(self) -> dict:
+        return {
+            "eq": self.eq.to_dict(),
+            "comp": self.comp.to_dict(),
+            "ceiling_db": round(float(self.ceiling_db), 2),
+            "release_ms": round(float(self.release_ms), 1),
+            "loudness_target": round(float(self.loudness_target), 2),
+        }
+
+    def is_default(self) -> bool:
+        return self.to_dict() == MasterSettings().to_dict()
+
+    def copy(self) -> "MasterSettings":
+        return MasterSettings(
+            eq=self.eq.copy(),
+            comp=self.comp.copy(),
+            ceiling_db=self.ceiling_db,
+            release_ms=self.release_ms,
+            loudness_target=self.loudness_target,
+        )
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "MasterSettings":
+        if not isinstance(data, dict):
+            return cls()
+        return cls(
+            eq=EQSettings.from_dict(data.get("eq")),
+            comp=CompSettings.from_dict(data.get("comp")),
+            ceiling_db=round(_clamp(_as_float(data.get("ceiling_db"), -1.0), *MASTER_CEILING_RANGE), 2),
+            release_ms=round(_clamp(_as_float(data.get("release_ms"), 80.0), *MASTER_RELEASE_RANGE), 1),
+            loudness_target=round(_clamp(_as_float(data.get("loudness_target"), 0.0), *MASTER_LOUDNESS_RANGE), 2),
         )
 
 
@@ -494,6 +564,181 @@ def set_send(track: "Track", to: str, level: float, pre: bool | None = None) -> 
             send.pre = bool(pre)
 
 
+@dataclass
+class ScaleSettings:
+    """音阶锁定设置（仅影响钢琴卷帘显示 / 吸附提示，不强制限制输入与导出）。"""
+
+    enabled: bool = False
+    root: int = 0  # 0=C .. 11=B
+    mode: str = "major"
+
+    def is_default(self) -> bool:
+        return not self.enabled and int(self.root) == 0 and self.mode == "major"
+
+    def copy(self) -> "ScaleSettings":
+        return ScaleSettings(enabled=bool(self.enabled), root=int(self.root), mode=self.mode)
+
+    def to_dict(self) -> dict:
+        return {"enabled": bool(self.enabled), "root": int(self.root), "mode": self.mode}
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "ScaleSettings":
+        if not isinstance(data, dict):
+            return cls()
+        mode = str(data.get("mode") or "major")
+        if mode not in performance.SCALE_KEYS:
+            mode = "major"
+        root = int(_clamp(_as_int(data.get("root"), 0), 0, 11))
+        return cls(enabled=_as_bool(data.get("enabled"), False), root=root, mode=mode)
+
+
+@dataclass
+class ArpeggiatorSettings:
+    """轨道级琶音器：把长音和弦展开为连续单音。"""
+
+    enabled: bool = False
+    mode: str = "up"  # up | down | updown | random | as_played
+    rate: float = 0.25  # 每步拍数
+    gate: float = 0.8  # 门限（步长比例）
+    octaves: int = 1
+
+    def is_default(self) -> bool:
+        return (
+            not self.enabled
+            and self.mode == "up"
+            and abs(float(self.rate) - 0.25) < 1e-9
+            and abs(float(self.gate) - 0.8) < 1e-9
+            and int(self.octaves) == 1
+        )
+
+    def copy(self) -> "ArpeggiatorSettings":
+        return ArpeggiatorSettings(
+            enabled=bool(self.enabled),
+            mode=self.mode,
+            rate=float(self.rate),
+            gate=float(self.gate),
+            octaves=int(self.octaves),
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            "enabled": bool(self.enabled),
+            "mode": self.mode,
+            "rate": round(float(self.rate), 4),
+            "gate": round(float(self.gate), 4),
+            "octaves": int(self.octaves),
+        }
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "ArpeggiatorSettings":
+        if not isinstance(data, dict):
+            return cls()
+        mode = str(data.get("mode") or "up")
+        if mode not in performance.ARP_MODE_KEYS:
+            mode = "up"
+        return cls(
+            enabled=_as_bool(data.get("enabled"), False),
+            mode=mode,
+            rate=round(_clamp(_as_float(data.get("rate"), 0.25), 0.0625, 4.0), 4),
+            gate=round(_clamp(_as_float(data.get("gate"), 0.8), 0.05, 1.0), 4),
+            octaves=int(_clamp(_as_int(data.get("octaves"), 1), 1, 4)),
+        )
+
+
+@dataclass
+class SamplerSettings:
+    """用户采样器设置：采样路径（可相对工程目录）、音高映射范围与最简循环点。"""
+
+    path: str = ""
+    root_note: int = 60
+    low_note: int = MIDI_MIN
+    high_note: int = MIDI_MAX
+    loop_start: float = 0.0  # 秒
+    loop_end: float = 0.0  # 秒（0 = 不循环 / 播放到结尾）
+    loop_enabled: bool = False
+
+    def is_default(self) -> bool:
+        return (
+            not self.path
+            and int(self.root_note) == 60
+            and int(self.low_note) == MIDI_MIN
+            and int(self.high_note) == MIDI_MAX
+            and float(self.loop_start) <= 1e-9
+            and float(self.loop_end) <= 1e-9
+            and not self.loop_enabled
+        )
+
+    def copy(self) -> "SamplerSettings":
+        return SamplerSettings(
+            path=self.path,
+            root_note=int(self.root_note),
+            low_note=int(self.low_note),
+            high_note=int(self.high_note),
+            loop_start=float(self.loop_start),
+            loop_end=float(self.loop_end),
+            loop_enabled=bool(self.loop_enabled),
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            "path": self.path,
+            "root_note": int(self.root_note),
+            "low_note": int(self.low_note),
+            "high_note": int(self.high_note),
+            "loop_start": round(float(self.loop_start), 4),
+            "loop_end": round(float(self.loop_end), 4),
+            "loop_enabled": bool(self.loop_enabled),
+        }
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "SamplerSettings":
+        if not isinstance(data, dict):
+            return cls()
+        root = int(_clamp(_as_int(data.get("root_note"), 60), 0, 127))
+        low = int(_clamp(_as_int(data.get("low_note"), MIDI_MIN), 0, 127))
+        high = int(_clamp(_as_int(data.get("high_note"), MIDI_MAX), 0, 127))
+        if low > high:
+            low, high = high, low
+        raw_path = data.get("path")
+        path = raw_path.strip()[:1024] if isinstance(raw_path, str) and raw_path.strip() else ""
+        loop_start = max(0.0, _as_float(data.get("loop_start"), 0.0))
+        loop_end = max(0.0, _as_float(data.get("loop_end"), 0.0))
+        if loop_end > 0 and loop_end <= loop_start + 0.005:
+            loop_start, loop_end = 0.0, 0.0
+        return cls(
+            path=path,
+            root_note=root,
+            low_note=low,
+            high_note=high,
+            loop_start=round(loop_start, 4),
+            loop_end=round(loop_end, 4),
+            loop_enabled=_as_bool(data.get("loop_enabled"), False),
+        )
+
+
+def _parse_curve(data: Any, y_lo: float, y_hi: float) -> list[list[float]]:
+    return performance.normalize_curve(data, y_lo, y_hi)
+
+
+def _parse_synth_params(data: Any) -> dict[str, float]:
+    if not isinstance(data, dict):
+        return {}
+    out: dict[str, float] = {}
+    for key, value in list(data.items())[:32]:
+        name = str(key).strip()[:32]
+        if not name:
+            continue
+        try:
+            num = float(value)
+        except (TypeError, ValueError):
+            continue
+        if not math.isfinite(num):
+            continue
+        num = _clamp(num, -1e5, 1e5)
+        out[name] = round(num, 4)
+    return out
+
+
 @dataclass(eq=False)
 class Note:
     pitch: int
@@ -501,6 +746,19 @@ class Note:
     length: float  # 拍
     velocity: int = DEFAULT_VELOCITY
     lyric: str = ""  # 音节歌词（人声轨按音节演唱，空字符串表示不唱词）
+    bend_points: list[list[float]] = field(default_factory=list)  # [[相对起点拍, 半音 -2..2], ...]
+    mod_points: list[list[float]] = field(default_factory=list)  # [[相对起点拍, CC1 0..127], ...]
+
+    def copy(self) -> "Note":
+        return Note(
+            pitch=int(self.pitch),
+            start=float(self.start),
+            length=float(self.length),
+            velocity=int(self.velocity),
+            lyric=self.lyric,
+            bend_points=[[float(p[0]), float(p[1])] for p in self.bend_points],
+            mod_points=[[float(p[0]), float(p[1])] for p in self.mod_points],
+        )
 
     def to_dict(self) -> dict:
         data = {
@@ -511,6 +769,10 @@ class Note:
         }
         if self.lyric:
             data["lyric"] = self.lyric
+        if self.bend_points:
+            data["bend"] = [[round(float(p[0]), 4), round(float(p[1]), 4)] for p in self.bend_points]
+        if self.mod_points:
+            data["mod"] = [[round(float(p[0]), 4), round(float(p[1]), 4)] for p in self.mod_points]
         return data
 
     @classmethod
@@ -527,18 +789,30 @@ class Note:
         length = max(0.05, _as_float(data.get("length"), 0.25))
         velocity = int(_clamp(_as_int(data.get("velocity"), DEFAULT_VELOCITY), 1, 127))
         lyric = ""
+        bend_points: list[list[float]] = []
+        mod_points: list[list[float]] = []
         if not drum:
             raw_lyric = data.get("lyric")
             if isinstance(raw_lyric, str):
                 lyric = " ".join(raw_lyric.split())[:LYRIC_MAX_LEN]
-        return cls(pitch=pitch, start=start, length=length, velocity=velocity, lyric=lyric)
+            bend_points = _parse_curve(data.get("bend"), -performance.BEND_MAX_SEMITONES, performance.BEND_MAX_SEMITONES)
+            mod_points = _parse_curve(data.get("mod"), 0.0, performance.MOD_MAX)
+        return cls(
+            pitch=pitch,
+            start=start,
+            length=length,
+            velocity=velocity,
+            lyric=lyric,
+            bend_points=bend_points,
+            mod_points=mod_points,
+        )
 
 
 @dataclass(eq=False)
 class Track:
     id: str
     name: str
-    kind: str = "melody"  # "melody" | "drum"
+    kind: str = "melody"  # "melody" | "drum" | "audio"
     instrument: str = "epiano"
     volume: float = 0.8
     pan: float = 0.0
@@ -554,6 +828,15 @@ class Track:
     sends: list[Send] = field(default_factory=list)  # 发送到返回轨（混响 / 延迟）
     automation: list[AutomationLane] = field(default_factory=list)
     clips: list["Clip"] = field(default_factory=list)  # 片段（区域）；空 = 按小节自动推断
+    audio_clips: list["AudioClip"] = field(default_factory=list)  # 音频轨上的音频片段
+    synth_params: dict[str, float] = field(default_factory=dict)  # 合成器宏参数覆盖
+    arp: ArpeggiatorSettings = field(default_factory=ArpeggiatorSettings)
+    scale: ScaleSettings = field(default_factory=ScaleSettings)
+    sampler: SamplerSettings = field(default_factory=SamplerSettings)
+    bend_curve: list[list[float]] = field(default_factory=list)  # [[绝对拍, 半音 -2..2], ...]
+    mod_curve: list[list[float]] = field(default_factory=list)  # [[绝对拍, CC1 0..127], ...]
+    aftertouch_curve: list[list[float]] = field(default_factory=list)  # [[绝对拍, 触后 0..127], ...]
+    cc_curves: dict[str, list[list[float]]] = field(default_factory=dict)  # CC 号 -> [[拍, 0..127], ...]
 
     def to_dict(self) -> dict:
         data = {
@@ -570,6 +853,8 @@ class Track:
         }
         if self.clips:
             data["clips"] = [clip.to_dict() for clip in sorted(self.clips, key=lambda c: c.start)]
+        if self.kind == AUDIO_KIND:
+            data["audio_clips"] = [clip.to_dict() for clip in sorted(self.audio_clips, key=lambda c: c.start)]
         if self.translation:
             data["translation"] = {str(k): v for k, v in sorted(self.translation.items(), key=lambda kv: int(kv[0]))}
         if not self.eq.is_default():
@@ -590,17 +875,47 @@ class Track:
             lanes = [lane.to_dict() for lane in sorted(self.automation, key=lambda x: x.param) if lane.points]
             if lanes:
                 data["automation"] = lanes
+        if self.synth_params:
+            data["synth_params"] = {str(k): round(float(v), 4) for k, v in sorted(self.synth_params.items())}
+        if not self.arp.is_default():
+            data["arp"] = self.arp.to_dict()
+        if not self.scale.is_default():
+            data["scale"] = self.scale.to_dict()
+        if not self.sampler.is_default():
+            data["sampler"] = self.sampler.to_dict()
+        if self.bend_curve:
+            data["bend_curve"] = [[round(float(p[0]), 4), round(float(p[1]), 4)] for p in self.bend_curve]
+        if self.mod_curve:
+            data["mod_curve"] = [[round(float(p[0]), 4), round(float(p[1]), 4)] for p in self.mod_curve]
+        if self.aftertouch_curve:
+            data["aftertouch_curve"] = [[round(float(p[0]), 4), round(float(p[1]), 4)] for p in self.aftertouch_curve]
+        if self.cc_curves:
+            cc_data: dict[str, list[list[float]]] = {}
+            for key in sorted(self.cc_curves, key=lambda k: _as_int(k, 999)):
+                pts = self.cc_curves[key]
+                if pts:
+                    cc_data[str(_as_int(key, 0))] = [[round(float(p[0]), 4), round(float(p[1]), 4)] for p in pts]
+            if cc_data:
+                data["cc_curves"] = cc_data
         return data
 
     @classmethod
     def from_dict(cls, data: dict, index: int = 0, version: int = PROJECT_VERSION) -> "Track":
         kind = data.get("kind")
-        if kind not in ("melody", "drum"):
+        allowed_kinds = ("melody", "drum", AUDIO_KIND) if version >= 4 else ("melody", "drum")
+        if kind not in allowed_kinds:
             kind = "melody"
-        default_name = t("旋律") if kind == "melody" else t("鼓组")
+        if kind == "melody":
+            default_name = t("旋律")
+        elif kind == "drum":
+            default_name = t("鼓组")
+        else:
+            default_name = t("音频")
         name = str(data.get("name") or f"{default_name} {index + 1}").strip() or f"{default_name} {index + 1}"
         if kind == "drum":
             instrument = DRUM_INSTRUMENT
+        elif kind == AUDIO_KIND:
+            instrument = AUDIO_KIND
         else:
             instrument = data.get("instrument")
             if instrument not in _MELODIC_KEYS:
@@ -612,7 +927,7 @@ class Track:
             effect = "none"
         notes: list[Note] = []
         raw_notes = data.get("notes")
-        if isinstance(raw_notes, list):
+        if isinstance(raw_notes, list) and kind != AUDIO_KIND:
             for raw in raw_notes:
                 note = Note.from_dict(raw, drum=kind == "drum")
                 if note is not None:
@@ -660,6 +975,44 @@ class Track:
                 seen_clip.add(clip.id)
                 clips.append(clip)
             clips.sort(key=lambda c: c.start)
+        audio_clips: list[AudioClip] = []
+        raw_audio = data.get("audio_clips")
+        if isinstance(raw_audio, list) and version >= 4 and kind == AUDIO_KIND:
+            seen_audio: set[str] = set()
+            for raw in raw_audio[:AUDIO_MAX_CLIPS_PER_TRACK]:
+                aclip = AudioClip.from_dict(raw)
+                if aclip is None:
+                    continue
+                if aclip.id in seen_audio:
+                    aclip.id = new_id()
+                seen_audio.add(aclip.id)
+                audio_clips.append(aclip)
+            audio_clips.sort(key=lambda c: c.start)
+        synth_params: dict[str, float] = {}
+        arp = ArpeggiatorSettings()
+        scale = ScaleSettings()
+        sampler = SamplerSettings()
+        bend_curve: list[list[float]] = []
+        mod_curve: list[list[float]] = []
+        aftertouch_curve: list[list[float]] = []
+        cc_curves: dict[str, list[list[float]]] = {}
+        if version >= 5:
+            synth_params = _parse_synth_params(data.get("synth_params"))
+            arp = ArpeggiatorSettings.from_dict(data.get("arp"))
+            scale = ScaleSettings.from_dict(data.get("scale"))
+            sampler = SamplerSettings.from_dict(data.get("sampler"))
+            if kind != "drum":
+                bend_curve = _parse_curve(data.get("bend_curve"), -performance.BEND_MAX_SEMITONES, performance.BEND_MAX_SEMITONES)
+                mod_curve = _parse_curve(data.get("mod_curve"), 0.0, performance.MOD_MAX)
+                aftertouch_curve = _parse_curve(data.get("aftertouch_curve"), 0.0, performance.AFTERTOUCH_MAX)
+                raw_cc = data.get("cc_curves")
+                if isinstance(raw_cc, dict):
+                    for key, value in list(raw_cc.items())[:16]:
+                        cc_num = _as_int(key, -1)
+                        if 0 <= cc_num <= 127:
+                            pts = _parse_curve(value, 0.0, performance.MOD_MAX)
+                            if pts:
+                                cc_curves[str(cc_num)] = pts
         return cls(
             id=str(data.get("id") or new_id()),
             name=name,
@@ -679,6 +1032,15 @@ class Track:
             sends=sends,
             automation=automation,
             clips=clips,
+            audio_clips=audio_clips,
+            synth_params=synth_params,
+            arp=arp,
+            scale=scale,
+            sampler=sampler,
+            bend_curve=bend_curve,
+            mod_curve=mod_curve,
+            aftertouch_curve=aftertouch_curve,
+            cc_curves=cc_curves,
         )
 
 
@@ -1005,7 +1367,7 @@ def expand_clip(track: Track, clip: Clip) -> list[Note]:
     out: list[Note] = []
     if not clip.loop:
         for n in src:
-            out.append(Note(pitch=n.pitch, start=n.start, length=n.length, velocity=n.velocity, lyric=n.lyric))
+            out.append(n.copy())
         return out
     pattern = clip.pattern_length()
     repeat_start = clip.start
@@ -1020,7 +1382,10 @@ def expand_clip(track: Track, clip: Clip) -> list[Note]:
             length = min(n.length, clip_end - start)
             if length < 0.05:
                 continue
-            out.append(Note(pitch=n.pitch, start=round(start, 6), length=round(length, 6), velocity=n.velocity, lyric=n.lyric))
+            copy_note = n.copy()
+            copy_note.start = round(start, 6)
+            copy_note.length = round(length, 6)
+            out.append(copy_note)
         repeat_start += pattern
     return out
 
@@ -1157,15 +1522,10 @@ def duplicate_clip(project: "Project", track: Track, clip: Clip, new_start: floa
         if n.start + delta >= new_end - 1e-9:
             continue
         length = min(n.length, max(0.05, new_end - (n.start + delta)))
-        track.notes.append(
-            Note(
-                pitch=n.pitch,
-                start=round(n.start + delta, 6),
-                length=round(length, 6),
-                velocity=n.velocity,
-                lyric=n.lyric,
-            )
-        )
+        pasted = n.copy()
+        pasted.start = round(n.start + delta, 6)
+        pasted.length = round(length, 6)
+        track.notes.append(pasted)
     track.clips.append(new_clip)
     track.clips.sort(key=lambda c: c.start)
     return new_clip
@@ -1256,6 +1616,342 @@ def delete_clip(track: Track, clip: Clip) -> int:
     return before - len(track.notes)
 
 
+# ---------- 音频片段（AudioClip）与路径 ----------
+
+
+@dataclass(eq=False)
+class AudioClip:
+    """音频轨上的音频片段。
+
+    path：音频文件路径（保存时相对工程目录，未保存工程为绝对路径）；
+    start / length：在时间线上的起始拍与占用的拍数（按工程 BPM 换算为播放秒数）；
+    offset：从原音频的第几秒开始（原音频时间，不受拉伸影响）；
+    duration：原音频总时长（秒）；
+    stretch：手动时间拉伸（0.5–2.0）；follow_bpm 时还会按 source_bpm / 当前 BPM 自动伸缩；
+    fade_in / fade_out：淡入 / 淡出长度（拍）；muted：片段静音。
+    """
+
+    id: str = field(default_factory=new_id)
+    name: str = ""
+    path: str = ""
+    start: float = 0.0
+    length: float = 4.0
+    offset: float = 0.0
+    duration: float = 0.0
+    gain_db: float = 0.0
+    fade_in: float = 0.0
+    fade_out: float = 0.0
+    muted: bool = False
+    pitch: float = 0.0
+    stretch: float = 1.0
+    follow_bpm: bool = False
+    source_bpm: float = 0.0
+
+    def end(self) -> float:
+        return self.start + self.length
+
+    def to_dict(self) -> dict:
+        data = {
+            "id": self.id,
+            "start": round(float(self.start), 4),
+            "length": round(float(self.length), 4),
+            "path": self.path,
+            "offset": round(float(self.offset), 4),
+            "duration": round(float(self.duration), 4),
+        }
+        if self.name:
+            data["name"] = self.name
+        if abs(float(self.gain_db)) > 1e-9:
+            data["gain_db"] = round(float(self.gain_db), 2)
+        if self.fade_in > 1e-9:
+            data["fade_in"] = round(float(self.fade_in), 4)
+        if self.fade_out > 1e-9:
+            data["fade_out"] = round(float(self.fade_out), 4)
+        if self.muted:
+            data["muted"] = True
+        if abs(float(self.pitch)) > 1e-9:
+            data["pitch"] = round(float(self.pitch), 2)
+        if abs(float(self.stretch) - 1.0) > 1e-9:
+            data["stretch"] = round(float(self.stretch), 4)
+        if self.follow_bpm:
+            data["follow_bpm"] = True
+            data["source_bpm"] = round(float(self.source_bpm), 2)
+        return data
+
+    def copy(self) -> "AudioClip":
+        return AudioClip(**{**self.to_dict(), "id": self.id})
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "AudioClip | None":
+        if not isinstance(data, dict):
+            return None
+        raw_path = data.get("path")
+        if not isinstance(raw_path, str):
+            return None
+        path = raw_path.strip()
+        if not path:
+            return None
+        start = round(max(0.0, _as_float(data.get("start"), 0.0)), 4)
+        length = round(_clamp(_as_float(data.get("length"), 4.0), MIN_CLIP_BEATS, AUDIO_MAX_LENGTH_BEATS), 4)
+        offset = round(max(0.0, _as_float(data.get("offset"), 0.0)), 4)
+        duration = round(max(0.0, _as_float(data.get("duration"), 0.0)), 4)
+        name = " ".join(str(data.get("name") or "").split())[:60]
+        if not name:
+            name = os.path.splitext(os.path.basename(path.replace("\\", "/")))[0][:60] or t("音频")
+        gain_db = round(_clamp(_as_float(data.get("gain_db"), 0.0), *AUDIO_GAIN_RANGE), 2)
+        fade_in = round(_clamp(_as_float(data.get("fade_in"), 0.0), 0.0, length), 4)
+        fade_out = round(_clamp(_as_float(data.get("fade_out"), 0.0), 0.0, length), 4)
+        pitch = round(_clamp(_as_float(data.get("pitch"), 0.0), *AUDIO_PITCH_RANGE), 2)
+        stretch = round(_clamp(_as_float(data.get("stretch"), 1.0), *AUDIO_STRETCH_RANGE), 4)
+        follow_bpm = _as_bool(data.get("follow_bpm"), False)
+        source_bpm = round(_as_float(data.get("source_bpm"), 0.0), 2)
+        if source_bpm > 0:
+            source_bpm = round(_clamp(source_bpm, *AUDIO_SOURCE_BPM_RANGE), 2)
+        else:
+            source_bpm = 0.0
+        if follow_bpm and source_bpm <= 0:
+            follow_bpm = False
+        return cls(
+            id=str(data.get("id") or new_id()),
+            name=name,
+            path=path[:1024],
+            start=start,
+            length=length,
+            offset=offset,
+            duration=duration,
+            gain_db=gain_db,
+            fade_in=fade_in,
+            fade_out=fade_out,
+            muted=_as_bool(data.get("muted"), False),
+            pitch=pitch,
+            stretch=stretch,
+            follow_bpm=follow_bpm,
+            source_bpm=source_bpm,
+        )
+
+
+def _relative_audio_path(abs_path: str, base_dir: str) -> str:
+    """把音频绝对路径转为相对 base_dir 的路径；无法相对化或过长时保留绝对路径。"""
+    if not abs_path or not base_dir:
+        return abs_path
+    try:
+        rel = os.path.relpath(abs_path, base_dir)
+    except ValueError:
+        return abs_path
+    rel_posix = rel.replace(os.sep, "/")
+    if len(rel) <= 240:
+        return rel_posix
+    return abs_path
+
+
+def _same_file(a: str, b: str) -> bool:
+    try:
+        if os.path.samefile(a, b):
+            return True
+    except OSError:
+        pass
+    try:
+        sa, sb = os.stat(a), os.stat(b)
+        return sa.st_size == sb.st_size and int(sa.st_mtime_ns) == int(sb.st_mtime_ns)
+    except OSError:
+        return False
+
+
+def resolve_audio_path(base_dir: str, path: str) -> str:
+    """把 .fmc 中存储的音频路径解析为绝对路径（相对路径基于工程目录）。"""
+    if not path:
+        return ""
+    if os.path.isabs(path):
+        return os.path.normpath(path)
+    return os.path.normpath(os.path.join(base_dir or "", path.replace("/", os.sep)))
+
+
+def find_audio_clip(track: Track, clip_id: str) -> AudioClip | None:
+    for clip in track.audio_clips:
+        if clip.id == clip_id:
+            return clip
+    return None
+
+
+def audio_clip_effective_stretch(clip: AudioClip, bpm: float) -> float:
+    """片段的有效时间拉伸系数：手动拉伸 ×（跟随 BPM 时 source_bpm / 当前 BPM），限制在 0.25–4.0。"""
+    stretch = _clamp(float(clip.stretch), *AUDIO_STRETCH_RANGE)
+    if clip.follow_bpm and clip.source_bpm > 0 and bpm > 0:
+        stretch *= float(clip.source_bpm) / float(bpm)
+    return _clamp(stretch, *AUDIO_STRETCH_EFFECTIVE_RANGE)
+
+
+def audio_clip_source_bounds(clip: AudioClip, bpm: float) -> tuple[float, float]:
+    """片段在原音频（秒）中占用的区间 [offset, offset + 需消耗的源秒数]。"""
+    stretch = audio_clip_effective_stretch(clip, bpm)
+    out_seconds = float(clip.length) * 60.0 / max(1.0, float(bpm))
+    src = out_seconds / stretch
+    end = float(clip.offset) + src
+    if clip.duration > 0:
+        end = min(end, float(clip.duration))
+    return max(0.0, float(clip.offset)), max(float(clip.offset), end)
+
+
+def add_audio_clip(
+    project: "Project",
+    track: Track,
+    source_path: str,
+    start_beat: float = 0.0,
+    *,
+    name: str = "",
+    duration: float | None = None,
+) -> AudioClip:
+    """把音频文件加入音频轨（读取时长，按当前 BPM 计算默认拍数，路径相对工程目录）。"""
+    from . import audio_io
+
+    abs_src = os.path.abspath(source_path)
+    if duration is None:
+        duration = audio_io.audio_duration(abs_src)
+    duration = max(0.0, float(duration))
+    bpm = project.bpm_at_beat(max(0.0, float(start_beat)))
+    length_beats = max(MIN_CLIP_BEATS, duration * bpm / 60.0) if duration > 0 else MIN_CLIP_BEATS
+    total = project.total_beats
+    start = round(_clamp(float(start_beat), 0.0, max(0.0, total - MIN_CLIP_BEATS)), 4)
+    length = round(min(length_beats, max(MIN_CLIP_BEATS, total - start)), 4)
+    stored_path = _relative_audio_path(abs_src, project.base_dir)
+    clip = AudioClip(
+        id=new_id(),
+        name=" ".join(str(name or "").split())[:60] or os.path.splitext(os.path.basename(abs_src))[0][:60] or t("音频"),
+        path=stored_path,
+        start=start,
+        length=length,
+        offset=0.0,
+        duration=round(duration, 4),
+    )
+    track.audio_clips.append(clip)
+    track.audio_clips.sort(key=lambda c: c.start)
+    return clip
+
+
+def move_audio_clip(project: "Project", clip: AudioClip, new_start: float) -> bool:
+    total = project.total_beats
+    new_start = round(_clamp(float(new_start), 0.0, max(0.0, total - float(clip.length))), 4)
+    if abs(new_start - clip.start) < 1e-9:
+        return False
+    clip.start = new_start
+    return True
+
+
+def _audio_length_limit(clip: AudioClip, offset: float, bpm: float) -> float:
+    """从 offset（原音频秒）起最多可播放的拍数；duration 未知（≤0）时返回无限大。"""
+    if clip.duration <= 0:
+        return float("inf")
+    remain = max(0.0, float(clip.duration) - max(0.0, offset))
+    stretch = audio_clip_effective_stretch(clip, bpm)
+    return remain * stretch * bpm / 60.0
+
+
+def trim_audio_clip_right(project: "Project", clip: AudioClip, new_end: float) -> bool:
+    """裁剪片段右边缘到 new_end（拍），不超过原音频可用长度。"""
+    total = project.total_beats
+    bpm = project.bpm_at_beat(clip.start)
+    max_len = _audio_length_limit(clip, clip.offset, bpm)
+    max_end = min(total, clip.start + max_len)
+    new_end = round(_clamp(float(new_end), clip.start + MIN_CLIP_BEATS, max(clip.start + MIN_CLIP_BEATS, max_end)), 4)
+    new_len = round(new_end - clip.start, 4)
+    if new_len < MIN_CLIP_BEATS or abs(new_len - clip.length) < 1e-9:
+        return False
+    clip.length = new_len
+    clip.fade_in = min(clip.fade_in, new_len)
+    clip.fade_out = min(clip.fade_out, new_len)
+    return True
+
+
+def trim_audio_clip_left(project: "Project", clip: AudioClip, new_start: float) -> bool:
+    """裁剪片段左边缘到 new_start（拍）：向右裁剪会相应前移原音频起点，向左最多扩展到 offset=0。"""
+    total = project.total_beats
+    bpm = project.bpm_at_beat(min(clip.start, max(0.0, float(new_start))))
+    stretch = audio_clip_effective_stretch(clip, bpm)
+    old_end = clip.start + clip.length
+    max_left = clip.start - clip.offset * bpm / (60.0 * stretch)
+    lo = max(0.0, max_left)
+    hi = old_end - MIN_CLIP_BEATS
+    if hi < lo:
+        return False
+    new_start = round(_clamp(float(new_start), lo, hi), 4)
+    delta = new_start - clip.start
+    if abs(delta) < 1e-9:
+        return False
+    new_offset = clip.offset + delta * 60.0 / bpm * stretch
+    new_offset = round(max(0.0, new_offset), 4)
+    new_len = round(old_end - new_start, 4)
+    if new_len < MIN_CLIP_BEATS:
+        return False
+    clip.offset = new_offset
+    clip.start = new_start
+    clip.length = new_len
+    clip.fade_in = min(clip.fade_in, new_len)
+    clip.fade_out = min(clip.fade_out, new_len)
+    return True
+
+
+def split_audio_clip(project: "Project", track: Track, clip: AudioClip, at_beat: float) -> AudioClip | None:
+    """在 at_beat 处把音频片段一分为二；返回右侧新片段，不在片段内部时返回 None。"""
+    lo = clip.start + MIN_CLIP_BEATS
+    hi = clip.start + clip.length - MIN_CLIP_BEATS
+    at = round(float(at_beat), 4)
+    if at < lo - 1e-9 or at > hi + 1e-9:
+        return None
+    bpm = project.bpm_at_beat(clip.start)
+    stretch = audio_clip_effective_stretch(clip, bpm)
+    left_len = round(at - clip.start, 4)
+    right_len = round(clip.start + clip.length - at, 4)
+    if left_len < MIN_CLIP_BEATS or right_len < MIN_CLIP_BEATS:
+        return None
+    right = AudioClip(
+        id=new_id(),
+        name=clip.name,
+        path=clip.path,
+        start=at,
+        length=right_len,
+        offset=round(clip.offset + left_len * 60.0 / bpm * stretch, 4),
+        duration=clip.duration,
+        gain_db=clip.gain_db,
+        fade_in=0.0,
+        fade_out=min(clip.fade_out, right_len),
+        muted=clip.muted,
+        pitch=clip.pitch,
+        stretch=clip.stretch,
+        follow_bpm=clip.follow_bpm,
+        source_bpm=clip.source_bpm,
+    )
+    clip.length = left_len
+    clip.fade_in = min(clip.fade_in, left_len)
+    clip.fade_out = 0.0 if clip.fade_out > left_len else clip.fade_out
+    track.audio_clips.append(right)
+    track.audio_clips.sort(key=lambda c: c.start)
+    return right
+
+
+def duplicate_audio_clip(project: "Project", track: Track, clip: AudioClip, new_start: float | None = None) -> AudioClip | None:
+    total = project.total_beats
+    start = clip.start + clip.length if new_start is None else float(new_start)
+    start = round(_clamp(start, 0.0, max(0.0, total - MIN_CLIP_BEATS)), 4)
+    if abs(start - clip.start) < 1e-9:
+        return None
+    length = min(clip.length, max(MIN_CLIP_BEATS, total - start))
+    new_clip = clip.copy()
+    new_clip.id = new_id()
+    new_clip.start = start
+    new_clip.length = round(length, 4)
+    new_clip.fade_in = min(new_clip.fade_in, new_clip.length)
+    new_clip.fade_out = min(new_clip.fade_out, new_clip.length)
+    track.audio_clips.append(new_clip)
+    track.audio_clips.sort(key=lambda c: c.start)
+    return new_clip
+
+
+def delete_audio_clip(track: Track, clip: AudioClip) -> bool:
+    before = len(track.audio_clips)
+    track.audio_clips = [c for c in track.audio_clips if c.id != clip.id]
+    return len(track.audio_clips) != before
+
+
 @dataclass(eq=False)
 class BarRange:
     """复制出的一段小节内容（拍 / 小节索引均相对于区间起点）。"""
@@ -1265,6 +1961,7 @@ class BarRange:
     beats: float = 0.0
     notes: dict[str, list[Note]] = field(default_factory=dict)
     clips: dict[str, list[Clip]] = field(default_factory=dict)
+    audio_clips: dict[str, list[AudioClip]] = field(default_factory=dict)
     track_auto: dict[str, list[AutomationLane]] = field(default_factory=dict)
     master_auto: list[AutomationLane] = field(default_factory=list)
     sections: list[Section] = field(default_factory=list)
@@ -1289,6 +1986,9 @@ class Project:
     sections: list[Section] = field(default_factory=list)  # 段落标记
     tempo_map: list[TempoNode] = field(default_factory=list)  # 多点速度变化（空 = 固定 bpm）
     time_signature_map: list[TimeSigNode] = field(default_factory=list)  # 按小节的拍号变化
+    master: MasterSettings = field(default_factory=MasterSettings)  # 母带处理链（EQ / 压缩 / 限幅 / 响度）
+    chords: dict[str, str] = field(default_factory=dict)  # 小节序号 -> 和弦标记（如 "C" / "Am7"）
+    base_dir: str = field(default="", repr=False, compare=False)  # 工程文件所在目录（瞬态，不序列化）
 
     @property
     def beats_per_bar(self) -> int:
@@ -1565,7 +2265,12 @@ class Project:
         return project
 
     def next_track_name(self, kind: str) -> str:
-        base = t("旋律") if kind == "melody" else t("鼓组")
+        if kind == "melody":
+            base = t("旋律")
+        elif kind == "drum":
+            base = t("鼓组")
+        else:
+            base = t("音频")
         existing = {t.name for t in self.tracks}
         number = 1
         while f"{base} {number}" in existing:
@@ -1614,6 +2319,142 @@ class Project:
             track.bus = ""
         return affected
 
+    # ---------- 音频文件管理（外部引用 / 收集 / 重定位） ----------
+
+    def audio_clips(self) -> list[tuple[Track, AudioClip]]:
+        result: list[tuple[Track, AudioClip]] = []
+        for track in self.tracks:
+            if track.kind == AUDIO_KIND:
+                for clip in track.audio_clips:
+                    result.append((track, clip))
+        return result
+
+    def audio_clip_abs_path(self, clip: AudioClip) -> str:
+        return resolve_audio_path(self.base_dir, clip.path)
+
+    def missing_audio_clips(self) -> list[tuple[Track, AudioClip]]:
+        return [
+            (track, clip)
+            for track, clip in self.audio_clips()
+            if not clip.path or not os.path.isfile(self.audio_clip_abs_path(clip))
+        ]
+
+    def sampler_abs_path(self, track: Track) -> str:
+        return resolve_audio_path(self.base_dir, track.sampler.path)
+
+    def missing_sampler_tracks(self) -> list[Track]:
+        """乐器为采样器但采样文件缺失 / 未设置的轨道（渲染时该轨静音，不阻塞保存）。"""
+        result: list[Track] = []
+        for track in self.tracks:
+            if track.instrument != SAMPLER_INSTRUMENT:
+                continue
+            path = self.sampler_abs_path(track)
+            if not path or not os.path.isfile(path):
+                result.append(track)
+        return result
+
+    def relocate_sampler(self, track: Track, new_abs_path: str) -> bool:
+        abs_new = os.path.abspath(new_abs_path)
+        if not os.path.isfile(abs_new):
+            return False
+        track.sampler.path = _relative_audio_path(abs_new, self.base_dir)
+        return True
+
+    def chord_at_bar(self, bar: int) -> str:
+        return self.chords.get(str(int(bar)), "")
+
+    def set_chord(self, bar: int, symbol: str) -> bool:
+        bar = int(bar)
+        if bar < 0 or bar >= self.bars:
+            return False
+        text = " ".join(str(symbol or "").split())[:24]
+        key = str(bar)
+        if not text:
+            if key in self.chords:
+                del self.chords[key]
+                return True
+            return False
+        if self.chords.get(key) == text:
+            return False
+        self.chords[key] = text
+        return True
+
+    def relocate_audio(self, clip: AudioClip, new_abs_path: str) -> bool:
+        """把缺失的音频片段重新指向新的文件（路径按工程目录相对化）。"""
+        abs_new = os.path.abspath(new_abs_path)
+        if not os.path.isfile(abs_new):
+            return False
+        clip.path = _relative_audio_path(abs_new, self.base_dir)
+        return True
+
+    def rebase_audio(self, old_dir: str, new_dir: str) -> None:
+        """工程目录变化（另存为）后，把音频 / 采样相对路径从旧目录基准换算到新目录基准。"""
+        new_abs = os.path.abspath(new_dir)
+        for _track, clip in self.audio_clips():
+            if not clip.path:
+                continue
+            abs_path = resolve_audio_path(old_dir, clip.path)
+            clip.path = _relative_audio_path(abs_path, new_abs)
+        for track in self.tracks:
+            if track.sampler.path:
+                abs_path = resolve_audio_path(old_dir, track.sampler.path)
+                track.sampler.path = _relative_audio_path(abs_path, new_abs)
+
+    def collect_files(self, dest_dir: str) -> list[str]:
+        """收集文件：把工程引用的音频复制到 dest_dir/audio/ 并改写引用；返回新复制的文件列表。"""
+        dest_dir = os.path.abspath(dest_dir)
+        audio_dir = os.path.join(dest_dir, "audio")
+        os.makedirs(audio_dir, exist_ok=True)
+        mapping: dict[str, str] = {}
+        copied: list[str] = []
+        for _track, clip in self.audio_clips():
+            src = self.audio_clip_abs_path(clip)
+            if not src or not os.path.isfile(src):
+                raise ValueError(t("找不到音频文件：{path}", path=clip.path))
+            if src in mapping:
+                clip.path = mapping[src]
+                continue
+            base = os.path.basename(src)
+            stem, ext = os.path.splitext(base)
+            target = os.path.join(audio_dir, base)
+            n = 2
+            while os.path.exists(target) and not _same_file(src, target):
+                target = os.path.join(audio_dir, f"{stem}-{n}{ext}")
+                n += 1
+            if not os.path.exists(target):
+                shutil.copy2(src, target)
+                copied.append(target)
+            rel = _relative_audio_path(target, dest_dir)
+            mapping[src] = rel
+            clip.path = rel
+        sampler_mapping: dict[str, str] = {}
+        sampler_tracks = [tr for tr in self.tracks if tr.instrument == SAMPLER_INSTRUMENT and tr.sampler.path]
+        if sampler_tracks:
+            samples_dir = os.path.join(dest_dir, "samples")
+            os.makedirs(samples_dir, exist_ok=True)
+            for track in sampler_tracks:
+                src = self.sampler_abs_path(track)
+                if not src or not os.path.isfile(src):
+                    raise ValueError(t("找不到采样文件：{path}", path=track.sampler.path))
+                if src in sampler_mapping:
+                    track.sampler.path = sampler_mapping[src]
+                    continue
+                base = os.path.basename(src)
+                stem, ext = os.path.splitext(base)
+                target = os.path.join(samples_dir, base)
+                n = 2
+                while os.path.exists(target) and not _same_file(src, target):
+                    target = os.path.join(samples_dir, f"{stem}-{n}{ext}")
+                    n += 1
+                if not os.path.exists(target):
+                    shutil.copy2(src, target)
+                    copied.append(target)
+                rel = _relative_audio_path(target, dest_dir)
+                sampler_mapping[src] = rel
+                track.sampler.path = rel
+        self.base_dir = dest_dir
+        return copied
+
     def trim_notes(self) -> None:
         """裁剪超出曲长的音符 / 片段 / 段落 / 映射节点。"""
         total = self.total_beats
@@ -1641,6 +2482,19 @@ class Project:
                 clips.append(clip)
             clips.sort(key=lambda c: c.start)
             track.clips = clips
+            audio_kept: list[AudioClip] = []
+            for aclip in track.audio_clips:
+                aclip.start = round(max(0.0, float(aclip.start)), 4)
+                if aclip.start >= total - 1e-9:
+                    continue
+                aclip.length = round(min(float(aclip.length), total - aclip.start), 4)
+                if aclip.length < MIN_CLIP_BEATS:
+                    continue
+                aclip.fade_in = round(max(0.0, min(float(aclip.fade_in), aclip.length)), 4)
+                aclip.fade_out = round(max(0.0, min(float(aclip.fade_out), aclip.length)), 4)
+                audio_kept.append(aclip)
+            audio_kept.sort(key=lambda c: c.start)
+            track.audio_clips = audio_kept
         sections: list[Section] = []
         seen_bar: set[int] = set()
         for sec in sorted(self.sections, key=lambda s: s.bar):
@@ -1679,6 +2533,12 @@ class Project:
             if len(sigs) >= MAX_SIG_NODES:
                 break
         self.time_signature_map = sigs
+        if self.chords:
+            self.chords = {
+                str(bar): symbol
+                for bar, symbol in self.chords.items()
+                if 0 <= _as_int(bar, -1) < self.bars and isinstance(symbol, str) and symbol.strip()
+            }
 
     def clamp_loop(self) -> None:
         loop = self.loop
@@ -1786,6 +2646,9 @@ class Project:
             for clip in track.clips:
                 if clip.start >= at_beat - 1e-9:
                     clip.start = round(clip.start + delta, 4)
+            for aclip in track.audio_clips:
+                if aclip.start >= at_beat - 1e-9:
+                    aclip.start = round(aclip.start + delta, 4)
             for lane in track.automation:
                 lane.points = [
                     [round(b + delta, 4) if b >= at_beat - 1e-9 else b, v] for b, v in lane.points
@@ -1881,15 +2744,10 @@ class Project:
             notes: list[Note] = []
             for n in track.notes:
                 if start_beat - 1e-9 <= n.start < end_beat - 1e-9:
-                    notes.append(
-                        Note(
-                            pitch=n.pitch,
-                            start=round(n.start - start_beat, 6),
-                            length=round(min(n.length, end_beat - n.start), 6),
-                            velocity=n.velocity,
-                            lyric=n.lyric,
-                        )
-                    )
+                    cut_note = n.copy()
+                    cut_note.start = round(n.start - start_beat, 6)
+                    cut_note.length = round(min(n.length, end_beat - n.start), 6)
+                    notes.append(cut_note)
             if notes:
                 snap.notes[track.id] = notes
             clips: list[Clip] = []
@@ -1916,6 +2774,32 @@ class Project:
                 clips.append(copy_c)
             if clips:
                 snap.clips[track.id] = clips
+            audio_copies: list[AudioClip] = []
+            for ac in track.audio_clips:
+                cs, ce = ac.start, ac.start + ac.length
+                if ce <= start_beat + 1e-9 or cs >= end_beat - 1e-9:
+                    continue
+                rel_start = round(max(cs, start_beat) - start_beat, 4)
+                rel_end = round(min(ce, end_beat) - start_beat, 4)
+                if rel_end - rel_start < MIN_CLIP_BEATS:
+                    continue
+                skip_beats = max(cs, start_beat) - cs
+                bpm = self.bpm_at_beat(max(0.0, cs))
+                stretch = audio_clip_effective_stretch(ac, bpm)
+                copy_a = ac.copy()
+                copy_a.id = new_id()
+                copy_a.start = rel_start
+                copy_a.length = round(rel_end - rel_start, 4)
+                copy_a.offset = round(ac.offset + skip_beats * 60.0 / max(1.0, bpm) * stretch, 4)
+                if skip_beats > 1e-9:
+                    copy_a.fade_in = 0.0
+                if rel_end < round(ce - start_beat, 4) - 1e-9:
+                    copy_a.fade_out = 0.0
+                copy_a.fade_in = min(copy_a.fade_in, copy_a.length)
+                copy_a.fade_out = min(copy_a.fade_out, copy_a.length)
+                audio_copies.append(copy_a)
+            if audio_copies:
+                snap.audio_clips[track.id] = audio_copies
             lanes: list[AutomationLane] = []
             for lane in track.automation:
                 pts = [
@@ -2051,21 +2935,21 @@ class Project:
         self._apply_sig_plan(new_base, sig_clean)
         for track in self.tracks:
             for n in snapshot.notes.get(track.id, []):
-                track.notes.append(
-                    Note(
-                        pitch=n.pitch,
-                        start=round(at_beat + n.start, 6),
-                        length=n.length,
-                        velocity=n.velocity,
-                        lyric=n.lyric,
-                    )
-                )
+                restored = n.copy()
+                restored.start = round(at_beat + n.start, 6)
+                track.notes.append(restored)
             for c in snapshot.clips.get(track.id, []):
                 copy_c = c.copy()
                 copy_c.id = new_id()
                 copy_c.start = round(at_beat + c.start, 4)
                 track.clips.append(copy_c)
             track.clips.sort(key=lambda c: c.start)
+            for ac in snapshot.audio_clips.get(track.id, []):
+                copy_a = ac.copy()
+                copy_a.id = new_id()
+                copy_a.start = round(at_beat + ac.start, 4)
+                track.audio_clips.append(copy_a)
+            track.audio_clips.sort(key=lambda c: c.start)
             incoming = snapshot.track_auto.get(track.id, [])
             if incoming:
                 shifted = [
@@ -2241,6 +3125,49 @@ class Project:
                         clip.loop_len = new_len
                         kept_clips.append(clip)
             track.clips = kept_clips
+            kept_audio: list[AudioClip] = []
+            for ac in track.audio_clips:
+                cs, ce = ac.start, ac.start + ac.length
+                if ce <= start_beat + 1e-9:
+                    kept_audio.append(ac)
+                elif cs >= end_beat - 1e-9:
+                    ac.start = round(cs - span, 4)
+                    kept_audio.append(ac)
+                elif cs < start_beat - 1e-9 and ce > end_beat + 1e-9:
+                    bpm = self.bpm_at_beat(max(0.0, cs))
+                    stretch = audio_clip_effective_stretch(ac, bpm)
+                    tail = ac.copy()
+                    tail.id = new_id()
+                    tail.start = round(start_beat, 4)
+                    tail.length = round(ce - end_beat, 4)
+                    tail.offset = round(ac.offset + (end_beat - cs) * 60.0 / max(1.0, bpm) * stretch, 4)
+                    tail.fade_in = 0.0
+                    tail.fade_out = min(ac.fade_out, tail.length)
+                    ac.length = round(start_beat - cs, 4)
+                    ac.fade_in = min(ac.fade_in, ac.length)
+                    ac.fade_out = 0.0
+                    if ac.length >= MIN_CLIP_BEATS:
+                        kept_audio.append(ac)
+                    if tail.length >= MIN_CLIP_BEATS:
+                        kept_audio.append(tail)
+                elif cs < start_beat - 1e-9:
+                    ac.length = round(start_beat - cs, 4)
+                    ac.fade_in = min(ac.fade_in, ac.length)
+                    ac.fade_out = min(ac.fade_out, ac.length)
+                    if ac.length >= MIN_CLIP_BEATS:
+                        kept_audio.append(ac)
+                else:
+                    bpm = self.bpm_at_beat(max(0.0, cs))
+                    stretch = audio_clip_effective_stretch(ac, bpm)
+                    new_len = round(ce - end_beat, 4)
+                    ac.offset = round(ac.offset + (end_beat - cs) * 60.0 / max(1.0, bpm) * stretch, 4)
+                    ac.start = round(start_beat, 4)
+                    ac.length = new_len
+                    ac.fade_in = 0.0
+                    ac.fade_out = min(ac.fade_out, new_len)
+                    if new_len >= MIN_CLIP_BEATS:
+                        kept_audio.append(ac)
+            track.audio_clips = kept_audio
             self._delete_auto_points(track.automation, start_beat, end_beat, span)
         self._delete_auto_points(self.automation, start_beat, end_beat, span)
         self.sections = [s for s in self.sections if not (start_bar <= s.bar < end_bar)]
@@ -2336,6 +3263,7 @@ class Project:
             "sections",
             "tempo_map",
             "time_signature_map",
+            "master",
         ):
             setattr(self, key, getattr(other, key))
 
@@ -2388,6 +3316,14 @@ class Project:
             data["tempo_map"] = [node.to_dict() for node in sorted(self.tempo_map, key=lambda n: n.beat)]
         if self.time_signature_map:
             data["time_signature_map"] = [node.to_dict() for node in sorted(self.time_signature_map, key=lambda n: n.bar)]
+        if not self.master.is_default():
+            data["master"] = self.master.to_dict()
+        if self.chords:
+            data["chords"] = {
+                str(key): value
+                for key, value in sorted(self.chords.items(), key=lambda kv: _as_int(kv[0], 0))
+                if str(value).strip()
+            }
         return data
 
     @classmethod
@@ -2480,6 +3416,15 @@ class Project:
                     tempo_map.insert(0, TempoNode(beat=0.0, bpm=float(bpm)))
             if len(tempo_map) == 1 and tempo_map[0].beat <= 1e-9:
                 tempo_map = []
+        chords: dict[str, str] = {}
+        raw_chords = data.get("chords")
+        if isinstance(raw_chords, dict) and version >= 5:
+            for key, value in list(raw_chords.items())[:MAX_BARS]:
+                bar = _as_int(key, -1)
+                if 0 <= bar < bars and isinstance(value, str):
+                    symbol = " ".join(value.split())[:24]
+                    if symbol:
+                        chords[str(bar)] = symbol
         time_signature_map: list[TimeSigNode] = []
         raw_sig = data.get("time_signature_map")
         if isinstance(raw_sig, list) and version >= 3:
@@ -2505,6 +3450,8 @@ class Project:
             sections=sections,
             tempo_map=tempo_map,
             time_signature_map=time_signature_map,
+            master=MasterSettings.from_dict(data.get("master")) if version >= 4 else MasterSettings(),
+            chords=chords,
         )
         bus_ids = {bus.id for bus in buses}
         track_ids = {track.id for track in tracks}
@@ -2517,13 +3464,36 @@ class Project:
         project.clamp_loop()
         return project
 
-    def save(self, path: str | os.PathLike) -> None:
+    def save(self, path: str | os.PathLike, *, relocate: bool = True) -> None:
         path = os.fspath(path)
         directory = os.path.dirname(os.path.abspath(path)) or "."
+        # 音频路径相对保存目录写入；relocate=False 时用于自动保存等，不改动内存中的路径与 base_dir
+        new_paths: dict[str, str] = {}
+        new_sampler: dict[str, str] = {}
+        for track in self.tracks:
+            if track.kind == AUDIO_KIND:
+                for clip in track.audio_clips:
+                    abs_p = self.audio_clip_abs_path(clip)
+                    new_paths[clip.id] = _relative_audio_path(abs_p, directory) if abs_p else clip.path
+            if track.sampler.path:
+                abs_p = self.sampler_abs_path(track)
+                new_sampler[track.id] = _relative_audio_path(abs_p, directory) if abs_p else track.sampler.path
+        data = self.to_dict()
+        if new_paths:
+            for tr_data in data.get("tracks", []):
+                for item in tr_data.get("audio_clips", []) or []:
+                    cid = item.get("id")
+                    if cid in new_paths:
+                        item["path"] = new_paths[cid]
+        if new_sampler:
+            for tr_data in data.get("tracks", []):
+                tid = tr_data.get("id")
+                if tid in new_sampler and isinstance(tr_data.get("sampler"), dict):
+                    tr_data["sampler"]["path"] = new_sampler[tid]
         fd, tmp = tempfile.mkstemp(prefix=".farismc-", suffix=".tmp", dir=directory)
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as fh:
-                json.dump(self.to_dict(), fh, ensure_ascii=False, indent=2)
+                json.dump(data, fh, ensure_ascii=False, indent=2)
                 fh.flush()
                 os.fsync(fh.fileno())
             os.replace(tmp, path)
@@ -2533,6 +3503,17 @@ class Project:
             except OSError:
                 pass
             raise
+        if relocate:
+            if new_paths:
+                for track in self.tracks:
+                    for clip in track.audio_clips:
+                        if clip.id in new_paths:
+                            clip.path = new_paths[clip.id]
+            if new_sampler:
+                for track in self.tracks:
+                    if track.id in new_sampler:
+                        track.sampler.path = new_sampler[track.id]
+            self.base_dir = directory
 
     @classmethod
     def load(cls, path: str | os.PathLike) -> "Project":
@@ -2550,4 +3531,6 @@ class Project:
             data = json.loads(text)
         except json.JSONDecodeError as exc:
             raise ValueError(t("文件内容不是有效的 JSON：{error}", error=exc)) from None
-        return cls.from_dict(data)
+        project = cls.from_dict(data)
+        project.base_dir = os.path.dirname(os.path.abspath(path))
+        return project

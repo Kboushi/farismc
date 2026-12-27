@@ -46,7 +46,7 @@ FARISMC_LANGUAGE=de uv run farismc            # temporary UI language: zh / en /
 zsh packaging/build_dmg.sh
 ```
 
-The script uses PyInstaller to build a standalone `dist/FarisMC.app` (bundling Python, PySide6, NumPy, PortAudio, the choir samples and pyworld), then uses `hdiutil` to create `dist/FarisMC-<version>-<arch>.dmg` with a drag-to-Applications installation window. Hand the DMG to others — drag to Applications and you are done.
+The script uses PyInstaller to build a standalone `dist/FarisMC.app` (bundling Python, PySide6, NumPy, PortAudio, the choir samples, pyworld, the three voice extensions and the example projects), then uses `hdiutil` to create `dist/FarisMC-<version>-<arch>.dmg` with a drag-to-Applications installation window. Hand the DMG to others — drag to Applications and you are done: the system-voice and real-voice vocal instruments and the examples in **File → Example Projects** work out of the box.
 
 ## Features
 
@@ -76,11 +76,20 @@ The script uses PyInstaller to build a standalone `dist/FarisMC.app` (bundling P
 - **Velocity editing:** velocity lane (show / hide), numeric velocity and common presets.
 - **Track management:** add, duplicate, move up / down, rename, delete (up to 16 tracks).
 - **MIDI:** export (SMF Type 1, one channel per track, drums on channel 10, 480 PPQ) and import (`.mid` as tracks, or drag a `.mid` onto the app icon); external MIDI keyboard input via CoreMIDI with hot-plug refresh.
-- **Projects:** open / save `.fmc`, import project (merge tracks), recent files (8), autosave and crash recovery, WAV export (44.1 kHz · 16-bit · stereo).
+- **Audio tracks and recording (v0.8):** add an audio track, choose the input device, channels and 44.1 / 48 kHz sample rate, record during playback with input monitoring and a level meter, and get a waveform clip on the timeline; macOS microphone permission is requested on first use with an explanation.
+- **Audio import and editing (v0.8):** import WAV / AIFF (FLAC / MP3 with optional soundfile); waveform clips can be moved, trimmed from either edge, split, duplicated, muted, faded, gained in dB, zoomed and snapped; per-clip WSOLA time stretch (0.5×–2.0×) and pitch shift (±12 semitones) work independently or follow the project BPM.
+- **Export, stems and mastering (v0.8):** export WAV at 16 / 24-bit PCM or 32-bit float and 44.1 / 48 / 96 kHz, whole song / loop / selection, with pre-export peak, true-peak and LUFS analysis; stems export writes one WAV per track plus the master mix into a project-named folder; MP3 export uses an external ffmpeg / lame when installed; the mastering chain adds master EQ, bus compressor, a brickwall limiter (ceiling −6 to −0.1 dBFS) and loudness targets (−14 / −16 / −23 LUFS), and exported true peak is always ≤ 0 dBTP.
+- **Audio project files (v0.8):** `.fmc` references external audio by relative path and offers to relocate missing files when opening; autosave never copies audio; **File → Collect Files and Save As…** packages the project and its audio into one folder.
+- **MIDI performance controllers (v0.9):** note-level pitch bend (±2 semitones, editable curve points), modulation (CC1), channel CCs and aftertouch; the piano roll adds bend and modulation controller lanes for drawing curves; external MIDI keyboard bend / modulation is recorded into takes; all controllers are applied in playback and export.
+- **Rhythm and quantize tools (v0.9):** Swing (50–75% on 8th or 16th notes), groove templates (extract from notes or built in), quantize strength 0–100% and humanize (random timing / velocity / length offsets); apply to selected bars or the whole track, always undoable.
+- **Arpeggiator (v0.9):** per-track Up / Down / UpDown / Random / As Played arpeggiator with 1/8–1/32 steps, gate and octave range; held chords expand automatically and take effect immediately in playback and export.
+- **Chords and scales (v0.9):** scale lock (major, minor, pentatonic, harmonic minor, dorian, mixolydian, blues) greys out non-scale keys in the piano roll; the chord editor stores per-bar chord markers, offers common chord presets and fills a chord in one click; MIDI / audio export is never forced to follow the scale.
+- **Instrument inspector and sampler (v0.9):** select a melody track to adjust its synth macros (Attack / Decay / Sustain / Release, Cutoff, Resonance, Detune, Mix) in the inspector, applied to rendering and saved with the project; the Sampler instrument loads WAV / AIFF samples mapped across a pitch range with root note, loop points and a relative path saved in the project (a missing sample keeps only that track silent).
+- **Projects:** open / save `.fmc`, import project (merge tracks), recent files (8), autosave and crash recovery.
 - **Appearance:** light / dark / follow-system theme; UI strings, tooltips, dialogs, menus and drum names translated into six languages (简体中文, English, العربية, Deutsch, Français, Español); Arabic switches to right-to-left layout.
 - **Icons:** Lucide line icons (ISC) rendered at runtime to match the theme foreground colour.
-- **Example project:** `examples/柠檬风味_原创钢琴曲.fmc` — a complete 24-bar arrangement with English male-vocal verse, Japanese rap section, backing vocals, Chinese per-bar translations, a bilingual `.lrc` file and a lyrics / translation document; several voice variants sit alongside it.
-- **Extensions:** voice / instrument extensions live in `~/Library/Application Support/FarisMC/extensions/` and are loaded at startup. The repository's `extensions/` folder contains three examples: `macos_voice.py` (macOS `say`), `sing_voice.py` (real voice + WORLD pitch tuning) and `neural_voice.py` (Kokoro-82M neural voice + WORLD). See [`extensions/README.md`](extensions/README.md).
+- **Example projects:** `examples/柠檬风味_原创钢琴曲.fmc` — a complete 24-bar arrangement with English male-vocal verse, Japanese rap section, backing vocals, Chinese per-bar translations, a bilingual `.lrc` file and a lyrics / translation document; several voice variants sit alongside it. In the DMG they are built into the app — open them from **File → Example Projects**.
+- **Extensions:** voice / instrument extensions live in `~/Library/Application Support/FarisMC/extensions/`, and the app's bundled `assets/extensions/` folder is loaded automatically as well (user copies take precedence). The repository's `extensions/` folder contains the three bundled extensions: `macos_voice.py` (macOS `say`), `sing_voice.py` (real voice + WORLD pitch tuning) and `neural_voice.py` (Kokoro-82M neural voice + WORLD). See [`extensions/README.md`](extensions/README.md).
 
 ## Keyboard shortcuts
 
@@ -90,7 +99,7 @@ The script uses PyInstaller to build a standalone `dist/FarisMC.app` (bundling P
 | R | Start / stop recording |
 | Return | Go to start |
 | ⌘N / ⌘O / ⌘S / ⇧⌘S | New / Open / Save / Save As |
-| ⌘E | Export WAV |
+| ⌘E | Export audio (WAV / MP3 / stems) |
 | ⇧⌘I | Import project (merge tracks) |
 | ⌘Z / ⇧⌘Z | Undo / Redo |
 | Delete / Backspace | Delete selected notes / drum hits |
@@ -107,17 +116,21 @@ The script uses PyInstaller to build a standalone `dist/FarisMC.app` (bundling P
 - **MIDI export:** File → Export MIDI… writes SMF Type 1, 480 PPQ, with tempo, time signature, track names and GM programs; one channel per track and drums on GM channel 10.
 - **MIDI import:** File → Import MIDI… (or pick a `.mid` in the Open dialog, or pass a `.mid` path on the command line). Melody notes map to built-in instruments by GM program, the drum channel maps to 24 drum lanes, and out-of-range or unknown notes are skipped with a count. An empty project adopts the file; otherwise tracks are appended (undoable).
 - **External MIDI keyboard:** macOS CoreMIDI with no driver needed. Enable it in **MIDI Input → Enable External MIDI Input**; the switch is remembered.
-- **Extensions:** `mkdir -p "$HOME/Library/Application Support/FarisMC/extensions"` and copy `extensions/macos_voice.py`, `extensions/sing_voice.py`, `extensions/neural_voice.py` there, then restart FarisMC. Extension instruments appear at the end of the instrument lists. `sing_voice.py` needs macOS `say` and `pyworld`; `neural_voice.py` also needs `kokoro` (PyTorch) — the DMG skips neural voices and falls back to built-in vocals; run from source with `uv run farismc` to use them. A failed extension is logged and never breaks the app; tracks using an extension instrument fall back to Electric Piano if the extension is removed. See [`extensions/README.md`](extensions/README.md).
+- **Extensions:** the DMG already bundles `macos_voice.py` and `sing_voice.py`, so the System Voice and Real Voice vocal instruments work right after installation with no extra steps; `neural_voice.py` is bundled too and works once the lightweight runtime is installed in one click via **File → Download Neural Voice Runtime…** (about 121 MB; the same zip can also be imported manually via File → Import Voice Pack…); in a source checkout with `kokoro` (PyTorch) installed it uses the in-process model instead. To add or override extensions yourself, `mkdir -p "$HOME/Library/Application Support/FarisMC/extensions"` and copy files from `extensions/` there, then restart FarisMC (user copies take precedence over bundled ones; setting `FARISMC_EXTENSIONS_DIR` scans only that directory). Extension instruments appear at the end of the instrument lists. A failed extension is logged and never breaks the app; tracks using an extension instrument fall back to Electric Piano You can also import a voice pack `.zip` directly via **File → Import Voice Pack…** (installs into the user extensions folder and reloads immediately, no restart; same-name extensions override bundled copies); `uv run python packaging/build_voice_pack.py` builds shareable packs for the three extensions (`dist/FarisMC-voice-pack-neural-<version>.zip` and `dist/FarisMC-voice-pack-bundle-<version>.zip`), and `uv run python packaging/build_neural_runtime.py` builds `dist/FarisMC-voice-pack-neural-runtime.zip` — the self-contained runtime pack with a relocatable Python 3.12 + ONNX Kokoro model (~121 MB) that installs into `~/Library/Application Support/FarisMC/runtimes/neural/`. if the extension is removed. See [`extensions/README.md`](extensions/README.md).
 
 ## Project layout
 
 ```text
 src/farismc/__init__.py   Entry point (first-run language choice, startup)
 src/farismc/i18n.py       UI translations for six languages
-src/farismc/ui/           Main window, editors, mixer, arrangement, dialogs
+src/farismc/ui/           Main window, editors, mixer, arrangement, audio dialogs
+src/farismc/audio_io.py   WAV / AIFF / FLAC / MP3 decode, WAV writer, resampling
+src/farismc/stretch.py    WSOLA time stretch and pitch shifting
+src/farismc/loudness.py   Peak / true-peak / LUFS analysis (BS.1770)
+src/farismc/mastering.py  Brickwall limiter
 src/farismc/assets/       Icons, choir samples and Lucide icon set
 packaging/                DMG build scripts and installation notes
-extensions/               Example voice extensions (not bundled in the app)
+extensions/               Bundled voice extensions (built into the DMG)
 examples/                 Example project, lyrics and audio exports
 docs/                     Online manual source (GitHub Pages)
 ```
@@ -132,5 +145,5 @@ docs/                     Online manual source (GitHub Pages)
 
   CC BY 4.0 allows commercial use, but the attribution above must be kept in public releases (including music exported with this software). FarisMC trimmed, mono-mixed and loudness-aligned the samples; see [`src/farismc/assets/choir/ATTRIBUTION.txt`](src/farismc/assets/choir/ATTRIBUTION.txt).
 - **WORLD vocoder** (via [pyworld](https://github.com/JeremyCCHsu/Python-Wrapper-for-World-Vocoder), MIT; WORLD itself is modified BSD by the HTS Working Group) — pitch tuning for the real-voice and neural-voice extensions.
-- **Kokoro-82M** ([hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apache-2.0) — speech model for the neural voice extension; weights are downloaded on first use.
+- **Kokoro-82M** ([hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apache-2.0) — speech model for the neural voice extension; the optional neural voice runtime pack bundles the quantized ONNX export (`onnx-community/Kokoro-82M-v1.0-ONNX`) with ONNX Runtime (MIT), kokoro-onnx (MIT), phonemizer and espeak-ng (GPL-3.0), while the in-process source path downloads the weights on first use.
 - **macOS `say` voices** — the real-voice extension calls the system speech synthesiser (no voice data is bundled); exported audio is subject to Apple's licence terms for system voices.

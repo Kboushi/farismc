@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..i18n import t
-from ..model import DRUM_INSTRUMENT, MELODIC_INSTRUMENTS, TRACK_EFFECTS, Track
+from ..model import AUDIO_KIND, DRUM_INSTRUMENT, TRACK_EFFECTS, Track, instrument_choices
 from . import icons, theme
 
 
@@ -56,7 +56,7 @@ class TrackItem(QFrame):
         self.number_label.setStyleSheet("font-size:11px;")
         self.name_label = QLabel(self.track.name)
         self.name_label.setToolTip(t("双击重命名"))
-        self.kind_label = QLabel(t("旋律") if self.track.kind == "melody" else t("鼓机"))
+        self.kind_label = QLabel(self._kind_text())
         self.kind_label.setStyleSheet("font-size:11px;")
         head.addWidget(self.number_label)
         head.addWidget(self.name_label, 1)
@@ -83,8 +83,11 @@ class TrackItem(QFrame):
         if self.track.kind == "drum":
             self.instrument_combo.addItem(t("鼓组"), DRUM_INSTRUMENT)
             self.instrument_combo.setEnabled(False)
+        elif self.track.kind == AUDIO_KIND:
+            self.instrument_combo.addItem(t("音频"), AUDIO_KIND)
+            self.instrument_combo.setEnabled(False)
         else:
-            for key, label in MELODIC_INSTRUMENTS:
+            for key, label in instrument_choices():
                 self.instrument_combo.addItem(t(label), key)
         row2.addWidget(self.mute_btn)
         row2.addWidget(self.solo_btn)
@@ -138,6 +141,13 @@ class TrackItem(QFrame):
         self.pan_slider.valueChanged.connect(self._on_pan)
         self.effect_combo.currentIndexChanged.connect(self._on_effect)
 
+    def _kind_text(self) -> str:
+        if self.track.kind == "melody":
+            return t("旋律")
+        if self.track.kind == "drum":
+            return t("鼓机")
+        return t("音频")
+
     def _load_values(self) -> None:
         track = self.track
         widgets = (self.mute_btn, self.solo_btn, self.instrument_combo, self.volume_slider,
@@ -161,6 +171,21 @@ class TrackItem(QFrame):
         """外部（混音台）修改参数后刷新控件显示。"""
         self._load_values()
 
+    def refresh_instruments(self) -> None:
+        """扩展包导入 / 卸载后重建音色下拉项（保留当前选中音色）。"""
+        if self.track.kind != "melody":
+            return
+        self.instrument_combo.blockSignals(True)
+        self.instrument_combo.clear()
+        for key, label in instrument_choices():
+            self.instrument_combo.addItem(t(label), key)
+        idx = self.instrument_combo.findData(self.track.instrument)
+        if idx < 0 and self.instrument_combo.count():
+            idx = 0
+        if idx >= 0:
+            self.instrument_combo.setCurrentIndex(idx)
+        self.instrument_combo.blockSignals(False)
+
     def refresh_theme(self) -> None:
         dim = f"color:{theme.TEXT_FAINT}; font-size:11px;"
         for label in (self.number_label, self.kind_label, self.volume_label, self.pan_label, self.effect_label):
@@ -173,15 +198,17 @@ class TrackItem(QFrame):
     def retranslate(self) -> None:
         self.setToolTip(t("单击选中 · 双击重命名 · 右键更多操作"))
         self.name_label.setToolTip(t("双击重命名"))
-        self.kind_label.setText(t("旋律") if self.track.kind == "melody" else t("鼓机"))
+        self.kind_label.setText(self._kind_text())
         self.mute_btn.setToolTip(t("静音（Mute）"))
         self.solo_btn.setToolTip(t("独奏（Solo）：只听独奏的轨道"))
         self.instrument_combo.setToolTip(t("音色"))
-        melody_labels = dict(MELODIC_INSTRUMENTS)
+        melody_labels = dict(instrument_choices())
         for i in range(self.instrument_combo.count()):
             data = self.instrument_combo.itemData(i)
             if data == DRUM_INSTRUMENT:
                 self.instrument_combo.setItemText(i, t("鼓组"))
+            elif data == AUDIO_KIND:
+                self.instrument_combo.setItemText(i, t("音频"))
             else:
                 self.instrument_combo.setItemText(i, t(melody_labels.get(data, str(data))))
         self.volume_label.setText(t("音量"))
@@ -315,7 +342,7 @@ class TrackListPanel(QWidget):
         self.add_btn = QPushButton(t("添加轨道"))
         self.add_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.add_btn.setIconSize(QSize(14, 14))
-        self.add_btn.setToolTip(t("添加旋律轨或鼓组轨（最多 16 条）"))
+        self.add_btn.setToolTip(t("添加旋律轨、鼓组轨或音频轨（最多 16 条）"))
         self.add_btn.clicked.connect(self._show_add_menu)
         h.addWidget(self.add_btn)
         layout.addWidget(holder)
@@ -338,20 +365,27 @@ class TrackListPanel(QWidget):
     def retranslate(self) -> None:
         self.header.setText(t("轨道"))
         self.add_btn.setText(t("添加轨道"))
-        self.add_btn.setToolTip(t("添加旋律轨或鼓组轨（最多 16 条）"))
+        self.add_btn.setToolTip(t("添加旋律轨、鼓组轨或音频轨（最多 16 条）"))
         for item in self.items:
             item.retranslate()
+
+    def refresh_instruments(self) -> None:
+        for item in self.items:
+            item.refresh_instruments()
 
     def _show_add_menu(self) -> None:
         menu = QMenu(self)
         act_melody = menu.addAction(icons.icon("music", size=16), t("旋律轨（钢琴卷帘）"))
         act_drum = menu.addAction(icons.icon("drum", size=16), t("鼓组轨（步进鼓机）"))
+        act_audio = menu.addAction(icons.icon("file-audio", size=16), t("音频轨（录音 / 导入音频）"))
         pos = self.add_btn.mapToGlobal(self.add_btn.rect().bottomLeft())
         chosen = menu.exec(pos)
         if chosen == act_melody:
             self.addRequested.emit("melody")
         elif chosen == act_drum:
             self.addRequested.emit("drum")
+        elif chosen == act_audio:
+            self.addRequested.emit("audio")
 
     def set_tracks(self, tracks: list[Track], selected_index: int) -> None:
         while self.vbox.count():

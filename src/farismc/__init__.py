@@ -6,7 +6,7 @@ import os
 import sys
 
 APP_NAME = "FarisMC"
-VERSION = "0.7.0"
+VERSION = "0.9.0"
 
 from . import extensions as _extensions  # noqa: E402,F401  导入即扫描并加载外接音色扩展
 

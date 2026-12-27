@@ -180,9 +180,10 @@
     </div>
 
     <h2 id="ext">6. Extensions: Installing, Uninstalling and the Example Extensions</h2>
-    <p>The FarisMC core only ships the generic extension mechanism. External vocal / instrument extensions are not distributed with the installer; instead they live in your user folder, are installed as needed, and are removed simply by deleting them.</p>
+    <p>FarisMC core ships the generic extension mechanism, and the DMG installer bundles the System Voice and Real Voice extensions (<code>macos_voice.py</code>, <code>sing_voice.py</code>) inside the app, so they work right after installation. Additional extensions can be placed in your user folder; copies there take precedence over the bundled ones and are removed simply by deleting them.</p>
 
     <h3>6.1 Installing an extension</h3>
+    <p>In the DMG build the three example extensions are already built in — you do not need to install anything for System Voice and Real Voice. To add your own extension, override a bundled one, or update the extensions when running from source:</p>
     <ol class="steps">
       <li>Copy the extension file (<code>*.py</code>) or extension package folder (containing <code>__init__.py</code>) into the extensions directory:
         <pre><code>mkdir -p "$HOME/Library/Application Support/FarisMC/extensions"
@@ -193,6 +194,12 @@ cp extensions/macos_voice.py extensions/sing_voice.py extensions/neural_voice.py
       <li>Quit FarisMC completely and start it again.</li>
       <li>The new extension instruments appear at the <strong>end</strong> of the instrument drop-down for melody tracks (after the 34 built-in instruments). Like the built-in vocals, extension vocal instruments sing from the lyrics and appear in the lyric card / lyrics dialog.</li>
     </ol>
+    <div class="tip">
+      <span class="tag">Tip</span>You can also import a shared voice pack (<code>.zip</code> / <code>.fmcpkg</code>) via <strong>File → Import Voice Pack…</strong>: the pack's <code>extensions/**</code>, <code>examples/**</code> and <code>runtime/&lt;name&gt;/**</code> are installed into your user extensions / examples / runtimes folders and loaded immediately (no restart); same-name extensions and runtimes replace older copies. Build packs for the three extensions with <code>uv run python packaging/build_voice_pack.py</code> (<code>dist/FarisMC-voice-pack-neural-*.zip</code> and <code>dist/FarisMC-voice-pack-bundle-*.zip</code>); <code>uv run python packaging/build_neural_runtime.py</code> builds the self-contained <code>FarisMC-voice-pack-neural-runtime.zip</code>.
+    </div>
+    <div class="tip">
+      <span class="tag">Tip</span><strong>Neural vocals</strong> need neither Python nor PyTorch: choose <strong>File → Download Neural Voice Runtime…</strong> and the app downloads the ~121 MB "Neural Voice Pack (with runtime)" from GitHub and installs it automatically (with progress and cancel; Neural Female / Neural Male / Neural Female + Choir appear in the instrument list right away, along with the neural vocal example project). On a slow network you can also download the same <code>FarisMC-voice-pack-neural-runtime.zip</code> manually from the release page and import it via <strong>File → Import Voice Pack…</strong>; the runtime is extracted to <code>~/Library/Application Support/FarisMC/runtimes/neural/</code>.
+    </div>
     <div class="tip">
       <span class="tag">Tip</span>To test an extension from another folder for a while, set the <code>FARISMC_EXTENSIONS_DIR</code> environment variable to a folder of your own before launching; there is no need to change your user folder.
     </div>
@@ -228,7 +235,7 @@ cp extensions/macos_voice.py extensions/sing_voice.py extensions/neural_voice.py
             <td><code>neural_voice.py</code></td>
             <td>Neural Female Vocal, Neural Male Vocal, Neural Female + Choir</td>
             <td>Uses the open-source neural speech model Kokoro-82M to synthesize natural syllables, then goes through the same per-note WORLD pitch-tuning pipeline as above</td>
-            <td>Requires <code>kokoro</code> (with PyTorch), <code>pyworld</code> and so on, which are installed automatically when running from source (<code>uv run farismc</code>). The first use downloads the model (about 5 seconds to load); after that each new word takes about 0.2–0.3 seconds. The DMG installer does not include PyTorch, so this extension skips itself automatically and falls back to the built-in vocals.</td>
+            <td>In the DMG build, install the lightweight ONNX runtime in one click via <strong>File → Download Neural Voice Runtime…</strong> (about 121 MB, no Python or PyTorch required), or import the same zip manually; in a source checkout with <code>kokoro</code> (PyTorch) installed it uses the in-process model instead (<code>uv run farismc</code> installs it automatically). The runtime helper takes about 3.5 seconds to start, then about 0.15–0.3 seconds per new word. If neither is present the extension skips itself and falls back to the built-in vocals.</td>
           </tr>
         </tbody>
       </table>
@@ -247,8 +254,8 @@ cp extensions/macos_voice.py extensions/sing_voice.py extensions/neural_voice.py
       <table>
         <thead><tr><th>Symptom / Question</th><th>Cause and fix</th></tr></thead>
         <tbody>
-          <tr><td>The extension instruments do not appear in the drop-down</td><td>Make sure the file has been copied to <code>~/Library/Application Support/FarisMC/extensions/</code> (or the directory given by <code>FARISMC_EXTENSIONS_DIR</code>) and that you have restarted FarisMC; make sure the extension file ends with <code>.py</code> and does not start with <code>_</code>. An error in a single extension is only logged; no dialog appears.</td></tr>
-          <tr><td>I selected Neural Vocals but hear nothing</td><td>The DMG installer does not include PyTorch, so the neural vocal extension skips itself automatically and falls back to the built-in vocals. Run from source with <code>uv run farismc</code> instead, or use another extension such as Real Female Vocal.</td></tr>
+          <tr><td>The extension instruments do not appear in the drop-down</td><td>The DMG build bundles System Voice and Real Voice automatically. For other extensions, make sure the file has been copied to <code>~/Library/Application Support/FarisMC/extensions/</code> (or the directory given by <code>FARISMC_EXTENSIONS_DIR</code>) and that you have restarted FarisMC; make sure the extension file ends with <code>.py</code> and does not start with <code>_</code>. An error in a single extension is only logged; no dialog appears.</td></tr>
+          <tr><td>I selected Neural Vocals but hear nothing / Neural vocals are missing from the instrument list</td><td>The runtime is not installed yet: choose <strong>File → Download Neural Voice Runtime…</strong> (about 121 MB, needs internet). If that is blocked, download <code>FarisMC-voice-pack-neural-runtime.zip</code> manually from the GitHub release page and import it via <strong>File → Import Voice Pack…</strong>. When running from source, <code>uv run farismc</code> can also use the in-process PyTorch model directly; or use another extension such as Real Female Vocal.</td></tr>
           <tr><td>A project that used an extension instrument now opens with electric piano</td><td>The extension has been deleted or failed to load, so FarisMC automatically falls back to the built-in Electric Piano. Put the extension file back and restart to restore it (your notes and lyrics are still there).</td></tr>
           <tr><td>After changing a track's instrument, the sound takes a while to change</td><td>Changing the instrument re-synthesizes and re-renders it; when extension vocals or vocal tracks are involved, rendering happens in the background, the right side of the status bar shows "Rendering vocals in background: …", and the playback buffer updates automatically once rendering is done.</td></tr>
           <tr><td>I chose Delay / Reverb as the effect but hear little difference</td><td>The strength of the effect depends on the "Effect mix" slider in the mixer's channel strip (default 100); the effect is also less noticeable when the track's volume is low or the notes are too short. Try raising Effect mix or auditioning with longer notes.</td></tr>

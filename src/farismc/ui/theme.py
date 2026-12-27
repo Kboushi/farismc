@@ -86,6 +86,14 @@ LIGHT: dict[str, str] = {
     "LYRICS_CARD_BOTTOM": "#ece2d0",
     "LYRICS_BACKING": "#825a10",
     "LYRICS_PROGRESS_TRACK": "#ddd3c0",
+    "ROW_SCALE_DIM": "#8f846e",
+    "CONTROLLER_LANE_BG": "#f5f1e9",
+    "CONTROLLER_LANE_TEXT": "#333c52",
+    "CONTROLLER_GRID": "#c4b69d",
+    "CONTROLLER_BEND": "#d1493f",
+    "CONTROLLER_MOD": "#2b7a4b",
+    "CONTROLLER_POINT_FILL": "#fcfaf6",
+    "CONTROLLER_POINT_BORDER": "#0f3aa0",
 }
 
 DARK: dict[str, str] = {
@@ -166,6 +174,14 @@ DARK: dict[str, str] = {
     "LYRICS_CARD_BOTTOM": "#241a2a",
     "LYRICS_BACKING": "#e8c98a",
     "LYRICS_PROGRESS_TRACK": "#2a3352",
+    "ROW_SCALE_DIM": "#5c6a8f",
+    "CONTROLLER_LANE_BG": "#0f1422",
+    "CONTROLLER_LANE_TEXT": "#d9dfef",
+    "CONTROLLER_GRID": "#30406a",
+    "CONTROLLER_BEND": "#f2c879",
+    "CONTROLLER_MOD": "#7bd88f",
+    "CONTROLLER_POINT_FILL": "#f7f8fc",
+    "CONTROLLER_POINT_BORDER": "#0a1020",
 }
 
 THEME_MODES = ("system", "light", "dark")

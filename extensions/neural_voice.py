@@ -2,7 +2,8 @@
 
 这是一个独立于 FarisMC 核心的扩展包：把本文件复制（或软链）到
     ~/Library/Application Support/FarisMC/extensions/
-（kokoro 已列在 pyproject.toml 依赖里，`uv sync` 即安装）后重启 FarisMC，
+（kokoro 已列在 pyproject.toml 依赖里，`uv sync` 即安装），或者通过扩展包
+「神经人声增强包」一键安装（自带 ONNX 运行库，无需 PyTorch，普通用户推荐）后重启 FarisMC，
 乐器下拉框里会出现：
   - 神经女声 Vocal（neural_voice_f）：Kokoro-82M 开源神经语音模型（hexgrad，Apache-2.0）+ WORLD 变调
   - 神经男声 Vocal（neural_voice_m）：同上男声
@@ -16,15 +17,22 @@
 3. 结果做磁盘 + 内存缓存。
 
 说明：Kokoro 是开源神经网络语音模型（不是 DiffSinger 那类专用歌声模型），
-经 WORLD 逐音高调音后按音符演唱；未安装 kokoro / pyworld 时扩展自动跳过，回退内置人声。
+经 WORLD 逐音高调音后按音符演唱。合成来源二选一：源码环境里已安装 kokoro + PyTorch 时直接
+进程内合成；否则使用扩展包装好的运行库（~/Library/Application Support/FarisMC/runtimes/neural，
+ONNX 版 Kokoro，由子进程辅助进程合成）。两者都没有时扩展自动跳过，回退内置人声。
 """
 from __future__ import annotations
 
+import atexit
 import hashlib
+import json
 import logging
 import os
+import select
+import subprocess
 import tempfile
 import threading
+import time
 import warnings
 import wave
 from importlib.util import find_spec
@@ -32,7 +40,7 @@ from pathlib import Path
 
 import numpy as np
 
-from farismc.extensions import Extension, ExtensionInstrument
+from farismc.extensions import Extension, ExtensionInstrument, runtimes_dir
 
 log = logging.getLogger("farismc.ext.neural_voice")
 
@@ -54,6 +62,11 @@ _render_cache: dict[tuple, np.ndarray] = {}
 _pipelines: dict[str, object] = {}
 _pyworld = None
 _lock = threading.Lock()
+_helper_proc: subprocess.Popen | None = None
+_helper_lock = threading.Lock()
+RUNTIME_NAME = "neural"
+_RUNTIME_PYTHON = "python/bin/python3.12"
+_RUNTIME_HELPER = "kokoro_helper.py"
 
 
 def _world():
@@ -70,8 +83,24 @@ def _world():
     return _pyworld or None
 
 
+def _runtime_dir() -> Path | None:
+    d = runtimes_dir() / RUNTIME_NAME
+    if (
+        (d / _RUNTIME_HELPER).is_file()
+        and (d / _RUNTIME_PYTHON).is_file()
+        and (d / "model.onnx").is_file()
+        and (d / "voices.bin").is_file()
+    ):
+        return d
+    return None
+
+
+def _has_inprocess_kokoro() -> bool:
+    return find_spec("kokoro") is not None
+
+
 def _available() -> bool:
-    return find_spec("kokoro") is not None and _world() is not None
+    return _world() is not None and (_has_inprocess_kokoro() or _runtime_dir() is not None)
 
 
 def _is_kana(ch: str) -> bool:
@@ -135,13 +164,119 @@ def _write_word_cache(path: Path, data: np.ndarray) -> None:
         pass
 
 
-def _kokoro_word(lang_code: str, voice: str, text: str) -> np.ndarray | None:
-    """Kokoro 神经语音合成一个词，返回 24kHz 单声道波形；结果写入磁盘缓存。"""
-    tag = f"{_CACHE_VERSION}|{REPO_ID}|{voice}|{text}"
-    cache_path = _cache_dir() / (hashlib.sha1(tag.encode("utf-8")).hexdigest() + ".wav")
-    cached = _read_word_cache(cache_path)
-    if cached is not None:
-        return cached
+def _helper_line(proc: subprocess.Popen, timeout: float) -> dict | None:
+    fd = proc.stdout.fileno() if proc.stdout is not None else -1
+    if fd < 0:
+        return None
+    buf = bytearray()
+    deadline = time.monotonic() + timeout
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return None
+        ready, _, _ = select.select([fd], [], [], remaining)
+        if not ready:
+            return None
+        chunk = os.read(fd, 65536)
+        if not chunk:
+            return None
+        buf.extend(chunk)
+        if b"\n" in buf:
+            line = bytes(buf).split(b"\n", 1)[0]
+            try:
+                reply = json.loads(line.decode("utf-8", "replace"))
+            except ValueError:
+                return None
+            return reply if isinstance(reply, dict) else None
+
+
+def _kill_helper_locked() -> None:
+    global _helper_proc
+    proc = _helper_proc
+    _helper_proc = None
+    if proc is None:
+        return
+    try:
+        if proc.poll() is None:
+            if proc.stdin is not None:
+                try:
+                    proc.stdin.write(b'{"cmd": "quit"}\n')
+                    proc.stdin.flush()
+                except OSError:
+                    pass
+            proc.wait(timeout=2)
+    except Exception:  # noqa: BLE001
+        pass
+    if proc.poll() is None:
+        try:
+            proc.kill()
+            proc.wait(timeout=2)
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _stop_helper() -> None:
+    with _helper_lock:
+        _kill_helper_locked()
+
+
+atexit.register(_stop_helper)
+
+
+def _helper_call(lang_code: str, voice: str, text: str, out_path: Path) -> bool:
+    """把合成请求发给运行库辅助进程（子进程，常驻），成功时写出 24kHz WAV。"""
+    global _helper_proc
+    rt = _runtime_dir()
+    if rt is None:
+        return False
+    with _helper_lock:
+        proc = _helper_proc
+        if proc is not None and proc.poll() is not None:
+            proc = None
+            _helper_proc = None
+        if proc is None:
+            env = dict(os.environ)
+            env["PYTHONDONTWRITEBYTECODE"] = "1"
+            try:
+                proc = subprocess.Popen(
+                    [str(rt / _RUNTIME_PYTHON), "-I", str(rt / _RUNTIME_HELPER), "--server"],
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL,
+                    cwd=str(rt),
+                    env=env,
+                )
+            except OSError:
+                log.warning("神经人声运行库启动失败", exc_info=True)
+                return False
+            reply = _helper_line(proc, 120.0)
+            if reply is None or not reply.get("ok"):
+                log.warning("神经人声运行库初始化失败：%s", reply)
+                try:
+                    proc.kill()
+                    proc.wait(timeout=2)
+                except Exception:  # noqa: BLE001
+                    pass
+                return False
+            _helper_proc = proc
+        lang = "ja" if lang_code == "j" else "en-us"
+        request = json.dumps({"text": text, "voice": voice, "lang": lang, "out": str(out_path)})
+        try:
+            assert proc.stdin is not None
+            proc.stdin.write(request.encode("utf-8") + b"\n")
+            proc.stdin.flush()
+            reply = _helper_line(proc, 120.0)
+        except (OSError, ValueError):
+            reply = None
+        if reply is None or not reply.get("ok"):
+            log.warning("神经人声运行库合成失败: voice=%s text=%r reply=%s", voice, text, reply)
+            if reply is None or proc.poll() is not None:
+                _kill_helper_locked()
+            return False
+        return out_path.is_file()
+
+
+def _synth_inprocess(lang_code: str, voice: str, text: str) -> np.ndarray | None:
     try:
         pipe = _get_pipeline(lang_code)
         chunks = []
@@ -153,7 +288,41 @@ def _kokoro_word(lang_code: str, voice: str, text: str) -> np.ndarray | None:
         return None
     if not chunks:
         return None
-    data = np.concatenate(chunks)
+    return np.concatenate(chunks)
+
+
+def _synth_runtime(lang_code: str, voice: str, text: str) -> np.ndarray | None:
+    cache_dir = _cache_dir()
+    tmp_path: Path | None = None
+    try:
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        fd, name = tempfile.mkstemp(prefix="helper-", suffix=".wav", dir=str(cache_dir))
+        os.close(fd)
+        tmp_path = Path(name)
+        if not _helper_call(lang_code, voice, text, tmp_path):
+            return None
+        return _read_word_cache(tmp_path)
+    except OSError:
+        log.warning("神经人声运行库临时文件失败", exc_info=True)
+        return None
+    finally:
+        if tmp_path is not None:
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
+def _kokoro_word(lang_code: str, voice: str, text: str) -> np.ndarray | None:
+    """Kokoro 神经语音合成一个词，返回 24kHz 单声道波形；结果写入磁盘缓存。"""
+    tag = f"{_CACHE_VERSION}|{REPO_ID}|{voice}|{text}"
+    cache_path = _cache_dir() / (hashlib.sha1(tag.encode("utf-8")).hexdigest() + ".wav")
+    cached = _read_word_cache(cache_path)
+    if cached is not None:
+        return cached
+    data = _synth_inprocess(lang_code, voice, text) if _has_inprocess_kokoro() else _synth_runtime(lang_code, voice, text)
+    if data is None:
+        return None
     if data.size == 0 or float(np.max(np.abs(data))) < 1e-5:
         return None
     _write_word_cache(cache_path, data)

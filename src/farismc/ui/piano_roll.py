@@ -7,6 +7,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import QMenu, QScrollBar, QStyle, QWidget
 
+from .. import performance
 from ..i18n import t
 from ..model import MIDI_MAX, MIDI_MIN, Note, Project, Track, lyric_is_background
 from . import theme
@@ -25,6 +26,10 @@ DEFAULT_SCROLL_Y = 12 * ROW_H  # 默认视野顶部约为 C6
 LANE_H = 64  # 底部力度条高度
 LANE_PAD_TOP = 8
 LANE_PAD_BOTTOM = 8
+CTRL_LANE_H = 56  # 弯音 / 调制控制器车道高度
+CTRL_LANE_KINDS: tuple[str, ...] = ("bend", "mod")
+CTRL_LANE_LABELS: dict[str, str] = {"bend": "弯音", "mod": "调制"}
+CTRL_LANE_PAD = 8
 EMPTY_HINT = "点击或拖动空白处添加音符"
 EMPTY_HINT_SUB = "Shift+拖动 框选 · Shift+点击 加选 · 下方力度条可拖动调整力度"
 # (力度, 菜单文字)
@@ -59,9 +64,10 @@ class PianoRoll(QWidget):
         self._scroll_x = 0
         self._scroll_y = DEFAULT_SCROLL_Y
         self._selected: set[Note] = set()
-        self._clipboard: list[tuple[int, float, float, int, str]] = []
+        self._clipboard: list[tuple] = []
         self.last_change_kind: str | None = None
         self._velocity_lane = True
+        self._controller_lanes: set[str] = set()
         self._drag: dict | None = None
         self._scrubbing = False
         self._playhead = 0.0
@@ -106,6 +112,40 @@ class PianoRoll(QWidget):
         self._cancel_drag()
         self.refresh_geometry()
 
+    def controller_lane_visible(self, kind: str) -> bool:
+        return kind in self._controller_lanes
+
+    @property
+    def bend_lane_visible(self) -> bool:
+        return "bend" in self._controller_lanes
+
+    @property
+    def mod_lane_visible(self) -> bool:
+        return "mod" in self._controller_lanes
+
+    def set_controller_lane_visible(self, kind: str, visible: bool) -> None:
+        kind = str(kind)
+        if kind not in CTRL_LANE_KINDS:
+            return
+        visible = bool(visible)
+        if visible == (kind in self._controller_lanes):
+            return
+        if visible:
+            self._controller_lanes.add(kind)
+        else:
+            self._controller_lanes.discard(kind)
+        self._cancel_drag()
+        self.refresh_geometry()
+
+    def pitch_in_scale(self, pitch: int) -> bool:
+        """音阶锁定开启时，该音高是否属于音阶（仅显示提示，不禁止输入）。"""
+        if self.track is None:
+            return True
+        scale = getattr(self.track, "scale", None)
+        if scale is None or not scale.enabled:
+            return True
+        return performance.scale_contains(int(pitch), int(scale.root), scale.mode)
+
     def set_snap(self, value: float) -> None:
         self.snap = max(0.05, float(value))
 
@@ -136,7 +176,7 @@ class PianoRoll(QWidget):
 
     def _viewport(self) -> tuple[int, int]:
         sb = self._sb_extent()
-        lane = LANE_H if self._velocity_lane else 0
+        lane = (LANE_H if self._velocity_lane else 0) + CTRL_LANE_H * len(self._controller_lanes)
         return max(1, self.width() - KEYBOARD_W - sb), max(1, self.height() - RULER_H - sb - lane)
 
     def _content_size(self) -> tuple[float, float]:
@@ -148,6 +188,27 @@ class PianoRoll(QWidget):
             return None
         vw, vh = self._viewport()
         return QRectF(KEYBOARD_W, RULER_H + vh, vw, LANE_H)
+
+    def controller_lane_rect(self, kind: str) -> QRectF | None:
+        if kind not in self._controller_lanes:
+            return None
+        vw, vh = self._viewport()
+        y = RULER_H + vh
+        if self._velocity_lane:
+            y += LANE_H
+        for name in CTRL_LANE_KINDS:
+            if name not in self._controller_lanes:
+                continue
+            if name == kind:
+                return QRectF(KEYBOARD_W, y, vw, CTRL_LANE_H)
+            y += CTRL_LANE_H
+        return None
+
+    def bend_lane_rect(self) -> QRectF | None:
+        return self.controller_lane_rect("bend")
+
+    def mod_lane_rect(self) -> QRectF | None:
+        return self.controller_lane_rect("mod")
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
@@ -223,6 +284,124 @@ class PianoRoll(QWidget):
         ratio = (base_y - y) / max_h
         return int(_clamp(round(ratio * 127.0), 1, 127))
 
+    # ------------------------------------------------------------------ 控制器车道
+    def _controller_target(self, kind: str) -> dict | None:
+        if self.track is None:
+            return None
+        total = float(self.project.total_beats) if self.project is not None else 0.0
+        if kind == "bend":
+            note = self.selected_note
+            if note is not None and self.track is not None and note in self.track.notes:
+                return {
+                    "kind": "bend",
+                    "points": note.bend_points,
+                    "offset": float(note.start),
+                    "lo": -performance.BEND_MAX_SEMITONES,
+                    "hi": performance.BEND_MAX_SEMITONES,
+                    "max_x": max(0.05, float(note.length)),
+                    "note": note,
+                }
+            return {
+                "kind": "bend",
+                "points": self.track.bend_curve,
+                "offset": 0.0,
+                "lo": -performance.BEND_MAX_SEMITONES,
+                "hi": performance.BEND_MAX_SEMITONES,
+                "max_x": total,
+                "note": None,
+            }
+        return {
+            "kind": "mod",
+            "points": self.track.mod_curve,
+            "offset": 0.0,
+            "lo": 0.0,
+            "hi": performance.MOD_MAX,
+            "max_x": total,
+            "note": None,
+        }
+
+    def controller_points(self, kind: str) -> list[list[float]]:
+        target = self._controller_target(kind) if kind in CTRL_LANE_KINDS else None
+        return target["points"] if target is not None else []
+
+    def controller_value_to_y(self, kind: str, value: float) -> float:
+        lane = self.controller_lane_rect(kind)
+        if lane is None:
+            return 0.0
+        top = lane.top() + CTRL_LANE_PAD
+        bottom = lane.bottom() - CTRL_LANE_PAD
+        lo, hi = (-performance.BEND_MAX_SEMITONES, performance.BEND_MAX_SEMITONES) if kind == "bend" else (0.0, performance.MOD_MAX)
+        ratio = _clamp((float(value) - lo) / (hi - lo), 0.0, 1.0)
+        return bottom - ratio * (bottom - top)
+
+    def controller_y_to_value(self, kind: str, y: float) -> float:
+        lane = self.controller_lane_rect(kind)
+        if lane is None:
+            return 0.0
+        top = lane.top() + CTRL_LANE_PAD
+        bottom = lane.bottom() - CTRL_LANE_PAD
+        ratio = _clamp((bottom - y) / max(1.0, bottom - top), 0.0, 1.0)
+        if kind == "bend":
+            lo, hi = -performance.BEND_MAX_SEMITONES, performance.BEND_MAX_SEMITONES
+            return round((lo + ratio * (hi - lo)) * 20.0) / 20.0
+        return float(int(round(ratio * performance.MOD_MAX)))
+
+    def _controller_point_at(self, kind: str, x: float, y: float):
+        target = self._controller_target(kind)
+        if target is None or self.controller_lane_rect(kind) is None:
+            return None
+        best = None
+        for i, pt in enumerate(target["points"]):
+            px = self._beat_to_x(target["offset"] + float(pt[0]))
+            py = self.controller_value_to_y(kind, float(pt[1]))
+            if abs(px - x) <= 7.0 and abs(py - y) <= 8.0:
+                dist = abs(px - x) + abs(py - y)
+                if best is None or dist < best[0]:
+                    best = (dist, i)
+        if best is None:
+            return None
+        return best[1], target
+
+    def _in_controller_lane(self, kind: str, x: float, y: float) -> bool:
+        lane = self.controller_lane_rect(kind)
+        return lane is not None and lane.contains(x, y)
+
+    def _controller_press(self, kind: str, x: float, y: float) -> None:
+        target = self._controller_target(kind)
+        if target is None:
+            return
+        hit = self._controller_point_at(kind, x, y)
+        orig = [[float(p[0]), float(p[1])] for p in target["points"]]
+        if hit is not None:
+            index, target = hit
+            point = target["points"][index]
+            self._drag = {
+                "mode": "controller", "kind": kind, "target": target, "point": point,
+                "orig_points": orig, "changed": False,
+            }
+            self.update()
+            return
+        stored_x = self._x_to_beat(x) - float(target["offset"])
+        if self.snap > 0:
+            stored_x = round(stored_x / self.snap) * self.snap
+        stored_x = _clamp(stored_x, 0.0, float(target["max_x"]))
+        value = self.controller_y_to_value(kind, y)
+        point = None
+        for p in target["points"]:
+            if abs(float(p[0]) - stored_x) < 1e-3:
+                point = p
+                break
+        if point is None:
+            point = [round(float(stored_x), 4), float(value)]
+            target["points"].append(point)
+        point[1] = round(float(value), 4) if kind == "bend" else float(value)
+        target["points"].sort(key=lambda q: float(q[0]))
+        self._drag = {
+            "mode": "controller", "kind": kind, "target": target, "point": point,
+            "orig_points": orig, "changed": True,
+        }
+        self.update()
+
     # ------------------------------------------------------------------ 缩放
     def zoom_in(self) -> None:
         self._set_zoom(self._zoom_idx + 1)
@@ -297,8 +476,7 @@ class PianoRoll(QWidget):
             p.end()
             return
         sb = self._sb_extent()
-        vw = max(1, w - KEYBOARD_W - sb)
-        vh = max(1, h - RULER_H - sb - (LANE_H if self._velocity_lane else 0))
+        vw, vh = self._viewport()
         total_beats = self.project.total_beats
         ppb = self.px_per_beat
         bar_start_cells = {
@@ -318,6 +496,10 @@ class PianoRoll(QWidget):
                 p.fillRect(KEYBOARD_W, int(y), vw, ROW_H, QColor(theme.ROW_BLACK))
             else:
                 p.fillRect(KEYBOARD_W, int(y), vw, ROW_H, QColor(theme.ROW_WHITE))
+            if not self.pitch_in_scale(pitch):
+                dim = QColor(theme.ROW_SCALE_DIM)
+                dim.setAlpha(70)
+                p.fillRect(KEYBOARD_W, int(y), vw, ROW_H, dim)
             line_color = theme.GRID_BEAT if pitch % 12 == 0 else theme.GRID_FINE
             p.setPen(QPen(QColor(line_color), 1))
             p.drawLine(KEYBOARD_W, int(y + ROW_H), KEYBOARD_W + vw, int(y + ROW_H))
@@ -498,6 +680,47 @@ class PianoRoll(QWidget):
                 p.setPen(QPen(QColor(theme.PLAYHEAD), 2))
                 p.drawLine(int(px), top, int(px), int(lane.bottom()))
             p.restore()
+
+        # ---------- 控制器车道（弯音 / 调制，默认隐藏） ----------
+        for kind in CTRL_LANE_KINDS:
+            clane = self.controller_lane_rect(kind)
+            if clane is None:
+                continue
+            target = self._controller_target(kind)
+            ctop = int(clane.top())
+            p.fillRect(clane, QColor(theme.CONTROLLER_LANE_BG))
+            p.fillRect(QRectF(0, clane.top(), KEYBOARD_W, CTRL_LANE_H), QColor(theme.RULER_BG))
+            p.setPen(QPen(QColor(theme.TRACK_BORDER), 1))
+            p.drawLine(KEYBOARD_W, ctop, KEYBOARD_W + vw, ctop)
+            lane_font = QFont(self.font())
+            lane_font.setPixelSize(11)
+            lane_font.setBold(True)
+            p.setFont(lane_font)
+            p.setPen(QColor(theme.CONTROLLER_LANE_TEXT))
+            p.drawText(QRectF(0, clane.top(), KEYBOARD_W, CTRL_LANE_H), Qt.AlignmentFlag.AlignCenter, t(CTRL_LANE_LABELS[kind]))
+            p.save()
+            p.setClipRect(clane)
+            mid_y = self.controller_value_to_y(kind, 0.0 if kind == "bend" else performance.MOD_MAX / 2.0)
+            p.setPen(QPen(QColor(theme.CONTROLLER_GRID), 1, Qt.PenStyle.DashLine))
+            p.drawLine(KEYBOARD_W, int(mid_y), KEYBOARD_W + vw, int(mid_y))
+            if target is not None and target["points"]:
+                color = QColor(theme.CONTROLLER_BEND if kind == "bend" else theme.CONTROLLER_MOD)
+                coords: list[QPointF] = []
+                for pt in target["points"]:
+                    x_pt = self._beat_to_x(float(target["offset"]) + float(pt[0]))
+                    y_pt = self.controller_value_to_y(kind, float(pt[1]))
+                    coords.append(QPointF(x_pt, y_pt))
+                if len(coords) > 1:
+                    p.setPen(QPen(color, 2))
+                    p.drawPolyline(coords)
+                p.setPen(QPen(QColor(theme.CONTROLLER_POINT_BORDER), 1.2))
+                p.setBrush(QColor(theme.CONTROLLER_POINT_FILL))
+                for pt in coords:
+                    p.drawEllipse(pt, 3.2, 3.2)
+            if KEYBOARD_W <= px <= KEYBOARD_W + vw:
+                p.setPen(QPen(QColor(theme.PLAYHEAD), 2))
+                p.drawLine(int(px), ctop, int(px), int(clane.bottom()))
+            p.restore()
         p.end()
 
     # ------------------------------------------------------------------ 命中测试
@@ -595,11 +818,21 @@ class PianoRoll(QWidget):
             return False
         notes = sorted(self._selected, key=lambda n: (n.start, n.pitch))
         base = min(n.start for n in notes)
-        self._clipboard = [
-            (int(n.pitch), round(float(n.start - base), 6), float(n.length), int(n.velocity), n.lyric)
-            for n in notes
-        ]
+        self._clipboard = [self._note_payload(n, base) for n in notes]
         return True
+
+    @staticmethod
+    def _note_payload(note: Note, base: float) -> tuple:
+        row = (
+            int(note.pitch), round(float(note.start - base), 6), float(note.length),
+            int(note.velocity), note.lyric,
+        )
+        if note.bend_points or note.mod_points:
+            row = row + (
+                [[float(p[0]), float(p[1])] for p in note.bend_points],
+                [[float(p[0]), float(p[1])] for p in note.mod_points],
+            )
+        return row
 
     def cut_selected(self) -> bool:
         if not self._selected or self._drag is not None:
@@ -613,7 +846,10 @@ class PianoRoll(QWidget):
             return []
         total = self.project.total_beats
         created: list[Note] = []
-        for pitch, rel, length, vel, lyric in payload:
+        for item in payload:
+            pitch, rel, length, vel, lyric = item[:5]
+            bend = item[5] if len(item) > 5 else []
+            mod = item[6] if len(item) > 6 else []
             start = base + rel
             if start < 0.0:
                 start = 0.0
@@ -623,7 +859,9 @@ class PianoRoll(QWidget):
             if ln < 0.05:
                 continue
             created.append(Note(pitch=int(pitch), start=round(start, 6), length=round(ln, 6),
-                                velocity=int(vel), lyric=str(lyric or "")))
+                                velocity=int(vel), lyric=str(lyric or ""),
+                                bend_points=[[float(p[0]), float(p[1])] for p in bend],
+                                mod_points=[[float(p[0]), float(p[1])] for p in mod]))
         if not created:
             return []
         self.track.notes.extend(created)
@@ -644,10 +882,7 @@ class PianoRoll(QWidget):
             return False
         notes = sorted(self._selected, key=lambda n: (n.start, n.pitch))
         base = min(n.start for n in notes)
-        payload = [
-            (int(n.pitch), round(float(n.start - base), 6), float(n.length), int(n.velocity), n.lyric)
-            for n in notes
-        ]
+        payload = [self._note_payload(n, base) for n in notes]
         end = round(max(n.start + n.length for n in notes), 6)
         return bool(self._paste_payload(payload, end))
 
@@ -677,6 +912,10 @@ class PianoRoll(QWidget):
                 orig = d["orig"].get(id(note))
                 if orig is not None:
                     note.velocity = orig
+        elif mode == "controller":
+            target = d.get("target")
+            if target is not None and "orig_points" in d:
+                target["points"][:] = [[float(p[0]), float(p[1])] for p in d["orig_points"]]
         elif mode == "marquee":
             self._set_selection(d["base"])
         self.update()
@@ -719,6 +958,11 @@ class PianoRoll(QWidget):
                 self._drag["changed"] = changed
                 self.update()
             return
+        for kind in CTRL_LANE_KINDS:
+            if self._in_controller_lane(kind, x, y):
+                if x >= KEYBOARD_W:
+                    self._controller_press(kind, x, y)
+                return
         if x < KEYBOARD_W and y >= RULER_H:
             pitch = self._y_to_pitch(y)
             if MIDI_MIN <= pitch <= MIDI_MAX:
@@ -871,6 +1115,22 @@ class PianoRoll(QWidget):
             if changed:
                 d["changed"] = True
                 self.update()
+        elif mode == "controller":
+            target = d["target"]
+            point = d["point"]
+            stored_x = cur_beat - float(target["offset"])
+            if snap > 0:
+                stored_x = round(stored_x / snap) * snap
+            stored_x = _clamp(stored_x, 0.0, float(target["max_x"]))
+            value = self.controller_y_to_value(d["kind"], y)
+            new_x = round(float(stored_x), 4)
+            new_y = round(float(value), 4) if d["kind"] == "bend" else float(value)
+            if abs(float(point[0]) - new_x) > 1e-5 or abs(float(point[1]) - new_y) > 1e-5:
+                point[0] = new_x
+                point[1] = new_y
+                target["points"].sort(key=lambda q: float(q[0]))
+                d["changed"] = True
+                self.update()
         elif mode == "marquee":
             # 框选起点限制在内容区内
             d["x1"], d["y1"] = x, y
@@ -897,7 +1157,8 @@ class PianoRoll(QWidget):
             return
         self._drag = None
         if d.get("changed"):
-            self._emit_notes_changed("velocity" if d.get("mode") == "velocity" else None)
+            mode = d.get("mode")
+            self._emit_notes_changed("velocity" if mode == "velocity" else ("controller" if mode == "controller" else None))
         self.update()
 
     def mouseDoubleClickEvent(self, event) -> None:
@@ -907,6 +1168,18 @@ class PianoRoll(QWidget):
     def contextMenuEvent(self, event) -> None:
         if self.project is None or self.track is None:
             return
+        for kind in CTRL_LANE_KINDS:
+            if self._in_controller_lane(kind, event.pos().x(), event.pos().y()):
+                hit = self._controller_point_at(kind, event.pos().x(), event.pos().y())
+                if hit is not None:
+                    index, target = hit
+                    menu = QMenu(self)
+                    act_remove = menu.addAction(t("删除控制点"))
+                    if menu.exec(event.globalPos()) == act_remove and index < len(target["points"]):
+                        del target["points"][index]
+                        self.update()
+                        self._emit_notes_changed("controller")
+                return
         note = self._note_at(event.pos().x(), event.pos().y())
         if note is None:
             return
@@ -965,6 +1238,10 @@ class PianoRoll(QWidget):
         if self._in_velocity_lane(x, y):
             self.setCursor(Qt.CursorShape.PointingHandCursor if x >= KEYBOARD_W else Qt.CursorShape.ArrowCursor)
             return
+        for kind in CTRL_LANE_KINDS:
+            if self._in_controller_lane(kind, x, y):
+                self.setCursor(Qt.CursorShape.PointingHandCursor if x >= KEYBOARD_W else Qt.CursorShape.ArrowCursor)
+                return
         if x < KEYBOARD_W:
             self.setCursor(Qt.CursorShape.PointingHandCursor)
             return

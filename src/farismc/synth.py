@@ -17,6 +17,134 @@ NYQUIST = SAMPLE_RATE / 2.0
 # 实时弹奏时单个音最多渲染这么长（松开按键时再做快速淡出）
 LIVE_HOLD_SECONDS = 4.0
 
+# 乐器宏参数：(键, 最小值, 最大值, 默认值)。默认值保持内置音色原有渲染结果不变。
+SYNTH_PARAM_SPECS: list[tuple[str, float, float, float]] = [
+    ("attack", 0.0, 2.0, 0.0),
+    ("decay", 0.0, 2.0, 0.0),
+    ("sustain", 0.0, 1.0, 1.0),
+    ("release", 0.0, 3.0, 0.0),
+    ("cutoff", 200.0, 20000.0, 20000.0),
+    ("resonance", 0.3, 12.0, 0.7),
+    ("detune", 0.0, 50.0, 0.0),
+    ("mix", 0.0, 1.0, 1.0),
+]
+SYNTH_PARAM_DEFAULTS: dict[str, float] = {name: default for name, _lo, _hi, default in SYNTH_PARAM_SPECS}
+SYNTH_PARAM_RANGES: dict[str, tuple[float, float]] = {name: (lo, hi) for name, lo, hi, _d in SYNTH_PARAM_SPECS}
+SYNTH_PARAM_KEYS: tuple[str, ...] = tuple(SYNTH_PARAM_DEFAULTS)
+
+
+def sanitize_synth_params(params: object) -> dict[str, float]:
+    """只保留已知宏参数并钳位 / 四舍五入；与默认值相同的项被移除（空字典 = 原始音色）。"""
+    if not isinstance(params, dict):
+        return {}
+    out: dict[str, float] = {}
+    for key, value in params.items():
+        if key not in SYNTH_PARAM_DEFAULTS:
+            continue
+        try:
+            num = float(value)
+        except (TypeError, ValueError):
+            continue
+        if num != num or num in (float("inf"), float("-inf")):
+            continue
+        lo, hi = SYNTH_PARAM_RANGES[key]
+        num = round(_clamp(num, lo, hi), 4)
+        if abs(num - SYNTH_PARAM_DEFAULTS[key]) > 1e-9:
+            out[key] = num
+    return out
+
+
+def resolved_synth_params(params: object) -> dict[str, float]:
+    merged = dict(SYNTH_PARAM_DEFAULTS)
+    merged.update(sanitize_synth_params(params))
+    return merged
+
+
+def _params_cache_key(params: dict[str, float]) -> tuple:
+    return tuple(sorted((k, round(float(v), 4)) for k, v in sanitize_synth_params(params).items()))
+
+
+def _resample_linear(wave: np.ndarray, ratio: float) -> np.ndarray:
+    n = len(wave)
+    if n <= 1 or abs(ratio - 1.0) < 1e-9:
+        return np.asarray(wave, dtype=np.float64).copy()
+    idx = np.minimum(np.arange(n, dtype=np.float64) * ratio, n - 1.0)
+    return np.interp(idx, np.arange(n, dtype=np.float64), np.asarray(wave, dtype=np.float64))
+
+
+def apply_synth_params(wave: np.ndarray, params: object, *, hold_s: float | None = None,
+                       release_s: float = 0.0, sample_rate: int = SAMPLE_RATE) -> np.ndarray:
+    """把宏参数作用到已渲染波形：Cutoff/Resonance 零相位低通、Detune 微失谐叠加、
+    Mix 干湿混合、Attack/Decay/Sustain/Release 音量包络。参数为中性时返回原波形（不改结果）。"""
+    clean = sanitize_synth_params(params)
+    arr = np.asarray(wave, dtype=np.float64)
+    if not clean or arr.size == 0:
+        return arr
+    resolved = dict(SYNTH_PARAM_DEFAULTS)
+    resolved.update(clean)
+    n = len(arr)
+    dry = arr.copy()
+    wet = arr.copy()
+    cutoff = float(resolved["cutoff"])
+    resonance = float(resolved["resonance"])
+    if cutoff < 19999.5 or abs(resonance - SYNTH_PARAM_DEFAULTS["resonance"]) > 1e-6:
+        freqs = np.fft.rfftfreq(n, 1.0 / float(sample_rate))
+        q = max(0.3, resonance)
+        w = freqs / max(50.0, cutoff)
+        mag = 1.0 / np.sqrt((1.0 - w * w) ** 2 + (w / q) ** 2)
+        mag = np.minimum(mag, 3.5)
+        wet = np.fft.irfft(np.fft.rfft(wet) * mag, n=n)
+    detune = float(resolved["detune"])
+    if detune > 1e-9:
+        cents_ratio = 2.0 ** (detune / 1200.0)
+        up = _resample_linear(wet, cents_ratio)
+        down = _resample_linear(wet, 1.0 / cents_ratio)
+        wet = 0.5 * wet + 0.25 * up + 0.25 * down
+    mix = _clamp(float(resolved["mix"]), 0.0, 1.0)
+    out = wet if abs(mix - 1.0) < 1e-9 else dry * (1.0 - mix) + wet * mix
+
+    attack = float(resolved["attack"])
+    decay = float(resolved["decay"])
+    sustain = _clamp(float(resolved["sustain"]), 0.0, 1.0)
+    release = float(resolved["release"])
+    hold_n = int(round(max(0.0, hold_s if hold_s is not None else len(arr) / float(sample_rate)) * sample_rate))
+    hold_n = max(0, min(n, hold_n))
+    if attack > 0.0 or decay > 0.0 or sustain < 1.0 - 1e-9:
+        env = np.ones(n, dtype=np.float64)
+        attack_n = min(hold_n, int(round(attack * sample_rate))) if attack > 0 else 0
+        if attack_n > 1:
+            env[:attack_n] = np.linspace(0.0, 1.0, attack_n, endpoint=False)
+        decay_n = min(max(0, hold_n - attack_n), int(round(decay * sample_rate))) if decay > 0 else 0
+        if decay_n > 0 and sustain < 1.0 - 1e-9:
+            env[attack_n:attack_n + decay_n] = np.linspace(1.0, sustain, decay_n, endpoint=False)
+        if sustain < 1.0 - 1e-9:
+            env[attack_n + decay_n:hold_n] = sustain
+            if hold_n < n:
+                env[hold_n:] = sustain
+        out = out * env
+    if release > 0.0:
+        release_n = int(round(release * sample_rate))
+        if hold_s is not None:
+            if n > hold_n:
+                tail_len = n - hold_n
+                env = np.ones(n, dtype=np.float64)
+                fade_n = min(tail_len, release_n)
+                if fade_n > 0:
+                    env[hold_n:hold_n + fade_n] = np.cos(np.linspace(0.0, np.pi * 0.5, fade_n, endpoint=True)) ** 2
+                    env[hold_n + fade_n:] = 0.0
+                out = out * env
+            else:
+                fade_n = min(n, max(1, release_n))
+                env = np.ones(n, dtype=np.float64)
+                env[n - fade_n:] = np.cos(np.linspace(0.0, np.pi * 0.5, fade_n, endpoint=True)) ** 2
+                out = out * env
+        else:
+            fade_n = min(n, max(1, release_n))
+            env = np.ones(n, dtype=np.float64)
+            env[n - fade_n:] = np.cos(np.linspace(0.0, np.pi * 0.5, fade_n, endpoint=True)) ** 2
+            out = out * env
+    return out
+
 _MELODIC_GAIN = {
     "epiano": 0.62,
     "lead": 0.42,
@@ -1316,15 +1444,28 @@ _MELODIC_CACHE_LIMIT = 512
 _melodic_cache: dict[tuple, np.ndarray] = {}
 
 
-def render_melodic(instrument: str, pitch: int, duration_s: float, velocity: int) -> np.ndarray:
-    """渲染一个旋律音（含释放尾音），返回单声道 float32。外接扩展音色由扩展渲染，失败回退电钢琴。"""
+def render_melodic(instrument: str, pitch: int, duration_s: float, velocity: int,
+                   params: dict | None = None) -> np.ndarray:
+    """渲染一个旋律音（含释放尾音），返回单声道 float32。外接扩展音色由扩展渲染，失败回退电钢琴。
+    params 为可选乐器宏参数（Attack / Decay / Sustain / Release / Cutoff / Resonance / Detune / Mix）；
+    为空或全为默认值时走原有渲染与缓存，结果与旧版本完全一致。"""
+    clean_params = sanitize_synth_params(params)
+    params_key = _params_cache_key(clean_params)
     if instrument not in _BUILDERS:
-        key = ("ext", instrument, int(pitch), round(max(0.03, float(duration_s)), 4), int(velocity))
+        key = ("ext", instrument, int(pitch), round(max(0.03, float(duration_s)), 4), int(velocity), params_key)
         cached = _melodic_cache.get(key)
         if cached is not None:
             return cached
         wave = _extensions.render_extension(instrument, pitch, duration_s, velocity, "")
         if wave is not None:
+            if params_key:
+                hold_s = max(0.03, float(duration_s))
+                wave = np.asarray(wave, dtype=np.float64) * _vel_amp(int(velocity))
+                shaped = apply_synth_params(wave, clean_params, hold_s=hold_s)
+                peak = float(np.max(np.abs(shaped))) if shaped.size else 0.0
+                if peak > 0.95:
+                    shaped *= 0.95 / peak
+                wave = np.asarray(shaped, dtype=np.float32)
             if len(_melodic_cache) >= _MELODIC_CACHE_LIMIT:
                 _melodic_cache.clear()
             _melodic_cache[key] = wave
@@ -1333,16 +1474,26 @@ def render_melodic(instrument: str, pitch: int, duration_s: float, velocity: int
     pitch = int(_clamp(pitch, 0, 127))
     velocity = int(_clamp(velocity, 1, 127))
     hold_s = max(0.03, float(duration_s))
-    key = (instrument, pitch, round(hold_s, 4), velocity)
+    if params_key:
+        key = (instrument, pitch, round(hold_s, 4), velocity, params_key)
+    else:
+        key = (instrument, pitch, round(hold_s, 4), velocity)
     cached = _melodic_cache.get(key)
     if cached is not None:
         return cached
     freq = midi_to_freq(pitch)
     release_s = _MELODIC_RELEASE[instrument]
-    wave = _choir_render(pitch, hold_s, release_s, "ah") if instrument == "vocal" else None
+    render_hold = hold_s
+    if params_key:
+        resolved = resolved_synth_params(clean_params)
+        if resolved["release"] > release_s:
+            render_hold = hold_s + (resolved["release"] - release_s)
+    wave = _choir_render(pitch, render_hold, release_s, "ah") if instrument == "vocal" else None
     if wave is None:
-        wave = _BUILDERS[instrument](freq, hold_s, release_s)
+        wave = _BUILDERS[instrument](freq, render_hold, release_s)
     wave = np.asarray(wave, dtype=np.float64) * (_MELODIC_GAIN[instrument] * _vel_amp(velocity))
+    if params_key:
+        wave = apply_synth_params(wave, clean_params, hold_s=hold_s, release_s=release_s)
     peak = float(np.max(np.abs(wave))) if wave.size else 0.0
     if peak > 0.95:
         wave *= 0.95 / peak
@@ -1360,7 +1511,8 @@ BACKGROUND_VOCAL_GAIN = 0.5
 
 def render_vocal_lyric(pitch: int, duration_s: float, velocity: int, lyric: str,
                        instrument: str = "vocal", *, legato_in: bool = False,
-                       legato_out: bool = False, pos_offset_s: float = 0.0) -> np.ndarray:
+                       legato_out: bool = False, pos_offset_s: float = 0.0,
+                       params: dict | None = None) -> np.ndarray:
     """渲染人声轨的一个带歌词音符（按音节演唱英文或日文假名），返回单声道 float32。
     instrument="vocal" 为女声合唱采样（回退共振峰合成），"vocal_male" 为男声共振峰合成；
     外接扩展人声音色交给扩展渲染，失败或未安装时回退内置人声。
@@ -1370,16 +1522,18 @@ def render_vocal_lyric(pitch: int, duration_s: float, velocity: int, lyric: str,
     pitch = int(_clamp(pitch, 0, 127))
     velocity = int(_clamp(velocity, 1, 127))
     hold_s = max(0.03, float(duration_s))
+    clean_params = sanitize_synth_params(params)
+    params_key = _params_cache_key(clean_params)
     background = lyric_is_background(lyric)
     text = lyric_text(lyric)
     backing_gain = BACKGROUND_VOCAL_GAIN if background else 1.0
     ext_spec = _extensions.extension_instrument(instrument)
     if ext_spec is not None:
         if not ext_spec.vocal:
-            return render_melodic(instrument, pitch, hold_s, velocity)
+            return render_melodic(instrument, pitch, hold_s, velocity, params=clean_params)
         if not text:
-            return render_melodic(instrument, pitch, hold_s, velocity)
-        key = ("lyric", instrument, pitch, round(hold_s, 4), velocity, text, background)
+            return render_melodic(instrument, pitch, hold_s, velocity, params=clean_params)
+        key = ("lyric", instrument, pitch, round(hold_s, 4), velocity, text, background, params_key)
         cached = _lyric_cache.get(key)
         if cached is not None:
             return cached
@@ -1387,6 +1541,12 @@ def render_vocal_lyric(pitch: int, duration_s: float, velocity: int, lyric: str,
         if wave is not None:
             if background:
                 wave = np.asarray(wave, dtype=np.float32) * np.float32(backing_gain)
+            if params_key:
+                wave = apply_synth_params(wave, clean_params, hold_s=hold_s)
+                peak = float(np.max(np.abs(wave))) if wave.size else 0.0
+                if peak > 0.95:
+                    wave *= 0.95 / peak
+                wave = np.asarray(wave, dtype=np.float32)
             if len(_lyric_cache) >= _MELODIC_CACHE_LIMIT:
                 _lyric_cache.clear()
             _lyric_cache[key] = wave
@@ -1394,9 +1554,9 @@ def render_vocal_lyric(pitch: int, duration_s: float, velocity: int, lyric: str,
     instrument = "vocal_male" if instrument == "vocal_male" else "vocal"
     phonemes = syllable_phonemes(text)
     if not phonemes:
-        return render_melodic(instrument, pitch, hold_s, velocity)
+        return render_melodic(instrument, pitch, hold_s, velocity, params=clean_params)
     key = ("lyric", instrument, pitch, round(hold_s, 4), velocity, phonemes, background,
-           bool(legato_in), bool(legato_out), round(max(0.0, pos_offset_s), 3))
+           bool(legato_in), bool(legato_out), round(max(0.0, pos_offset_s), 3), params_key)
     cached = _lyric_cache.get(key)
     if cached is not None:
         return cached
@@ -1412,6 +1572,8 @@ def render_vocal_lyric(pitch: int, duration_s: float, velocity: int, lyric: str,
     if wave is None:
         wave = _vocal_syllable(midi_to_freq(pitch), hold_s, release_s, phonemes, male=(instrument == "vocal_male"))
     wave = np.asarray(wave, dtype=np.float64) * (_MELODIC_GAIN[instrument] * _vel_amp(velocity) * backing_gain)
+    if params_key:
+        wave = apply_synth_params(wave, clean_params, hold_s=hold_s, release_s=release_s)
     peak = float(np.max(np.abs(wave))) if wave.size else 0.0
     if peak > 0.95:
         wave *= 0.95 / peak
@@ -1420,6 +1582,93 @@ def render_vocal_lyric(pitch: int, duration_s: float, velocity: int, lyric: str,
         _lyric_cache.clear()
     _lyric_cache[key] = out
     return out
+
+
+_sampler_cache: dict[tuple, np.ndarray] = {}
+_SAMPLER_CACHE_LIMIT = 512
+
+
+def render_sampler(
+    sample: np.ndarray,
+    sample_rate: int,
+    pitch: int,
+    root_note: int,
+    duration_s: float,
+    velocity: int,
+    *,
+    low_note: int = 0,
+    high_note: int = 127,
+    loop_enabled: bool = False,
+    loop_start: float = 0.0,
+    loop_end: float = 0.0,
+    params: dict | None = None,
+) -> np.ndarray:
+    """用户采样器：把单声道采样按根音移调后渲染一个音符，返回 float32。
+    音高超出 low_note..high_note、采样为空或采样率无效时返回空数组（该音静音）。
+    循环开启且 loop_end > loop_start 时在循环区间内反复播放以维持长音。"""
+    if sample is None:
+        return np.zeros(0, dtype=np.float32)
+    src = np.asarray(sample, dtype=np.float32).reshape(-1)
+    if src.size < 2:
+        return np.zeros(0, dtype=np.float32)
+    pitch = int(_clamp(pitch, 0, 127))
+    if pitch < int(low_note) or pitch > int(high_note):
+        return np.zeros(0, dtype=np.float32)
+    sample_rate = int(sample_rate) if int(sample_rate) > 0 else SAMPLE_RATE
+    velocity = int(_clamp(velocity, 1, 127))
+    hold_s = max(0.03, float(duration_s))
+    root_note = int(_clamp(root_note, 0, 127))
+    clean_params = sanitize_synth_params(params)
+    params_key = _params_cache_key(clean_params)
+    key = (
+        id(src), int(src.size), sample_rate, pitch, root_note, round(hold_s, 4), velocity,
+        int(low_note), int(high_note), bool(loop_enabled), round(float(loop_start), 4),
+        round(float(loop_end), 4), params_key,
+    )
+    cached = _sampler_cache.get(key)
+    if cached is not None:
+        return cached
+    ratio = 2.0 ** ((pitch - root_note) / 12.0) * (sample_rate / float(SAMPLE_RATE))
+    hold_n = max(1, int(round(hold_s * SAMPLE_RATE)))
+    fade_n = min(hold_n, int(round(0.01 * SAMPLE_RATE)))
+    loop_start_i = max(0.0, float(loop_start) * sample_rate)
+    loop_end_i = min(float(src.size - 1), float(loop_end) * sample_rate) if loop_end > 0 else 0.0
+    use_loop = bool(loop_enabled) and loop_end_i > loop_start_i + 2.0
+    if use_loop:
+        out_n = hold_n + fade_n
+    else:
+        natural_n = int(np.floor((src.size - 1) / max(1e-9, ratio))) + 1
+        out_n = max(1, min(hold_n + fade_n, natural_n))
+    pos = np.arange(out_n, dtype=np.float64) * ratio
+    if use_loop:
+        loop_len = loop_end_i - loop_start_i
+        over = pos >= loop_end_i
+        if over.any():
+            pos = np.where(over, loop_start_i + np.mod(pos - loop_end_i, loop_len), pos)
+    pos = np.clip(pos, 0.0, float(src.size - 1) - 1e-4)
+    i0 = pos.astype(np.int64)
+    frac = (pos - i0).astype(np.float32)
+    wave = src[i0] * (1.0 - frac) + src[i0 + 1] * frac
+    wave = np.asarray(wave, dtype=np.float64) * _vel_amp(velocity)
+    if fade_n > 0 and out_n > fade_n:
+        wave[out_n - fade_n:] *= np.linspace(1.0, 0.0, fade_n, endpoint=True)
+    elif out_n > 1:
+        fade = max(1, min(out_n, int(0.004 * SAMPLE_RATE)))
+        wave[out_n - fade:] *= np.linspace(1.0, 0.0, fade, endpoint=True)
+    if clean_params:
+        wave = apply_synth_params(wave, clean_params, hold_s=hold_s)
+    peak = float(np.max(np.abs(wave))) if wave.size else 0.0
+    if peak > 0.95:
+        wave *= 0.95 / peak
+    out = np.asarray(wave, dtype=np.float32)
+    if len(_sampler_cache) >= _SAMPLER_CACHE_LIMIT:
+        _sampler_cache.clear()
+    _sampler_cache[key] = out
+    return out
+
+
+def clear_sampler_cache() -> None:
+    _sampler_cache.clear()
 
 
 # ---------------------------------------------------------------------------

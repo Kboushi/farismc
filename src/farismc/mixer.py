@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import math
+import threading
+from collections import OrderedDict
 
 import numpy as np
 
@@ -80,6 +82,50 @@ def eq_magnitude_db(eq: EQSettings, freqs, sr: float = 44100.0) -> np.ndarray:
     return 20.0 * np.log10(np.maximum(np.abs(h), 1e-12))
 
 
+_EQ_RESPONSE_CACHE: "OrderedDict[tuple, np.ndarray]" = OrderedDict()
+_EQ_RESPONSE_CACHE_MAX = 4
+_EQ_RESPONSE_LOCK = threading.RLock()
+
+
+def _fast_fft_len(n: int) -> int:
+    """不小于 n 的最小 2/3/5 平滑长度（FFT 比下一个 2 的幂更快、更省内存）。"""
+    if n <= 16:
+        return 16
+    best = 1 << (n - 1).bit_length()
+    p5 = 1
+    while p5 < best:
+        p35 = p5
+        while p35 < best:
+            value = p35
+            while value < n:
+                value *= 2
+            if value < best:
+                best = value
+            p35 *= 3
+        p5 *= 5
+    return best
+
+
+def _eq_response_cached(eq: EQSettings, sr: float, nfft: int) -> np.ndarray:
+    filters = tuple(eq_filters(eq, sr))
+    key = (int(nfft), round(float(sr), 4), filters)
+    with _EQ_RESPONSE_LOCK:
+        hit = _EQ_RESPONSE_CACHE.get(key)
+        if hit is not None:
+            _EQ_RESPONSE_CACHE.move_to_end(key)
+            return hit
+    freqs = np.fft.rfftfreq(nfft, 1.0 / sr)
+    h = np.ones(freqs.shape[0], dtype=np.complex128)
+    for coeffs in filters:
+        h *= _response(coeffs, freqs, sr)
+    h = h.astype(np.complex64)
+    with _EQ_RESPONSE_LOCK:
+        _EQ_RESPONSE_CACHE[key] = h
+        while len(_EQ_RESPONSE_CACHE) > _EQ_RESPONSE_CACHE_MAX:
+            _EQ_RESPONSE_CACHE.popitem(last=False)
+    return h
+
+
 def apply_eq(mono: np.ndarray, sr: float, eq: EQSettings | None) -> np.ndarray:
     """对单声道信号应用三段均衡；未启用或无增益时原样返回（逐样本不变）。"""
     if eq is None or not eq.enabled or not eq_has_gains(eq):
@@ -88,17 +134,14 @@ def apply_eq(mono: np.ndarray, sr: float, eq: EQSettings | None) -> np.ndarray:
     if n == 0:
         return mono
     tail = int(min(n, _EQ_TAIL_SECONDS * sr))
-    nfft = 1 << (n + tail - 1).bit_length()
+    nfft = _fast_fft_len(n + tail)
     nfft = max(nfft, 16)
-    x = np.zeros(nfft, dtype=np.float64)
+    h = _eq_response_cached(eq, sr, nfft)
+    dtype = np.float32 if mono.dtype == np.float32 else np.float64
+    x = np.zeros(nfft, dtype=dtype)
     x[:n] = mono
-    spec = np.fft.rfft(x)
-    freqs = np.fft.rfftfreq(nfft, 1.0 / sr)
-    h = np.ones(freqs.shape[0], dtype=np.complex128)
-    for coeffs in eq_filters(eq, sr):
-        h *= _response(coeffs, freqs, sr)
-    y = np.fft.irfft(spec * h, nfft)[:n]
-    return y.astype(np.float32 if mono.dtype == np.float32 else mono.dtype, copy=False)
+    y = np.fft.irfft(np.fft.rfft(x) * h, nfft)[:n]
+    return y.astype(dtype, copy=False)
 
 
 def _block_peaks(mono: np.ndarray, hop: int) -> np.ndarray:
@@ -157,30 +200,32 @@ def compressor_gain_curve(
         thr_arr = np.asarray(threshold_curve, dtype=np.float64)
         if thr_arr.ndim > 0 and thr_arr.size < n:
             thr_arr = np.concatenate([thr_arr, np.full(n - thr_arr.size, thr_arr[-1] if thr_arr.size else threshold)])
-    gains = np.empty(len(peaks), dtype=np.float64)
+    count = len(peaks)
+    envs = np.empty(count, dtype=np.float64)
     env = 0.0
-    for i in range(len(peaks)):
+    for i in range(count):
         peak = float(peaks[i])
         coef = attack if peak > env else release
         env = coef * env + (1.0 - coef) * peak
-        level_db = 20.0 * math.log10(env) if env > 1e-9 else -180.0
-        if thr_arr is not None:
-            if thr_arr.ndim == 0:
-                thr = float(thr_arr)
-            else:
-                thr = float(thr_arr[min(n - 1, int((i + 0.5) * hop))])
+        envs[i] = env
+    level_db = np.where(envs > 1e-9, 20.0 * np.log10(np.maximum(envs, 1e-9)), -180.0)
+    if thr_arr is not None:
+        if thr_arr.ndim == 0:
+            threshold_values = np.full(count, float(thr_arr), dtype=np.float64)
         else:
-            thr = threshold
-        over = level_db - thr
-        if over <= -half_knee:
-            reduction = 0.0
-        elif over >= half_knee:
-            reduction = slope * over
-        else:
-            knee = over + half_knee
-            reduction = slope * knee * knee / (2.0 * COMP_KNEE_DB)
-        gains[i] = 10.0 ** (-reduction / 20.0) * makeup
-    centers = (np.arange(len(peaks), dtype=np.float64) + 0.5) * hop - 0.5
+            idx = np.minimum(n - 1, ((np.arange(count, dtype=np.float64) + 0.5) * hop).astype(np.int64))
+            threshold_values = thr_arr[idx]
+    else:
+        threshold_values = np.full(count, threshold, dtype=np.float64)
+    over = level_db - threshold_values
+    knee = over + half_knee
+    reduction = np.where(
+        over <= -half_knee,
+        0.0,
+        np.where(over >= half_knee, slope * over, slope * knee * knee / (2.0 * COMP_KNEE_DB)),
+    )
+    gains = np.power(10.0, -reduction / 20.0) * makeup
+    centers = (np.arange(count, dtype=np.float64) + 0.5) * hop - 0.5
     centers = np.clip(centers, 0.0, max(0.0, n - 1))
     return np.interp(np.arange(n, dtype=np.float64), centers, gains)
 

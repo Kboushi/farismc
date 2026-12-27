@@ -26,11 +26,15 @@ def is_supported() -> bool:
     return _IS_MAC and _CF is not None and _MIDI is not None
 
 
-def parse_midi_stream(data: bytes, state: dict | None = None) -> list[tuple[str, int, int]]:
+def parse_midi_stream(data: bytes, state: dict | None = None, *, include_controllers: bool = False) -> list[tuple[str, int, int]]:
     """把一段 MIDI 字节流解析为 [("on", pitch, velocity) | ("off", pitch, 0)]。
 
-    支持 running status；忽略控制变化、弯音、音色切换、系统与 SysEx 消息。
-    state 可以是调用方持有的 dict，用于跨数据包保留 running status。
+    include_controllers=True 时额外解析并返回：
+      ("bend", 有符号弯音 -8192..8191, 0)
+      ("cc", 控制器号 0..127, 值 0..127)
+      ("aftertouch", 压力 0..127, 0)
+    默认（False）保持旧行为：忽略控制变化、弯音、音色切换、系统与 SysEx 消息。
+    支持 running status；state 可以是调用方持有的 dict，用于跨数据包保留 running status。
     """
     events: list[tuple[str, int, int]] = []
     running = int(state.get("running", 0)) if state is not None else 0
@@ -59,8 +63,16 @@ def parse_midi_stream(data: bytes, state: dict | None = None) -> list[tuple[str,
                 i = n if end < 0 else end + 1
             continue
         kind = status & 0xF0
-        if kind in (0xC0, 0xD0):
+        if kind == 0xC0:
             i += 1
+            continue
+        if kind == 0xD0:
+            if i >= n:
+                break
+            d1 = data[i] & 0x7F
+            i += 1
+            if include_controllers:
+                events.append(("aftertouch", d1, 0))
             continue
         if i + 1 >= n:
             break
@@ -71,6 +83,10 @@ def parse_midi_stream(data: bytes, state: dict | None = None) -> list[tuple[str,
             events.append(("on", d1, d2))
         elif kind == 0x80 or (kind == 0x90 and d2 == 0):
             events.append(("off", d1, 0))
+        elif include_controllers and kind == 0xB0:
+            events.append(("cc", d1, d2))
+        elif include_controllers and kind == 0xE0:
+            events.append(("bend", ((d2 << 7) | d1) - 8192, 0))
     if state is not None:
         state["running"] = running
     return events
@@ -146,7 +162,7 @@ def _parse_packet_list(pktlist_ptr: int, state: dict) -> list[tuple[str, int, in
         length = ctypes.c_uint16.from_address(ptr + 8).value
         if length > 0:
             raw = ctypes.string_at(ptr + 10, length)
-            events.extend(parse_midi_stream(raw, state))
+            events.extend(parse_midi_stream(raw, state, include_controllers=True))
         ptr = (ptr + 10 + length + 3) & ~3
     return events
 
@@ -156,6 +172,9 @@ class MidiInput(QObject):
 
     noteOn = Signal(int, int)
     noteOff = Signal(int)
+    pitchBend = Signal(int)
+    controlChange = Signal(int, int)
+    aftertouch = Signal(int)
     devicesChanged = Signal(list)
     started = Signal(bool)
 
@@ -356,6 +375,12 @@ class MidiInput(QObject):
                 self.noteOn.emit(int(item[1]), int(item[2]))
             elif tag == "off":
                 self.noteOff.emit(int(item[1]))
+            elif tag == "bend":
+                self.pitchBend.emit(int(item[1]))
+            elif tag == "cc":
+                self.controlChange.emit(int(item[1]), int(item[2]))
+            elif tag == "aftertouch":
+                self.aftertouch.emit(int(item[1]))
             elif tag == "devices":
                 names = [str(x) for x in item[1]]
                 if names != self._devices:

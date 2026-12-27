@@ -6,11 +6,13 @@ import json
 import logging
 import math
 import os
+import tempfile
 import threading
 import time
+import urllib.request
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QRectF, QSettings, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QObject, QRectF, QSettings, QSize, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QAction, QActionGroup, QColor, QGuiApplication, QIcon, QKeySequence, QPainter, QPalette
 from PySide6.QtWidgets import (
     QAbstractButton,
@@ -29,6 +31,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMenu,
     QMessageBox,
+    QProgressDialog,
     QPushButton,
     QRadioButton,
     QSlider,
@@ -43,14 +46,16 @@ from PySide6.QtWidgets import (
 )
 
 from .. import APP_NAME, VERSION
+from .. import audio_io
 from .. import extensions as ext_registry
 from .. import midi as midi_io
+from .. import performance
 from .. import renderer
+from .. import synth
 from ..i18n import (
     ABOUT_TEXT,
     LANGUAGES,
     LANGUAGE_ORDER,
-    SHORTCUTS_HELP_TEXT,
     get_language,
     is_rtl,
     set_language,
@@ -62,6 +67,8 @@ from ..audio import SAMPLE_RATE as AUDIO_SR
 from ..audio import AudioEngine
 from ..commands import UndoStack
 from ..model import (
+    AUDIO_KIND,
+    AUDIO_MAX_LENGTH_BEATS,
     DRUM_INSTRUMENT,
     DRUM_LANES,
     LYRIC_MAX_LEN,
@@ -71,8 +78,13 @@ from ..model import (
     MAX_SIG_NODES,
     MAX_TEMPO_NODES,
     MAX_TRACKS,
+    SAMPLER_INSTRUMENT,
+    ArpeggiatorSettings,
+    ScaleSettings,
+    SamplerSettings,
     MIN_BARS,
     MIN_BPM,
+    MIN_CLIP_BEATS,
     PROJECT_EXT,
     SECTION_KINDS,
     TIME_SIGNATURES,
@@ -80,28 +92,41 @@ from ..model import (
     BarRange,
     CompSettings,
     EQSettings,
+    MasterSettings,
     Note,
     Project,
     Track,
+    add_audio_clip,
     add_clip,
+    audio_clip_effective_stretch,
+    delete_audio_clip,
     delete_clip,
+    duplicate_audio_clip,
     duplicate_clip,
+    find_audio_clip,
     find_clip,
     get_lane,
+    instrument_choices,
     instrument_display_name,
     materialize_clips,
+    move_audio_clip,
     move_clip,
     new_id,
     rename_clip,
+    resolve_audio_path,
     section_kind_label,
     set_clip_color,
     set_clip_loop,
     set_lane,
+    split_audio_clip,
+    trim_audio_clip_left,
+    trim_audio_clip_right,
     trim_clip_left,
     trim_clip_right,
     visible_clips,
 )
 from . import icons, theme
+from .audio_dialogs import AudioClipDialog, AudioExportDialog, AudioRecordDialog, MasteringDialog
 from .arrangement import (
     TRACK_CLIP_COLORS,
     ArrangementView,
@@ -110,11 +135,14 @@ from .arrangement import (
     TempoMapDialog,
 )
 from .drum_grid import DrumGrid
+from .inspector import InspectorPanel
 from .keyboard import LETTER_SEMITONES, PAD_LETTERS, KeyboardPanel, note_name
 from .lyrics import LyricsDialog, LyricsPanel
 from .automation import AutomationEditor
 from .mixer import ChannelDialog, MixerPanel
+from .performance_dialogs import ChordEditorDialog, RhythmToolsDialog
 from .piano_roll import PianoRoll
+from .shortcuts_dialog import ShortcutsDialog
 from .track_list import TrackListPanel
 
 SNAP_OPTIONS = [("1/16", 0.25), ("1/8", 0.5), ("1/4", 1.0)]
@@ -123,6 +151,23 @@ AUTOSAVE_INTERVAL_MS = 60000
 AUTOSAVE_DEBOUNCE_MS = 1500
 RECORD_QUANTIZE = 0.25  # 录音量化：1/16 音符
 THEME_LABELS = (("system", "跟随系统"), ("light", "浅色"), ("dark", "深色"))
+AUDIO_FILE_FILTER = "音频文件 (*.wav *.aif *.aiff *.flac *.mp3);;所有文件 (*)"
+
+
+def _audio_rel_path(abs_path: str, base_dir: str) -> str:
+    if not abs_path or not base_dir:
+        return abs_path
+    try:
+        rel = os.path.relpath(abs_path, base_dir).replace(os.sep, "/")
+    except ValueError:
+        return abs_path
+    return rel if len(rel) <= 240 else abs_path
+
+
+def _copy_audio_clip(clip):
+    cp = clip.copy()
+    cp.id = new_id()
+    return cp
 
 
 def default_settings() -> QSettings:
@@ -131,6 +176,35 @@ def default_settings() -> QSettings:
     if path:
         return QSettings(path, QSettings.Format.IniFormat)
     return QSettings("FarisMC", "FarisMC")
+
+
+def bundled_examples_dir() -> Path | None:
+    """随应用附带的示例工程目录（DMG 资源里的 assets/examples）；源码运行时不存在则返回 None。"""
+    directory = Path(__file__).resolve().parent.parent / "assets" / "examples"
+    return directory if directory.is_dir() else None
+
+
+def example_dirs() -> list[Path]:
+    """示例工程目录（按优先级）：用户导入的示例在前，随应用附带的示例在后。"""
+    dirs: list[Path] = []
+    user = ext_registry.examples_dir()
+    if user.is_dir():
+        dirs.append(user)
+    bundled = bundled_examples_dir()
+    if bundled is not None and bundled != user:
+        dirs.append(bundled)
+    return dirs
+
+
+NEURAL_RUNTIME_URL = (
+    "https://github.com/Kboushi/farismc/releases/latest/download/FarisMC-voice-pack-neural-runtime.zip"
+)
+RELEASE_PAGE_URL = "https://github.com/Kboushi/farismc/releases/latest"
+NEURAL_RUNTIME_SIZE_MB = 121
+
+
+def neural_runtime_pack_url() -> str:
+    return os.environ.get("FARISMC_NEURAL_PACK_URL") or NEURAL_RUNTIME_URL
 
 
 def default_recovery_dir() -> str:
@@ -368,6 +442,48 @@ class _RenderBridge(QObject):
     failed = Signal(int, str)
 
 
+class _PackDownloadThread(QThread):
+    """后台下载扩展包（应用内一键下载神经人声运行库用）。"""
+
+    progress = Signal(int, int)
+    succeeded = Signal(str)
+    failed = Signal(str)
+
+    def __init__(self, url: str, dest: str, parent: QObject | None = None) -> None:
+        super().__init__(parent)
+        self.url = url
+        self.dest = dest
+        self._cancelled = False
+
+    def cancel(self) -> None:
+        self._cancelled = True
+
+    def run(self) -> None:
+        try:
+            request = urllib.request.Request(self.url, headers={"User-Agent": f"{APP_NAME}/{VERSION}"})
+            received = 0
+            with urllib.request.urlopen(request, timeout=30) as resp, open(self.dest, "wb") as out:
+                total = int(resp.headers.get("Content-Length") or 0)
+                while True:
+                    if self._cancelled:
+                        return
+                    chunk = resp.read(256 * 1024)
+                    if not chunk:
+                        break
+                    out.write(chunk)
+                    received += len(chunk)
+                    self.progress.emit(received, total)
+            if self._cancelled:
+                return
+            if received <= 0:
+                self.failed.emit("empty file")
+            else:
+                self.succeeded.emit(self.dest)
+        except Exception as exc:  # noqa: BLE001
+            if not self._cancelled:
+                self.failed.emit(str(exc))
+
+
 class MainWindow(QMainWindow):
     def __init__(self, audio_enabled: bool = True, settings: QSettings | None = None,
                  recovery_dir: str | None = None, midi_enabled: bool | None = None) -> None:
@@ -387,6 +503,8 @@ class MainWindow(QMainWindow):
         mode = str(self.settings.value("ui/theme", "system") or "system")
         self._theme_mode = mode if mode in theme.THEME_MODES else "system"
         self._velocity_lane_enabled = _settings_bool(self.settings.value("view/velocity_lane", True), True)
+        self._bend_lane_enabled = _settings_bool(self.settings.value("view/bend_lane", False), False)
+        self._mod_lane_enabled = _settings_bool(self.settings.value("view/mod_lane", False), False)
         self._mixer_mode = False
         self._automation_mode = False
         self._arrangement_mode = False
@@ -403,6 +521,14 @@ class MainWindow(QMainWindow):
         self._record_track: Track | None = None
         self._record_count = 0
         self._record_created_track = False
+        self._audio_record_dialog = None
+        self._audio_export_dialog = None
+        self._rhythm_dialog = None
+        self._chord_dialog = None
+        self._record_bend: list[tuple[float, float]] = []
+        self._record_mod: list[tuple[float, float]] = []
+        self._record_aftertouch: list[tuple[float, float]] = []
+        self._record_cc: dict[str, list[tuple[float, float]]] = {}
         self.project = Project.new_default()
         self._saved_snapshot = self.project.to_dict()
         self.current_path: str | None = None
@@ -430,6 +556,10 @@ class MainWindow(QMainWindow):
         self._closing = False
         self._syncing = False
         self._default_dir = str(Path.home())
+        self._pack_download_thread: _PackDownloadThread | None = None
+        self._pack_download_dialog: QProgressDialog | None = None
+        self._pack_download_temp: str | None = None
+        self._pack_download_cancelled = False
         self.undo_stack = UndoStack(100, parent=self)
         self.engine = AudioEngine(enabled=audio_enabled)
         self.midi_input = MidiInput(self, enabled=midi_enabled is not False)
@@ -576,9 +706,9 @@ class MainWindow(QMainWindow):
         tb.addWidget(self.master_slider)
 
         tb.addSeparator()
-        self.act_export = QAction(t("导出 WAV"), self)
+        self.act_export = QAction(t("导出音频"), self)
         self.act_export.setShortcut(QKeySequence("Ctrl+E"))
-        self.act_export.setToolTip(t("导出为 WAV 音频（⌘E）"))
+        self.act_export.setToolTip(t("导出音频：WAV / MP3 / 分轨，导出前分析峰值与响度（⌘E）"))
         self.act_export.triggered.connect(self.export_wav_interactive)
         tb.addAction(self.act_export)
 
@@ -654,6 +784,8 @@ class MainWindow(QMainWindow):
         self.editor_stack = QStackedWidget()
         self.piano_roll = PianoRoll()
         self.piano_roll.set_velocity_lane_visible(self._velocity_lane_enabled)
+        self.piano_roll.set_controller_lane_visible("bend", self._bend_lane_enabled)
+        self.piano_roll.set_controller_lane_visible("mod", self._mod_lane_enabled)
         self.drum_grid = DrumGrid()
         self.mixer_panel = MixerPanel()
         self.empty_label = QLabel(t("没有轨道。\n点击左侧「＋ 添加轨道」，新建旋律轨（钢琴卷帘）或鼓组轨（步进鼓机）。"))
@@ -673,9 +805,13 @@ class MainWindow(QMainWindow):
         self.lyrics_bar.editRequested.connect(self.edit_lyrics_for)
 
         splitter.addWidget(editor)
+        self.inspector = InspectorPanel()
+        self.inspector.setVisible(False)
+        splitter.addWidget(self.inspector)
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
-        splitter.setSizes([280, 1000])
+        splitter.setStretchFactor(2, 0)
+        splitter.setSizes([280, 760, 220])
         self.splitter = splitter
 
         self.keyboard_panel = KeyboardPanel()
@@ -711,6 +847,19 @@ class MainWindow(QMainWindow):
         self.act_save_as.triggered.connect(self.save_project_as)
         self.recent_menu = QMenu(t("最近打开"), self)
         self._rebuild_recent_menu()
+        self.examples_menu = QMenu(t("示例工程"), self)
+        self._populate_examples_menu()
+        self.act_import_pack = QAction(t("导入人声扩展包…"), self)
+        self.act_import_pack.setToolTip(
+            t("导入人声 / 音色扩展包（.zip / .fmcpkg）：安装到当前用户的扩展目录并立即生效，无需重启")
+        )
+        self.act_import_pack.triggered.connect(self.import_extension_pack_dialog)
+        self.act_download_neural = QAction(t("下载神经人声运行库…"), self)
+        self.act_download_neural.setToolTip(
+            t("一键下载并安装神经人声运行库（约 {size} MB），装好后神经人声 / 神经女声等音色自动可用",
+              size=NEURAL_RUNTIME_SIZE_MB)
+        )
+        self.act_download_neural.triggered.connect(self.download_neural_runtime_dialog)
         self.act_quit = QAction(t("退出"), self)
         self.act_quit.setShortcut(QKeySequence.StandardKey.Quit)
         self.act_quit.triggered.connect(self.close)
@@ -720,16 +869,32 @@ class MainWindow(QMainWindow):
         self.act_import_midi = QAction(t("导入 MIDI…"), self)
         self.act_import_midi.setToolTip(t("导入 MIDI 文件（.mid）为轨道"))
         self.act_import_midi.triggered.connect(self.import_midi_dialog)
+        self.act_import_audio = QAction(t("导入音频…"), self)
+        self.act_import_audio.setToolTip(t("导入 WAV / AIFF / FLAC / MP3 到音频轨（当前轨道不是音频轨时自动新建）"))
+        self.act_import_audio.triggered.connect(self.import_audio_dialog)
+        self.act_mastering = QAction(t("母带处理…"), self)
+        self.act_mastering.setToolTip(t("母带链：主均衡、总线压缩、砖墙限幅器与响度目标（LUFS 自动增益）"))
+        self.act_mastering.triggered.connect(self.mastering_dialog)
+        self.act_collect_files = QAction(t("收集文件并另存为…"), self)
+        self.act_collect_files.setToolTip(t("把工程引用的音频文件收集到目标文件夹的 audio 目录，并另存工程"))
+        self.act_collect_files.triggered.connect(self.collect_files_and_save)
         m_file.addAction(self.act_new)
         m_file.addAction(self.act_open)
         m_file.addAction(self.act_import)
         m_file.addAction(self.act_save)
         m_file.addAction(self.act_save_as)
         m_file.addMenu(self.recent_menu)
+        m_file.addMenu(self.examples_menu)
+        m_file.addAction(self.act_import_pack)
+        m_file.addAction(self.act_download_neural)
         m_file.addSeparator()
         m_file.addAction(self.act_export)
         m_file.addAction(self.act_export_midi)
         m_file.addAction(self.act_import_midi)
+        m_file.addAction(self.act_import_audio)
+        m_file.addSeparator()
+        m_file.addAction(self.act_mastering)
+        m_file.addAction(self.act_collect_files)
         m_file.addAction(self.act_settings)
         m_file.addSeparator()
         m_file.addAction(self.act_quit)
@@ -792,6 +957,11 @@ class MainWindow(QMainWindow):
         self.act_add_melody.triggered.connect(lambda: self.add_track("melody"))
         self.act_add_drum = QAction(t("添加鼓组轨"), self)
         self.act_add_drum.triggered.connect(lambda: self.add_track("drum"))
+        self.act_add_audio = QAction(t("添加音频轨"), self)
+        self.act_add_audio.triggered.connect(lambda: self.add_track("audio"))
+        self.act_record_audio = QAction(t("录制音频…"), self)
+        self.act_record_audio.setToolTip(t("打开录音面板：选择输入设备 / 声道 / 采样率，可监听、看电平并参考播放工程"))
+        self.act_record_audio.triggered.connect(self.record_audio_interactive)
         self.act_add_bus = QAction(t("添加总线轨（Bus）"), self)
         self.act_add_bus.setToolTip(
             t("新建一条总线（Bus）轨，最多 8 条；把轨道路由到总线上统一控制音量、声像、EQ、压缩与效果")
@@ -802,6 +972,15 @@ class MainWindow(QMainWindow):
         self.act_edit_lyrics = QAction(t("编辑歌词…"), self)
         self.act_edit_lyrics.setToolTip(t("按音符顺序填写人声音节歌词（人声 Vocal / 男声 Vocal 音色会按音节演唱）"))
         self.act_edit_lyrics.triggered.connect(self.edit_lyrics)
+        self.act_rhythm_tools = QAction(t("节奏与量化工具…"), self)
+        self.act_rhythm_tools.setToolTip(t("Swing、Groove 模板、量化强度与人性化（作用于选中小节或整轨，可撤销）"))
+        self.act_rhythm_tools.triggered.connect(self.open_rhythm_tools_dialog)
+        self.act_chord_editor = QAction(t("和弦编辑器…"), self)
+        self.act_chord_editor.setToolTip(t("标记当前小节和弦、使用常用和弦预设或一键铺和弦"))
+        self.act_chord_editor.triggered.connect(self.open_chord_editor_dialog)
+        self.act_load_sample = QAction(t("载入采样…"), self)
+        self.act_load_sample.setToolTip(t("为当前旋律轨载入 WAV / AIFF 采样并切换为采样器乐器"))
+        self.act_load_sample.triggered.connect(self.load_sampler_sample_dialog)
         self.act_channel = QAction(t("混音通道（均衡 / 压缩）…"), self)
         self.act_channel.setToolTip(t("编辑当前轨道的均衡与压缩器参数"))
         self.act_channel.triggered.connect(lambda: self.open_channel_dialog(self.current_track_index))
@@ -820,10 +999,15 @@ class MainWindow(QMainWindow):
         self.act_delete_track.triggered.connect(lambda: self.delete_track(self.current_track_index))
         m_track.addAction(self.act_add_melody)
         m_track.addAction(self.act_add_drum)
+        m_track.addAction(self.act_add_audio)
+        m_track.addAction(self.act_record_audio)
         m_track.addAction(self.act_add_bus)
         m_track.addSeparator()
         m_track.addAction(self.act_rename)
         m_track.addAction(self.act_edit_lyrics)
+        m_track.addAction(self.act_rhythm_tools)
+        m_track.addAction(self.act_chord_editor)
+        m_track.addAction(self.act_load_sample)
         m_track.addAction(self.act_channel)
         m_track.addAction(self.act_reset_mix)
         m_track.addAction(self.act_duplicate_track)
@@ -897,6 +1081,18 @@ class MainWindow(QMainWindow):
         self.act_velocity_lane.setToolTip(t("在钢琴卷帘底部显示力度条"))
         self.act_velocity_lane.toggled.connect(self._on_velocity_lane_toggled)
         m_view.addAction(self.act_velocity_lane)
+        self.act_bend_lane = QAction(t("显示弯音控制车道"), self)
+        self.act_bend_lane.setCheckable(True)
+        self.act_bend_lane.setChecked(self._bend_lane_enabled)
+        self.act_bend_lane.setToolTip(t("在钢琴卷帘底部显示弯音控制器车道，可绘制 ±2 半音曲线"))
+        self.act_bend_lane.toggled.connect(self._on_bend_lane_toggled)
+        m_view.addAction(self.act_bend_lane)
+        self.act_mod_lane = QAction(t("显示调制控制车道"), self)
+        self.act_mod_lane.setCheckable(True)
+        self.act_mod_lane.setChecked(self._mod_lane_enabled)
+        self.act_mod_lane.setToolTip(t("在钢琴卷帘底部显示调制（CC1）控制器车道"))
+        self.act_mod_lane.toggled.connect(self._on_mod_lane_toggled)
+        m_view.addAction(self.act_mod_lane)
         m_view.addAction(self.act_mixer)
         m_view.addAction(self.act_automation)
         m_view.addAction(self.act_arrange)
@@ -998,6 +1194,8 @@ class MainWindow(QMainWindow):
         cv.clipDuplicateRequested.connect(self.duplicate_clip_at)
         cv.clipDeleteRequested.connect(self.delete_clip_by_id)
         cv.clipJumpRequested.connect(self.jump_to_clip)
+        cv.audioClipEditRequested.connect(self.edit_audio_clip_dialog)
+        cv.audioClipSplitRequested.connect(self.split_audio_clip_at)
         cv.materializeRequested.connect(self._on_materialize_requested)
         cv.seekRequested.connect(self._on_playhead_requested)
         cv.trackSelected.connect(self._on_arrange_track_selected)
@@ -1026,8 +1224,16 @@ class MainWindow(QMainWindow):
         mp.addBusRequested.connect(self.add_bus)
         mp.resetRequested.connect(self.reset_track_mix)
         self.undo_stack.changed.connect(self._update_undo_actions)
+        self.inspector.synthParamsChanged.connect(self._on_inspector_synth_params)
+        self.inspector.arpChanged.connect(self._on_inspector_arp)
+        self.inspector.scaleChanged.connect(self._on_inspector_scale)
+        self.inspector.samplerChanged.connect(self._on_inspector_sampler)
+        self.inspector.sampleLoadRequested.connect(self.load_sampler_sample_dialog)
         self.midi_input.noteOn.connect(self._on_midi_input_note_on)
         self.midi_input.noteOff.connect(self._on_midi_input_note_off)
+        self.midi_input.pitchBend.connect(self._on_midi_input_pitch_bend)
+        self.midi_input.controlChange.connect(self._on_midi_input_control_change)
+        self.midi_input.aftertouch.connect(self._on_midi_input_aftertouch)
         self.midi_input.devicesChanged.connect(self._on_midi_devices_changed)
         self.midi_input.started.connect(self._on_midi_input_started)
 
@@ -1135,8 +1341,8 @@ class MainWindow(QMainWindow):
         self.position_label.setToolTip(t("小节 : 拍 : 十六分音符"))
         self.vol_label.setText(t("总音量"))
         self.master_slider.setToolTip(t("总音量 0–100%"))
-        self.act_export.setText(t("导出 WAV"))
-        self.act_export.setToolTip(t("导出为 WAV 音频（⌘E）"))
+        self.act_export.setText(t("导出音频"))
+        self.act_export.setToolTip(t("导出音频：WAV / MP3 / 分轨，导出前分析峰值与响度（⌘E）"))
         self.act_settings.setText(t("设置…"))
         self.act_settings.setToolTip(t("工程名称、小节总数、循环区间"))
 
@@ -1146,7 +1352,7 @@ class MainWindow(QMainWindow):
         self.snap_combo.setToolTip(t("网格吸附：新建 / 移动 / 调整长度时的最小步长"))
         self.zoom_out_btn.setToolTip(t("缩小时间轴（⌘-）"))
         self.zoom_in_btn.setToolTip(t("放大时间轴（⌘=）"))
-        self.empty_label.setText(t("没有轨道。\n点击左侧「＋ 添加轨道」，新建旋律轨（钢琴卷帘）或鼓组轨（步进鼓机）。"))
+        self.empty_label.setText(t("没有轨道。\n点击左侧「＋ 添加轨道」，新建旋律轨（钢琴卷帘）、鼓组轨（步进鼓机）或音频轨（录音 / 导入音频）。"))
 
         self.menu_file.setTitle(t("文件"))
         self.act_new.setText(t("新建"))
@@ -1157,11 +1363,27 @@ class MainWindow(QMainWindow):
         self.act_save_as.setText(t("另存为…"))
         self.recent_menu.setTitle(t("最近打开"))
         self._rebuild_recent_menu()
+        self.examples_menu.setTitle(t("示例工程"))
+        self.act_import_pack.setText(t("导入人声扩展包…"))
+        self.act_import_pack.setToolTip(
+            t("导入人声 / 音色扩展包（.zip / .fmcpkg）：安装到当前用户的扩展目录并立即生效，无需重启")
+        )
+        self.act_download_neural.setText(t("下载神经人声运行库…"))
+        self.act_download_neural.setToolTip(
+            t("一键下载并安装神经人声运行库（约 {size} MB），装好后神经人声 / 神经女声等音色自动可用",
+              size=NEURAL_RUNTIME_SIZE_MB)
+        )
         self.act_quit.setText(t("退出"))
         self.act_export_midi.setText(t("导出 MIDI…"))
         self.act_export_midi.setToolTip(t("导出为 MIDI 文件（每轨一个通道，可在其他音乐软件打开）"))
         self.act_import_midi.setText(t("导入 MIDI…"))
         self.act_import_midi.setToolTip(t("导入 MIDI 文件（.mid）为轨道"))
+        self.act_import_audio.setText(t("导入音频…"))
+        self.act_import_audio.setToolTip(t("导入 WAV / AIFF / FLAC / MP3 到音频轨（当前轨道不是音频轨时自动新建）"))
+        self.act_mastering.setText(t("母带处理…"))
+        self.act_mastering.setToolTip(t("母带链：主均衡、总线压缩、砖墙限幅器与响度目标（LUFS 自动增益）"))
+        self.act_collect_files.setText(t("收集文件并另存为…"))
+        self.act_collect_files.setToolTip(t("把工程引用的音频文件收集到目标文件夹的 audio 目录，并另存工程"))
 
         self.menu_edit.setTitle(t("编辑"))
         self.act_undo.setText(t("撤销"))
@@ -1181,6 +1403,9 @@ class MainWindow(QMainWindow):
         self.menu_track.setTitle(t("轨道"))
         self.act_add_melody.setText(t("添加旋律轨"))
         self.act_add_drum.setText(t("添加鼓组轨"))
+        self.act_add_audio.setText(t("添加音频轨"))
+        self.act_record_audio.setText(t("录制音频…"))
+        self.act_record_audio.setToolTip(t("打开录音面板：选择输入设备 / 声道 / 采样率，可监听、看电平并参考播放工程"))
         self.act_add_bus.setText(t("添加总线轨（Bus）"))
         self.act_add_bus.setToolTip(
             t("新建一条总线（Bus）轨，最多 8 条；把轨道路由到总线上统一控制音量、声像、EQ、压缩与效果")
@@ -1188,6 +1413,12 @@ class MainWindow(QMainWindow):
         self.act_rename.setText(t("重命名当前轨道…"))
         self.act_edit_lyrics.setText(t("编辑歌词…"))
         self.act_edit_lyrics.setToolTip(t("按音符顺序填写人声音节歌词（人声 Vocal / 男声 Vocal 音色会按音节演唱）"))
+        self.act_rhythm_tools.setText(t("节奏与量化工具…"))
+        self.act_rhythm_tools.setToolTip(t("Swing、Groove 模板、量化强度与人性化（作用于选中小节或整轨，可撤销）"))
+        self.act_chord_editor.setText(t("和弦编辑器…"))
+        self.act_chord_editor.setToolTip(t("标记当前小节和弦、使用常用和弦预设或一键铺和弦"))
+        self.act_load_sample.setText(t("载入采样…"))
+        self.act_load_sample.setToolTip(t("为当前旋律轨载入 WAV / AIFF 采样并切换为采样器乐器"))
         self.act_channel.setText(t("混音通道（均衡 / 压缩）…"))
         self.act_channel.setToolTip(t("编辑当前轨道的均衡与压缩器参数"))
         self.act_reset_mix.setText(t("复位当前轨道混音参数"))
@@ -1224,6 +1455,10 @@ class MainWindow(QMainWindow):
         self.act_zoom_out.setText(t("缩小时间轴"))
         self.act_velocity_lane.setText(t("显示力度条"))
         self.act_velocity_lane.setToolTip(t("在钢琴卷帘底部显示力度条"))
+        self.act_bend_lane.setText(t("显示弯音控制车道"))
+        self.act_bend_lane.setToolTip(t("在钢琴卷帘底部显示弯音控制器车道，可绘制 ±2 半音曲线"))
+        self.act_mod_lane.setText(t("显示调制控制车道"))
+        self.act_mod_lane.setToolTip(t("在钢琴卷帘底部显示调制（CC1）控制器车道"))
         self.theme_menu.setTitle(t("主题"))
         for key, label in THEME_LABELS:
             self._theme_actions[key].setText(t(label))
@@ -1256,6 +1491,7 @@ class MainWindow(QMainWindow):
         self.drum_grid.retranslate()
         self.lyrics_bar.retranslate()
         self.keyboard_panel.retranslate()
+        self.inspector.retranslate()
         self._update_editor_for_track()
         self._update_position_label()
         self._update_window_title()
@@ -1270,6 +1506,20 @@ class MainWindow(QMainWindow):
         self.settings.setValue("view/velocity_lane", bool(self._velocity_lane_enabled))
         self.settings.sync()
         self._set_status(t("力度条：显示") if self._velocity_lane_enabled else t("力度条：隐藏"))
+
+    def _on_bend_lane_toggled(self, checked: bool) -> None:
+        self._bend_lane_enabled = bool(checked)
+        self.piano_roll.set_controller_lane_visible("bend", self._bend_lane_enabled)
+        self.settings.setValue("view/bend_lane", self._bend_lane_enabled)
+        self.settings.sync()
+        self._set_status(t("弯音车道：显示") if self._bend_lane_enabled else t("弯音车道：隐藏"))
+
+    def _on_mod_lane_toggled(self, checked: bool) -> None:
+        self._mod_lane_enabled = bool(checked)
+        self.piano_roll.set_controller_lane_visible("mod", self._mod_lane_enabled)
+        self.settings.setValue("view/mod_lane", self._mod_lane_enabled)
+        self.settings.sync()
+        self._set_status(t("调制车道：显示") if self._mod_lane_enabled else t("调制车道：隐藏"))
 
     # ================================================================== 最近打开
     def _load_recent_files(self) -> list[str]:
@@ -1347,7 +1597,7 @@ class MainWindow(QMainWindow):
         fmc_path, meta_path = self._recovery_paths()
         try:
             os.makedirs(self.recovery_dir, exist_ok=True)
-            self.project.save(fmc_path)
+            self.project.save(fmc_path, relocate=False)
             meta = {"path": self.current_path, "title": self.project.title, "saved_at": time.time()}
             tmp = meta_path + ".tmp"
             with open(tmp, "w", encoding="utf-8") as fh:
@@ -1422,6 +1672,7 @@ class MainWindow(QMainWindow):
         self._update_dirty_state()
         self._set_status(t("已恢复上次未保存的工程「{title}」", title=title))
         self._write_recovery()
+        self._prompt_missing_audio()
         return True
 
     # ================================================================== 状态辅助
@@ -1489,6 +1740,10 @@ class MainWindow(QMainWindow):
         self._was_playing = False
         self._recording = False
         self._record_pending.clear()
+        self._record_bend.clear()
+        self._record_mod.clear()
+        self._record_aftertouch.clear()
+        self._record_cc.clear()
         self._record_track = None
         self._record_count = 0
         self._record_created_track = False
@@ -1548,6 +1803,7 @@ class MainWindow(QMainWindow):
         self.keyboard_panel.piano.release_all()
         track = self.current_track()
         snap = self._current_snap()
+        self.inspector.setVisible(False)
         self.piano_roll.set_snap(snap)
         self.drum_grid.set_playhead(self.playhead_beats)
         if track is None:
@@ -1556,17 +1812,19 @@ class MainWindow(QMainWindow):
             self.drum_grid.set_project(None, None)
             self.automation_editor.set_project(None, None)
             self.arrangement_view.set_project(self.project, 0, self.playhead_beats)
+            self.keyboard_panel.setVisible(True)
             self.keyboard_panel.set_mode("melody", "")
             self.editor_stack.setCurrentWidget(self.arrangement_view if self._arrangement_mode else self.empty_label)
             self.lyrics_bar.set_state(self.project, None, self.playhead_beats)
             self._update_velocity_control()
             self._update_edit_actions()
             return
-        plain = not self._mixer_mode and not self._automation_mode and not self._arrangement_mode
+        plain = not self._mixer_mode and not self._automation_mode and not self._arrangement_mode and track.kind != AUDIO_KIND
         zoomable = not self._mixer_mode and not self._automation_mode
         self.snap_combo.setEnabled(plain)
         self.zoom_in_btn.setEnabled(zoomable)
         self.zoom_out_btn.setEnabled(zoomable)
+        self.keyboard_panel.setVisible(True)
         if self._arrangement_mode:
             self.editor_title.setText(t("编排视图 · {count} 条轨道 · {bars} 小节", count=len(self.project.tracks), bars=self.project.bars))
             self.piano_roll.set_project(None, None)
@@ -1599,6 +1857,22 @@ class MainWindow(QMainWindow):
             self._update_velocity_control()
             self._update_edit_actions()
             return
+        if track.kind == AUDIO_KIND:
+            self.editor_title.setText(t(
+                "音频轨 · {name}   双击片段编辑属性，拖动移动，拖动边缘裁剪，右键分割 / 删除",
+                name=track.name,
+            ))
+            self.piano_roll.set_project(None, None)
+            self.drum_grid.set_project(None, None)
+            self.automation_editor.set_project(None, None)
+            self.arrangement_view.set_project(self.project, self.current_track_index, self.playhead_beats)
+            self.arrangement_view.canvas.set_selection_range(*(self._arrange_range or (None, None)))
+            self.editor_stack.setCurrentWidget(self.arrangement_view)
+            self.keyboard_panel.setVisible(False)
+            self.lyrics_bar.set_state(self.project, track, self.playhead_beats)
+            self._update_velocity_control()
+            self._update_edit_actions()
+            return
         if track.kind == "drum":
             self.editor_title.setText(t(
                 "鼓组轨 · {name}   单击/拖动添加或删除鼓点，右键小节可复制本小节到其他小节，Esc 取消",
@@ -1619,6 +1893,8 @@ class MainWindow(QMainWindow):
             self.drum_grid.set_project(None, None)
             self.editor_stack.setCurrentWidget(self.piano_roll)
             self.keyboard_panel.set_mode("melody", t(instrument_display_name(track.instrument)))
+            self.inspector.setVisible(True)
+            self.inspector.set_track(self.project, track)
         self.lyrics_bar.set_state(self.project, track, self.playhead_beats)
         self._update_velocity_control()
         self._update_edit_actions()
@@ -1652,9 +1928,13 @@ class MainWindow(QMainWindow):
         if self._mixer_mode or self._automation_mode or self._arrangement_mode:
             return
         track = self.project.tracks[index]
-        if not track.notes:
+        if track.kind == AUDIO_KIND:
+            starts = [float(c.start) for c in track.audio_clips]
+        else:
+            starts = [float(n.start) for n in track.notes]
+        if not starts:
             return
-        target = max(0.0, min(min(float(n.start) for n in track.notes), self.project.total_beats))
+        target = max(0.0, min(min(starts), self.project.total_beats))
         playing = self.engine.is_playing
         if not playing and not self._recording:
             self._following = True
@@ -1874,13 +2154,19 @@ class MainWindow(QMainWindow):
         if len(self.project.tracks) >= MAX_TRACKS:
             self._set_status(t("最多只能有 {count} 条轨道", count=MAX_TRACKS))
             return
-        kind = "drum" if kind == "drum" else "melody"
+        kind = kind if kind in ("melody", "drum", AUDIO_KIND) else "melody"
         name = self.project.next_track_name(kind)
+        if kind == AUDIO_KIND:
+            instrument = AUDIO_KIND
+        elif kind == "drum":
+            instrument = DRUM_INSTRUMENT
+        else:
+            instrument = "epiano"
         track = Track(
             id=new_id(),
             name=name,
             kind=kind,
-            instrument=DRUM_INSTRUMENT if kind == "drum" else "epiano",
+            instrument=instrument,
             volume=0.9 if kind == "drum" else 0.8,
         )
         self.project.tracks.append(track)
@@ -1958,7 +2244,7 @@ class MainWindow(QMainWindow):
             mute=False,
             solo=False,
             effect=getattr(src, "effect", "none"),
-            notes=[Note(pitch=nt.pitch, start=nt.start, length=nt.length, velocity=nt.velocity, lyric=nt.lyric) for nt in src.notes],
+            notes=[nt.copy() for nt in src.notes],
             translation=dict(src.translation),
             eq=src.eq.copy(),
             comp=src.comp.copy(),
@@ -1966,6 +2252,15 @@ class MainWindow(QMainWindow):
             bus=getattr(src, "bus", ""),
             sends=[s.copy() for s in getattr(src, "sends", [])],
             automation=[lane.copy() for lane in getattr(src, "automation", [])],
+            audio_clips=[_copy_audio_clip(c) for c in getattr(src, "audio_clips", [])],
+            synth_params=dict(getattr(src, "synth_params", {})),
+            arp=getattr(src, "arp", ArpeggiatorSettings()).copy(),
+            scale=getattr(src, "scale", ScaleSettings()).copy(),
+            sampler=getattr(src, "sampler", SamplerSettings()).copy(),
+            bend_curve=[p[:] for p in getattr(src, "bend_curve", [])],
+            mod_curve=[p[:] for p in getattr(src, "mod_curve", [])],
+            aftertouch_curve=[p[:] for p in getattr(src, "aftertouch_curve", [])],
+            cc_curves={k: [p[:] for p in pts] for k, pts in getattr(src, "cc_curves", {}).items()},
         )
         tracks.insert(index + 1, copy)
         self.current_track_index = index + 1
@@ -2019,6 +2314,7 @@ class MainWindow(QMainWindow):
         except ValueError:
             self.log.error("撤销快照无效")
             return
+        project.base_dir = self.project.base_dir
         self.project = project
         self.current_track_index = max(0, min(self.current_track_index, len(project.tracks) - 1))
         self.playhead_beats = max(0.0, min(self.playhead_beats, project.total_beats))
@@ -2046,7 +2342,10 @@ class MainWindow(QMainWindow):
         kind = getattr(self.piano_roll, "last_change_kind", None)
         self.piano_roll.last_change_kind = None
         track = self.current_track()
-        key = f"velocity:{track.id}" if kind == "velocity" and track is not None else None
+        if kind in ("velocity", "controller") and track is not None:
+            key = f"{kind}:{track.id}"
+        else:
+            key = None
         self._commit(key)
         self.schedule_render()
         self.lyrics_bar.refresh()
@@ -2388,6 +2687,9 @@ class MainWindow(QMainWindow):
             (self.act_quit, "log-out"),
             (self.act_export_midi, "file-music"),
             (self.act_import_midi, "file-audio"),
+            (self.act_import_audio, "file-audio"),
+            (self.act_mastering, "sliders-vertical"),
+            (self.act_collect_files, "folder-open"),
             (self.act_undo, "undo-2"),
             (self.act_redo, "redo-2"),
             (self.act_copy, "copy"),
@@ -2397,6 +2699,8 @@ class MainWindow(QMainWindow):
             (self.act_delete_note, "trash-2"),
             (self.act_add_melody, "music"),
             (self.act_add_drum, "drum"),
+            (self.act_add_audio, "file-audio"),
+            (self.act_record_audio, "mic-vocal"),
             (self.act_add_bus, "plus"),
             (self.act_edit_lyrics, "mic-vocal"),
             (self.act_channel, "sliders-vertical"),
@@ -2637,6 +2941,10 @@ class MainWindow(QMainWindow):
             self._record_created_track = False
         self._record_track = track
         self._record_pending = {}
+        self._record_bend = []
+        self._record_mod = []
+        self._record_aftertouch = []
+        self._record_cc = {}
         self._record_count = 0
         if not self.engine.is_playing:
             self._play()
@@ -2676,6 +2984,39 @@ class MainWindow(QMainWindow):
         ))
         self._record_count += 1
 
+    def _merge_recorded_controllers(self, track: Track | None) -> bool:
+        """把录音期间捕获的弯音 / 调制 / 触后 / CC 合并进轨道控制器曲线。"""
+        if track is None or track.kind != "melody":
+            return False
+        changed = False
+
+        def merge(existing: list[list[float]], new_points: list[tuple[float, float]], y_lo: float, y_hi: float) -> list[list[float]]:
+            pts = [[float(p[0]), float(p[1])] for p in existing]
+            pts.extend([[float(b), float(v)] for b, v in new_points])
+            return performance.normalize_curve(pts, y_lo, y_hi)
+
+        if self._record_bend:
+            before = [p[:] for p in track.bend_curve]
+            track.bend_curve = merge(track.bend_curve, self._record_bend, -performance.BEND_MAX_SEMITONES, performance.BEND_MAX_SEMITONES)
+            changed = changed or track.bend_curve != before
+        if self._record_mod:
+            before = [p[:] for p in track.mod_curve]
+            track.mod_curve = merge(track.mod_curve, self._record_mod, 0.0, performance.MOD_MAX)
+            changed = changed or track.mod_curve != before
+        if self._record_aftertouch:
+            before = [p[:] for p in track.aftertouch_curve]
+            track.aftertouch_curve = merge(track.aftertouch_curve, self._record_aftertouch, 0.0, performance.AFTERTOUCH_MAX)
+            changed = changed or track.aftertouch_curve != before
+        for key in sorted(self._record_cc, key=lambda k: int(k))[:16]:
+            new_points = self._record_cc.get(key) or []
+            if not new_points:
+                continue
+            before = [p[:] for p in track.cc_curves.get(key, [])]
+            merged = merge(track.cc_curves.get(key, []), new_points, 0.0, performance.MOD_MAX)
+            changed = changed or merged != before
+            track.cc_curves[key] = merged
+        return changed
+
     def _finish_recording(self, render: bool = True) -> int:
         if not self._recording:
             return 0
@@ -2684,11 +3025,16 @@ class MainWindow(QMainWindow):
         for midi, (start, vel) in list(self._record_pending.items()):
             self._add_recorded_note(midi, start, end_beat, vel)
         self._record_pending.clear()
+        controllers_changed = self._merge_recorded_controllers(self._record_track)
+        self._record_bend = []
+        self._record_mod = []
+        self._record_aftertouch = []
+        self._record_cc = {}
         count = self._record_count
         created_track = self._record_created_track
         self._record_created_track = False
         self._record_track = None
-        changed = count > 0
+        changed = count > 0 or controllers_changed
         if changed:
             self._commit()
         self._update_record_action()
@@ -3005,7 +3351,219 @@ class MainWindow(QMainWindow):
         self._after_project_loaded()
         self._add_recent(self.current_path)
         self._set_status(t("已打开 {name}", name=os.path.basename(path)))
+        self._prompt_missing_audio()
         return True
+
+    def _populate_examples_menu(self) -> None:
+        self.examples_menu.clear()
+        known = {key for key, _ in instrument_choices()}
+        seen: set[str] = set()
+        for directory in example_dirs():
+            for path in sorted(directory.glob("*.fmc")):
+                if path.name in seen:
+                    continue
+                seen.add(path.name)
+                try:
+                    data = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                instruments = [
+                    tr.get("instrument") for tr in data.get("tracks", []) if isinstance(tr, dict) and tr.get("kind") == "melody"
+                ]
+                if any(isinstance(key, str) and key not in known for key in instruments):
+                    continue
+                act = self.examples_menu.addAction(path.stem)
+                act.triggered.connect(lambda checked=False, p=path: self.open_bundled_example(p))
+        self.examples_menu.setEnabled(not self.examples_menu.isEmpty())
+
+    def open_bundled_example(self, path: Path) -> bool:
+        """打开随应用附带的示例工程（只读来源，另存时才写入磁盘）。"""
+        if not self._confirm_discard():
+            return False
+        try:
+            project = Project.load(str(path))
+        except Exception as exc:
+            self.log.exception(t("打开工程失败"))
+            self._msg_error(t("打开失败"), t("无法打开文件：{error}", error=exc))
+            return False
+        self.stop_playback()
+        self.project = project
+        self.current_path = None
+        self._after_project_loaded()
+        self._set_status(t("已打开 {name}", name=path.stem))
+        return True
+
+    def import_extension_pack_dialog(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self, t("导入人声扩展包"), self._default_dir, t("FarisMC 人声扩展包 (*.zip *.fmcpkg);;所有文件 (*)")
+        )
+        if path:
+            self.import_extension_pack(path)
+
+    def import_extension_pack(self, path: str) -> bool:
+        """导入扩展包（zip）：安装到用户扩展 / 示例目录，热重载扩展并刷新界面。"""
+        try:
+            result = ext_registry.install_extension_pack(path)
+        except Exception as exc:  # noqa: BLE001
+            self.log.exception("导入扩展包失败：%s", path)
+            self._msg_error(t("导入失败"), t("无法导入扩展包：{error}", error=exc))
+            return False
+        self._default_dir = os.path.dirname(os.path.abspath(path))
+        self._after_extensions_changed()
+        name = result.pack.name or result.pack.id or os.path.basename(path)
+        lines: list[str] = []
+        if result.loaded_extensions:
+            labels = "；".join(
+                f"{ext.name}（{' / '.join(inst.label for inst in ext.instruments)}）" for ext in result.loaded_extensions
+            )
+            lines.append(t("已导入扩展包「{name}」：{extensions}", name=name, extensions=labels))
+        else:
+            lines.append(t("已导入扩展包「{name}」", name=name))
+        if result.runtimes:
+            lines.append(t("同时安装运行库：{runtimes}", runtimes="、".join(result.runtimes)))
+        if result.unavailable:
+            lines.append(
+                t("以下扩展在当前环境不可用（缺少依赖或加载失败）：{extensions}", extensions="、".join(result.unavailable))
+            )
+            if result.pack.requires:
+                lines.append(t("需要运行环境：{requires}", requires="、".join(result.pack.requires)))
+        if result.examples:
+            lines.append(t("同时导入示例工程：{examples}", examples="、".join(Path(e).name for e in result.examples)))
+        if result.warnings:
+            lines.append(t("已跳过不安全的压缩包条目：{items}", items="、".join(result.warnings[:5])))
+        self._set_status(t("已导入扩展包「{name}」", name=name))
+        self._msg_info(t("导入人声扩展包"), "\n".join(lines))
+        return True
+
+    def _after_extensions_changed(self) -> None:
+        self.track_panel.refresh_instruments()
+        self.mixer_panel.refresh_values()
+        self._populate_examples_menu()
+
+    def _confirm_download(self, title: str, text: str) -> bool:
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setWindowTitle(title)
+        box.setText(text)
+        btn_yes = box.addButton(t("下载"), QMessageBox.ButtonRole.AcceptRole)
+        btn_no = box.addButton(t("取消"), QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(btn_yes)
+        box.setEscapeButton(btn_no)
+        box.exec()
+        return box.clickedButton() is btn_yes
+
+    def download_neural_runtime_dialog(self) -> None:
+        """应用内一键下载神经人声运行库（ONNX 轻量运行时），下载完自动导入并立即生效。"""
+        runtime = ext_registry.runtimes_dir() / "neural"
+        if (runtime / "kokoro_helper.py").is_file() and (runtime / "model.onnx").is_file():
+            self._msg_info(t("神经人声运行库"), t("神经人声运行库已经安装，无需重复下载。"))
+            return
+        if not self._confirm_download(
+            t("下载神经人声运行库"),
+            t("将从 GitHub 下载神经人声运行库并自动安装（约 {size} MB），需要联网。是否继续？",
+              size=NEURAL_RUNTIME_SIZE_MB),
+        ):
+            return
+        self.start_neural_runtime_download()
+
+    def start_neural_runtime_download(self) -> bool:
+        """开始后台下载神经人声运行库并显示进度框。"""
+        if self._pack_download_thread is not None:
+            return False
+        try:
+            fd, temp_path = tempfile.mkstemp(prefix="farismc-neural-runtime-", suffix=".zip")
+            os.close(fd)
+        except OSError as exc:
+            self._msg_error(t("下载失败"), t("无法下载神经人声运行库：{error}", error=exc))
+            return False
+        self._pack_download_temp = temp_path
+        self._pack_download_cancelled = False
+        dialog = QProgressDialog(t("正在下载神经人声运行库…"), t("取消"), 0, 0, self)
+        dialog.setWindowTitle(t("下载神经人声运行库"))
+        dialog.setWindowModality(Qt.WindowModality.WindowModal)
+        dialog.setMinimumDuration(0)
+        dialog.setAutoClose(False)
+        dialog.setAutoReset(False)
+        dialog.canceled.connect(self._cancel_neural_runtime_download)
+        dialog.show()
+        self._pack_download_dialog = dialog
+        thread = _PackDownloadThread(neural_runtime_pack_url(), temp_path, self)
+        thread.progress.connect(self._on_pack_download_progress)
+        thread.succeeded.connect(self._on_pack_download_succeeded)
+        thread.failed.connect(self._on_pack_download_failed)
+        thread.finished.connect(self._on_pack_download_thread_finished)
+        self._pack_download_thread = thread
+        self._set_status(t("正在下载神经人声运行库…"))
+        thread.start()
+        return True
+
+    def _close_pack_download_dialog(self) -> None:
+        dialog = self._pack_download_dialog
+        self._pack_download_dialog = None
+        if dialog is not None:
+            try:
+                dialog.canceled.disconnect(self._cancel_neural_runtime_download)
+            except (RuntimeError, TypeError):
+                pass
+            dialog.close()
+            dialog.deleteLater()
+
+    def _on_pack_download_progress(self, received: int, total: int) -> None:
+        dialog = self._pack_download_dialog
+        if dialog is None:
+            return
+        mb_received = f"{received / 1048576:.1f}"
+        if total > 0:
+            dialog.setMaximum(total)
+            dialog.setValue(min(received, total))
+            dialog.setLabelText(
+                t("正在下载神经人声运行库… {received} / {total} MB",
+                  received=mb_received, total=f"{total / 1048576:.1f}")
+            )
+        else:
+            dialog.setLabelText(t("正在下载神经人声运行库… {received} MB", received=mb_received))
+
+    def _on_pack_download_succeeded(self, path: str) -> None:
+        self._pack_download_temp = None
+        self._close_pack_download_dialog()
+        if self._pack_download_cancelled:
+            Path(path).unlink(missing_ok=True)
+            return
+        self._set_status(t("下载完成，正在安装神经人声运行库…"))
+        try:
+            self.import_extension_pack(path)
+        finally:
+            Path(path).unlink(missing_ok=True)
+
+    def _on_pack_download_failed(self, message: str) -> None:
+        self._close_pack_download_dialog()
+        if self._pack_download_cancelled:
+            return
+        self._set_status(t("下载神经人声运行库失败"))
+        self._msg_error(
+            t("下载失败"),
+            t("无法下载神经人声运行库：{error}\n请检查网络连接，或从发布页手动下载后，用「文件 → 导入人声扩展包…」导入：\n{url}",
+              error=message, url=RELEASE_PAGE_URL),
+        )
+
+    def _cancel_neural_runtime_download(self) -> None:
+        thread = self._pack_download_thread
+        self._pack_download_cancelled = True
+        self._close_pack_download_dialog()
+        if thread is not None:
+            thread.cancel()
+        self._set_status(t("已取消下载神经人声运行库"))
+
+    def _on_pack_download_thread_finished(self) -> None:
+        self._close_pack_download_dialog()
+        thread = self._pack_download_thread
+        self._pack_download_thread = None
+        if thread is not None:
+            thread.deleteLater()
+        temp_path = self._pack_download_temp
+        self._pack_download_temp = None
+        if temp_path:
+            Path(temp_path).unlink(missing_ok=True)
 
     def import_project_dialog(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
@@ -3044,12 +3602,26 @@ class MainWindow(QMainWindow):
         imported = tracks[:room]
         skipped = len(tracks) - len(imported)
         existing_ids = {tr.id for tr in self.project.tracks}
+        existing_clip_ids = {c.id for _tr, c in self.project.audio_clips()}
+        incoming_base = incoming.base_dir
+        current_base = self.project.base_dir
         for track in imported:
             if track.id in existing_ids:
                 track.id = new_id()
             existing_ids.add(track.id)
+            if track.kind == AUDIO_KIND:
+                for aclip in track.audio_clips:
+                    if aclip.id in existing_clip_ids:
+                        aclip.id = new_id()
+                    existing_clip_ids.add(aclip.id)
+                    if aclip.path:
+                        abs_src = resolve_audio_path(incoming_base, aclip.path)
+                        aclip.path = _audio_rel_path(abs_src, current_base)
             self.project.tracks.append(track)
-        max_end = max((n.start + n.length for tr in imported for n in tr.notes), default=0.0)
+        max_end = max(
+            max((n.start + n.length for tr in imported for n in tr.notes), default=0.0),
+            max((c.start + c.length for tr in imported for c in tr.audio_clips), default=0.0),
+        )
         needed_bars = self.project.bars_for_beat(max_end) if max_end > 0 else self.project.bars
         new_bars = max(self.project.bars, min(MAX_BARS, max(MIN_BARS, needed_bars)))
         if new_bars != self.project.bars:
@@ -3086,6 +3658,10 @@ class MainWindow(QMainWindow):
         self._was_playing = False
         self._recording = False
         self._record_pending.clear()
+        self._record_bend.clear()
+        self._record_mod.clear()
+        self._record_aftertouch.clear()
+        self._record_cc.clear()
         self._record_track = None
         self._record_count = 0
         self._record_created_track = False
@@ -3104,6 +3680,7 @@ class MainWindow(QMainWindow):
         self._update_undo_actions()
         self._update_play_action()
         self._update_record_action()
+        self._prompt_missing_audio()
 
     def save_project(self) -> bool:
         if not self.current_path:
@@ -3140,33 +3717,84 @@ class MainWindow(QMainWindow):
         return True
 
     # ================================================================== 导出
-    def export_wav_interactive(self) -> None:
-        loop_only = False
-        if self.project.loop.enabled:
-            dlg = ExportRangeDialog(self.project, self)
+    def _bit_depth_label(self, bit_depth: int) -> str:
+        if int(bit_depth) == 32:
+            return t("32-bit 浮点")
+        return f"{int(bit_depth)}-bit PCM"
+
+    def export_wav_interactive(self) -> bool:
+        dlg = AudioExportDialog(self.project, self, selection_range=self._arrange_range)
+        self._audio_export_dialog = dlg
+        try:
             if dlg.exec() != QDialog.DialogCode.Accepted:
-                return
-            loop_only = dlg.loop_only()
+                return False
+            fmt = dlg.format_name()
+            bit_depth = dlg.bit_depth()
+            sample_rate = dlg.sample_rate()
+            params = dlg.range_params()
+            stems = dlg.include_stems()
+        finally:
+            self._audio_export_dialog = None
         title = self.project.title or t("未命名工程")
+        if stems:
+            folder = QFileDialog.getExistingDirectory(self, t("导出分轨：选择目标文件夹"), self._default_dir)
+            if not folder:
+                return False
+            ok, result = self.export_stems_to(folder, bit_depth=bit_depth, sample_rate=sample_rate, params=params)
+            if ok:
+                count, out_dir = result
+                self._default_dir = folder
+                self._msg_info(
+                    t("分轨导出完成"),
+                    t("已导出 {count} 个 WAV 文件到：\n{path}\n\n（每条轨道一个分轨 + 总混音；{depth} · {sr} Hz · 立体声）",
+                      count=count, path=out_dir, depth=self._bit_depth_label(bit_depth), sr=sample_rate),
+                )
+            else:
+                self._msg_error(t("导出失败"), str(result))
+            return ok
+        if fmt == "mp3":
+            suggested = os.path.join(self._default_dir, f"{title}.mp3")
+            path, _ = QFileDialog.getSaveFileName(self, t("导出 MP3"), suggested, t("MP3 音频 (*.mp3)"))
+            if not path:
+                return False
+            if not path.lower().endswith(".mp3"):
+                path += ".mp3"
+            ok, result = self.export_mp3_to(path, **params)
+            if ok:
+                self._default_dir = os.path.dirname(os.path.abspath(path))
+                self._msg_info(
+                    t("导出完成"),
+                    t("已导出到：\n{path}\n\n时长 {duration:.2f} 秒（44.1 kHz · 320 kbps MP3）", path=path, duration=result),
+                )
+            else:
+                self._msg_error(t("导出失败"), str(result))
+            return ok
         suggested = os.path.join(self._default_dir, f"{title}.wav")
         path, _ = QFileDialog.getSaveFileName(self, t("导出 WAV"), suggested, t("WAV 音频 (*.wav)"))
         if not path:
-            return
+            return False
         if not path.lower().endswith(".wav"):
             path += ".wav"
-        ok, result = self.export_wav_to(path, loop_only)
+        ok, result = self.export_wav_to(path, bit_depth=bit_depth, sample_rate=sample_rate, **params)
         if ok:
             self._default_dir = os.path.dirname(os.path.abspath(path))
             self._msg_info(
                 t("导出完成"),
-                t("已导出到：\n{path}\n\n时长 {duration:.2f} 秒（44.1 kHz · 16-bit · 立体声 WAV）", path=path, duration=result),
+                t("已导出到：\n{path}\n\n时长 {duration:.2f} 秒（{sr} Hz · {depth} · 立体声 WAV）",
+                  path=path, duration=result, sr=sample_rate, depth=self._bit_depth_label(bit_depth)),
             )
         else:
             self._msg_error(t("导出失败"), str(result))
+        return ok
 
-    def export_wav_to(self, path: str, loop_only: bool = False) -> tuple[bool, float | str]:
+    def export_wav_to(self, path: str, loop_only: bool = False, *, start_beat: float | None = None,
+                      end_beat: float | None = None, bit_depth: int = 16,
+                      sample_rate: int = AUDIO_SR) -> tuple[bool, float | str]:
         try:
-            duration = renderer.export_wav(self.project, path, loop_only=loop_only)
+            duration = renderer.export_wav(
+                self.project, path, loop_only=loop_only, start_beat=start_beat, end_beat=end_beat,
+                bit_depth=int(bit_depth), sample_rate=int(sample_rate),
+            )
         except OSError as exc:
             self.log.warning("导出 WAV 失败: %s", exc)
             return False, t("无法导出 WAV：{error}", error=exc)
@@ -3175,6 +3803,349 @@ class MainWindow(QMainWindow):
             return False, t("无法导出 WAV：{error}", error=exc)
         self._set_status(t("已导出 {name}（{duration:.2f} 秒）", name=os.path.basename(path), duration=duration))
         return True, duration
+
+    def export_mp3_to(self, path: str, *, loop_only: bool = False, start_beat: float | None = None,
+                      end_beat: float | None = None, bitrate_kbps: int = 320,
+                      sample_rate: int = 44100) -> tuple[bool, float | str]:
+        try:
+            duration = renderer.export_mp3(
+                self.project, path, loop_only=loop_only, start_beat=start_beat, end_beat=end_beat,
+                bitrate_kbps=int(bitrate_kbps), sample_rate=int(sample_rate),
+            )
+        except (OSError, RuntimeError, ValueError) as exc:
+            self.log.warning("导出 MP3 失败: %s", exc)
+            return False, t("无法导出 MP3：{error}", error=exc)
+        except Exception as exc:
+            self.log.exception("导出 MP3 失败")
+            return False, t("无法导出 MP3：{error}", error=exc)
+        self._set_status(t("已导出 {name}（{duration:.2f} 秒）", name=os.path.basename(path), duration=duration))
+        return True, duration
+
+    def export_stems_to(self, folder: str, *, bit_depth: int = 16, sample_rate: int = AUDIO_SR,
+                        params: dict | None = None) -> tuple[bool, object]:
+        params = dict(params or {})
+        kwargs: dict = {"bit_depth": int(bit_depth), "sample_rate": int(sample_rate)}
+        loop = self.project.loop
+        if params.get("loop_only") and loop.enabled and loop.end_bar > loop.start_bar:
+            s_beat, e_beat = self.project.bar_range_beats(loop.start_bar, loop.end_bar)
+            kwargs["start_beat"] = s_beat
+            kwargs["end_beat"] = e_beat
+        elif params.get("start_beat") is not None and params.get("end_beat") is not None:
+            kwargs["start_beat"] = float(params["start_beat"])
+            kwargs["end_beat"] = float(params["end_beat"])
+        try:
+            files = renderer.export_stems(self.project, folder, **kwargs)
+        except Exception as exc:
+            self.log.warning("导出分轨失败: %s", exc)
+            return False, t("无法导出分轨：{error}", error=exc)
+        out_dir = os.path.dirname(files[0]) if files else os.path.abspath(folder)
+        self._set_status(t("已导出 {count} 个分轨文件到 {name}", count=len(files), name=os.path.basename(out_dir)))
+        return True, (len(files), out_dir)
+
+    # ================================================================== 音频轨 / 录音 / 母带 / 收集文件
+    def _pause_if_playing(self) -> None:
+        if self.engine.is_playing:
+            self._pause()
+
+    def _ensure_audio_track(self) -> Track | None:
+        track = self.current_track()
+        if track is not None and track.kind == AUDIO_KIND:
+            return track
+        if len(self.project.tracks) >= MAX_TRACKS:
+            self._set_status(t("最多只能有 {count} 条轨道，无法新建音频轨", count=MAX_TRACKS))
+            return None
+        name = self.project.next_track_name("audio")
+        track = Track(id=new_id(), name=name, kind=AUDIO_KIND, instrument=AUDIO_KIND, volume=0.8)
+        self.project.tracks.append(track)
+        self.current_track_index = len(self.project.tracks) - 1
+        self._rebuild_track_panel()
+        self._update_editor_for_track()
+        return track
+
+    def _ensure_bars_for_end(self, end_beat: float) -> None:
+        needed = self.project.bars_for_beat(max(0.0, float(end_beat)))
+        new_bars = max(self.project.bars, min(MAX_BARS, max(MIN_BARS, int(needed))))
+        if new_bars != self.project.bars:
+            self.project.bars = new_bars
+            self.project.clamp_loop()
+
+    def _rollback_new_audio_track(self, track: Track) -> None:
+        if track in self.project.tracks:
+            self.project.tracks.remove(track)
+        self.current_track_index = max(0, min(self.current_track_index, len(self.project.tracks) - 1))
+        self._rebuild_track_panel()
+        self._update_editor_for_track()
+
+    def import_audio_dialog(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(self, t("导入音频"), self._default_dir, t(AUDIO_FILE_FILTER))
+        if not path:
+            return
+        self.import_audio(path)
+
+    def import_audio(self, path: str, start_beat: float | None = None) -> bool:
+        ext = os.path.splitext(path)[1].lower()
+        if not os.path.isfile(path):
+            self._msg_error(t("导入音频失败"), t("找不到音频文件：{path}", path=path))
+            return False
+        if ext not in audio_io.SUPPORTED_EXTENSIONS:
+            self._msg_error(
+                t("导入音频失败"),
+                t("不支持的音频格式：{ext}（支持 WAV / AIFF / FLAC / MP3）", ext=ext or "?"),
+            )
+            return False
+        try:
+            duration = float(audio_io.audio_duration(path))
+        except Exception as exc:
+            self._msg_error(t("导入音频失败"), t("无法读取音频文件：{error}", error=exc))
+            return False
+        track = self.current_track()
+        created = False
+        if track is None or track.kind != AUDIO_KIND:
+            track = self._ensure_audio_track()
+            if track is None:
+                return False
+            created = True
+        start = self.playhead_beats if start_beat is None else float(start_beat)
+        start = max(0.0, min(start, max(0.0, self.project.total_beats - MIN_CLIP_BEATS)))
+        bpm = max(1.0, float(self.project.bpm_at_beat(start)))
+        self._ensure_bars_for_end(start + duration * bpm / 60.0)
+        try:
+            clip = add_audio_clip(self.project, track, path, start, duration=duration)
+        except Exception as exc:
+            if created:
+                self._rollback_new_audio_track(track)
+            self._msg_error(t("导入音频失败"), t("无法读取音频文件：{error}", error=exc))
+            return False
+        self.arrangement_view.canvas.selected_clip = (self.project.tracks.index(track), clip.id)
+        self._after_arrange_change(t("已导入音频「{name}」（{beats:g} 拍，可撤销）", name=clip.name, beats=clip.length))
+        return True
+
+    def record_audio_interactive(self) -> bool:
+        was_playing = self.engine.is_playing
+        if was_playing:
+            self._pause()
+        has_project_audio = bool(self.project.tracks)
+        dlg = AudioRecordDialog(
+            self.engine, self,
+            playback_callbacks=(self._play, self._pause_if_playing),
+            has_project_audio=has_project_audio,
+        )
+        self._audio_record_dialog = dlg
+        try:
+            if dlg.exec() != QDialog.DialogCode.Accepted:
+                return False
+        finally:
+            self._audio_record_dialog = None
+        audio = dlg.recorded_audio
+        sr = int(dlg.recorded_sr or AUDIO_SR)
+        if audio is None or len(audio) == 0:
+            return False
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        if self.current_path:
+            audio_dir = os.path.join(os.path.dirname(self.current_path), "audio")
+        else:
+            audio_dir = os.path.join(os.path.dirname(os.path.abspath(self.recovery_dir)), "recordings")
+        try:
+            os.makedirs(audio_dir, exist_ok=True)
+            target = os.path.join(audio_dir, f"recording-{stamp}.wav")
+            n = 2
+            while os.path.exists(target):
+                target = os.path.join(audio_dir, f"recording-{stamp}-{n}.wav")
+                n += 1
+            audio_io.write_wav(target, audio, sample_rate=sr, bit_depth=24)
+        except Exception as exc:
+            self.log.exception("保存录音失败")
+            self._msg_error(t("录音保存失败"), t("无法保存录音文件：{error}", error=exc))
+            return False
+        track = self.current_track()
+        created = False
+        if track is None or track.kind != AUDIO_KIND:
+            track = self._ensure_audio_track()
+            if track is None:
+                return False
+            created = True
+        existing_names = {c.name for tr in self.project.tracks for c in tr.audio_clips}
+        n = 1
+        clip_name = t("录音 {n}", n=n)
+        while clip_name in existing_names:
+            n += 1
+            clip_name = t("录音 {n}", n=n)
+        duration = len(audio) / float(max(1, sr))
+        start = max(0.0, min(self.playhead_beats, max(0.0, self.project.total_beats - MIN_CLIP_BEATS)))
+        bpm = max(1.0, float(self.project.bpm_at_beat(start)))
+        self._ensure_bars_for_end(start + duration * bpm / 60.0)
+        try:
+            clip = add_audio_clip(self.project, track, target, start, name=clip_name, duration=duration)
+        except Exception as exc:
+            if created:
+                self._rollback_new_audio_track(track)
+            self._msg_error(t("录音保存失败"), t("无法保存录音文件：{error}", error=exc))
+            return False
+        self.arrangement_view.canvas.selected_clip = (self.project.tracks.index(track), clip.id)
+        self._after_arrange_change(
+            t("已添加录音「{name}」到音频轨（{dur:.2f} 秒，可撤销）", name=clip.name, dur=duration)
+        )
+        return True
+
+    def edit_audio_clip_dialog(self, track_index: int, clip_id: str) -> bool:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None or track.kind != AUDIO_KIND:
+            return False
+        before = clip.to_dict()
+        dlg = AudioClipDialog(self.project, track, clip, self)
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return False
+        vals = dlg.values()
+        total = float(self.project.total_beats)
+        start = round(max(0.0, min(float(vals["start"]), max(0.0, total - MIN_CLIP_BEATS))), 4)
+        offset = round(max(0.0, float(vals["offset"])), 4)
+        probe = clip.copy()
+        probe.stretch = float(vals["stretch"])
+        probe.follow_bpm = bool(vals["follow_bpm"])
+        probe.source_bpm = float(vals["source_bpm"])
+        bpm = max(1.0, float(self.project.bpm_at_beat(start)))
+        eff = audio_clip_effective_stretch(probe, bpm)
+        max_len = AUDIO_MAX_LENGTH_BEATS
+        if float(clip.duration) > 0:
+            max_len = min(max_len, max(MIN_CLIP_BEATS, (float(clip.duration) - offset) * eff * bpm / 60.0))
+        max_len = min(max_len, max(MIN_CLIP_BEATS, total - start))
+        length = round(max(MIN_CLIP_BEATS, min(float(vals["length"]), max_len)), 4)
+        clip.name = vals["name"]
+        clip.start = start
+        clip.length = length
+        clip.offset = offset
+        clip.gain_db = float(vals["gain_db"])
+        clip.fade_in = round(max(0.0, min(float(vals["fade_in"]), length)), 4)
+        clip.fade_out = round(max(0.0, min(float(vals["fade_out"]), length)), 4)
+        clip.muted = bool(vals["muted"])
+        clip.pitch = float(vals["pitch"])
+        clip.stretch = float(vals["stretch"])
+        clip.follow_bpm = bool(vals["follow_bpm"])
+        clip.source_bpm = float(vals["source_bpm"])
+        track.audio_clips.sort(key=lambda c: c.start)
+        if clip.to_dict() == before:
+            return False
+        self._after_arrange_change(t("音频片段属性已更新（可撤销）"))
+        return True
+
+    def split_audio_clip_at(self, track_index: int, clip_id: str, at_beat: float) -> bool:
+        track, clip = self._arrange_clip(track_index, clip_id)
+        if clip is None or track.kind != AUDIO_KIND:
+            return False
+        right = split_audio_clip(self.project, track, clip, at_beat)
+        if right is None:
+            self._set_status(t("无法在此处分割片段：距离片段边缘至少要留 1/4 拍"))
+            return False
+        self.arrangement_view.canvas.selected_clip = (track_index, right.id)
+        self._after_arrange_change(t("已在此处分割音频片段（可撤销）"))
+        return True
+
+    def mastering_dialog(self) -> bool:
+        before_master = self.project.master.to_dict()
+        before_limiter = bool(self.project.master_limiter)
+        dlg = MasteringDialog(self.project, self)
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return False
+        vals = dlg.values()
+        master = MasterSettings(
+            eq=vals["eq"],
+            comp=vals["comp"],
+            ceiling_db=vals["ceiling_db"],
+            release_ms=vals["release_ms"],
+            loudness_target=vals["loudness_target"],
+        )
+        limiter = bool(vals["master_limiter"])
+        if master.to_dict() == before_master and limiter == before_limiter:
+            return False
+        self.project.master = master
+        self.project.master_limiter = limiter
+        self._commit("mastering")
+        self._syncing = True
+        try:
+            self.mixer_panel.set_limiter(limiter)
+        finally:
+            self._syncing = False
+        self.schedule_render()
+        self._set_status(t("母带处理设置已更新（可撤销）"))
+        return True
+
+    def collect_files_and_save(self) -> bool:
+        folder = QFileDialog.getExistingDirectory(self, t("收集文件并另存为：选择目标文件夹"), self._default_dir)
+        if not folder:
+            return False
+        return self.collect_files_to(folder)
+
+    def collect_files_to(self, folder: str) -> bool:
+        missing = self.project.missing_audio_clips()
+        if missing:
+            self._msg_error(t("收集文件失败"), t("找不到音频文件：{path}", path=missing[0][1].path))
+            return False
+        snapshot = self.project.to_dict()
+        old_base = self.project.base_dir
+        old_title = self.project.title
+        folder = os.path.abspath(folder)
+        title = self.project.title or t("未命名工程")
+        target = os.path.join(folder, f"{title}{PROJECT_EXT}")
+        try:
+            copied = self.project.collect_files(folder)
+            self.project.save(target)
+        except Exception as exc:
+            self.log.warning("收集文件失败: %s", exc)
+            self.project = Project.from_dict(snapshot)
+            self.project.base_dir = old_base
+            self.project.title = old_title
+            self._rebuild_track_panel()
+            self._update_editor_for_track()
+            self.schedule_render()
+            self._msg_error(t("收集文件失败"), t("无法收集文件：{error}", error=exc))
+            return False
+        self.current_path = target
+        self._default_dir = folder
+        self._saved_snapshot = self.project.to_dict()
+        self._update_dirty_state()
+        self._add_recent(target)
+        self._set_status(t("已收集 {count} 个音频文件并另存为 {name}", count=len(copied), name=os.path.basename(target)))
+        return True
+
+    def _prompt_missing_audio(self) -> int:
+        missing = self.project.missing_audio_clips()
+        if not missing:
+            return 0
+        groups: dict[str, list] = {}
+        for _track, clip in missing:
+            groups.setdefault(clip.path, []).append(clip)
+        fixed = 0
+        for key, clips in groups.items():
+            box = QMessageBox(self)
+            box.setIcon(QMessageBox.Icon.Warning)
+            box.setWindowTitle(t("找不到音频文件"))
+            box.setText(t("找不到音频文件：\n{path}\n\n是否现在定位该文件？", path=key))
+            btn_locate = box.addButton(t("定位…"), QMessageBox.ButtonRole.AcceptRole)
+            btn_skip = box.addButton(t("跳过"), QMessageBox.ButtonRole.RejectRole)
+            box.setDefaultButton(btn_locate)
+            box.setEscapeButton(btn_skip)
+            box.exec()
+            if box.clickedButton() != btn_locate:
+                continue
+            base = self.project.base_dir or self._default_dir
+            candidate = os.path.join(base, os.path.basename(key))
+            start = candidate if os.path.isfile(candidate) else (base if os.path.isdir(base) else self._default_dir)
+            path, _ = QFileDialog.getOpenFileName(self, t("定位音频文件"), start, t(AUDIO_FILE_FILTER))
+            if not path:
+                continue
+            count = 0
+            for clip in clips:
+                if self.project.relocate_audio(clip, path):
+                    count += 1
+            fixed += count
+        if fixed:
+            self._commit()
+            self._rebuild_track_panel()
+            self._update_editor_for_track()
+            self._update_dirty_state()
+            self.schedule_render()
+            self._set_status(t("已重新定位 {count} 个音频片段", count=fixed))
+        return fixed
 
     def export_midi_interactive(self) -> None:
         title = self.project.title or t("未命名工程")
@@ -3301,6 +4272,322 @@ class MainWindow(QMainWindow):
         if track is not None and track.kind == "melody":
             self.keyboard_panel.piano.release_midi(int(midi))
 
+    def _on_midi_input_pitch_bend(self, value: int) -> None:
+        if not self._recording or self._record_track is None:
+            return
+        semis = max(-1.0, min(1.0, float(value) / 8192.0)) * performance.BEND_MAX_SEMITONES
+        self._record_bend.append((self._record_beat_now(), round(semis, 4)))
+
+    def _on_midi_input_control_change(self, controller: int, value: int) -> None:
+        if not self._recording or self._record_track is None:
+            return
+        controller = int(controller)
+        value = max(0, min(127, int(value)))
+        beat = self._record_beat_now()
+        if controller == 1:
+            self._record_mod.append((beat, value))
+            return
+        if 0 <= controller <= 127:
+            self._record_cc.setdefault(str(controller), []).append((beat, value))
+
+    def _on_midi_input_aftertouch(self, pressure: int) -> None:
+        if not self._recording or self._record_track is None:
+            return
+        self._record_aftertouch.append((self._record_beat_now(), max(0, min(127, int(pressure)))))
+
+    # ================================================================== 表现力工具
+    def create_rhythm_tools_dialog(self) -> RhythmToolsDialog | None:
+        track = self.current_track()
+        if track is None or track.kind != "melody":
+            self._set_status(t("请先选择一条旋律轨"))
+            return None
+        return RhythmToolsDialog(self.project, track, selection_range=self._arrange_range, parent=self)
+
+    def open_rhythm_tools_dialog(self) -> int:
+        dlg = self.create_rhythm_tools_dialog()
+        if dlg is None:
+            return 0
+        self._rhythm_dialog = dlg
+        try:
+            if dlg.exec() != QDialog.DialogCode.Accepted:
+                return 0
+            params = dlg.result_params()
+        finally:
+            self._rhythm_dialog = None
+        return self.apply_rhythm_tools(
+            quantize=params.get("quantize"),
+            swing=params.get("swing"),
+            humanize=params.get("humanize"),
+            groove=params.get("groove"),
+            bar_range=params.get("scope"),
+        )
+
+    def apply_rhythm_tools(
+        self,
+        *,
+        quantize: dict | None = None,
+        swing: dict | None = None,
+        humanize: dict | None = None,
+        groove: dict | None = None,
+        bar_range: tuple[int, int] | None = None,
+        seed: int | None = None,
+    ) -> int:
+        """对当前旋律轨（或指定小节范围）应用量化 / Swing / Groove / 人性化，可撤销。"""
+        track = self.current_track()
+        if track is None or track.kind != "melody":
+            self._set_status(t("请先选择一条旋律轨"))
+            return 0
+        start_beat = end_beat = None
+        if bar_range is not None:
+            start_beat, end_beat = self.project.bar_range_beats(int(bar_range[0]), int(bar_range[1]))
+        notes = track.notes
+        changed = 0
+        if quantize:
+            changed += performance.quantize_notes(
+                notes,
+                grid=float(quantize.get("grid", 0.25)),
+                strength=float(quantize.get("strength", 1.0)),
+                start_beat=start_beat,
+                end_beat=end_beat,
+            )
+        if swing:
+            changed += performance.swing_notes(
+                notes,
+                grid=float(swing.get("grid", 0.5)),
+                percent=float(swing.get("percent", 60.0)),
+                strength=float(swing.get("strength", 1.0)),
+                start_beat=start_beat,
+                end_beat=end_beat,
+            )
+        if groove:
+            template = groove.get("template") if isinstance(groove.get("template"), dict) else groove
+            changed += performance.apply_groove(
+                notes,
+                template,
+                strength=float(groove.get("strength", 1.0)),
+                start_beat=start_beat,
+                end_beat=end_beat,
+            )
+        if humanize:
+            changed += performance.humanize_notes(
+                notes,
+                time_beats=float(humanize.get("time", 0.02)),
+                velocity=int(humanize.get("velocity", 10)),
+                length_pct=float(humanize.get("length", 8.0)),
+                seed=seed,
+                start_beat=start_beat,
+                end_beat=end_beat,
+            )
+        if not changed:
+            self._set_status(t("节奏工具：没有可调整的音符"))
+            return 0
+        self.project.trim_notes()
+        self._commit()
+        self.piano_roll.set_project(self.project, track)
+        self.inspector.refresh()
+        self.schedule_render()
+        self._set_status(t("节奏工具：已调整 {count} 个音符（可撤销）", count=changed))
+        return changed
+
+    # ---------------- 和弦编辑器 ----------------
+    def create_chord_editor_dialog(self, bar: int | None = None) -> ChordEditorDialog:
+        if bar is None:
+            bar = self.project.bar_at_beat(self.playhead_beats)
+        dlg = ChordEditorDialog(self.project, self.current_track(), int(bar), self)
+        dlg.markRequested.connect(self.set_chord_marker)
+        dlg.applyRequested.connect(self._on_chord_apply_requested)
+        dlg.clearRequested.connect(self.clear_chord_marker)
+        return dlg
+
+    def open_chord_editor_dialog(self) -> None:
+        dlg = self.create_chord_editor_dialog()
+        self._chord_dialog = dlg
+        try:
+            dlg.exec()
+        finally:
+            self._chord_dialog = None
+
+    def set_chord_marker(self, bar: int, symbol: str) -> bool:
+        if not (0 <= int(bar) < self.project.bars):
+            return False
+        if not self.project.set_chord(int(bar), symbol):
+            return False
+        self._commit(f"chord:{int(bar)}")
+        text = self.project.chord_at_bar(int(bar))
+        self._set_status(t("和弦标记：第 {bar} 小节 {symbol}", bar=int(bar) + 1, symbol=text))
+        return True
+
+    def clear_chord_marker(self, bar: int) -> bool:
+        bar = int(bar)
+        if not (0 <= bar < self.project.bars) or not self.project.chord_at_bar(bar):
+            self._set_status(t("该小节尚未标记和弦"))
+            return False
+        self.project.set_chord(bar, "")
+        self._commit(f"chord:{bar}")
+        self._set_status(t("已清除第 {bar} 小节和弦标记", bar=bar + 1))
+        return True
+
+    def _on_chord_apply_requested(self, bar: int, symbol: str, replace: bool) -> None:
+        self.apply_chord_to_bar(bar, symbol, replace=replace)
+
+    def apply_chord_to_bar(
+        self,
+        bar: int,
+        symbol: str,
+        track_index: int | None = None,
+        length_beats: float | None = None,
+        replace: bool = False,
+        octave: int = 4,
+        velocity: int = 90,
+    ) -> list[Note]:
+        """把和弦（如 Cmaj7）铺入指定小节的旋律轨，返回新音符；可撤销。"""
+        p = self.project
+        bar = int(bar)
+        if not (0 <= bar < p.bars):
+            return []
+        if track_index is None:
+            track = self.current_track()
+        else:
+            track = p.tracks[track_index] if 0 <= int(track_index) < len(p.tracks) else None
+        if track is None or track.kind != "melody":
+            self._set_status(t("请先选择一条旋律轨"))
+            return []
+        parsed = performance.chord_from_symbol(symbol)
+        if parsed is None:
+            self._set_status(t("无法识别的和弦标记：{symbol}", symbol=symbol))
+            return []
+        root, quality = parsed
+        pitches = [pitch for pitch in performance.chord_pitches(root, quality, octave=octave) if 0 <= pitch <= 127]
+        if not pitches:
+            return []
+        start, end = p.bar_range_beats(bar, bar + 1)
+        span = max(0.05, end - start)
+        length = span if length_beats is None else max(0.05, min(float(length_beats), span))
+        length = min(length, max(0.05, p.total_beats - start))
+        if replace:
+            track.notes = [
+                note for note in track.notes
+                if not (start - 1e-9 <= float(note.start) < end - 1e-9)
+            ]
+        created = [
+            Note(
+                pitch=int(pitch),
+                start=round(start, 6),
+                length=round(length, 6),
+                velocity=max(1, min(127, int(velocity))),
+            )
+            for pitch in pitches
+            if start < p.total_beats - 1e-9
+        ]
+        track.notes.extend(created)
+        track.notes.sort(key=lambda n: (n.start, n.pitch))
+        self._commit()
+        self._update_editor_for_track()
+        self.schedule_render()
+        self._set_status(t(
+            "已铺和弦 {symbol} 到第 {bar} 小节（{count} 个音符，可撤销）",
+            symbol=performance.chord_symbol(root, quality), bar=bar + 1, count=len(created),
+        ))
+        return created
+
+    # ---------------- 采样器 ----------------
+    def load_sampler_sample_dialog(self) -> bool:
+        track = self.current_track()
+        if track is None or track.kind != "melody":
+            self._set_status(t("请先选择一条旋律轨"))
+            return False
+        path, _ = QFileDialog.getOpenFileName(
+            self, t("载入采样"), self._default_dir, t("采样文件 (*.wav *.aif *.aiff);;所有文件 (*)")
+        )
+        if not path:
+            return False
+        return self.set_track_sampler_sample(path)
+
+    def set_track_sampler_sample(self, path: str) -> bool:
+        """为当前旋律轨载入 WAV / AIFF 采样并切换为采样器乐器。"""
+        track = self.current_track()
+        if track is None or track.kind != "melody":
+            self._set_status(t("请先选择一条旋律轨"))
+            return False
+        if not path or not os.path.isfile(path):
+            self._msg_error(t("载入采样失败"), t("找不到采样文件：{path}", path=path))
+            return False
+        ext = os.path.splitext(path)[1].lower()
+        if ext not in (".wav", ".aif", ".aiff"):
+            self._msg_error(
+                t("载入采样失败"),
+                t("不支持的采样格式：{ext}（支持 WAV / AIFF）", ext=ext or "?"),
+            )
+            return False
+        try:
+            samples, _sr = audio_io.load_audio(path)
+            if samples is None or len(samples) == 0:
+                raise ValueError(t("采样为空"))
+        except Exception as exc:
+            self._msg_error(t("载入采样失败"), t("无法读取采样文件：{error}", error=exc))
+            return False
+        abs_path = os.path.abspath(path)
+        base_dir = self.project.base_dir or (os.path.dirname(self.current_path) if self.current_path else "")
+        track.sampler.path = _audio_rel_path(abs_path, base_dir)
+        track.instrument = SAMPLER_INSTRUMENT
+        self._default_dir = os.path.dirname(abs_path)
+        synth.clear_sampler_cache()
+        self._commit(f"track:{track.id}:sampler")
+        self._rebuild_track_panel()
+        self._update_editor_for_track()
+        self.schedule_render()
+        self._set_status(t("已载入采样「{name}」并切换为采样器乐器", name=os.path.basename(abs_path)))
+        return True
+
+    # ---------------- 检查器回调 ----------------
+    def _on_inspector_synth_params(self, params: dict) -> None:
+        track = self.current_track()
+        if track is None or track.kind != "melody":
+            return
+        clean = synth.sanitize_synth_params(params)
+        if clean == dict(track.synth_params):
+            return
+        track.synth_params = clean
+        self._commit(f"synth:{track.id}")
+        self.schedule_render()
+
+    def _on_inspector_arp(self, data: dict) -> None:
+        track = self.current_track()
+        if track is None or track.kind != "melody":
+            return
+        new = ArpeggiatorSettings.from_dict(data)
+        if new.to_dict() == track.arp.to_dict():
+            return
+        track.arp = new
+        self._commit(f"arp:{track.id}")
+        self.schedule_render()
+        self._set_status(t("琶音器：开") if new.enabled else t("琶音器：关"))
+
+    def _on_inspector_scale(self, data: dict) -> None:
+        track = self.current_track()
+        if track is None or track.kind != "melody":
+            return
+        new = ScaleSettings.from_dict(data)
+        if new.to_dict() == track.scale.to_dict():
+            return
+        track.scale = new
+        self._commit(f"scale:{track.id}")
+        self.piano_roll.update()
+        self._set_status(t("音阶锁定已更新"))
+
+    def _on_inspector_sampler(self, data: dict) -> None:
+        track = self.current_track()
+        if track is None or track.kind != "melody":
+            return
+        merged = track.sampler.to_dict()
+        merged.update(data or {})
+        new = SamplerSettings.from_dict(merged)
+        if new.to_dict() == track.sampler.to_dict():
+            return
+        track.sampler = new
+        self._commit(f"sampler:{track.id}")
+        self.schedule_render()
+
     # ================================================================== 帮助 / 消息
     def _msg_info(self, title: str, text: str) -> None:
         box = QMessageBox(self)
@@ -3323,15 +4610,7 @@ class MainWindow(QMainWindow):
         box.exec()
 
     def show_shortcuts_help(self) -> None:
-        box = QMessageBox(self)
-        box.setIcon(QMessageBox.Icon.Information)
-        box.setWindowTitle(t("快捷键速查"))
-        box.setTextFormat(Qt.TextFormat.PlainText)
-        box.setText(t(SHORTCUTS_HELP_TEXT))
-        btn = box.addButton(t("关闭"), QMessageBox.ButtonRole.AcceptRole)
-        box.setDefaultButton(btn)
-        box.setEscapeButton(btn)
-        box.exec()
+        ShortcutsDialog(self).exec()
 
     def show_about(self) -> None:
         self._msg_info(t("关于 {app}", app=APP_NAME), t(ABOUT_TEXT, app=APP_NAME, version=VERSION))
@@ -3341,7 +4620,7 @@ class MainWindow(QMainWindow):
             self.piano_roll.delete_selected()
 
     def zoom_editor(self, direction: int) -> None:
-        if self._arrangement_mode:
+        if self._arrangement_mode or self.editor_stack.currentWidget() is self.arrangement_view:
             if direction > 0:
                 self.arrangement_view.zoom_in()
             else:
@@ -3369,6 +4648,8 @@ class MainWindow(QMainWindow):
         if not (0 <= track_index < len(self.project.tracks)):
             return None, None
         track = self.project.tracks[track_index]
+        if track.kind == AUDIO_KIND:
+            return track, find_audio_clip(track, clip_id)
         clip = find_clip(track, clip_id)
         return track, clip
 
@@ -3393,6 +4674,12 @@ class MainWindow(QMainWindow):
             return
         if track_index != self.current_track_index:
             self.select_track(track_index)
+        if track.kind == AUDIO_KIND:
+            self._set_status(t(
+                "音频片段「{name}」：第 {bar} 小节起 · 长度 {beats:g} 拍",
+                name=clip.name or t("音频"), bar=self.project.bar_at_beat(clip.start) + 1, beats=clip.length,
+            ))
+            return
         name = clip.name or t("片段")
         extra = ""
         if clip.loop and clip.loop_len > 0:
@@ -3421,6 +4708,18 @@ class MainWindow(QMainWindow):
         track, clip = self._arrange_clip(track_index, clip_id)
         if clip is None:
             return
+        if track.kind == AUDIO_KIND:
+            if duplicate:
+                created = duplicate_audio_clip(self.project, track, clip, new_start_beat)
+                if created is None:
+                    return
+                self.arrangement_view.canvas.selected_clip = (track_index, created.id)
+                self._after_arrange_change(t("已复制音频片段到第 {bar} 小节（可撤销）", bar=self.project.bar_at_beat(created.start) + 1))
+                return
+            if not move_audio_clip(self.project, clip, new_start_beat):
+                return
+            self._after_arrange_change(t("音频片段已移动到第 {bar} 小节（可撤销）", bar=self.project.bar_at_beat(clip.start) + 1))
+            return
         if duplicate:
             created = duplicate_clip(self.project, track, clip, new_start_beat)
             if created is None:
@@ -3436,6 +4735,12 @@ class MainWindow(QMainWindow):
         track, clip = self._arrange_clip(track_index, clip_id)
         if clip is None:
             return
+        if track.kind == AUDIO_KIND:
+            if not trim_audio_clip_right(self.project, clip, new_end_beat):
+                return
+            end_bar = self.project.bar_at_beat(max(clip.start, clip.start + clip.length - 1e-6)) + 1
+            self._after_arrange_change(t("音频片段已裁剪到第 {bar} 小节末（可撤销）", bar=end_bar))
+            return
         if not trim_clip_right(self.project, track, clip, new_end_beat):
             return
         end_bar = self.project.bar_at_beat(max(clip.start, clip.start + clip.length - 1e-6)) + 1
@@ -3445,13 +4750,18 @@ class MainWindow(QMainWindow):
         track, clip = self._arrange_clip(track_index, clip_id)
         if clip is None:
             return
+        if track.kind == AUDIO_KIND:
+            if not trim_audio_clip_left(self.project, clip, new_start_beat):
+                return
+            self._after_arrange_change(t("音频片段起点已裁剪到第 {bar} 小节（可撤销）", bar=self.project.bar_at_beat(clip.start) + 1))
+            return
         if not trim_clip_left(self.project, track, clip, new_start_beat):
             return
         self._after_arrange_change(t("片段起点已裁剪到第 {bar} 小节（可撤销）", bar=self.project.bar_at_beat(clip.start) + 1))
 
     def rename_clip_interactive(self, track_index: int, clip_id: str) -> bool:
         track, clip = self._arrange_clip(track_index, clip_id)
-        if clip is None:
+        if clip is None or track.kind == AUDIO_KIND:
             return False
         text, ok = QInputDialog.getText(self, t("重命名片段"), t("片段名称（留空恢复默认）"), text=clip.name)
         if not ok:
@@ -3463,7 +4773,7 @@ class MainWindow(QMainWindow):
 
     def cycle_clip_color(self, track_index: int, clip_id: str) -> bool:
         track, clip = self._arrange_clip(track_index, clip_id)
-        if clip is None:
+        if clip is None or track.kind == AUDIO_KIND:
             return False
         order = [""] + list(TRACK_CLIP_COLORS)
         idx = order.index(clip.color) if clip.color in order else 0
@@ -3475,7 +4785,7 @@ class MainWindow(QMainWindow):
 
     def edit_clip_loop(self, track_index: int, clip_id: str) -> bool:
         track, clip = self._arrange_clip(track_index, clip_id)
-        if clip is None:
+        if clip is None or track.kind == AUDIO_KIND:
             return False
         default = clip.loop_len if clip.loop else float(self.project.bar_beats(self.project.bar_at_beat(clip.start)))
         default = max(0.25, min(default, clip.length))
@@ -3492,7 +4802,7 @@ class MainWindow(QMainWindow):
 
     def clear_clip_loop(self, track_index: int, clip_id: str) -> bool:
         track, clip = self._arrange_clip(track_index, clip_id)
-        if clip is None or not clip.loop:
+        if clip is None or track.kind == AUDIO_KIND or not clip.loop:
             return False
         if not set_clip_loop(clip, None):
             return False
@@ -3502,6 +4812,14 @@ class MainWindow(QMainWindow):
     def duplicate_clip_at(self, track_index: int, clip_id: str) -> None:
         track, clip = self._arrange_clip(track_index, clip_id)
         if clip is None:
+            return
+        if track.kind == AUDIO_KIND:
+            created_audio = duplicate_audio_clip(self.project, track, clip, None)
+            if created_audio is None:
+                self._set_status(t("片段之后没有空间可放置副本"))
+                return
+            self.arrangement_view.canvas.selected_clip = (track_index, created_audio.id)
+            self._after_arrange_change(t("已复制音频片段到第 {bar} 小节（可撤销）", bar=self.project.bar_at_beat(created_audio.start) + 1))
             return
         created = duplicate_clip(self.project, track, clip, None)
         if created is None:
@@ -3513,6 +4831,13 @@ class MainWindow(QMainWindow):
     def delete_clip_by_id(self, track_index: int, clip_id: str) -> None:
         track, clip = self._arrange_clip(track_index, clip_id)
         if clip is None:
+            return
+        if track.kind == AUDIO_KIND:
+            if not delete_audio_clip(track, clip):
+                return
+            if self.arrangement_view.canvas.selected_clip == (track_index, clip_id):
+                self.arrangement_view.canvas.selected_clip = None
+            self._after_arrange_change(t("已删除音频片段（可撤销）"))
             return
         removed = delete_clip(track, clip)
         if self.arrangement_view.canvas.selected_clip == (track_index, clip_id):
@@ -3814,7 +5139,24 @@ class MainWindow(QMainWindow):
         if self._closing:
             return
         self._recording = False
+        dlg = getattr(self, "_audio_record_dialog", None)
+        if dlg is not None:
+            try:
+                dlg.stop_recording()
+            except Exception:
+                pass
+        try:
+            if self.engine.is_recording:
+                self.engine.stop_recording()
+        except Exception:
+            pass
         self._closing = True
+        thread = self._pack_download_thread
+        if thread is not None:
+            self._pack_download_cancelled = True
+            thread.cancel()
+            thread.wait(3000)
+        self._close_pack_download_dialog()
         self._render_gen += 1
         self._render_pending = None
         self._play_after_render = False

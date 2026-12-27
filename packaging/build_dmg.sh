@@ -46,12 +46,20 @@ iconutil -c icns "$ICONSET" -o "$ICON"
 
 echo "==> 用 PyInstaller 构建独立的 $APP_NAME.app"
 cd "$ROOT"
+BUNDLED_EXT="$BUILD/bundled_extensions"
+BUNDLED_EX="$BUILD/bundled_examples"
+rm -rf "$BUNDLED_EXT" "$BUNDLED_EX"
+mkdir -p "$BUNDLED_EXT" "$BUNDLED_EX"
+cp "$ROOT/extensions/macos_voice.py" "$ROOT/extensions/sing_voice.py" "$ROOT/extensions/neural_voice.py" "$BUNDLED_EXT/"
+cp "$ROOT"/examples/*.fmc "$ROOT"/examples/*.lrc "$ROOT"/examples/*.md "$BUNDLED_EX/"
 uv run --with pyinstaller pyinstaller \
   --noconfirm --clean --windowed \
   --name "$APP_NAME" \
   --icon "$ICON" \
   --paths "$ROOT/src" \
   --add-data "$ROOT/src/farismc/assets:farismc/assets" \
+  --add-data "${BUNDLED_EXT}:farismc/assets/extensions" \
+  --add-data "${BUNDLED_EX}:farismc/assets/examples" \
   --collect-all _sounddevice_data \
   --collect-all pyworld \
   --hidden-import pkg_resources \
@@ -62,6 +70,7 @@ uv run --with pyinstaller pyinstaller \
   --workpath "$BUILD/pyinstaller/work" \
   --specpath "$BUILD/pyinstaller" \
   "$ROOT/packaging/launcher.py"
+rm -rf "$BUNDLED_EXT" "$BUNDLED_EX"
 
 APP="$DIST/$APP_NAME.app"
 PLIST="$APP/Contents/Info.plist"
@@ -71,6 +80,8 @@ echo "==> 写入版本号 $VERSION 并重新签名"
   || /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string $VERSION" "$PLIST"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VERSION" "$PLIST" 2>/dev/null \
   || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $VERSION" "$PLIST"
+/usr/libexec/PlistBuddy -c "Set :NSMicrophoneUsageDescription FarisMC 需要访问麦克风来在音频轨中录制声音。FarisMC needs microphone access to record audio tracks." "$PLIST" 2>/dev/null \
+  || /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'FarisMC 需要访问麦克风来在音频轨中录制声音。FarisMC needs microphone access to record audio tracks.'" "$PLIST"
 codesign --force --deep -s - "$APP"
 codesign --verify --deep --strict "$APP"
 

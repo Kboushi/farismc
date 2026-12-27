@@ -8,6 +8,7 @@ import threading
 import numpy as np
 
 from . import synth
+from .i18n import t
 from .model import DRUM_INSTRUMENT, VOCAL_INSTRUMENTS
 
 SAMPLE_RATE = synth.SAMPLE_RATE
@@ -15,6 +16,43 @@ BLOCK_SIZE = 512
 RELEASE_SECONDS = 0.03
 MAX_VOICES = 24
 LIVE_HOLD_SECONDS = synth.LIVE_HOLD_SECONDS
+MONITOR_RING_SIZE = 16384
+
+
+def list_input_devices() -> list[dict]:
+    """可用的音频输入设备列表（无音频后端时返回空列表）。"""
+    try:
+        import sounddevice as sd
+    except Exception:
+        return []
+    try:
+        devices = sd.query_devices()
+        default_in = None
+        try:
+            default_in = sd.default.device[0]
+        except Exception:
+            default_in = None
+        result: list[dict] = []
+        for index, dev in enumerate(devices):
+            try:
+                max_in = int(dev.get("max_input_channels", 0))
+            except Exception:
+                max_in = 0
+            if max_in <= 0:
+                continue
+            result.append(
+                {
+                    "index": index,
+                    "name": str(dev.get("name", f"Input {index}")),
+                    "max_channels": max_in,
+                    "default_samplerate": float(dev.get("default_samplerate", 44100.0) or 44100.0),
+                    "default": index == default_in,
+                }
+            )
+        result.sort(key=lambda d: (not d["default"], d["index"]))
+        return result
+    except Exception:
+        return []
 
 
 class _Voice:
@@ -53,8 +91,27 @@ class AudioEngine:
         self._stream = None
         self.available = False
         self.error = ""
+        # 录音状态
+        self._rec_lock = threading.RLock()
+        self._rec_stream = None
+        self._recording = False
+        self._rec_chunks: list[np.ndarray] = []
+        self._rec_sr = SAMPLE_RATE
+        self._rec_channels = 1
+        self._rec_monitor = False
+        self._rec_monitor_gain = 0.8
+        self._rec_peak = 0.0
+        self._rec_rms = 0.0
+        self._rec_frames = 0
+        self._monitor_ring = np.zeros(MONITOR_RING_SIZE, dtype=np.float32)
+        self._monitor_w = 0
+        self._monitor_r = 0
+        self._monitor_avail = 0
+        self._disabled = False
         if enabled and os.environ.get("FARISMC_DISABLE_AUDIO") != "1":
             self._open_stream()
+        else:
+            self._disabled = os.environ.get("FARISMC_DISABLE_AUDIO") == "1"
 
     # ------------------------------------------------------------------ 设备
     def _open_stream(self) -> None:
@@ -81,6 +138,7 @@ class AudioEngine:
         stream = self._stream
         self._stream = None
         self._playing = False
+        self._stop_recording_stream()
         if stream is not None:
             try:
                 stream.stop()
@@ -90,6 +148,153 @@ class AudioEngine:
         self.available = False
         with self._lock:
             self._voices.clear()
+
+    # ------------------------------------------------------------------ 录音
+    @property
+    def is_recording(self) -> bool:
+        return self._recording
+
+    def recording_levels(self) -> tuple[float, float]:
+        """当前录音电平 (峰值, RMS)，0..1。"""
+        with self._rec_lock:
+            return float(self._rec_peak), float(self._rec_rms)
+
+    def start_recording(
+        self,
+        device: int | None = None,
+        channels: int = 1,
+        samplerate: int = SAMPLE_RATE,
+        monitor: bool = False,
+        monitor_gain: float = 0.8,
+    ) -> int:
+        """开始录音（返回实际采样率）。设备不可用时抛出 RuntimeError。"""
+        if self._disabled:
+            raise RuntimeError(t("当前环境没有可用的音频设备，无法录音"))
+        if self._recording:
+            raise RuntimeError(t("已经在录音中"))
+        try:
+            import sounddevice as sd
+        except Exception as exc:
+            raise RuntimeError(t("当前环境没有可用的音频设备，无法录音")) from exc
+        channels = 2 if int(channels) >= 2 else 1
+
+        def _open(sr: int):
+            return sd.InputStream(
+                device=device,
+                channels=channels,
+                samplerate=int(sr),
+                dtype="float32",
+                blocksize=BLOCK_SIZE,
+                callback=self._input_callback,
+            )
+
+        stream = None
+        last_exc: Exception | None = None
+        candidates = [int(samplerate)]
+        try:
+            if device is not None:
+                dev_info = sd.query_devices(device)
+            else:
+                dev_info = sd.query_devices(kind="input")
+            dev_sr = int(round(float(dev_info.get("default_samplerate", samplerate))))
+            if dev_sr not in candidates:
+                candidates.append(dev_sr)
+        except Exception as exc:
+            last_exc = exc
+        for sr in candidates:
+            try:
+                stream = _open(sr)
+                stream.start()
+                break
+            except Exception as exc:
+                last_exc = exc
+                stream = None
+        if stream is None:
+            raise RuntimeError(t("无法打开录音设备：{error}", error=last_exc or "?"))
+        with self._rec_lock:
+            self._rec_stream = stream
+            self._rec_sr = int(round(float(stream.samplerate)))
+            self._rec_channels = channels
+            self._rec_chunks = []
+            self._rec_monitor = bool(monitor)
+            self._rec_monitor_gain = max(0.0, min(2.0, float(monitor_gain)))
+            self._rec_peak = 0.0
+            self._rec_rms = 0.0
+            self._rec_frames = 0
+            self._monitor_w = 0
+            self._monitor_r = 0
+            self._monitor_avail = 0
+            self._recording = True
+        return self._rec_sr
+
+    def set_monitor(self, enabled: bool) -> None:
+        with self._rec_lock:
+            self._rec_monitor = bool(enabled)
+            if not enabled:
+                self._monitor_w = 0
+                self._monitor_r = 0
+                self._monitor_avail = 0
+
+    def _stop_recording_stream(self) -> None:
+        with self._rec_lock:
+            stream = self._rec_stream
+            self._rec_stream = None
+            self._recording = False
+        if stream is not None:
+            try:
+                stream.stop()
+                stream.close()
+            except Exception:
+                logging.getLogger(__name__).warning("关闭录音流失败", exc_info=True)
+
+    def stop_recording(self) -> tuple[np.ndarray, int]:
+        """停止录音，返回 (音频数组 (frames, channels) float32, 采样率)。"""
+        self._stop_recording_stream()
+        with self._rec_lock:
+            chunks = self._rec_chunks
+            self._rec_chunks = []
+            channels = self._rec_channels
+            sr = self._rec_sr
+            self._rec_peak = 0.0
+            self._rec_rms = 0.0
+            self._monitor_avail = 0
+        if not chunks:
+            return np.zeros((0, channels), dtype=np.float32), sr
+        audio = np.concatenate(chunks, axis=0).astype(np.float32, copy=False)
+        return audio, sr
+
+    def _input_callback(self, indata, frames, time_info, status) -> None:
+        try:
+            data = np.array(indata[:frames], dtype=np.float32, copy=True)
+        except Exception:
+            return
+        if data.ndim == 1:
+            data = data[:, None]
+        peak = float(np.max(np.abs(data))) if data.size else 0.0
+        sq = float(np.mean(data.astype(np.float64) ** 2)) if data.size else 0.0
+        rms = sq ** 0.5
+        with self._rec_lock:
+            if not self._recording:
+                return
+            self._rec_chunks.append(data)
+            self._rec_frames += len(data)
+            self._rec_peak = peak
+            self._rec_rms = 0.65 * self._rec_rms + 0.35 * rms
+            if self._rec_monitor:
+                mono = data.mean(axis=1).astype(np.float32) * np.float32(self._rec_monitor_gain)
+                n = len(mono)
+                if n >= MONITOR_RING_SIZE:
+                    mono = mono[-MONITOR_RING_SIZE:]
+                    n = len(mono)
+                write = self._monitor_w
+                first = min(n, MONITOR_RING_SIZE - write)
+                self._monitor_ring[write:write + first] = mono[:first]
+                if n > first:
+                    self._monitor_ring[: n - first] = mono[first:]
+                self._monitor_w = (write + n) % MONITOR_RING_SIZE
+                self._monitor_avail = min(MONITOR_RING_SIZE, self._monitor_avail + n)
+                if self._monitor_avail >= MONITOR_RING_SIZE:
+                    self._monitor_r = self._monitor_w
 
     # ------------------------------------------------------------------ 状态
     @property
@@ -233,8 +438,30 @@ class AudioEngine:
                 self._fill_playback(out)
             self._mix_voices(out)
             out *= np.float32(self._master)
+        self._mix_monitor(out)
+        with self._lock:
             self.last_peak = float(np.max(np.abs(out))) if out.size else 0.0
         outdata[:] = out
+
+    def _mix_monitor(self, out: np.ndarray) -> None:
+        """把录音监听信号混入输出。"""
+        if not self._rec_monitor:
+            return
+        with self._rec_lock:
+            if not self._rec_monitor or self._monitor_avail <= 0:
+                return
+            n = min(len(out), self._monitor_avail)
+            r = self._monitor_r
+            first = min(n, MONITOR_RING_SIZE - r)
+            seg = np.empty(n, dtype=np.float32)
+            seg[:first] = self._monitor_ring[r:r + first]
+            if n > first:
+                seg[first:] = self._monitor_ring[: n - first]
+            self._monitor_r = (r + n) % MONITOR_RING_SIZE
+            self._monitor_avail -= n
+        out[:n, 0] += seg
+        out[:n, 1] += seg
+        np.clip(out, -1.0, 1.0, out=out)
 
     def _fill_playback(self, out: np.ndarray) -> None:
         frames = len(out)
