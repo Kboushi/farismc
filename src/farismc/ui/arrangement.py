@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
+    QDoubleSpinBox,
     QFormLayout,
     QGridLayout,
     QGroupBox,
@@ -1718,8 +1719,9 @@ class TempoMapDialog(QDialog):
         super().__init__(parent)
         self.project = project
         self.setWindowTitle(t("速度与拍号映射"))
-        self.setMinimumWidth(520)
+        self.setMinimumWidth(620)
         self._tempo_bars: list[QSpinBox] = []
+        self._tempo_beat_offsets: list[QDoubleSpinBox] = []
         self._tempo_bpms: list[QSpinBox] = []
         self._tempo_ramps: list[QComboBox] = []
         self._sig_bars: list[QSpinBox] = []
@@ -1728,10 +1730,10 @@ class TempoMapDialog(QDialog):
         root = QVBoxLayout(self)
         root.setSpacing(8)
 
-        tempo_group = QGroupBox(t("速度映射（40–240 BPM，最多 8 个节点）"))
+        tempo_group = QGroupBox(t("速度映射（40–240 BPM，最多 8 个节点，位置精确到拍）"))
         tl = QVBoxLayout(tempo_group)
         self.tempo_table = QTableWidget(0, 3)
-        self.tempo_table.setHorizontalHeaderLabels([t("起始小节"), "BPM", t("到下一节点")])
+        self.tempo_table.setHorizontalHeaderLabels([t("起始位置"), "BPM", t("到下一节点")])
         self.tempo_table.verticalHeader().setVisible(False)
         self.tempo_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.tempo_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
@@ -1768,7 +1770,7 @@ class TempoMapDialog(QDialog):
         sl.addLayout(sbtns)
         root.addWidget(sig_group)
 
-        self.hint = QLabel(t("时间换算统一按「拍 → 秒」分段积分；所有轨道、WAV 导出与 MIDI 导出都会使用这里的速度与拍号映射。"))
+        self.hint = QLabel(t("时间换算统一按「拍 → 秒」分段积分；速度节点可设在小节内任意拍位，所有轨道、WAV 导出与 MIDI 导出都会使用这里的速度与拍号映射。"))
         self.hint.setWordWrap(True)
         root.addWidget(self.hint)
 
@@ -1790,6 +1792,7 @@ class TempoMapDialog(QDialog):
     def _load(self) -> None:
         p = self.project
         self._tempo_bars.clear()
+        self._tempo_beat_offsets.clear()
         self._tempo_bpms.clear()
         self._tempo_ramps.clear()
         self._sig_bars.clear()
@@ -1798,31 +1801,61 @@ class TempoMapDialog(QDialog):
         self.sig_table.setRowCount(0)
         for i, node in enumerate(p.tempo_nodes()[:MAX_TEMPO_NODES]):
             bar0 = 0 if i == 0 else p.bar_at_beat(node.beat)
-            self._append_tempo_row(bar0, node.bpm, fixed=(i == 0), ramp=node.normalized_ramp())
+            offset = 0.0 if i == 0 else max(0.0, node.beat - p.bar_start_beat(bar0))
+            self._append_tempo_row(bar0, node.bpm, fixed=(i == 0), ramp=node.normalized_ramp(), beat_offset=offset)
         for i, node in enumerate(p.time_sig_nodes()):
             self._append_sig_row(node.bar, [node.numerator, node.denominator], fixed=(i == 0))
         self._refresh_curve()
 
+    def _row_beat(self, index: int) -> float:
+        p = self.project
+        if index <= 0:
+            return 0.0
+        bar0 = max(0, min(int(self._tempo_bars[index].value()) - 1, p.bars - 1))
+        offset = float(self._tempo_beat_offsets[index].value()) if index < len(self._tempo_beat_offsets) else 0.0
+        return round(p.bar_start_beat(bar0) + max(0.0, offset), 4)
+
     def _refresh_curve(self) -> None:
         p = self.project
         points: list[tuple[float, float, str]] = []
-        for i, (bar_spin, bpm_spin, ramp_combo) in enumerate(zip(self._tempo_bars, self._tempo_bpms, self._tempo_ramps)):
-            bar0 = 0 if i == 0 else int(bar_spin.value()) - 1
-            beat = 0.0 if bar0 <= 0 else p.bar_start_beat(max(0, min(bar0, p.bars - 1)))
+        for i, (bpm_spin, ramp_combo) in enumerate(zip(self._tempo_bpms, self._tempo_ramps)):
+            beat = self._row_beat(i)
             ramp = ramp_combo.currentData() or "hold"
             points.append((beat, float(bpm_spin.value()), str(ramp)))
         points.sort(key=lambda item: item[0])
         self.tempo_curve.set_curve(points, p.total_beats, p.beats_per_bar)
 
-    def _append_tempo_row(self, bar0: int, bpm: float, fixed: bool, ramp: str = "hold") -> None:
+    def _sync_beat_range(self, bar_spin: QSpinBox, beat_spin: QDoubleSpinBox) -> None:
+        p = self.project
+        bar0 = max(0, min(int(bar_spin.value()) - 1, p.bars - 1))
+        beat_spin.setMaximum(max(0.0, float(p.bar_beats(bar0))))
+        self._refresh_curve()
+
+    def _append_tempo_row(self, bar0: int, bpm: float, fixed: bool, ramp: str = "hold", beat_offset: float = 0.0) -> None:
         p = self.project
         row = self.tempo_table.rowCount()
         self.tempo_table.insertRow(row)
+        bar0 = max(0, min(int(bar0), p.bars - 1))
         bar_spin = QSpinBox()
         bar_spin.setRange(1, max(1, p.bars))
-        bar_spin.setValue(int(max(0, min(bar0, p.bars - 1))) + 1)
+        bar_spin.setValue(bar0 + 1)
         bar_spin.setEnabled(not fixed)
-        bar_spin.setToolTip(t("速度变化从该小节开始生效"))
+        bar_spin.setToolTip(t("速度变化从该位置开始生效（可选小节内任意拍位）"))
+        beat_spin = QDoubleSpinBox()
+        beat_spin.setDecimals(2)
+        beat_spin.setSingleStep(0.25)
+        beat_spin.setRange(0.0, max(0.0, float(p.bar_beats(bar0))))
+        beat_spin.setValue(0.0 if fixed else max(0.0, min(float(beat_offset), float(p.bar_beats(bar0)))))
+        beat_spin.setEnabled(not fixed)
+        beat_spin.setToolTip(t("速度变化从该位置开始生效（可选小节内任意拍位）"))
+        pos_widget = QWidget()
+        pos_layout = QHBoxLayout(pos_widget)
+        pos_layout.setContentsMargins(2, 0, 2, 0)
+        pos_layout.setSpacing(3)
+        pos_layout.addWidget(bar_spin, 1)
+        pos_layout.addWidget(QLabel(t("小节")))
+        pos_layout.addWidget(beat_spin, 1)
+        pos_layout.addWidget(QLabel(t("拍")))
         bpm_spin = QSpinBox()
         bpm_spin.setRange(MIN_BPM, MAX_BPM)
         bpm_spin.setValue(int(round(bpm)))
@@ -1834,13 +1867,15 @@ class TempoMapDialog(QDialog):
         idx = ramp_combo.findData(ramp if ramp in ("hold", "linear", "ease") else "hold")
         ramp_combo.setCurrentIndex(max(0, idx))
         ramp_combo.setToolTip(t("该节点到下一节点之间的速度过渡方式"))
-        bar_spin.valueChanged.connect(lambda _v: self._refresh_curve())
+        bar_spin.valueChanged.connect(lambda _v, b=bar_spin, o=beat_spin: self._sync_beat_range(b, o))
+        beat_spin.valueChanged.connect(lambda _v: self._refresh_curve())
         bpm_spin.valueChanged.connect(lambda _v: self._refresh_curve())
         ramp_combo.currentIndexChanged.connect(lambda _i: self._refresh_curve())
-        self.tempo_table.setCellWidget(row, 0, bar_spin)
+        self.tempo_table.setCellWidget(row, 0, pos_widget)
         self.tempo_table.setCellWidget(row, 1, bpm_spin)
         self.tempo_table.setCellWidget(row, 2, ramp_combo)
         self._tempo_bars.append(bar_spin)
+        self._tempo_beat_offsets.append(beat_spin)
         self._tempo_bpms.append(bpm_spin)
         self._tempo_ramps.append(ramp_combo)
 
@@ -1870,16 +1905,24 @@ class TempoMapDialog(QDialog):
     def sig_count(self) -> int:
         return len(self._sig_combos)
 
-    def add_tempo_node(self, bar0: int | None = None, bpm: int | None = None) -> bool:
+    def add_tempo_node(self, bar0: int | None = None, bpm: int | None = None, beat_offset: float = 0.0) -> bool:
         if len(self._tempo_bpms) >= MAX_TEMPO_NODES:
             return False
         p = self.project
         if bar0 is None:
-            last = int(self._tempo_bars[-1].value()) - 1 if self._tempo_bars else 0
-            bar0 = min(p.bars - 1, last + 1)
+            if self._tempo_bpms:
+                last_beat = self._row_beat(len(self._tempo_bpms) - 1)
+                candidate = last_beat + float(p.beats_per_bar)
+                if p.total_beats > 0:
+                    candidate = min(candidate, max(0.0, p.total_beats - 0.25))
+                bar0 = p.bar_at_beat(candidate)
+                beat_offset = max(0.0, candidate - p.bar_start_beat(bar0))
+            else:
+                bar0 = 0
+                beat_offset = 0.0
         if bpm is None:
             bpm = int(self._tempo_bpms[-1].value()) if self._tempo_bpms else p.bpm
-        self._append_tempo_row(int(bar0), float(bpm), fixed=False)
+        self._append_tempo_row(int(bar0), float(bpm), fixed=False, beat_offset=float(beat_offset))
         self.tempo_table.selectRow(self.tempo_table.rowCount() - 1)
         self._refresh_curve()
         return True
@@ -1889,6 +1932,8 @@ class TempoMapDialog(QDialog):
             return False
         self.tempo_table.removeRow(index)
         self._tempo_bars.pop(index)
+        if index < len(self._tempo_beat_offsets):
+            self._tempo_beat_offsets.pop(index)
         self._tempo_bpms.pop(index)
         if index < len(self._tempo_ramps):
             self._tempo_ramps.pop(index)
@@ -1914,24 +1959,20 @@ class TempoMapDialog(QDialog):
         self._sig_combos.pop(index)
         return True
 
-    def tempo_values(self) -> list[tuple[int, int]]:
-        """返回 [(起始小节(0 起), BPM)]；0 小节固定为第 1 行，重复小节以后者为准。"""
-        p = self.project
-        by_bar: dict[int, int] = {}
-        for i, (bar_spin, bpm_spin) in enumerate(zip(self._tempo_bars, self._tempo_bpms)):
-            bar0 = 0 if i == 0 else int(bar_spin.value()) - 1
-            by_bar[max(0, min(bar0, p.bars - 1))] = int(bpm_spin.value())
-        return sorted(by_bar.items())
+    def tempo_values(self) -> list[tuple[float, int]]:
+        """返回 [(绝对拍位置, BPM)]；第 0 拍固定为第 1 行，重复位置以后者为准。"""
+        by_beat: dict[float, int] = {}
+        for i, bpm_spin in enumerate(self._tempo_bpms):
+            by_beat[self._row_beat(i)] = int(bpm_spin.value())
+        return sorted(by_beat.items())
 
-    def tempo_values_with_ramps(self) -> list[tuple[int, int, str]]:
-        """返回 [(起始小节(0 起), BPM, 过渡方式)]；重复小节以后者为准。"""
-        p = self.project
-        by_bar: dict[int, tuple[int, str]] = {}
-        for i, (bar_spin, bpm_spin, ramp_combo) in enumerate(zip(self._tempo_bars, self._tempo_bpms, self._tempo_ramps)):
-            bar0 = 0 if i == 0 else int(bar_spin.value()) - 1
+    def tempo_values_with_ramps(self) -> list[tuple[float, int, str]]:
+        """返回 [(绝对拍位置, BPM, 过渡方式)]；重复位置以后者为准。"""
+        by_beat: dict[float, tuple[int, str]] = {}
+        for i, (bpm_spin, ramp_combo) in enumerate(zip(self._tempo_bpms, self._tempo_ramps)):
             ramp = str(ramp_combo.currentData() or "hold")
-            by_bar[max(0, min(bar0, p.bars - 1))] = (int(bpm_spin.value()), ramp)
-        return [(bar, val[0], val[1]) for bar, val in sorted(by_bar.items())]
+            by_beat[self._row_beat(i)] = (int(bpm_spin.value()), ramp)
+        return [(beat, val[0], val[1]) for beat, val in sorted(by_beat.items())]
 
     def sig_values(self) -> list[tuple[int, int, int]]:
         """返回 [(起始小节(0 起), 分子, 分母)]；0 小节固定为第 1 行。"""

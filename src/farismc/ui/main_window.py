@@ -6600,12 +6600,12 @@ class MainWindow(QMainWindow):
         p = self.project
         tempo_nodes = []
         for item in tempo_values:
-            bar0, bpm = int(item[0]), float(item[1])
+            beat, bpm = max(0.0, float(item[0])), float(item[1])
             ramp = str(item[2]) if len(item) >= 3 and item[2] in ("hold", "linear", "ease") else "hold"
-            tempo_nodes.append((0.0 if bar0 == 0 else p.bar_start_beat(bar0), bpm, ramp))
+            tempo_nodes.append((beat, bpm, ramp))
         changed_tempo = p.set_tempo_map(tempo_nodes)
         changed_sig = p.set_time_signature_map(
-            [(int(bar0), int(num), int(den)) for bar0, num, den in sig_values]
+            [(int(sig_bar0), int(num), int(den)) for sig_bar0, num, den in sig_values]
         )
         if not (changed_tempo or changed_sig):
             return False
