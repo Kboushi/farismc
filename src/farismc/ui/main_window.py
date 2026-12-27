@@ -776,6 +776,19 @@ class MainWindow(QMainWindow):
         self.addToolBar(Qt.ToolBarArea.TopToolBarArea, tb)
         self.toolbar = tb
 
+        self.act_undo = QAction(t("撤销"), self)
+        self.act_undo.setShortcut(QKeySequence.StandardKey.Undo)
+        self.act_undo.setToolTip(t("撤销") + " (⌘Z)")
+        self.act_undo.triggered.connect(self.undo)
+        tb.addAction(self.act_undo)
+
+        self.act_redo = QAction(t("重做"), self)
+        self.act_redo.setShortcut(QKeySequence.StandardKey.Redo)
+        self.act_redo.setToolTip(t("重做") + " (⇧⌘Z)")
+        self.act_redo.triggered.connect(self.redo)
+        tb.addAction(self.act_redo)
+        tb.addSeparator()
+
         self.act_play = QAction(t("播放"), self)
         self.act_play.setShortcut(QKeySequence(Qt.Key.Key_Space))
         self.act_play.setToolTip(t("播放 / 暂停（空格）"))
@@ -888,6 +901,7 @@ class MainWindow(QMainWindow):
 
         for b in tb.findChildren(QAbstractButton):
             b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._update_undo_actions()
 
     def _build_central(self) -> None:
         central = QWidget()
@@ -1115,12 +1129,6 @@ class MainWindow(QMainWindow):
 
         m_edit = mb.addMenu(t("编辑"))
         self.menu_edit = m_edit
-        self.act_undo = QAction(t("撤销"), self)
-        self.act_undo.setShortcut(QKeySequence.StandardKey.Undo)
-        self.act_undo.triggered.connect(self.undo)
-        self.act_redo = QAction(t("重做"), self)
-        self.act_redo.setShortcut(QKeySequence.StandardKey.Redo)
-        self.act_redo.triggered.connect(self.redo)
         self.act_delete_note = QAction(t("删除选中音符"), self)
         self.act_delete_note.setToolTip(t("在钢琴卷帘中删除当前选中的音符（Delete / Backspace）"))
         self.act_delete_note.triggered.connect(self._delete_selected_note)
@@ -1697,7 +1705,9 @@ class MainWindow(QMainWindow):
 
         self.menu_edit.setTitle(t("编辑"))
         self.act_undo.setText(t("撤销"))
+        self.act_undo.setToolTip(t("撤销") + " (⌘Z)")
         self.act_redo.setText(t("重做"))
+        self.act_redo.setToolTip(t("重做") + " (⇧⌘Z)")
         self.act_delete_note.setText(t("删除选中音符"))
         self.act_delete_note.setToolTip(t("在钢琴卷帘中删除当前选中的音符（Delete / Backspace）"))
         self.act_select_all.setText(t("全选音符"))
