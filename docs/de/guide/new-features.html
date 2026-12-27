@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Neuerungen in v1.0–v1.2.4 · FarisMC Benutzerhandbuch</title>
+<title>Neuerungen in v1.0–v1.3.0 · FarisMC Benutzerhandbuch</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -51,13 +51,13 @@
       <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
-      <a class="active" href="new-features.html">Neuerungen in v1.0–v1.2.4</a>
+      <a class="active" href="new-features.html">Neuerungen in v1.0–v1.3.0</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">Dokumentation</a> / Neuerungen in v1.0–v1.2.4</p>
-    <h1>Neuerungen in v1.0–v1.2.4</h1>
-    <p class="lead">Dieses Kapitel bündelt alle Funktionen, die seit v0.9.0 zu FarisMC hinzugekommen sind — vom Plugin-Host, der Asset-Bibliothek und den Sync-Werkzeugen in v1.0 über deklarative Erweiterungspakete (v1.1) bis zu Audioanalyse, Rauschunterdrückung bei Aufnahmen, natürlichem Gesang auf Phrasenebene und der Rahmenauswahl im Drum-Grid in v1.2–v1.2.3 sowie dem minimalistischen Aufnahmepanel, Akustikgitarre, Klangreglern und der Audioclip-Wellenformbearbeitung in v1.2.4 — mit genauen Menüpfaden und Schritt-für-Schritt-Anleitungen.</p>
+<p class="crumb"><a href="../index.html">Dokumentation</a> / Neuerungen in v1.0–v1.3.0</p>
+    <h1>Neuerungen in v1.0–v1.3.0</h1>
+    <p class="lead">Dieses Kapitel bündelt alle Funktionen, die seit v0.9.0 zu FarisMC hinzugekommen sind — vom Plugin-Host, der Asset-Bibliothek und den Sync-Werkzeugen in v1.0 über deklarative Erweiterungspakete (v1.1) bis zu Audioanalyse, Rauschunterdrückung bei Aufnahmen, natürlichem Gesang auf Phrasenebene und der Rahmenauswahl im Drum-Grid in v1.2–v1.2.3 sowie dem minimalistischen Aufnahmepanel, Akustikgitarre, Klangreglern und der Audioclip-Wellenformbearbeitung in v1.2.4 — mit genauen Menüpfaden und Schritt-für-Schritt-Anleitungen. Der letzte Abschnitt fasst das aktuelle Profi-Upgrade zusammen: sichtbare Tempo-Ramps, weiche Automation, Plugin-Latenzausgleich, TPDF-Dither, Mastering-Referenzabgleich und reichere eingebaute Klänge. Eine zweite Welle des Profi-Upgrades ergänzt Take-Comping mit mehreren Takes, Bezier-Automationskurven, Monitoring mit geringer Latenz und wählbaren Puffern sowie WAV- und Stem-Export mit Überabtastung.</p>
     
 <h2 id="plugins">1. Plugin-Host: Audio Units &amp; VST3 (v1.0)</h2>
 <p>FarisMC hostet macOS-<strong>Audio Units</strong> (systemeigene Instrumente und Effekte) und <strong>VST3</strong>-Plugins (gescannt und geladen über das mitgelieferte Paket <code>pedalboard</code>). Plugins laufen in einem isolierten Worker-Subprozess: Ein abstürzendes, fehlendes oder deaktiviertes Plugin wird nur umgangen und in der Statusleiste gemeldet — das Projekt bleibt weiter bearbeitbar, abspielbar und speicherbar.</p>
@@ -137,7 +137,56 @@
 <ul class="checks">
 <li>Sofort importierbare Beispiele liegen in <code>examples/extension-packs/</code>: <code>example-kalimba.fmcpkg</code> (nicht-vokales Instrument mit einem Sample) und <code>example-sample-voice.fmcpkg</code> (fünf Vokal-Samples mit Textzuordnung und nahtloser Schleife), jeweils mit Demo-Projekt und Quell-WAVs. Neu bauen mit <code>packaging/build_extension_examples.py</code>.</li>
 </ul>
-<h2 id="faq">10. Häufige Fragen</h2>
+<h2 id="pro">10. v1.3.0: Profi-Upgrade: Tempo-Ramps, Automation &amp; Bezier-Kurven, Latenzausgleich, Dither, Mastering-Referenzabgleich, Take-Comping, Monitoring &amp; Überabtastung</h2>
+<p>Dieses Profi-Upgrade bringt musikalisch wichtige Entscheidungen direkt sichtbar und hörbar ins Fenster — ohne Code und ohne manuelles Ausrichten.</p>
+<h3>Tempo-Ramps mit Live-Kurve</h3>
+<ul class="checks">
+<li>Öffne <strong>Arrangieren → Tempo- und Taktart-Map…</strong> (oder <strong>Tempo &amp; Taktart…</strong> in der Arrangier-Werkzeugleiste): Oben zeigt ein Live-Diagramm die BPM-Kurve über dem Taktgitter mit Punkten für die Tempoknoten.</li>
+<li>Für jeden Knoten wählst du den Übergang zum nächsten: <strong>Halten</strong>, <strong>Linear verlaufend</strong> oder <strong>Weich ein-/ausblenden</strong> (sanftes Beschleunigen / Abbremsen entlang einer S-Kurve). Wiedergabe, Abspielkopf, Loop sowie WAV- und MIDI-Export folgen der integrierten Rampe; der MIDI-Export schreibt dichte Tempo-Events über Rampen, damit andere DAWs dieselbe Kurve hören.</li>
+</ul>
+<h3>Automation mit weichem Ein-/Ausblenden</h3>
+<ul class="checks">
+<li>Im <strong>Automatisierung</strong>-Editor gibt es bei <strong>Interpolationsart</strong> die Option <strong>Weich ein-/ausblenden</strong>, die zwischen Steuerpunkten glatte S-Kurven statt Geraden zeichnet.</li>
+<li>Wiedergabe und Export verwenden dieselben Smoothstep-Werte — was du siehst, hörst du auch.</li>
+</ul>
+<h3>Plugin-Latenzausgleich und TPDF-Dither</h3>
+<ul class="checks">
+<li>Die Plugin-Latenz wird automatisch gemessen (AU-Meldung, VST3-Impulsantwort) und in Insert-Effektketten sowie bei Instrument-Plugins ausgeglichen, sodass parallele Spuren ohne manuelles Verschieben phasengleich bleiben.</li>
+<li>Der WAV-Export mit 16/24 Bit aktiviert standardmäßig deterministisches TPDF-Dither; die Option <strong>TPDF-Dither (entfernt Quantisierungsverzerrung, empfohlen)</strong> im Exportdialog schaltet es ab, für 32-Bit-Float und MP3 ist es deaktiviert.</li>
+</ul>
+<h3>Mastering-Referenzabgleich</h3>
+<ul class="checks">
+<li>Öffne <strong>Datei → Mastering…</strong> und nutze <strong>Referenzabgleich (Referenzspektrum &amp; -lautheit)</strong>: Klicke auf <strong>Referenzaudio wählen…</strong> und lade eine fertige Referenzdatei (WAV / AIFF / FLAC / MP3); die Analyse läuft im Hintergrund und der Dialog bleibt bedienbar.</li>
+<li>Das eingebaute Diagramm überlagert das Spektrum des aktuellen Mixes (gedimmt) und das Referenzspektrum (Akzentfarbe) über 48 logarithmische Bänder von 40 Hz bis 16 kHz, mit beiden LUFS-Werten und vorgeschlagenen EQ-Gains für Tiefen / Mitten / Höhen.</li>
+<li>Klicke auf <strong>Abgleich auf Master-EQ &amp; Lautheitsziel anwenden</strong>, um die Vorschläge zum Master-EQ zu addieren und das Lautheitsziel anzupassen, dann mit OK bestätigen.</li>
+</ul>
+<h3>Reichere eingebaute Klänge</h3>
+<ul class="checks">
+<li>Der eingebaute Hall ist jetzt eine zweibandige Stereo-Faltungsimpulsantwort mit vereinzelten frühen Reflexionen für einen dichteren, natürlicheren Ausklang.</li>
+<li>Der Sampler tastet mit kubischer Catmull-Rom-Interpolation ab und transponiert dadurch sauberer als mit linearer Interpolation.</li>
+</ul>
+<h3>Take-Comping und mehrere Takes</h3>
+<ul class="checks">
+<li>Rechtsklick auf einen Audioclip und <strong>Neuen Take aufnehmen (ab Clip-Anfang)…</strong> wählen, um einen weiteren Durchgang über denselben Bereich aufzunehmen (Referenzwiedergabe und Vorzähler funktionieren wie gewohnt; der Take wird als 24-Bit-WAV neben dem Projektaudio gespeichert), danach <strong>Take-Comping / Verwalten…</strong> öffnen.</li>
+<li>Das Take-Comping-Fenster zeigt oben die Zeile <strong>Comp-Ergebnis</strong> und darunter eine Zeile pro Take. Ziehe auf einer Take-Zeile, um den Bereich zu wählen, den dieser Take spielt (Raster: 1/16, 1/8 oder 1/4 Schlag, ein Takt oder kein Raster); Rechtsklick auf einen Comp-Abschnitt stellt das Original wieder her; mit <strong>Ausgewählten Take löschen</strong>, <strong>Neuen Take aufnehmen…</strong> oder <strong>Gesamtes Comping löschen</strong> verwaltest du die Takes. Neu aufgenommene Takes werden beim Abbrechen des Dialogs gelöscht.</li>
+<li>Nicht zugewiesene Bereiche spielen das Original. Überlappende Auswahlen überschreiben frühere, und benachbarte Bereiche desselben Takes werden automatisch zusammengeführt. In der Arrangieransicht werden Take-Wellenformen und genutzte Bereiche goldfarben überlagert und das Clip-Label zeigt <strong>Take-Comp</strong>. Teilen, Kürzen, Kopieren und Löschen von Takten hält Takes und Comp-Bereiche ausgerichtet; Takes werden mit relativen Pfaden gespeichert, fehlende Take-Dateien lassen sich beim Öffnen oder über „Dateien sammeln“ neu zuordnen.</li>
+</ul>
+<h3>Bezier-Automationskurven</h3>
+<ul class="checks">
+<li>Wähle im <strong>Automatisierung</strong>-Editor bei <strong>Interpolation</strong> die Option <strong>Bezier</strong>, um auf jedem Abschnitt zwischen zwei Punkten zwei ziehbare Steuerpunkte anzuzeigen. Ziehe einen Punkt nach oben oder unten, um den Abschnitt zu biegen (−0.5 bis 1.5, Standard 0 und 1 für eine glatte S-Kurve); Wiedergabe und Export werten dieselbe kubische Kurve aus.</li>
+<li>Die Steuerpunkte bleiben beim Hinzufügen, Verschieben oder Löschen von Punkten erhalten, und jeder Abschnitt merkt sich seine eigene Kurvenform.</li>
+</ul>
+<h3>Monitoring mit geringer Latenz</h3>
+<ul class="checks">
+<li>Aktiviere in <strong>Audio aufnehmen…</strong> die <strong>Eingangsüberwachung</strong> und wähle einen <strong>Monitoring-Puffer</strong>: <strong>Geringe Latenz (16 ms)</strong> (Standard), <strong>Standard (32 ms)</strong> oder <strong>Stabil (64 ms)</strong>. Kleinere Puffer reagieren schneller, größere halten den Klang auf weniger stabilen Geräten knacksfrei. Kopfhörer tragen, um Rückkopplung zu vermeiden.</li>
+<li>Beim Monitoring läuft der Eingang in kleinen Blöcken zu 128 Frames durch einen begrenzten Jitter-Puffer mit knacksfreiem 64-Frame-Einblenden beim Klangstart; weicht die Geräte-Abtastrate vom Projekt ab, wird das Monitoring in Echtzeit weich umgerechnet.</li>
+</ul>
+<h3>Export mit Überabtastung</h3>
+<ul class="checks">
+<li>Der Exportdialog ergänzt eine Auswahl <strong>Überabtastung</strong>: <strong>Aus (Original-Abtastrate)</strong>, <strong>2× Überabtastung (glattere Höhen)</strong> oder <strong>4× Überabtastung (höchste Präzision)</strong>. Sie gilt für WAV-Export, Stem-Export und die Analyse vor dem Export und ist für MP3 deaktiviert (der externe Encoder arbeitet immer mit 44,1 kHz).</li>
+<li>Vor Begrenzung und Rückabtastung wird der Mix 2× oder 4× hochabgetastet, damit der Brickwall-Limiter Inter-Sample-True-Peaks erfasst, und danach mit einem anti-aliasenden FFT-Resampler zurückgerechnet; der Export dauert länger, hohe Frequenzen bleiben aber sauberer und vermeiden Aliasing und Clipping.</li>
+</ul>
+<h2 id="faq">11. Häufige Fragen</h2>
 <div class="table-wrap">
 <table><thead><tr><th>Frage</th><th>Antwort</th></tr></thead><tbody><tr><td>Der Plugin-Manager findet keine Plugins</td><td>Stelle sicher, dass AU- / VST3-Plugins in den üblichen System- oder Benutzerordnern installiert sind, und klicke Neu scannen. Deaktivierte Einträge lassen sich in derselben Liste wieder aktivieren.</td></tr><tr><td>Mein Gerät sieht FarisMC Out nicht</td><td>Zuerst <strong>MIDI → Virtueller MIDI-Ausgangsport (FarisMC Out)</strong> aktivieren; der Port existiert nur, solange FarisMC läuft.</td></tr><tr><td>Ich teile ein Paket, aber der Empfänger hat kein Python</td><td>Genau dafür gibt es deklarative Pakete: <code>pack.json</code> v2 mit <code>samples</code> oder <code>onnx-tts</code> braucht kein Python. Alte Python-Pakete installieren weiterhin, mit Warnung.</td></tr><tr><td>Die Audioanalyse dauert lange</td><td>Sie rechnet im Hintergrund und das Fenster bleibt bedienbar. Beginne mit 2-Stem-Trennung oder einem einzelnen Transkriptions-Tab; vor Optionswechsel übernommene Ergebnisse werden nicht verworfen.</td></tr><tr><td>Die Rauschunterdrückung macht meine Stimme dumpf</td><td>Reduktionsmenge verringern oder das Preset Instrument probieren; nach Optionsänderungen erneut Auto-optimieren und die Vergleichsansicht mit ▶ Entferntes Rauschen prüfen.</td></tr><tr><td>Shift+Ziehen im Drum-Grid tut nichts</td><td>Shift vor dem Drücken der Maustaste auf leerer Fläche oder einer Zelle halten. Normales Ziehen malt weiterhin Hits wie bisher.</td></tr></tbody></table>
 </div>
@@ -146,7 +195,7 @@
       <a class="prev" href="appearance.html"><span class="lbl">← Zurück</span><span class="ttl">Darstellung, Sprache &amp; Tastenkürzel</span></a>
       <a class="next" href="../index.html"><span class="lbl">Zur Startseite →</span><span class="ttl">Dokumentation</span></a>
     </nav>
-<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.2.4 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.0 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

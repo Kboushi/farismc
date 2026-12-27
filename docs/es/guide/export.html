@@ -51,13 +51,15 @@
       <a class="active" href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
-      <a href="new-features.html">Novedades v1.0–v1.2.4</a>
+      <a href="new-features.html">Novedades v1.0–v1.3.0</a>
     </nav>
   </aside>
   <main class="content">
 <p class="crumb"><a href="../index.html">Documentación</a> / Exportación de audio, stems y masterización</p>
     <h1>Exportación de audio, stems y masterización</h1>
     <p class="lead">Exportar convierte tu proyecto en audio que puedes compartir o publicar. Un único cuadro de diálogo <strong>Export Audio</strong> te permite elegir entre <strong>WAV</strong> (16, 24 o 32 bits en coma flotante; 44.1, 48 o 96 kHz), <strong>MP3</strong> (320 kbps, mediante un codificador externo) o <strong>stems</strong> (un WAV por pista audible más la mezcla maestra, guardados en una carpeta), de <strong>toda la canción</strong>, la <strong>región de bucle</strong> o los <strong>compases seleccionados en la vista de arreglo</strong>. Antes de guardar, FarisMC analiza el resultado y muestra el pico, el pico verdadero y la sonoridad integrada, y el cuadro de diálogo <strong>Mastering</strong> añade un EQ maestro, un compresor de bus, un limitador brickwall y un objetivo de sonoridad sobre la mezcla final. El metrónomo nunca se exporta.</p>
+    <div class="note"><span class="tag">Actualización</span>El diálogo de exportación añade <strong>sobremuestreo</strong> (Desactivado / 2× / 4×) para exportación WAV, pistas y análisis previo — sobremuestreo antes de la limitación true-peak y remuestreo FFT con antialias para agudos más limpios (desactivado para MP3). Véase <a href="new-features.html#pro">Mejora profesional</a>.</div>
+    <div class="note"><span class="tag">Actualización</span>La exportación WAV de 16/24 bits activa por defecto <strong>dither TPDF</strong> determinista (desactivable en el diálogo de exportación; desactivado en 32 bits flotante y MP3); <a href="export.html#mastering">Masterización</a> añade <strong>Ajuste a referencia</strong>: carga un archivo de referencia, compara ambos espectros en el gráfico y aplica con un clic las ganancias de EQ y el objetivo de sonoridad sugeridos. Véase <a href="new-features.html#pro">Mejora profesional</a>.</div>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -270,7 +272,7 @@
       <a class="prev" href="midi.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Importación, exportación MIDI y teclado externo</span></a>
       <a class="next" href="appearance.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Apariencia, idioma y atajos</span></a>
     </nav>
-<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.2.4 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.0 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

@@ -51,13 +51,15 @@
       <a class="active" href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
-      <a href="new-features.html">What's New in v1.0–v1.2.4</a>
+      <a href="new-features.html">What's New in v1.0–v1.3.0</a>
     </nav>
   </aside>
   <main class="content">
 <p class="crumb"><a href="../index.html">Docs Home</a> / Export Audio, Stems &amp; Mastering</p>
     <h1>Export Audio, Stems &amp; Mastering</h1>
     <p class="lead">Exporting renders your project into audio you can share or publish. One <strong>Export Audio</strong> dialog gives you a choice of <strong>WAV</strong> (16-bit, 24-bit or 32-bit float; 44.1, 48 or 96 kHz), <strong>MP3</strong> (320 kbps, via an external encoder) or <strong>stems</strong> (one WAV per audible track plus the master mix, saved into a folder), over the <strong>whole song</strong>, the <strong>loop region</strong> or the <strong>bars selected in the Arrangement view</strong>. Before you save, FarisMC analyzes the result and shows the peak, true peak and integrated loudness, and the <strong>Mastering</strong> dialog adds a master EQ, bus compressor, brickwall limiter and loudness target on top of the final mix. The metronome is never exported.</p>
+    <div class="note"><span class="tag">Update</span>The export dialog adds <strong>Oversampling</strong> (Off / 2× / 4×) for WAV, stems and pre-export analysis — upsample before true-peak limiting and return with an anti-aliased FFT resampler for cleaner highs (disabled for MP3). See <a href="new-features.html#pro">Professional upgrade</a>.</div>
+    <div class="note"><span class="tag">Update</span>16/24-bit WAV export now enables deterministic <strong>TPDF dither</strong> by default (toggle it in the export dialog; disabled for 32-bit float and MP3), and <a href="export.html#mastering">Mastering</a> adds <strong>Reference match</strong>: load a reference track, compare both spectra on the built-in graph, then apply the suggested EQ gains and loudness target in one click. See <a href="new-features.html#pro">Professional upgrade</a>.</div>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -270,7 +272,7 @@
       <a class="prev" href="midi.html"><span class="lbl">← Previous</span><span class="ttl">MIDI Import, Export &amp; External Keyboard</span></a>
       <a class="next" href="appearance.html"><span class="lbl">Next →</span><span class="ttl">Appearance, Language &amp; Shortcuts</span></a>
     </nav>
-<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.4 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.0 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

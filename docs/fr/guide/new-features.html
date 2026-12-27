@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nouveautés v1.0–v1.2.4 · Guide FarisMC</title>
+<title>Nouveautés v1.0–v1.3.0 · Guide FarisMC</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -51,13 +51,13 @@
       <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
-      <a class="active" href="new-features.html">Nouveautés v1.0–v1.2.4</a>
+      <a class="active" href="new-features.html">Nouveautés v1.0–v1.3.0</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">Documentation</a> / Nouveautés v1.0–v1.2.4</p>
-    <h1>Nouveautés v1.0–v1.2.4</h1>
-    <p class="lead">Ce chapitre rassemble toutes les fonctions ajoutées à FarisMC depuis la v0.9.0 — de l'hôte de plugins, la bibliothèque d'assets et les outils de synchronisation de la v1.0 aux packs d'extension déclaratifs (v1.1), puis à l'analyse audio, au nettoyage du bruit d'enregistrement, au chant naturel par phrase et au lasso de la grille de batterie en v1.2–v1.2.3, puis au panneau d'enregistrement minimaliste, à la guitare acoustique, aux macros de timbre et à l'édition de forme d'onde des extraits en v1.2.4 — avec les chemins de menus exacts et des instructions pas à pas.</p>
+<p class="crumb"><a href="../index.html">Documentation</a> / Nouveautés v1.0–v1.3.0</p>
+    <h1>Nouveautés v1.0–v1.3.0</h1>
+    <p class="lead">Ce chapitre rassemble toutes les fonctions ajoutées à FarisMC depuis la v0.9.0 — de l'hôte de plugins, la bibliothèque d'assets et les outils de synchronisation de la v1.0 aux packs d'extension déclaratifs (v1.1), puis à l'analyse audio, au nettoyage du bruit d'enregistrement, au chant naturel par phrase et au lasso de la grille de batterie en v1.2–v1.2.3, puis au panneau d'enregistrement minimaliste, à la guitare acoustique, aux macros de timbre et à l'édition de forme d'onde des extraits en v1.2.4 — avec les chemins de menus exacts et des instructions pas à pas. La dernière section présente la mise à niveau pro : rampes de tempo visuelles, automatisation douce, compensation de latence des plugins, dither TPDF, correspondance avec une référence de mastering et sons intégrés plus riches. Une deuxième vague de la mise à niveau pro ajoute le montage de prises multiples, les courbes d’automatisation Bézier, l’écoute à faible latence avec tampons au choix et l’export WAV / stems suréchantillonné.</p>
     
 <h2 id="plugins">1. Hôte de plugins : Audio Units &amp; VST3 (v1.0)</h2>
 <p>FarisMC héberge les <strong>Audio Units</strong> macOS (instruments et effets natifs) et les plugins <strong>VST3</strong> (analysés et chargés via le paquet <code>pedalboard</code> intégré). Les plugins tournent dans un sous-processus isolé : un plugin qui plante, manque ou est désactivé est simplement contourné et signalé dans la barre d'état — le projet reste éditable, lisible et enregistrable.</p>
@@ -137,7 +137,56 @@
 <ul class="checks">
 <li>Des exemples prêts à importer se trouvent dans <code>examples/extension-packs/</code> : <code>example-kalimba.fmcpkg</code> (instrument non vocal à un échantillon) et <code>example-sample-voice.fmcpkg</code> (cinq échantillons de voyelles avec correspondance des paroles et boucle sans coupure), chacun avec un projet de démo et les WAV sources. Régénérez-les avec <code>packaging/build_extension_examples.py</code>.</li>
 </ul>
-<h2 id="faq">10. FAQ</h2>
+<h2 id="pro">10. v1.3.0: Mise à niveau pro : rampes de tempo, automatisation et courbes Bézier, compensation de latence, dither, correspondance de mastering, montage de prises, écoute et suréchantillonnage</h2>
+<p>Cette mise à niveau rend les choix musicaux et de mixage directement visibles et auditables dans l’interface, sans code ni alignement manuel.</p>
+<h3>Rampes de tempo avec courbe en direct</h3>
+<ul class="checks">
+<li>Ouvrez <strong>Arrangement → Carte du tempo et de la signature rythmique…</strong> (ou <strong>Tempo et mesure…</strong> dans la barre d’outils d’arrangement) : la partie supérieure affiche désormais une courbe BPM en direct sur la grille des mesures, avec des points pour les nœuds de tempo.</li>
+<li>Pour chaque nœud, choisissez la transition vers le suivant : <strong>Maintien</strong>, <strong>Linéaire</strong> ou <strong>Entrée/sortie douce</strong> (accélération / décélération en courbe en S). Lecture, tête de lecture, boucle, exports WAV et MIDI suivent la rampe intégrée ; l’export MIDI écrit des événements de tempo denses sur les rampes pour que les autres DAW entendent la même courbe.</li>
+</ul>
+<h3>Automatisation en entrée/sortie douce</h3>
+<ul class="checks">
+<li>L’éditeur d’<strong>Automatisation</strong> ajoute <strong>Entrée/sortie douce</strong> au <strong>Mode d'interpolation</strong> et trace des courbes en S lisses entre les points de contrôle au lieu de segments droits.</li>
+<li>La lecture et l’export utilisent les mêmes valeurs smoothstep : ce que vous voyez est ce que vous entendez.</li>
+</ul>
+<h3>Compensation de latence des plugins et dither TPDF</h3>
+<ul class="checks">
+<li>La latence des plugins est mesurée automatiquement (latence déclarée AU, réponse impulsionnelle VST3) et compensée dans les chaînes d’effets d’insertion et les plugins d’instrument, pour que les pistes parallèles restent alignées en phase sans décalage manuel.</li>
+<li>L’export WAV 16/24 bits active par défaut un dither TPDF déterministe ; la case <strong>Dithering TPDF (supprime la distorsion de quantification, recommandé)</strong> de la boîte d’export permet de le désactiver, et il est désactivé pour le 32 bits flottant et le MP3.</li>
+</ul>
+<h3>Correspondance à une référence de mastering</h3>
+<ul class="checks">
+<li>Ouvrez <strong>Fichier → Mastering…</strong> et utilisez <strong>Correspondance de référence (spectre et loudness de référence)</strong> : cliquez sur <strong>Choisir l’audio de référence…</strong> pour charger un morceau finalisé (WAV / AIFF / FLAC / MP3) ; l’analyse s’exécute en arrière-plan et la fenêtre reste réactive.</li>
+<li>Le graphique intégré superpose le spectre du mix actuel (atténué) et celui de la référence (couleur d’accent) sur 48 bandes logarithmiques de 40 Hz à 16 kHz, avec les valeurs LUFS des deux et les gains EQ proposés (graves / médiums / aigus).</li>
+<li>Cliquez sur <strong>Appliquer la correspondance à l’égaliseur master et à la cible de loudness</strong> pour ajouter les gains proposés à l’égaliseur master et aligner la cible de loudness, puis validez avec OK.</li>
+</ul>
+<h3>Des sons intégrés plus riches</h3>
+<ul class="checks">
+<li>La réverbération intégrée est désormais une réponse impulsionnelle de convolution stéréo à deux bandes avec premières réflexions clairsemées, pour une queue plus dense et naturelle.</li>
+<li>Le sampler rééchantillonne par interpolation cubique Catmull-Rom, ce qui rend les transpositions plus propres qu’avec l’interpolation linéaire.</li>
+</ul>
+<h3>Montage de prises et prises multiples</h3>
+<ul class="checks">
+<li>Faites un clic droit sur un clip audio et choisissez <strong>Enregistrer une nouvelle prise (depuis le début du clip)…</strong> pour enregistrer une autre prise sur la même plage (lecture de référence et décompte fonctionnent comme d’habitude ; la prise est enregistrée en WAV 24 bits à côté de l’audio du projet), puis ouvrez <strong>Montage de prises / Gérer…</strong>.</li>
+<li>La fenêtre de montage affiche en haut la ligne <strong>Résultat du montage</strong> et une ligne par prise. Faites glisser sur une ligne de prise pour choisir la plage que cette prise joue (aimantation 1/16, 1/8 ou 1/4 de temps, une mesure ou aucune) ; un clic droit sur une section du montage restaure l’audio d’origine ; utilisez <strong>Supprimer la prise sélectionnée</strong>, <strong>Enregistrer une nouvelle prise…</strong> ou <strong>Effacer tout le montage</strong>. Les prises nouvellement enregistrées sont supprimées si vous annulez la fenêtre.</li>
+<li>Les plages non attribuées jouent l’audio d’origine. Les sélections qui se chevauchent remplacent les précédentes et les plages adjacentes d’une même prise fusionnent automatiquement. Sur la timeline, les formes d’onde des prises et les plages utilisées sont surlignées en doré et l’étiquette du clip affiche <strong>Comp de prises</strong>. Le découpage, le rognage, la copie et la suppression de mesures conservent l’alignement des prises et du montage ; les prises sont enregistrées avec des chemins relatifs et les fichiers de prise manquants peuvent être relocalisés à l’ouverture ou via Collecter les fichiers.</li>
+</ul>
+<h3>Courbes d’automatisation Bézier</h3>
+<ul class="checks">
+<li>Dans l’éditeur d’<strong>Automatisation</strong>, choisissez <strong>Bézier</strong> dans <strong>Interpolation</strong> pour afficher deux poignées de contrôle déplaçables sur chaque segment entre deux points. Faites glisser une poignée vers le haut ou le bas pour courber le segment (−0.5 à 1.5, valeurs par défaut 0 et 1 pour une courbe en S douce) ; la lecture et l’export évaluent la même courbe cubique.</li>
+<li>Les poignées restent attachées lorsque vous ajoutez, déplacez ou supprimez des points, et chaque segment conserve sa propre forme.</li>
+</ul>
+<h3>Écoute à faible latence</h3>
+<ul class="checks">
+<li>Dans <strong>Enregistrer de l'audio…</strong>, cochez <strong>Écoute d'entrée</strong> et choisissez un <strong>Tampon d’écoute</strong> : <strong>Faible latence (16 ms)</strong> (par défaut), <strong>Standard (32 ms)</strong> ou <strong>Stable (64 ms)</strong>. Plus le tampon est petit, plus la réaction est immédiate ; plus il est grand, plus le son reste sans coupures sur des périphériques moins stables. Portez un casque pour éviter le larsen.</li>
+<li>Pendant l’écoute, l’entrée circule en petits blocs de 128 échantillons dans un tampon de gigue borné avec un fondu d’entrée de 64 échantillons sans clic au démarrage du son ; si la fréquence du périphérique diffère de celle du projet, l’écoute est rééchantillonnée en douceur en temps réel.</li>
+</ul>
+<h3>Export suréchantillonné</h3>
+<ul class="checks">
+<li>La boîte d’export ajoute une liste <strong>Suréchantillonnage</strong> : <strong>Désactivé (taux d’échantillonnage d’origine)</strong>, <strong>Suréchantillonnage 2× (aigus plus doux)</strong> ou <strong>Suréchantillonnage 4× (précision maximale)</strong>. Elle s’applique à l’export WAV, à l’export des stems et à l’analyse avant export, et est désactivée pour le MP3 (l’encodeur externe travaille toujours en 44,1 kHz).</li>
+<li>Avant la limitation et la réduction, le mix est suréchantillonné 2× ou 4× pour que le limiteur brickwall attrape les crêtes true-peak entre échantillons, puis reconverti par un rééchantillonneur FFT anti-repliement ; l’export dure plus longtemps mais les aigus restent plus propres et évitent repliement et écrêtage.</li>
+</ul>
+<h2 id="faq">11. FAQ</h2>
 <div class="table-wrap">
 <table><thead><tr><th>Question</th><th>Réponse</th></tr></thead><tbody><tr><td>Le Gestionnaire de plugins ne trouve aucun plugin</td><td>Vérifiez que les plugins AU / VST3 sont installés dans les dossiers standard système ou utilisateur, puis cliquez Relancer l'analyse. Les entrées désactivées se réactivent dans la même liste.</td></tr><tr><td>Mon appareil ne voit pas FarisMC Out</td><td>Activez d'abord <strong>MIDI → Port de sortie MIDI virtuel (FarisMC Out)</strong> ; le port n'existe que tant que FarisMC tourne.</td></tr><tr><td>Je partage un pack mais le destinataire n'a pas Python</td><td>C'est justement le but des packs déclaratifs : <code>pack.json</code> v2 avec <code>samples</code> ou <code>onnx-tts</code> ne nécessite pas Python. Les packs Python hérités s'installent toujours, avec un avertissement.</td></tr><tr><td>L'analyse audio prend longtemps</td><td>Elle s'exécute en arrière-plan et la fenêtre reste réactive. Commencez par une séparation 2 stems ou un seul onglet de transcription ; les résultats appliqués avant un changement d'option ne sont pas effacés.</td></tr><tr><td>Le nettoyage rend ma voix étouffée</td><td>Baissez le niveau de réduction ou essayez le préréglage Instrument ; relancez Optimisation auto après un changement d'option et contrôlez avec ▶ Bruit retiré.</td></tr><tr><td>Maj+glisser dans la grille de batterie ne fait rien</td><td>Maintenez Maj avant d'appuyer sur le bouton de la souris sur une zone vide ou une cellule. Le glisser simple peint toujours les frappes, comme avant.</td></tr></tbody></table>
 </div>
@@ -146,7 +195,7 @@
       <a class="prev" href="appearance.html"><span class="lbl">← Précédent</span><span class="ttl">Apparence, langue &amp; raccourcis</span></a>
       <a class="next" href="../index.html"><span class="lbl">Retour à l'accueil →</span><span class="ttl">Documentation</span></a>
     </nav>
-<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.2.4 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.0 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

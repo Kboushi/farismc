@@ -51,13 +51,15 @@
       <a class="active" href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
-      <a href="new-features.html">新功能指南（v1.0–v1.2.4）</a>
+      <a href="new-features.html">新功能指南（v1.0–v1.3.0）</a>
     </nav>
   </aside>
   <main class="content">
 <p class="crumb"><a href="../index.html">文档首页</a> / 导出音频、分轨与母带</p>
     <h1>导出音频、分轨与母带</h1>
     <p class="lead">导出会把你的工程渲染成可分享或发布的音频。一个<strong>导出音频（Export Audio）</strong>对话框即可选择 <strong>WAV</strong>（16-bit、24-bit 或 32-bit 浮点；44.1、48 或 96 kHz）、<strong>MP3</strong>（320 kbps，通过外部编码器）或<strong>分轨（stems）</strong>（每条可听轨道一个 WAV，加上主混音，保存到一个文件夹），范围可选<strong>整首乐曲</strong>、<strong>循环区域</strong>或<strong>编排视图中选中的小节</strong>。保存前，FarisMC 会分析结果并显示峰值、真峰值与综合响度；<strong>母带处理（Mastering）</strong>对话框则可在最终混音之上添加主均衡、总线压缩器、砖墙限幅器与响度目标。节拍器永远不会被导出。</p>
+    <div class="note"><span class="tag">更新</span>导出对话框新增<strong>过采样</strong>（关闭 / 2× / 4×），适用于 WAV、分轨与导出前分析——先升频做真峰值限幅，再用抗混叠 FFT 重采样还原，高频更干净（MP3 禁用）。详见<a href="new-features.html#pro">专业升级</a>。</div>
+    <div class="note"><span class="tag">更新</span>16/24-bit WAV 导出默认开启确定性 <strong>TPDF 抖动</strong>（可在导出对话框取消，32-bit 浮点与 MP3 禁用）；<a href="export.html#mastering">母带处理</a>新增<strong>参考匹配</strong>：载入参考音频，在内置图表中对比双方频谱，一键应用建议的低 / 中 / 高 EQ 增益与响度目标。详见<a href="new-features.html#pro">专业升级</a>。</div>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -268,7 +270,7 @@
       <a class="prev" href="midi.html"><span class="lbl">← 上一章</span><span class="ttl">MIDI 导入、导出与外接键盘</span></a>
       <a class="next" href="appearance.html"><span class="lbl">下一章 →</span><span class="ttl">外观、语言与快捷键</span></a>
     </nav>
-<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.4 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.0 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

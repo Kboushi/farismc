@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>新功能指南（v1.0–v1.2.4） · FarisMC 操作文档</title>
+<title>新功能指南（v1.0–v1.3.0） · FarisMC 操作文档</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -51,13 +51,13 @@
       <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
-      <a class="active" href="new-features.html">新功能指南（v1.0–v1.2.4）</a>
+      <a class="active" href="new-features.html">新功能指南（v1.0–v1.3.0）</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">文档首页</a> / 新功能指南（v1.0–v1.2.4）</p>
-    <h1>新功能指南（v1.0–v1.2.4）</h1>
-    <p class="lead">本章汇总 FarisMC 自 v0.9.0 以来的全部新增功能——从 v1.0 的插件宿主、素材库与同步工具，到 v1.1 的声明式扩展包，再到 v1.2–v1.2.4 的音频分析、录音噪音处理、乐句级自然歌声与步进鼓机框选，以及 v1.2.4 的极简录音面板、木吉他、音色宏与音频波形编辑——给出准确的菜单路径与分步操作，并链接到对应的详细章节。</p>
+<p class="crumb"><a href="../index.html">文档首页</a> / 新功能指南（v1.0–v1.3.0）</p>
+    <h1>新功能指南（v1.0–v1.3.0）</h1>
+    <p class="lead">本章汇总 FarisMC 自 v0.9.0 以来的全部新增功能——从 v1.0 的插件宿主、素材库与同步工具，到 v1.1 的声明式扩展包，再到 v1.2–v1.3.0 的音频分析、录音噪音处理、乐句级自然歌声与步进鼓机框选，以及 v1.2.4 的极简录音面板、木吉他、音色宏与音频波形编辑——给出准确的菜单路径与分步操作，并链接到对应的详细章节。最后一节汇总最新的专业升级：图形化速度渐变、自动化缓入缓出、插件延迟补偿、TPDF 抖动、母带参考匹配与更厚实的内置音色。第二轮专业升级还带来多 Take 录制与 Take 拼接、贝塞尔自动化曲线、可选缓冲的低延迟监听，以及过采样的 WAV / 分轨导出。</p>
     
 <h2 id="plugins">1. 插件宿主：AU 与 VST3（v1.0）</h2>
 <p>FarisMC 支持 macOS 原生 <strong>Audio Unit</strong>（系统自带的乐器与效果）与 <strong>VST3</strong> 插件（通过内置 <code>pedalboard</code> 扫描与加载）。插件运行在隔离的工作子进程中：某个插件崩溃、缺失或被停用时只会旁通该插件并在状态栏提示，工程仍可继续编辑、播放与保存。</p>
@@ -137,7 +137,56 @@
 <ul class="checks">
 <li>可直接导入的示例位于 <code>examples/extension-packs/</code>：<code>example-kalimba.fmcpkg</code>（单个采样的非人声音色）与 <code>example-sample-voice.fmcpkg</code>（五个元音采样，支持歌词映射与无缝循环），各自附带示例工程与源 WAV。可用 <code>packaging/build_extension_examples.py</code> 重新生成。</li>
 </ul>
-<h2 id="faq">10. 常见问题</h2>
+<h2 id="pro">10. v1.3.0: 专业升级：速度渐变、自动化与贝塞尔曲线、延迟补偿、抖动、母带参考匹配、Take 拼接、监听与过采样</h2>
+<p>这一组专业升级让关键的音乐表达与混音决策都能直接在界面里看见、试听并一步应用，无需编写代码或手工对齐。</p>
+<h3>带实时曲线的速度渐变</h3>
+<ul class="checks">
+<li>打开<strong>编排 → 速度与拍号映射…</strong>（或编排工具栏的<strong>速度与拍号…</strong>）：上方新增实时 BPM 曲线图，按小节网格显示每个速度节点的位置与过渡。</li>
+<li>每个节点都可选择到下一节点的过渡方式：<strong>保持</strong>、<strong>线性</strong>或<strong>缓入缓出</strong>（平滑的加速 / 减速 S 曲线）。播放、播放头、循环、WAV 导出与 MIDI 导出都会按积分后的渐变速度运行；MIDI 导出会在渐变段写入密集 tempo 事件，让其他 DAW 听到同样的速度曲线。</li>
+</ul>
+<h3>自动化缓入缓出</h3>
+<ul class="checks">
+<li><strong>自动化</strong>编辑器的<strong>插值</strong>新增<strong>缓入缓出</strong>选项，在控制点之间绘制平滑 S 曲线，而不是折线。</li>
+<li>播放与导出使用相同的 smoothstep 曲线数值，所见即所听。</li>
+</ul>
+<h3>插件延迟补偿与 TPDF 抖动</h3>
+<ul class="checks">
+<li>自动测量插件延迟（AU 上报延迟、VST3 脉冲响应）并在插入效果链与乐器插件间补偿对齐，多轨并行不再需要手动挪音符或片段来对齐相位。</li>
+<li>16-bit / 24-bit WAV 导出默认开启确定性 TPDF 抖动，导出对话框的<strong>TPDF 抖动（消除量化失真，推荐开启）</strong>可取消；32-bit 浮点与 MP3 自动禁用。</li>
+</ul>
+<h3>母带参考匹配</h3>
+<ul class="checks">
+<li>打开<strong>文件 → 母带处理…</strong>，在<strong>参考匹配（参考音频频谱与响度）</strong>中点击<strong>选择参考音频…</strong>载入一首成品（WAV / AIFF / FLAC / MP3）；分析在后台进行，窗口保持可操作。</li>
+<li>内置对比图叠加显示当前混音频谱与参考频谱（48 个对数频段，40 Hz–16 kHz），并给出双方 LUFS 数值与低 / 中 / 高 EQ 建议增益。</li>
+<li>点击<strong>应用匹配到主均衡与响度目标</strong>把建议增益叠加到主均衡并更新响度目标，再点确定生效。</li>
+</ul>
+<h3>更厚实的内置音色</h3>
+<ul class="checks">
+<li>内置混响升级为双频段立体声卷积脉冲响应，并带稀疏早期反射，尾音更密实自然。</li>
+<li>采样器使用 Catmull-Rom 三次插值重采样，移调比线性插值更干净。</li>
+</ul>
+<h3>多 Take 录制与 Take 拼接</h3>
+<ul class="checks">
+<li>右键音频片段选择<strong>录制新 Take（从片段起点）…</strong>，可以边播边录同一段的另一遍（参考播放与预备拍照常工作，录音以 24-bit WAV 保存在工程音频旁），完成后打开<strong>Take 拼接 / 管理…</strong>。</li>
+<li>Take 拼接窗口上方是<strong>拼接结果</strong>行，下面每条 Take 一行。在 Take 行上拖动选择这条录音要播放的区间（可吸附 1/16、1/8、1/4 拍、一小节或不吸附）；右键拼接分段恢复原始音频；还可以<strong>删除所选 Take</strong>、<strong>录制新 Take…</strong>或<strong>清除全部拼接</strong>。取消对话框会删除刚录制的新 Take。</li>
+<li>未指定的区间播放原始音频；后选的区间会覆盖先前的选择，相邻且同 Take 的区间自动合并。编排时间线上会用金色叠加绘制 Take 波形与已用区间，片段标签显示<strong>Take 拼接</strong>。分割、裁剪、复制或删除小节都会保持 Take 与拼接范围对齐；Take 以相对路径随工程保存，缺失的 Take 文件可在打开工程时或通过「收集文件」重新定位与打包。</li>
+</ul>
+<h3>贝塞尔自动化曲线</h3>
+<ul class="checks">
+<li>在<strong>自动化</strong>编辑器的<strong>插值</strong>中选择<strong>贝塞尔</strong>，每个控制点之间会显示两个可拖动的控制柄。上下拖动控制柄即可弯曲该段（范围 −0.5 到 1.5，默认 0 和 1 为平滑 S 曲线）；播放与导出使用同一条三次贝塞尔曲线。</li>
+<li>增删或移动节点时控制柄会自动跟随，每段各自记住自己的曲线形状。</li>
+</ul>
+<h3>低延迟监听</h3>
+<ul class="checks">
+<li>在<strong>录制音频…</strong>中勾选<strong>输入监听</strong>，并在<strong>监听缓冲</strong>里选择<strong>低延迟（16 ms）</strong>（默认）、<strong>标准（32 ms）</strong>或<strong>稳定（64 ms）</strong>。缓冲越小反应越快，越大在不太稳定的设备上越不容易断续；请戴耳机避免啸叫。</li>
+<li>监听时输入以 128 帧小块进入有界抖动缓冲，声音开始时有 64 帧无爆音淡入；当设备采样率与工程不同时，监听会实时平滑重采样。</li>
+</ul>
+<h3>过采样导出</h3>
+<ul class="checks">
+<li>导出对话框新增<strong>过采样</strong>下拉框：<strong>关闭（原始采样率）</strong>、<strong>2× 过采样（更平滑的高频）</strong>或<strong>4× 过采样（最高精度）</strong>。它作用于 WAV 导出、分轨导出与导出前分析，MP3 下禁用（外置编码器固定按 44.1 kHz 编码）。</li>
+<li>限幅与降采样前会先把混音升频到 2× / 4×，让砖墙限幅器抓住采样间真峰值，再用抗混叠 FFT 重采样还原；导出会更慢一些，但高频更干净，减少混叠与削波。</li>
+</ul>
+<h2 id="faq">11. 常见问题</h2>
 <div class="table-wrap">
 <table><thead><tr><th>问题</th><th>解答</th></tr></thead><tbody><tr><td>插件管理找不到插件</td><td>确认 AU / VST3 插件已安装在系统或用户的默认插件目录，然后点「重新扫描」。被停用的条目可在同一列表中重新启用。</td></tr><tr><td>其他软件看不到 FarisMC Out</td><td>先启用 <strong>MIDI → 虚拟 MIDI 输出端口（FarisMC Out）</strong>；该端口只在 FarisMC 运行时存在。</td></tr><tr><td>我分享了扩展包，但对方没有 Python</td><td>这正是声明式扩展包的意义：<code>pack.json</code> v2 搭配 <code>samples</code> 或 <code>onnx-tts</code> 不需要 Python。旧版 Python 扩展包仍可安装，但会给出提示。</td></tr><tr><td>音频分析耗时较长</td><td>它在后台线程计算，窗口保持可响应。可以先只做 2 轨分离或单个标签页的扒谱；更改选项前已应用的结果不会被丢弃。</td></tr><tr><td>降噪后声音发闷</td><td>降低降噪强度或改用「乐器」预设；改动选项后可再点「一键优化」，并用「▶ 去除的噪音」检查残差。</td></tr><tr><td>鼓机里 Shift+拖动没反应</td><td>请先按住 Shift 再在空白区域或格子上按下鼠标。普通拖动仍然是连续涂抹鼓点，与以前一致。</td></tr></tbody></table>
 </div>
@@ -146,7 +195,7 @@
       <a class="prev" href="appearance.html"><span class="lbl">← 上一章</span><span class="ttl">外观、语言与快捷键</span></a>
       <a class="next" href="../index.html"><span class="lbl">回到首页 →</span><span class="ttl">文档首页</span></a>
     </nav>
-<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.4 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.0 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

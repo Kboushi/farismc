@@ -51,13 +51,15 @@
       <a class="active" href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
-      <a href="new-features.html">Neuerungen in v1.0–v1.2.4</a>
+      <a href="new-features.html">Neuerungen in v1.0–v1.3.0</a>
     </nav>
   </aside>
   <main class="content">
 <p class="crumb"><a href="../index.html">Dokumentation</a> / Audioexport, Stems &amp; Mastering</p>
     <h1>Audioexport, Stems &amp; Mastering</h1>
     <p class="lead">Beim Export wird Ihr Projekt in Audio gerendert, das Sie teilen oder veröffentlichen können. Ein einziger Dialog <strong>Export Audio</strong> bietet Ihnen <strong>WAV</strong> (16-Bit, 24-Bit oder 32-Bit Float; 44,1, 48 oder 96 kHz), <strong>MP3</strong> (320 kbps über einen externen Encoder) oder <strong>Stems</strong> (eine WAV pro hörbarer Spur plus der Master-Mix, in einem Ordner gespeichert) – über das <strong>ganze Lied</strong>, den <strong>Loop-Bereich</strong> oder die <strong>in der Arrangement-Ansicht ausgewählten Takte</strong>. Vor dem Speichern analysiert FarisMC das Ergebnis und zeigt Spitze, True Peak und integrierte Lautheit an, und der Dialog <strong>Mastering</strong> legt Master-EQ, Bus-Kompressor, Brickwall-Limiter und Lautheitsziel über den fertigen Mix. Das Metronom wird niemals exportiert.</p>
+    <div class="note"><span class="tag">Aktualisierung</span>Der Exportdialog ergänzt <strong>Überabtastung</strong> (Aus / 2× / 4×) für WAV-, Stem-Export und Analyse vor dem Export — Hochabtastung vor der True-Peak-Begrenzung und Rückrechnung mit anti-aliasendem FFT-Resampler für sauberere Höhen (für MP3 deaktiviert). Siehe <a href="new-features.html#pro">Profi-Upgrade</a>.</div>
+    <div class="note"><span class="tag">Aktualisierung</span>Der WAV-Export mit 16/24 Bit aktiviert standardmäßig deterministisches <strong>TPDF-Dither</strong> (im Exportdialog abwählbar, für 32-Bit-Float und MP3 deaktiviert); <a href="export.html#mastering">Mastering</a> ergänzt <strong>Referenzabgleich</strong>: Referenzdatei laden, beide Spektren im Diagramm vergleichen und vorgeschlagene EQ-Gains samt Loudness-Ziel per Klick übernehmen. Siehe <a href="new-features.html#pro">Profi-Upgrade</a>.</div>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -270,7 +272,7 @@
       <a class="prev" href="midi.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">MIDI-Import, -Export &amp; externes Keyboard</span></a>
       <a class="next" href="appearance.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Darstellung, Sprache &amp; Tastenkürzel</span></a>
     </nav>
-<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.2.4 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.0 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>
