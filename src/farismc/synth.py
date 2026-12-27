@@ -27,7 +27,7 @@ SYNTH_PARAM_SPECS: list[tuple[str, float, float, float]] = [
     ("resonance", 0.3, 12.0, 0.7),
     ("detune", 0.0, 50.0, 0.0),
     ("tone", -1.0, 1.0, 0.0),
-    ("vibrato", 0.0, 80.0, 0.0),
+    ("vibrato", 0.0, 50.0, 0.0),
     ("vibrato_rate", 3.0, 9.0, 5.5),
     ("mix", 0.0, 1.0, 1.0),
 ]
@@ -67,16 +67,35 @@ def _params_cache_key(params: dict[str, float]) -> tuple:
     return tuple(sorted((k, round(float(v), 4)) for k, v in sanitize_synth_params(params).items()))
 
 
+def _resample_cubic(wave: np.ndarray, positions: np.ndarray) -> np.ndarray:
+    """Catmull-Rom 插值重采样，比线性插值更少高频衰减。"""
+    arr = np.asarray(wave, dtype=np.float64)
+    n = len(arr)
+    if n <= 1:
+        return arr.copy()
+    pos = np.clip(np.asarray(positions, dtype=np.float64), 0.0, n - 1.0)
+    i1 = np.floor(pos).astype(np.intp)
+    f = pos - i1
+    i0 = np.maximum(i1 - 1, 0)
+    i2 = np.minimum(i1 + 1, n - 1)
+    i3 = np.minimum(i1 + 2, n - 1)
+    y0, y1, y2, y3 = arr[i0], arr[i1], arr[i2], arr[i3]
+    c1 = 0.5 * (y2 - y0)
+    c2 = y0 - 2.5 * y1 + 2.0 * y2 - 0.5 * y3
+    c3 = 0.5 * (y3 - y0) + 1.5 * (y1 - y2)
+    return ((c3 * f + c2) * f + c1) * f + y1
+
+
 def _resample_linear(wave: np.ndarray, ratio: float) -> np.ndarray:
     n = len(wave)
     if n <= 1 or abs(ratio - 1.0) < 1e-9:
         return np.asarray(wave, dtype=np.float64).copy()
     idx = np.minimum(np.arange(n, dtype=np.float64) * ratio, n - 1.0)
-    return np.interp(idx, np.arange(n, dtype=np.float64), np.asarray(wave, dtype=np.float64))
+    return _resample_cubic(wave, idx)
 
 
 def _tilt_curve(freqs: np.ndarray, amount: float, sample_rate: int = SAMPLE_RATE) -> np.ndarray:
-    """对数频率轴上的倾斜增益：低频 10^-amount、高频 10^+amount（amount=0.5 约 ±10 dB）。"""
+    """对数频率轴上的倾斜增益：低频 10^-amount、高频 10^+amount（amount=0.3 约 ±6 dB）。"""
     nyq = max(40.0, float(sample_rate) * 0.5)
     x = np.log2(np.maximum(freqs, 20.0) / 20.0) / float(np.log2(nyq / 20.0))
     x = np.clip(x, 0.0, 1.0)
@@ -111,13 +130,14 @@ def apply_synth_params(wave: np.ndarray, params: object, *, hold_s: float | None
     if vibrato > 1e-6 and n > 1:
         rate = max(0.5, float(resolved["vibrato_rate"]))
         t_arr = np.arange(n, dtype=np.float64) / float(sample_rate)
-        ramp = np.minimum(1.0, t_arr / 0.08)
+        # 颤音延迟进入并缓慢加深，避免起音瞬间就跑调
+        ramp = np.clip((t_arr - 0.12) / 0.22, 0.0, 1.0)
         cents = vibrato * ramp * np.sin(2.0 * np.pi * rate * t_arr)
         ratio = 2.0 ** (cents / 1200.0)
         pos = np.empty(n, dtype=np.float64)
         pos[0] = 0.0
         np.cumsum(ratio[:-1], out=pos[1:])
-        wet = np.interp(np.minimum(pos, float(n - 1)), np.arange(n, dtype=np.float64), wet)
+        wet = _resample_cubic(wet, pos)
     cutoff = float(resolved["cutoff"])
     resonance = float(resolved["resonance"])
     tone = float(resolved["tone"])
@@ -125,7 +145,7 @@ def apply_synth_params(wave: np.ndarray, params: object, *, hold_s: float | None
     use_tilt = abs(tone) > 1e-6
     if use_filter or use_tilt:
         freqs = np.fft.rfftfreq(n, 1.0 / float(sample_rate))
-        mag = _tilt_curve(freqs, 0.5 * tone, sample_rate) if use_tilt else None
+        mag = _tilt_curve(freqs, 0.3 * tone, sample_rate) if use_tilt else None
         if use_filter:
             q = max(0.3, resonance)
             w = freqs / max(50.0, cutoff)
@@ -1896,7 +1916,7 @@ def render_melodic(instrument: str, pitch: int, duration_s: float, velocity: int
     if wave is None:
         wave = _BUILDERS[instrument](freq, render_hold, release_s)
     wave = np.asarray(wave, dtype=np.float64)
-    vel_tilt = _clamp((velocity - 100) / 90.0, -0.3, 0.3)
+    vel_tilt = _clamp((velocity - 100) / 140.0, -0.16, 0.16)
     if abs(vel_tilt) > 1e-3:
         wave = _apply_tilt(wave, vel_tilt)
     wave = wave * (_MELODIC_GAIN[instrument] * _vel_amp(velocity))
