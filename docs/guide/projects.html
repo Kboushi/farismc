@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
       <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
       <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="audio.html">Audio Tracks &amp; Recording</a>
       <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <a href="performance.html">Expression, Rhythm Tools &amp; Chords</a>
+      <a href="arrange.html">Arrangement, Clips, Markers &amp; Tempo Map</a>
       <p class="group">Sound &amp; Output</p>
       <a href="transport.html">Playback, Loop &amp; Metronome</a>
       <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
       <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
       <a href="automation.html">Automation Curves</a>
       <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
-      <a href="export.html">Export WAV</a>
+      <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Docs Home</a> / Project Management</p>
+<p class="crumb"><a href="../index.html">Docs Home</a> / Project Management</p>
     <h1>Project Management</h1>
-    <p class="lead">FarisMC projects are saved as <code>.fmc</code> files, which contain everything about a song: tracks, notes, lyrics and translations, instruments, volume and pan, effects, EQ and compressor settings, loop region, and more. This chapter explains how to create, open, save and configure projects, how to merge other projects, and how autosave and crash recovery work.</p>
+    <p class="lead">FarisMC projects are saved as <code>.fmc</code> files, which contain everything about a song: tracks, notes, clips, lyrics and translations, instruments and their settings, volume and pan, effects, EQ and compressor settings, buses and sends, automation, expression curves, section markers, tempo and time-signature maps, chords, mastering settings, loop region, and more. Audio files themselves are not embedded — the project stores references to them. This chapter explains how to create, open, save and configure projects, how to merge other projects, how to bundle audio files into a project folder, and how autosave and crash recovery work.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -106,11 +109,10 @@
       <li>If saving fails (for example because you do not have write permission), a "Save failed" message appears with the error reason.</li>
     </ol>
     <div class="note">
-      <span class="tag">Note</span><code>.fmc</code> is a UTF-8 JSON text file, so it is safe to back up and can be viewed in a text editor. It stores: the project name, tempo, time signature, total bars, loop region, master volume, metronome and limiter switches, and for each track its type, instrument, volume, pan, effect, lyrics, per-bar translations, EQ (eq) and compressor (comp) settings; default values are not written to the file, and projects from older versions can be opened directly.
-    </div>
+      <span class="tag">Note</span><code>.fmc</code> is a UTF-8 JSON text file (format version 6), so it is safe to back up and can be viewed in a text editor. It stores: the project name, tempo, time signature, total bars, loop region, master volume, metronome and master limiter switches, the mastering chain (master EQ, bus compressor, brickwall limiter ceiling / release, loudness target), section markers, tempo map and time-signature map, chord markers, buses, return tracks and project automation; and for each track its type (melody / drum / audio), instrument and its settings (synth parameters, arpeggiator, scale lock, sampler), volume, pan, effect, lyrics, per-bar translations, clips, expression curves (pitch bend / modulation), audio clips (with file paths relative to the project folder when possible), EQ (eq) and compressor (comp) settings. Default values are not written to the file, and projects from older versions can be opened directly. <strong>Audio files are not embedded in the <code>.fmc</code></strong> — the project only references them; see <a href="#collect">Audio Files, Collect Files and Save As…</a>.</div>
     <figure class="shot w-360 center">
       <img src="../images/menu-file.png" alt="File menu">
-      <figcaption><b>Figure 2-2</b>　The "File" menu: New, Open, Import Project, Save, Save As, Recent Files, Export WAV / MIDI, Import MIDI, Settings…, Quit</figcaption>
+      <figcaption><b>Figure 2-2</b>　The “File” menu: New, Open, Import Project, Save, Save As, Recent Files, Example Projects, Import Extension Pack / Download Neural Voice Runtime, Export Audio / MIDI, Import MIDI / Audio, Mastering…, Collect Files and Save As…, Settings…, Quit</figcaption>
     </figure>
 
     <h2 id="settings">4. Project Settings</h2>
@@ -157,7 +159,24 @@
       <li>The import result can be undone with <kbd>⌘Z</kbd>; if you don't want it, simply undo it.</li>
     </ol>
 
-    <h2 id="recovery">7. Autosave and Crash Recovery</h2>
+    <h2 id="collect">7. Audio Files, Collect Files and Save As…</h2>
+    <p>A <code>.fmc</code> project stores only the <strong>paths</strong> of the audio files it uses: audio clips on audio tracks and samples loaded into the Sampler instrument. When a project is saved, paths that point into the project's folder (such as recordings in its <code>audio/</code> sub-folder) are written <strong>relative</strong> to the project file, so the whole folder can be moved or copied to another Mac as is; files elsewhere on the disk are stored by absolute path.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><td>Save / Save As…</td><td>Only the project file (<code>.fmc</code>) is written; existing audio files stay where they are and are referenced from the new location.</td></tr>
+          <tr><td><strong>File → Collect Files and Save As…</strong></td><td>Asks for a destination folder (“Collect Files and Save As: choose destination folder”), then copies every audio file used by audio clips into <code>&lt;folder&gt;/audio/</code> and every Sampler sample into <code>&lt;folder&gt;/samples/</code> (same file names; a <code>-2</code>, <code>-3</code> suffix is added on name clashes), rewrites all paths as relative paths, and saves <code>&lt;folder&gt;/&lt;Project Title&gt;.fmc</code>. The new project becomes the current file, is added to Recent Files and is shown as saved. Status bar: “Collected <i>N</i> audio files and saved as <i>name</i>”. If the destination folder already contains identical files, they are reused instead of duplicated.</td></tr>
+          <tr><td>Collect failed</td><td>Box “Collect Files Failed”: “Cannot collect files: <i>error</i>”, or “Audio file not found: <i>path</i>” when a referenced file is missing — in that case nothing is copied or changed and the project stays exactly as it was.</td></tr>
+          <tr><td>Missing files on open</td><td>When a project is opened and an audio file cannot be found, a dialog titled “Audio File Not Found” appears: “Audio file not found: <i>path</i> — Locate this file now?” with <strong>Locate…</strong> (pick the file in the “Locate Audio File” dialog; the status bar then shows “Relocated <i>N</i> audio clips”) or <strong>Skip</strong>. Skipped clips are kept and drawn as “Audio file missing”; they stay silent and are skipped in exports until you relocate them. See <a href="audio.html#files">Audio Files and Project Portability</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <span class="tag">Tip</span>Before sending a project to someone else or archiving it, always run <strong>File → Collect Files and Save As…</strong> once and send the whole destination folder (the <code>.fmc</code> plus its <code>audio/</code> and <code>samples/</code> sub-folders). Exports (WAV / MP3 / stems) are not part of the project and are not collected.
+    </div>
+
+    <h2 id="recovery">8. Autosave and Crash Recovery</h2>
     <p>To reduce the losses caused by unexpected exits, FarisMC automatically saves a recovery copy of the current project in the background: it saves about 1.5 seconds after you stop editing, and also on a timer every 60 seconds. These copies are only used after an abnormal exit and never modify your original project file.</p>
     <ol class="steps">
       <li>When you save the project normally, create or open another project, or close FarisMC normally, the recovery copy is cleared automatically.</li>
@@ -170,14 +189,14 @@
       <figcaption><b>Figure 2-5</b>　The "Recover Unsaved Project" dialog: Recover / Discard</figcaption>
     </figure>
 
-    <h2 id="close">8. Closing the Window and Confirming Before Quitting</h2>
+    <h2 id="close">9. Closing the Window and Confirming Before Quitting</h2>
     <ul class="checks">
       <li>When you close the main window or choose <strong>File → Quit</strong> (<kbd>⌘Q</kbd>), if the project has unsaved changes, an "Unsaved Changes" dialog appears (see Figure 2-1): choose "Save" to save and then quit, "Don't Save" to quit right away, or "Cancel" to stay in FarisMC and keep editing.</li>
       <li>On quit, FarisMC stops playback and MIDI input, releases all sounding notes and cleans up the recovery copy.</li>
       <li>If the same project is being edited somewhere else at the same time, it is a good idea to close the duplicate window before saving so they do not overwrite each other.</li>
     </ul>
 
-    <h2 id="faq">9. FAQ</h2>
+    <h2 id="faq">10. FAQ</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Symptom / Message</th><th>Cause and Solution</th></tr></thead>
@@ -186,15 +205,18 @@
           <tr><td>On import: "The current project already has 16 tracks (the limit); cannot import more"</td><td>Each FarisMC project can have at most 16 tracks. Delete or merge some tracks first, then import again.</td></tr>
           <tr><td>"Unsaved Changes" appears when creating or opening a project</td><td>The current project still has unsaved modifications. Choose "Save" or "Don't Save" to continue, or "Cancel" to go back.</td></tr>
           <tr><td>No recovery prompt appears</td><td>The last exit was normal or the project had already been saved, so the recovery copy has been cleared; this is normal behavior.</td></tr>
+          <tr><td>On open: “Audio File Not Found” dialog</td><td>The project refers to an audio file that has been moved, renamed or deleted. Click “Locate…” and choose the file (every clip that used it is fixed at once), or “Skip” to keep the clips as “Audio file missing” for now. To avoid this in the future, use File → Collect Files and Save As… and keep the project together with its <code>audio/</code> and <code>samples/</code> folders.</td></tr>
+          <tr><td>“Collect Files Failed: Audio file not found: …” or “Cannot collect files: …”</td><td>One of the referenced audio or sampler files is missing, or the destination folder cannot be written. Locate the missing file first (see the row above), or pick another destination folder.</td></tr>
+          <tr><td>Can I move a project to another Mac?</td><td>Yes — run File → Collect Files and Save As… and copy the resulting folder (the <code>.fmc</code> together with <code>audio/</code> and <code>samples/</code>). Without collecting, audio files stored outside the project folder will not be found on the other machine.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="overview.html"><span class="lbl">← Previous</span><span class="ttl">Interface Overview &amp; Quick Start</span></a>
       <a class="next" href="tracks.html"><span class="lbl">Next →</span><span class="ttl">Track Management</span></a>
     </nav>
-    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.3 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

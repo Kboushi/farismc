@@ -38,22 +38,25 @@
       <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
       <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
       <a href="recording.html">录音与量化</a>
+      <a href="audio.html">音频轨与录音</a>
       <a href="lyrics.html">人声与歌词编排</a>
+      <a href="performance.html">表情、节奏工具与和弦</a>
+      <a href="arrange.html">编排、片段、标记与速度映射</a>
       <p class="group">声音与输出</p>
       <a href="transport.html">播放、循环与节拍器</a>
       <a href="instruments.html">音色、效果与扩展</a>
       <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
       <a class="active" href="automation.html">自动化曲线</a>
       <a href="midi.html">MIDI 导入、导出与外接键盘</a>
-      <a href="export.html">导出 WAV</a>
+      <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">文档首页</a> / 自动化曲线</p>
+<p class="crumb"><a href="../index.html">文档首页</a> / 自动化曲线</p>
     <h1>自动化曲线</h1>
-    <p class="lead">自动化曲线（Automation curve）让参数随播放时间自动变化：音量渐入渐出、声像左右移动、均衡增益扫频、压缩阈值变化、效果干湿过渡以及整首乐曲的主音量淡入淡出。曲线按「拍」记录节点，在<strong>播放</strong>和<strong>导出 WAV</strong> 时逐点生效。</p>
+    <p class="lead">自动化曲线（Automation curve）让参数随播放时间自动变化：音量渐入渐出、声像左右移动、均衡增益扫频、压缩阈值变化、效果干湿过渡以及整首乐曲的主音量淡入淡出。曲线按「拍」记录节点，在<strong>播放</strong>和<strong>音频导出</strong>（WAV、MP3 与分轨）时逐点生效。</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -70,13 +73,13 @@
 
     <figure class="shot w-820">
       <img src="../../images/automation-view.png" alt="自动化视图：编辑区显示 Vocal 轨道的音量自动化曲线，三个节点分别在 35%、90%、50%，红色播放头位于第 4 小节">
-      <figcaption><b>图 12-1</b>　自动化视图（Automation · Vocal）：标题栏右侧的吸附与缩放按钮变为灰色不可用（它们只用于钢琴卷帘 / 步进鼓机）；编辑区顶部是「Automation curve / Parameter / Interpolation / Snap」选择条，下方画布显示 Vocal 轨道的音量（Volume）曲线；红色竖线是当前播放头位置（第 4 小节），底部歌词卡片与虚拟钢琴保持不变</figcaption>
+      <figcaption><b>图 15-1</b>　自动化视图（Automation · Vocal）：标题栏右侧的吸附与缩放按钮变为灰色不可用（它们只用于钢琴卷帘 / 步进鼓机）；编辑区顶部是「Automation curve / Parameter / Interpolation / Snap」选择条，下方画布显示 Vocal 轨道的音量（Volume）曲线；红色竖线是当前播放头位置（第 4 小节），底部歌词卡片与虚拟钢琴保持不变</figcaption>
     </figure>
 
     <h2 id="ui">2. 界面组成</h2>
     <figure class="shot w-720">
       <img src="../../images/automation-editor.png" alt="自动化曲线编辑器：顶部 Automation curve / Parameter Volume / Interpolation Linear / Snap 1/16，画布纵轴 0% 到 100%，横轴小节 1 到 25">
-      <figcaption><b>图 12-2</b>　自动化曲线编辑器（放大）：顶部依次为「自动化曲线（Automation curve）」标签、参数（Parameter）下拉框（当前 Volume）、插值（Interpolation）下拉框（当前 Linear）、吸附（Snap）下拉框（当前 1/16）；第二行是操作提示；画布左侧纵轴显示 5 个数值刻度（0%、25%、50%、75%、100%），底部横轴为小节编号，蓝色折线为曲线，圆点为节点，红色竖线为播放头（图中位于第 4 小节，曲线从第 1 小节的 35% 线性升到第 5 小节的 90%，再降到第 9 小节的 50% 并保持到结尾）</figcaption>
+      <figcaption><b>图 15-2</b>　自动化曲线编辑器（放大）：顶部依次为「自动化曲线（Automation curve）」标签、参数（Parameter）下拉框（当前 Volume）、插值（Interpolation）下拉框（当前 Linear）、吸附（Snap）下拉框（当前 1/16）；第二行是操作提示；画布左侧纵轴显示 5 个数值刻度（0%、25%、50%、75%、100%），底部横轴为小节编号，蓝色折线为曲线，圆点为节点，红色竖线为播放头（图中位于第 4 小节，曲线从第 1 小节的 35% 线性升到第 5 小节的 90%，再降到第 9 小节的 50% 并保持到结尾）</figcaption>
     </figure>
     <div class="table-wrap">
       <table>
@@ -180,7 +183,7 @@
     <p>当所选参数还没有任何节点时，画布中只有一条<strong>灰色水平虚线</strong>，表示该参数没有被自动化、播放与导出时使用静态设置（推子 / 滑块 / 对话框里的值）。</p>
     <figure class="shot w-720">
       <img src="../../images/automation-empty.png" alt="参数切换为 Pan 后的空曲线：纵轴 +1.00 到 -1.00，中央 0.00 处有一条灰色水平虚线">
-      <figcaption><b>图 12-3</b>　把 Parameter 切换为 Pan（声像）后的空曲线：纵轴刻度变为 +1.00 / +0.50 / +0.00 / −0.50 / −1.00，<code>+0.00</code> 处的灰色虚线是 Pan 的默认值；红色播放头仍停在第 4 小节。此时 Pan 没有自动化，仍使用通道条上的声像滑块</figcaption>
+      <figcaption><b>图 15-3</b>　把 Parameter 切换为 Pan（声像）后的空曲线：纵轴刻度变为 +1.00 / +0.50 / +0.00 / −0.50 / −1.00，<code>+0.00</code> 处的灰色虚线是 Pan 的默认值；红色播放头仍停在第 4 小节。此时 Pan 没有自动化，仍使用通道条上的声像滑块</figcaption>
     </figure>
     <ul class="checks">
       <li>虚线画在该参数的<strong>默认值</strong>上（例如 Volume 的默认值 80%、Pan 的 0.00、Effect mix 的 100%），用于提示「未自动化时的大致位置」；它不代表你当前推子的位置。</li>
@@ -192,9 +195,9 @@
     <ul class="checks">
       <li>在 Parameter 下拉框最底部选择 <strong>Master volume (project)（主音量（工程））</strong>，即可为整首乐曲画主音量曲线（常用于结尾淡出）。</li>
       <li>它保存在<strong>工程</strong>上而不是某条轨道上：无论当前选中哪条轨道，看到的都是同一条主音量曲线；切换轨道不会改变它。</li>
-      <li><strong>曲线一旦存在（至少一个节点），播放与 WAV 导出都会按曲线计算主音量，取代工具栏总音量滑块与混音台 Master 推子的静态值。</strong>此时拖动工具栏 Master 或混音台主推子，数值会变、但实际响度不再跟随。</li>
+      <li><strong>曲线一旦存在（至少一个节点），播放与导出都会按曲线计算主音量，取代工具栏总音量滑块与混音台 Master 推子的静态值。</strong>此时拖动工具栏 Master 或混音台主推子，数值会变、但实际响度不再跟随。</li>
       <li>想恢复用推子控制主音量：在「Master volume (project)」里把节点全部删除（右键 / 双击 / Delete），曲线消失后静态主音量立即重新生效。</li>
-      <li>主音量曲线位于信号链最末端（限幅器之后）：它只缩放整体输出，不会改变失真 / 削波的程度。</li>
+      <li>主音量曲线位于信号链末端：在默认的母带（Mastering）设置下它在限幅器之后应用，只缩放整体输出；启用<a href="export.html#mastering">母带处理链（Mastering chain）</a>时，它在响度目标自动增益与砖墙限幅器之前应用，因此也会改变限幅器的工作强度。</li>
     </ul>
     <div class="warn">
       <span class="tag">注意</span>主音量曲线与工具栏 Master 滑块是<b>替代关系</b>而不是相乘。如果画了主音量曲线又把 Master 滑块拖到 0 再导出，实际音量仍按曲线走；反过来，以为「拖了 Master 没反应」时请先检查是否存在主音量自动化曲线。
@@ -206,20 +209,20 @@
       <li><strong>随工程保存</strong>：自动化曲线写入 <code>.fmc</code> 工程文件（随 <kbd>⌘S</kbd> 保存）。重新打开工程后曲线、插值与节点位置都保留。</li>
       <li><strong>复制轨道</strong>：复制轨道（<a href="tracks.html#manage">轨道管理 · 复制、移动与删除</a>）时，轨道的自动化曲线会一并复制到副本；「主音量（工程）」不会随轨道复制。</li>
       <li><strong>复位轨道混音参数</strong>：对某条轨道执行复位（通道条左上角 ↺ 或「轨道 → 复位当前轨道混音参数」）会<strong>清空该轨道的全部自动化曲线</strong>（主音量曲线不受影响）；复位可撤销。见 <a href="mixer.html#reset">混音台 · 复位轨道混音参数</a>。</li>
-      <li><strong>播放与导出</strong>：自动化在播放和 WAV 导出中都会生效；导出时按导出范围（整首或循环区域）取对应的曲线片段。</li>
+      <li><strong>播放与导出</strong>：自动化在播放和音频导出（WAV、MP3 与分轨）中都会生效；导出时按导出范围（整首、循环区域或编排视图中选中的小节）取对应的曲线片段。</li>
     </ul>
 
     <h2 id="example">10. 完整示例：让人声先轻后响再回落</h2>
-    <p>下面按图 12-1 / 图 12-2 的效果，为 Vocal 轨道做一条音量曲线：从第 1 小节的 35% 渐强到第 5 小节的 90%，再渐弱到第 9 小节的 50% 并保持到结尾。</p>
+    <p>下面按图 15-1 / 图 15-2 的效果，为 Vocal 轨道做一条音量曲线：从第 1 小节的 35% 渐强到第 5 小节的 90%，再渐弱到第 9 小节的 50% 并保持到结尾。</p>
     <ol class="steps">
       <li>选中 <strong>Vocal</strong> 轨道，点击工具栏的自动化按钮进入自动化视图，标题栏显示「Automation · Vocal」。</li>
       <li>确认 <strong>Parameter</strong> 为 <code>Volume</code>，<strong>Interpolation</strong> 为 <code>Linear</code>，<strong>Snap</strong> 为 <code>1/16</code>。</li>
       <li>在第 1 小节第 1 拍附近、纵轴约 35% 的高度单击空白处，添加第一个节点；如位置略有偏差，按住拖动到准确位置。</li>
       <li>在第 5 小节第 1 拍（横轴刻度 <code>5</code> 处）靠近顶部 90% 的位置单击，添加第二个节点。</li>
-      <li>在第 9 小节第 1 拍（横轴刻度 <code>9</code> 处）50% 的高度单击，添加第三个节点。此时曲线为：上升斜线 → 下降斜线 → 水平线直到结尾（与图 12-2 一致）。</li>
+      <li>在第 9 小节第 1 拍（横轴刻度 <code>9</code> 处）50% 的高度单击，添加第三个节点。此时曲线为：上升斜线 → 下降斜线 → 水平线直到结尾（与图 15-2 一致）。</li>
       <li>按 <kbd>空格</kbd> 播放：红色播放头沿线移动，前 4 小节人声逐渐变响，第 5–9 小节逐渐回落，之后保持 50%。注意此时通道条上的音量推子已不再影响这条轨道（曲线替代了静态音量）。</li>
       <li>想改成「到点突然变化」，把 <strong>Interpolation</strong> 换成 <code>Hold</code>，曲线变成阶梯状；想取消自动化，把三个节点逐个右键删除，音量回到推子控制。</li>
-      <li>按 <kbd>⌘S</kbd> 保存；<kbd>⌘E</kbd> 导出 WAV 时同样的音量变化会被写入音频。</li>
+      <li>按 <kbd>⌘S</kbd> 保存；<kbd>⌘E</kbd> 导出音频时同样的音量变化会被写入音频。</li>
     </ol>
     <div class="tip">
       <span class="tag">提示</span>还可以顺手切到「Master volume (project)」在最后 4 小节画一条从 80% 降到 0% 的直线，做整首曲子的淡出；它与 Vocal 的音量曲线互不影响，导出时两者叠加生效。
@@ -237,6 +240,7 @@
           <tr><td>画了压缩阈值曲线但听不出变化</td><td>压缩器必须先在混音通道里勾选「启用压缩器」且压缩比大于 1 : 1；曲线只替代阈值，不替代其它压缩参数。</td></tr>
           <tr><td>画了 Effect mix 曲线没有效果</td><td>轨道的 Effect 必须是 Delay 或 Reverb；Effect 为 None 时不会处理声音。</td></tr>
           <tr><td>画了 EQ 增益曲线，但关着 EQ 开关仍有变化</td><td>设计如此：某个均衡增益参数存在曲线时，渲染会按曲线逐段计算该频段增益，不受 EQ 开关影响；频率与 Q 值仍取混音通道里的静态设置。</td></tr>
+          <tr><td>启用母带处理时主音量曲线还生效吗？</td><td>生效。当工程使用非默认的母带（Mastering）设置时，「Master volume (project)」曲线会在母带处理链中替代静态推子，位于响度目标自动增益与砖墙限幅器之前（见 <a href="export.html#mastering">导出 · 母带处理</a>）。静态推子和工具栏滑块显示的数值仍然不再影响输出。</td></tr>
           <tr><td>工具栏总音量 / 混音台主推子拖了没有变化</td><td>工程中存在「主音量（工程）」曲线，它替代了静态主音量。删除该曲线的全部节点即可恢复（见第 8 节）。</td></tr>
           <tr><td>重启后吸附从 1/16 变成了别的</td><td>反过来：吸附不会保存，每次启动都是 1/16；已有的节点位置不受影响。</td></tr>
           <tr><td>拖动节点后想回到之前的位置</td><td>按 <kbd>⌘Z</kbd> 撤销（1.5 秒内的连续拖动算一步）；也可以直接把节点拖回去。</td></tr>
@@ -245,11 +249,11 @@
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="mixer.html"><span class="lbl">← 上一章</span><span class="ttl">混音台：均衡、压缩、总线与发送</span></a>
       <a class="next" href="midi.html"><span class="lbl">下一章 →</span><span class="ttl">MIDI 导入、导出与外接键盘</span></a>
     </nav>
-    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

@@ -38,20 +38,23 @@
       <a class="active" href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
       <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
       <a href="recording.html">Enregistrement &amp; quantification</a>
+      <a href="audio.html">Pistes audio &amp; enregistrement</a>
       <a href="lyrics.html">Voix &amp; paroles</a>
+      <a href="performance.html">Expression, outils rythmiques &amp; accords</a>
+      <a href="arrange.html">Arrangement, clips, marqueurs &amp; carte de tempo</a>
       <p class="group">Son &amp; sortie</p>
       <a href="transport.html">Lecture, boucle &amp; métronome</a>
       <a href="instruments.html">Instruments, effets &amp; extensions</a>
       <a href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
       <a href="automation.html">Courbes d'automatisation</a>
       <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
-      <a href="export.html">Export WAV</a>
+      <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Documentation</a> / Séquenceur pas-à-pas (pistes batterie)</p>
+<p class="crumb"><a href="../index.html">Documentation</a> / Séquenceur pas-à-pas (pistes batterie)</p>
     <h1>Séquenceur pas-à-pas (pistes batterie)</h1>
     <p class="lead">Le séquenceur pas-à-pas (Step Sequencer) sert à écrire les rythmes des pistes batterie : l'axe vertical présente 24 éléments de batterie, l'axe horizontal 16 pas de doubles croches par mesure. Il suffit de cliquer sur une case pour ajouter ou retirer un coup, de maintenir le bouton enfoncé pour « peindre » plusieurs coups à la suite, et un clic droit permet de copier en un instant le rythme d'une mesure entière vers d'autres mesures.</p>
 
@@ -132,6 +135,14 @@
       <li>Choisissez <strong>Delete This Hit</strong> (supprimer ce coup) : seul le coup de cette case est supprimé.</li>
     </ol>
 
+        <h3>4.4 Sélection au rectangle et suppression groupée</h3>
+    <ol class="steps">
+      <li>Maintenez <kbd>Maj</kbd> et <strong>faites glisser</strong> sur une zone vide de la grille (ou depuis une case vide) : un rectangle en pointillés sélectionne toutes les frappes qu'il touche (les frappes sélectionnées sont entourées d'un contour sombre mis en évidence).</li>
+      <li><kbd>Maj</kbd> + <strong>clic</strong> sur une frappe existante l'ajoute à la sélection ou l'en retire ; un clic simple sur n'importe quelle case efface d'abord la sélection, puis ajoute ou retire la frappe comme d'habitude.</li>
+      <li>Avec des frappes sélectionnées, appuyez sur <kbd>Suppr</kbd> / <kbd>Retour arrière</kbd> pour les supprimer toutes en une fois (annulable en une étape) ; vous pouvez aussi faire un clic droit sur n'importe quelle case et choisir <strong>Supprimer la sélection (N)</strong>.</li>
+      <li><kbd>Échap</kbd> annule un rectangle en cours et restaure la sélection précédente ; appuyez à nouveau pour effacer la sélection actuelle.</li>
+    </ol>
+
     <h2 id="copy-bar">5. Copier le rythme d'une mesure</h2>
     <p>C'est l'opération la plus courante du séquenceur : composez d'abord une mesure entière dans la mesure 1, puis copiez-la au clic droit vers les autres mesures pour remplir rapidement tout le morceau.</p>
     <ol class="steps">
@@ -182,15 +193,18 @@
           <tr><td>Méthode de copie</td><td>Clic droit sur une mesure → copier vers d'autres mesures</td><td>Sélectionner des notes puis ⌘C / ⌘V ou ⌘D</td></tr>
           <tr><td>Zoom de la ligne de temps</td><td>Non pris en charge</td><td>Pris en charge</td></tr>
           <tr><td>Paroles</td><td>Non prises en charge</td><td>Prises en charge</td></tr>
+          <tr><td>Voies de contrôleurs</td><td>Non</td><td>Voies facultatives Pitch Bend et Modulation</td></tr>
         </tbody>
       </table>
     </div>
+    <p>Les coups d'une piste batterie apparaissent aussi sous forme de clips dans la vue Arrangement, comme les notes mélodiques : vous pouvez les déplacer, les copier, les boucler (par exemple boucler une rythmique d'une mesure sur tout le morceau avec « Loop repeat… ») et les ajuster, et double-cliquer sur un clip pour revenir au séquenceur pas-à-pas au début de la mesure du clip. Voir <a href="arrange.html#clips">Clips des pistes mélodiques et batterie</a>.</p>
 
     <h2 id="faq">9. Questions fréquentes</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Question</th><th>Réponse</th></tr></thead>
         <tbody>
+          <tr><td>Comment ajouter de nouvelles mesures ?</td><td>Méthode 1 : cliquez sur la roue dentée de la barre d'outils ou <strong>Fichier → Réglages…</strong> et augmentez <strong>Nombre total de mesures</strong> (1–64). Méthode 2 : passez à la <strong>vue Arrangement</strong>, faites glisser sur la règle des mesures en haut pour sélectionner une plage, puis choisissez <strong>Arrangement → Insérer des mesures vides</strong> (insère une mesure avant la plage) ou <strong>Doubler la structure</strong> (duplique tout le morceau ensuite). La grille du séquenceur s'agrandit automatiquement avec le nombre de mesures.</td></tr>
           <tr><td>Pourquoi je ne vois pas les 24 éléments de batterie ?</td><td>La hauteur des lignes est fixe : faites défiler la barre verticale à droite vers le bas (ou utilisez la molette) pour voir, à partir du #13, le crash, le ride, le tambourin, etc.</td></tr>
           <tr><td>Peut-on allonger ou raccourcir un coup ?</td><td>Dans le séquenceur pas-à-pas, les coups ont une longueur fixe de 1/16 et ne se règlent pas individuellement ; pour un contrôle plus fin du rythme, utilisez une piste mélodique.</td></tr>
           <tr><td>Peut-on régler la vélocité d'un coup ?</td><td>Pas dans le séquenceur : tout nouveau coup a une vélocité de 110 ; après l'export MIDI, vous pourrez l'ajuster dans un autre logiciel.</td></tr>
@@ -200,11 +214,11 @@
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="piano-roll.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Piano roll (pistes mélodiques)</span></a>
       <a class="next" href="keyboard.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</span></a>
     </nav>
-    <div class="site-foot">Guide FarisMC · Valable pour FarisMC v0.6.0 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.2.3 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

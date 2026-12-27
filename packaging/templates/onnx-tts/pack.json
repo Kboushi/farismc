@@ -1,0 +1,23 @@
+{
+  "format": 2,
+  "id": "my-onnx-voice",
+  "name": "My ONNX Voice",
+  "version": "1.0.0",
+  "description": "Kokoro ONNX TTS runtime folder with WORLD pitch retuning.",
+  "license": "",
+  "requires": ["onnx-tts"],
+  "instruments": [
+    {
+      "key": "my-onnx-voice-voice",
+      "label": "My ONNX Voice",
+      "vocal": true,
+      "engine": "onnx-tts",
+      "runtime": "neural",
+      "voice": "af_heart",
+      "lang": "en-us",
+      "sample_rate": 24000,
+      "speed": 1.0,
+      "phrase_speed": 0.78
+    }
+  ]
+}

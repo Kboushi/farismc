@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arreglo, clips, marcadores y mapa de tempo · Guía de FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Mostrar u ocultar navegación">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guía de usuario</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Inicio</a>
+    <details class="lang-menu">
+      <summary lang="es">Español</summary>
+      <div class="lang-list">
+        <a href="../../guide/arrange.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/arrange.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/arrange.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/arrange.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/arrange.html" hreflang="fr" lang="fr">Français</a>
+        <a class="on" href="arrange.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Primeros pasos</p>
+      <a href="overview.html">Descripción de la interfaz e inicio rápido</a>
+      <a href="projects.html">Gestión de proyectos</a>
+      <p class="group">Edición y creación</p>
+      <a href="tracks.html">Gestión de pistas</a>
+      <a href="piano-roll.html">Piano roll (pistas melódicas)</a>
+      <a href="drum-machine.html">Secuenciador por pasos (pistas de batería)</a>
+      <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>
+      <a href="recording.html">Grabación y cuantización</a>
+      <a href="audio.html">Pistas de audio y grabación</a>
+      <a href="lyrics.html">Voces y letras</a>
+      <a href="performance.html">Expresión, herramientas rítmicas y acordes</a>
+      <a class="active" href="arrange.html">Arreglo, clips, marcadores y mapa de tempo</a>
+      <p class="group">Sonido y salida</p>
+      <a href="transport.html">Reproducción, bucle y metrónomo</a>
+      <a href="instruments.html">Instrumentos, efectos y extensiones</a>
+      <a href="mixer.html">Mezclador: EQ, compresión, buses y envíos</a>
+      <a href="automation.html">Curvas de automatización</a>
+      <a href="midi.html">Importación, exportación MIDI y teclado externo</a>
+      <a href="export.html">Exportación de audio, stems y masterización</a>
+      <p class="group">Ajustes y referencia</p>
+      <a href="appearance.html">Apariencia, idioma y atajos</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Documentación</a> / Arreglo, clips, marcadores y mapa de tempo</p>
+    <h1>Arreglo, clips, marcadores y mapa de tempo</h1>
+    <p class="lead">La vista <strong>Arrangement</strong> (arreglo) es una línea de tiempo panorámica de toda la canción: cada pista es una fila y cada compás una columna. Desde aquí puedes organizar las notas en <strong>clips</strong>, moverlos, copiarlos, recortarlos y repetirlos en bucle, seleccionar un <strong>rango de compases</strong> para copiar, pegar, insertar, eliminar, mover, duplicar o dividir por la mitad secciones enteras de la canción, colocar <strong>marcadores de sección</strong> de colores (estrofa / estribillo / puente…) y saltar o repetir en bucle entre ellos, y editar un <strong>mapa de tempo y compás</strong> de varios puntos.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Las capturas de este capítulo usan la interfaz en inglés; los nombres de la interfaz en el texto coinciden con las capturas. Haz clic en cualquier captura para ampliarla.</span>
+    </div>
+
+    <h2 id="opening">1. Abrir la vista de arreglo</h2>
+    <p>La vista de arreglo sustituye al piano roll / cuadrícula de batería en el centro de la ventana, mientras la lista de pistas de la izquierda, la barra de letras y el piano virtual permanecen en su sitio. Actívala o desactívala de cualquiera de estas formas:</p>
+    <ul class="checks">
+      <li>Haz clic en el botón <strong>Arrange</strong> (icono de cuadrícula de cuatro cuadrados) de la barra de herramientas.</li>
+      <li>Elige <strong>Arrange → Arrange</strong> o <strong>View → Arrange</strong> (el elemento de menú es una casilla de verificación).</li>
+    </ul>
+    <p>Arrange, Mixer y Automation son modos de edición mutuamente excluyentes: al activar uno se desactivan los otros. La fila de título propia de la vista de arreglo dice <strong>Arrangement · 7 tracks · 24 bars</strong> y en la parte superior derecha del editor se sigue mostrando <strong>Snap 1/16</strong> con los botones de alejar / acercar; <kbd>⌘=</kbd> / <kbd>⌘-</kbd> (View → Zoom In / Out Timeline) y <kbd>Ctrl</kbd>+rueda amplían o reducen la línea de tiempo horizontalmente, <kbd>Shift</kbd>+rueda se desplaza en horizontal y la rueda del ratón desplaza las filas de pistas en vertical.</p>
+
+    <figure class="shot w-820 center">
+      <img src="../../images/arrangement-view.png" alt="Vista de arreglo con siete pistas, clips, marcadores de sección Verse 1, Chorus y Bridge, y compases del 7 al 10 seleccionados en la regla">
+      <figcaption><b>Figura 11-1</b>　La vista de arreglo. La regla de compases de arriba lleva los marcadores de sección (Verse 1, Chorus, Bridge); cada pista es una fila con sus clips de color y vistas previas de notas (las pistas de audio muestran formas de onda en su lugar). Los compases 7–10 están seleccionados en la regla; la cabecera incluye los botones Add section…, Markers… y Tempo &amp; meter….</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Parte de la ventana</th><th>Qué muestra / hace</th></tr></thead>
+        <tbody>
+          <tr><td>Celda de la esquina (arriba a la izquierda, encima de los nombres de pista)</td><td>Muestra <strong>Bars · {número} tracks</strong> (o <strong>No Tracks</strong> cuando el proyecto está vacío).</td></tr>
+          <tr><td>Regla de compases (franja superior)</td><td>Números de compás desde 1 hasta el final de la canción, las banderitas de colores de los marcadores de sección y el marcador blanco del cursor de reproducción. Haz clic para mover el cursor de reproducción a ese compás; arrastra para seleccionar un rango de compases (consulta la sección 3). Haz doble clic en una zona vacía para añadir un marcador de sección; haz doble clic en un marcador para editarlo; haz clic derecho para Add section marker…, Edit section…, Markers… y Tempo &amp; meter map….</td></tr>
+          <tr><td>Columna de nombres de pista (izquierda)</td><td>Punto de color y nombre de pista para cada fila. Haz clic en un nombre o en cualquier parte de una fila para convertir esa pista en la pista actual (la lista de pistas y el Inspector siguen la selección).</td></tr>
+          <tr><td>Filas de pistas (lienzo)</td><td>Una fila por pista en el orden de la lista de pistas. Las pistas melódicas y de batería muestran sus clips con una vista previa en miniatura de las notas que contienen; las pistas de audio muestran bloques de clip turquesa con una forma de onda. Haz clic en un punto vacío de una fila para quitar la selección de clip y mover el cursor de reproducción a ese compás.</td></tr>
+          <tr><td>Línea del cursor de reproducción</td><td>La línea vertical atraviesa todas las filas en la posición de reproducción actual, para que puedas alinear el cursor con un compás, un clip o un marcador antes de una operación de estructura.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="clips">2. Clips en pistas melódicas y de batería</h2>
+    <p>Un <strong>clip</strong> es un bloque rectangular de una fila de pista que contiene las notas dentro de su intervalo de tiempo. Al abrir un proyecto antiguo (o una pista que solo has editado en el piano roll), cada tramo contiguo de compases que contiene notas se muestra como un <strong>clip implícito</strong>, con la etiqueta <strong>Clip 1</strong>, <strong>Clip 2</strong>, etc. La primera vez que haces clic, arrastras o haces clic derecho sobre uno de esos bloques, FarisMC convierte los clips implícitos de la pista en clips reales almacenados (la barra de estado informa, por ejemplo, <em>Organized the notes of “Vocal” into 1 clip(s)</em>). A partir de ahí, los clips se guardan en el proyecto y son lo que suena: se reproducen las notas dentro de los clips (repetidas si el clip está en bucle), además de cualquier nota libre que quede fuera de todos los clips. Las notas y los clips siguen siendo totalmente editables en el piano roll / secuenciador por pasos como antes: las dos vistas muestran los mismos datos.</p>
+    <p>Cada pista tiene su propio ciclo de colores para los clips, de modo que es fácil distinguir pistas vecinas. Los clips sin nombre se etiquetan <strong>Clip 1</strong>, <strong>Clip 2</strong>…; un clip en bucle añade a su etiqueta un recuento de repeticiones como <strong>×3</strong> y dibuja divisiones tenues en cada repetición.</p>
+
+    <h3>Gestos del ratón sobre un clip</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Gesto</th><th>Resultado</th></tr></thead>
+        <tbody>
+          <tr><td>Clic en un clip</td><td>Lo selecciona (borde resaltado) y selecciona su pista. La barra de estado muestra algo como <em>Clip “Clip 1”: starts at bar 3 · length 8 beats</em>, con <em>· looped ×4 (every 2 beats)</em> añadido si el clip está en bucle.</td></tr>
+          <tr><td>Arrastrar el cuerpo del clip</td><td>Mueve el clip y sus notas horizontalmente. Los clips melódicos y de batería se ajustan a <strong>compases completos</strong>: no puedes soltar un clip a mitad de compás, y se detiene en el último compás donde todavía cabe dentro de la canción. Estado: <em>Clip moved to bar {compás} (undoable)</em>.</td></tr>
+          <tr><td>Arrastrar el cuerpo del clip con <kbd>Option</kbd></td><td>Mueve una <strong>copia</strong> a la posición de destino y deja el original en su sitio (<em>Clip copied to bar {compás} (undoable)</em>). Si el clip de origen está en bucle, la copia se expande en notas normales para cada repetición. No disponible para clips de audio.</td></tr>
+          <tr><td>Arrastrar el borde derecho (a unos pocos píxeles del borde)</td><td>Recorta el final del clip, ajustando a líneas de compás y nunca a menos de un compás. Las notas que empiezan después del nuevo final se eliminan; las que cruzan el nuevo final se acortan. Estado: <em>Clip trimmed to the end of bar {compás} (undoable)</em>.</td></tr>
+          <tr><td>Arrastrar el borde izquierdo</td><td>Recorta el inicio del clip, ajustando a líneas de compás: las notas de la zona recortada se eliminan y el compás de inicio del clip avanza. Estado: <em>Clip start trimmed to bar {compás} (undoable)</em>. Un clip en bucle no se puede recortar por la izquierda: arrastrar su borde izquierdo mueve el clip en su lugar; quita primero el bucle si necesitas recortar el inicio.</td></tr>
+          <tr><td>Doble clic en un clip</td><td>Sale del modo Arrangement, selecciona la pista, salta a la <strong>vista de edición</strong> (piano roll o secuenciador por pasos) y coloca el cursor de reproducción en el compás de inicio del clip. Estado: <em>Jumped to bar {compás} to edit “{nombre de la pista}”</em>.</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Elimina el clip seleccionado <strong>junto con las notas que contiene</strong> (<em>Deleted clip and {número} note(s) (undoable)</em>).</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Quita la selección de clip y cualquier selección de rango de compases.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Menú contextual del clip (clic derecho en un clip melódico / de batería)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Elemento de menú</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td>Rename…</td><td>Pide <strong>Rename clip</strong> / <strong>Clip name (leave blank for default)</strong>. Los nombres se limitan a 40 caracteres; vacía el campo para volver al valor predeterminado <em>Clip {n}</em>. El nombre también aparece en la cabecera del piano roll y en los marcadores de la exportación MIDI cuando corresponde.</td></tr>
+          <tr><td>Change color</td><td>Recorre el color predeterminado de la pista y después la paleta de 8 colores de clips, volviendo al predeterminado al final. Estado: <em>Clip color updated</em>.</td></tr>
+          <tr><td>Loop repeat…</td><td>Pide <strong>Loop repeat</strong> / <strong>Loop length (beats): clip content repeats at this length across the whole clip</strong> (de 0,25 hasta la propia longitud del clip, dos decimales; el valor predeterminado es un compás). Los <strong>primeros N tiempos</strong> del clip se repiten a continuación hasta el final del clip. Ejemplo: un clip de 8 tiempos con longitud de bucle 2 reproduce sus dos primeros tiempos cuatro veces. Estado: <em>Clip loop repeat: once every 2 beats (undoable)</em>.</td></tr>
+          <tr><td>Remove loop</td><td>Solo está activo cuando el clip está en bucle: lo convierte de nuevo en un clip normal que reproduce sus propias notas una vez (<em>Clip loop removed (undoable)</em>).</td></tr>
+          <tr><td>Duplicate clip</td><td>Coloca una copia justo después del clip (en el siguiente límite de compás). Si no hay sitio antes del final de la canción, la barra de estado dice <em>No space after the clip to place a copy</em>. Un clip en bucle se copia con sus repeticiones expandidas en notas normales.</td></tr>
+          <tr><td>Delete clip</td><td>Igual que pulsar <kbd>Delete</kbd>: elimina el clip y sus notas.</td></tr>
+          <tr><td>Jump to edit view</td><td>Igual que hacer doble clic en el clip: abre el piano roll / secuenciador por pasos en el compás de inicio del clip.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip">
+      <span class="tag">Truco</span>Repetir un clip en bucle es la forma más rápida de repetir un ritmo de batería de un compás o un gancho de dos tiempos a lo largo de un bloque más largo: dibuja las notas una vez, arrastra el clip a la longitud que quieras (o déjalo), luego haz clic derecho → Loop repeat… e introduce la longitud del patrón. Si cambias las notas del primer ciclo, cambian todas las repeticiones; usa Duplicate clip (o arrastrar con <kbd>Option</kbd>) cuando quieras una copia independiente.
+    </div>
+
+    <h3>Clips de audio en la vista de arreglo</h3>
+    <p>Las pistas de audio muestran sus clips como bloques turquesa con una forma de onda (los clips silenciados o cuyo archivo falta son grises y llevan la etiqueta <strong>Audio file missing</strong>); esta vista solo gestiona su colocación y recorte. Los detalles de grabación, división, fundidos, estiramiento y propiedades de los clips están en <a href="audio.html">Pistas de audio y grabación</a>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Gesto / elemento de menú (clip de audio)</th><th>Resultado</th></tr></thead>
+        <tbody>
+          <tr><td>Arrastrar el cuerpo del clip</td><td>Mueve el clip, ajustando a pasos de <strong>¼ de tiempo</strong> (no a compases completos) y limitado a la longitud de la canción. Estado: <em>Audio clip moved to bar {compás} (undoable)</em>. Arrastrar con <kbd>Option</kbd> no copia clips de audio: usa Duplicate clip.</td></tr>
+          <tr><td>Arrastrar el borde derecho</td><td>Recorta el final en pasos de ¼ de tiempo, nunca a menos de ¼ de tiempo y nunca más allá del final del audio original (<em>Audio clip trimmed to end of bar {compás} (undoable)</em>).</td></tr>
+          <tr><td>Arrastrar el borde izquierdo</td><td>Recorta el inicio en pasos de ¼ de tiempo; no puedes arrastrar más a la izquierda que el propio comienzo del audio original (<em>Audio clip start trimmed to bar {compás} (undoable)</em>).</td></tr>
+          <tr><td>Doble clic</td><td>Abre el diálogo de propiedades del clip de audio (igual que clic derecho → Open properties…).</td></tr>
+          <tr><td>Split at click</td><td>Se activa cuando haces clic derecho al menos a ¼ de tiempo de ambos bordes del clip: divide el clip en ese punto (ajustado a ¼ de tiempo) en dos clips.</td></tr>
+          <tr><td>Duplicate clip / Delete clip</td><td>Copia el clip justo después de sí mismo (<em>Audio clip copied to bar {compás} (undoable)</em>) o lo elimina (<em>Audio clip deleted (undoable)</em>). El archivo de audio en sí nunca se elimina. <kbd>Delete</kbd> / <kbd>Backspace</kbd> también eliminan el clip de audio seleccionado.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="structure">3. Selección de rango de compases y operaciones de estructura</h2>
+    <p>Muchas operaciones de arreglo actúan sobre un <strong>rango de compases</strong> seleccionado en la regla. Pulsa sobre un número de compás de la regla superior y arrastra a izquierda o derecha: los compases se sombrean, el cursor de reproducción salta al primer compás del rango y la barra de estado informa <em>Selected bars 3–6 (4 bars)</em>. <kbd>Esc</kbd> o un solo clic en la regla quita el rango. Las operaciones de clips y las de rango de compases son independientes.</p>
+    <p>Los comandos de estructura están en el menú <strong>Arrange</strong>:</p>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/menu-arrange.png" alt="Menú Arrange: Arrange, Add section marker, Markers, Tempo &amp; meter map, Copy selected bars ⇧⌘C, Paste bars ⇧⌘V, Insert empty bars, Delete selected bars, Move selected bars to playhead, Double structure, Halve structure">
+      <figcaption><b>Figura 11-2</b>　El menú Arrange. Los tres primeros comandos abren las herramientas de marcadores de sección y tempo; el resto actúan sobre el rango de compases seleccionado en la regla.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Comando</th><th>Qué hace</th><th>Mensaje de estado / rechazo</th></tr></thead>
+        <tbody>
+          <tr><td>Copy selected bars <kbd>⇧⌘C</kbd></td><td>Copia los compases seleccionados de <strong>todas las pistas enlazadas</strong> en un portapapeles de estructura: notas, clips (nombres, colores y bucles; un clip cortado por el límite del rango se recorta y pierde el bucle), clips de audio con sus recortes y fundidos, automatización de pistas y automatización general, marcadores de sección, nodos de tempo y nodos de compás. Es un portapapeles interno independiente: no se toca el portapapeles del sistema.</td><td><em>Copied bars 3–6 (4 bars, all tracks)</em></td></tr>
+          <tr><td>Paste bars <kbd>⇧⌘V</kbd></td><td>Inserta los compases copiados como compases nuevos, desplazando hacia después todo lo que había desde el compás de destino. Si hay un rango de compases seleccionado, la copia se inserta justo después; si no, se inserta en el compás del cursor de reproducción. El portapapeles sigue disponible, así que puedes pegar el mismo bloque varias veces.</td><td><em>Pasted 4 bar(s) at bar 7 (all tracks linked, undoable)</em>; errores: <em>Structure clipboard is empty: select the bars to copy in the arrangement view first</em> o <em>Cannot paste: exceeds the maximum bars or the tempo / meter node limit</em></td></tr>
+          <tr><td>Insert empty bars</td><td>Inserta un compás vacío antes de la selección (todo lo que está en ese compás o después se desplaza un compás más tarde): útil para dar un respiro antes de un estribillo.</td><td><em>Inserted 1 empty bar before bar 3 (all tracks linked, undoable)</em>; error con 64 compases: <em>Cannot insert: exceeds maximum bars (64)</em></td></tr>
+          <tr><td>Delete selected bars</td><td>Elimina los compases seleccionados y adelanta el contenido siguiente.</td><td><em>Deleted bars 3–6 (all tracks linked, undoable)</em>; error: <em>Cannot delete: at least 1 bars must remain</em></td></tr>
+          <tr><td>Move selected bars to playhead</td><td>Corta el bloque seleccionado (todas las pistas) y lo vuelve a insertar para que empiece en el compás donde está el cursor de reproducción. Haz primero clic en el compás de destino de la regla o en una fila vacía para mover allí el cursor de reproducción. El cursor de reproducción no debe estar dentro del rango seleccionado.</td><td><em>Moved bars 3–6 to bar 12 (all tracks linked, undoable)</em>; errores: <em>Target is inside the selection: move the playhead to the target bar first</em> / <em>Cannot move the selected bars</em></td></tr>
+          <tr><td>Double structure</td><td>Duplica toda la canción a continuación: 24 compases pasan a ser 48 compases con contenido idéntico (la segunda mitad usa el original tal cual, así que también se repiten los cambios de tempo y de sección).</td><td><em>Structure doubled: 24 → 48 bars (undoable)</em>; error: <em>Cannot double structure: exceeds maximum bars (64)</em></td></tr>
+          <tr><td>Halve structure</td><td>Acorta la canción a su primera mitad; con un número impar de compases se conserva el compás extra (25 → 13 compases). Las notas, los clips, los clips de audio, la automatización y los marcadores que quedan más allá del corte se descartan junto con los compases.</td><td><em>Structure shortened: 24 → 12 bars (undoable)</em>; error: <em>Bar count is already at the minimum; cannot shorten</em></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Todos los comandos de estructura necesitan un rango de compases; sin él, la barra de estado dice <em>First drag on the bar ruler at the top of the arrangement view to select a bar range</em>. Cada comando es un único paso de deshacer (<kbd>⌘Z</kbd> restaura toda la canción), se aplica a todas las pistas a la vez, recorta las notas / clips que quedan más allá del nuevo final de la canción y limita el rango de bucle. La selección de rango de compases se borra tras pegar, insertar, eliminar, mover, duplicar y dividir por la mitad (Copy la conserva). La longitud de la canción puede estar entre 1 y 64 compases.</p>
+
+    <h2 id="sections">4. Marcadores de sección</h2>
+    <p>Los marcadores de sección etiquetan la estructura de la canción (estrofa, estribillo, puente…) en la regla como banderitas de colores y se usan para saltar, repetir en bucle y como marcadores MIDI. Hay seis tipos de sección, cada uno con su propio color: <strong>Verse</strong>, <strong>Chorus</strong>, <strong>Bridge</strong>, <strong>Interlude</strong>, <strong>Outro</strong> y <strong>Custom</strong>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Cómo añadir un marcador</th><th>Compás de inicio</th></tr></thead>
+        <tbody>
+          <tr><td>Arrange → Add section marker… (o el botón <strong>Add section…</strong> de la cabecera)</td><td>El compás donde está el cursor de reproducción.</td></tr>
+          <tr><td>Doble clic en una zona vacía de la regla de compases</td><td>El compás en el que has hecho doble clic.</td></tr>
+          <tr><td>Doble clic en una zona vacía de una fila de pista</td><td>El compás en el que has hecho doble clic.</td></tr>
+          <tr><td>Clic derecho en la regla → Add section marker…</td><td>El compás en el que has hecho clic derecho.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-section.png" alt="Diálogo Add section marker con Start bar, Section type ajustado a Chorus y un campo Name con el texto de marcador Leave blank to use the section type name">
+      <figcaption><b>Figura 11-3</b>　El diálogo del marcador de sección. Si Name se deja vacío, se usa el nombre del propio tipo de sección (aquí «Chorus»).</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Campo</th><th>Significado</th></tr></thead>
+        <tbody>
+          <tr><td>Start bar</td><td>El compás en el que empieza la sección (de 1 a la longitud actual de la canción).</td></tr>
+          <tr><td>Section type</td><td>Verse, Chorus, Bridge, Interlude, Outro o Custom. Determina el color de la banderita y el nombre predeterminado.</td></tr>
+          <tr><td>Name</td><td>Etiqueta opcional de hasta 40 caracteres; el texto de marcador dice <strong>Leave blank to use the section type name</strong>. Si se deja vacío, el marcador muestra el nombre del tipo.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Si el compás elegido ya tiene un marcador de sección, los valores nuevos lo sustituyen en lugar de crear un segundo marcador en el mismo compás.</li>
+      <li>Tras confirmar, el marcador aparece en la regla y la barra de estado muestra <em>Section “Chorus” added (bar 7)</em>.</li>
+      <li>Haz un solo clic en una banderita de marcador para mover el cursor de reproducción al inicio de esa sección. Haz doble clic en ella (o clic derecho en la regla → Edit section…) para volver a abrir el mismo diálogo titulado <strong>Edit section marker</strong> y cambiar su compás, tipo o nombre; los cambios se pueden deshacer (<em>Section updated (undoable)</em>).</li>
+      <li>En esta versión los marcadores no se pueden arrastrar en la regla; para desplazar uno, edita su Start bar o usa Move Up / Move Down en la ventana Markers (un compás por clic, intercambiándose con un marcador que ya ocupe el compás de destino).</li>
+      <li>Una sección abarca su propio compás hasta la siguiente sección (o el final de la canción): ese intervalo es el que repite <strong>Set as loop range</strong>.</li>
+      <li>Los marcadores se guardan dentro del archivo del proyecto y viajan con <strong>Copy selected bars / Paste bars</strong>. La exportación MIDI normal no los escribe a menos que uses <strong>Export MIDI with markers…</strong> (consulta <a href="midi.html">Importación, exportación MIDI y teclado externo</a>).</li>
+    </ul>
+
+    <h2 id="markers">5. La ventana Markers</h2>
+    <p>Ábrela desde <strong>Arrange → Markers…</strong>, el botón <strong>Markers…</strong> de la cabecera, o clic derecho en la regla → Markers…. Enumera todos los marcadores de sección de la canción ordenados por compás, para que puedas saltar, renombrar, reordenar, repetir en bucle, eliminar o exportarlos sin buscarlos por la regla.</p>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-markers.png" alt="Ventana Markers con Bar 1 · Verse 1 · Verse, Bar 7 · Chorus · Chorus, Bar 8 · Bridge · Bridge y los botones Jump, Rename, Move Up, Move Down, Set as loop range, Delete, Add, Export MIDI with markers y Close">
+      <figcaption><b>Figura 11-4</b>　La ventana Markers. Cada fila dice <em>Bar {compás} · {nombre} · {tipo}</em>; los botones de abajo actúan sobre la fila seleccionada.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Botón</th><th>Acción</th><th>Mensaje de estado</th></tr></thead>
+        <tbody>
+          <tr><td>Jump (o doble clic en una fila)</td><td>Mueve el cursor de reproducción al compás de la sección.</td><td><em>Jumped to section “Chorus” (bar 7)</em></td></tr>
+          <tr><td>Rename…</td><td>Pide <strong>Rename section</strong> / <strong>Name</strong>. Al vaciar el nombre, el marcador vuelve a mostrar el nombre de su tipo.</td><td><em>Section renamed (undoable)</em></td></tr>
+          <tr><td>Move Up / Move Down</td><td>Mueve el marcador un compás antes / después. Si otro marcador ya ocupa el compás de destino, los dos se intercambian, de modo que el orden de la lista se mantiene coherente.</td><td><em>Section moved to bar {compás} (undoable)</em></td></tr>
+          <tr><td>Set as loop range</td><td>Ajusta la región de bucle al intervalo de esta sección (desde su compás hasta el compás de la siguiente sección, o hasta el final de la canción) y activa la reproducción en bucle.</td><td><em>Loop range set to section “Chorus”: bars 7–12</em></td></tr>
+          <tr><td>Delete</td><td>Elimina el marcador (la música en sí no se toca).</td><td><em>Section deleted (undoable)</em></td></tr>
+          <tr><td>Add…</td><td>Abre el diálogo Add section marker en el compás actual del cursor de reproducción.</td><td>—</td></tr>
+          <tr><td>Export MIDI with markers…</td><td>Abre el diálogo de exportación MIDI y escribe los marcadores de sección como eventos de marcador MIDI junto con las notas.</td><td>Consulta <a href="midi.html">Importación, exportación MIDI y teclado externo</a></td></tr>
+          <tr><td>Close</td><td>Cierra la ventana; los cambios ya se han aplicado y se pueden deshacer.</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Jump, Rename, Move Up/Down, Set as loop range y Delete están desactivados cuando no hay ninguna fila seleccionada. La lista se actualiza de inmediato tras cada cambio, y todas las ediciones de esta ventana se pueden deshacer con <kbd>⌘Z</kbd>.</p>
+
+    <h2 id="tempo">6. Mapa de tempo y compás</h2>
+    <p>De forma predeterminada, una canción tiene un solo tempo y un solo compás. El mapa de tempo y compás permite añadir hasta <strong>8 cambios de tempo</strong> (40–240 BPM) y hasta <strong>8 cambios de compás</strong> en cualquier compás, por ejemplo una introducción lenta que se acelera en el estribillo o un compás de 3/4 antes del puente. Abre el diálogo desde <strong>Arrange → Tempo &amp; meter map…</strong>, el botón <strong>Tempo &amp; meter…</strong> de la cabecera, o clic derecho en la regla de compases → Tempo &amp; meter map….</p>
+
+    <figure class="shot w-720 center">
+      <img src="../../images/dialog-tempo-map.png" alt="Diálogo Tempo &amp; time-signature map con una tabla de tempo (Start bar, BPM) y una tabla de compás (Start bar, Time Signature), botones para añadir / quitar nodos, una indicación explicativa y OK / Cancel">
+      <figcaption><b>Figura 11-5</b>　El diálogo del mapa de tempo y compás. Los nodos de tempo aparecen arriba y los de compás abajo; el primer nodo de cada tabla está fijo en el compás 1.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Parte del diálogo</th><th>Detalles</th></tr></thead>
+        <tbody>
+          <tr><td>Mapa de tempo (40–240 BPM, hasta 8 nodos)</td><td>Tabla con las columnas <strong>Start bar</strong> y <strong>BPM</strong>. La primera fila está fija en el compás 1 y fija el tempo base (el mismo valor que el cuadro BPM de la barra de herramientas). <strong>Add tempo node</strong> crea una fila nueva: por defecto en el compás siguiente al último nodo y con el BPM del último nodo; después edita su compás de inicio y su BPM. <strong>Remove tempo node</strong> elimina la fila resaltada; la fila del compás 1 no se puede quitar.</td></tr>
+          <tr><td>Mapa de compás (por compás, hasta 8 nodos de cambio)</td><td>Tabla con las columnas <strong>Start bar</strong> y <strong>Time Signature</strong>. Los compases disponibles son 4/4, 3/4, 2/4, 5/4 y 6/4. La fila del compás 1 está fija al compás base del proyecto; <strong>Add meter node</strong> / <strong>Remove meter node</strong> funcionan como los botones de tempo.</td></tr>
+          <tr><td>Línea de indicación</td><td><em>Time conversion is piecewise-integrated from beats to seconds; all tracks, WAV export and MIDI export use this tempo and meter map.</em></td></tr>
+          <tr><td>OK / Cancel</td><td>OK aplica el mapa a la canción y cierra el diálogo; Cancel descarta los cambios.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Cuando se aplica el mapa, todos los editores y la indicación de posición en compases se actualizan y la barra de estado confirma <em>Tempo &amp; meter map updated: 88 → 110 BPM (undoable)</em> (con un solo tempo se muestra únicamente ese valor). Toda la actualización del mapa es un único paso de deshacer. Cómo afecta el mapa al resto de la aplicación:</p>
+    <ul class="checks">
+      <li><strong>La reproducción y el cursor de reproducción</strong> siguen los cambios de tempo tiempo a tiempo: el mismo compás dura más en una sección a 60 BPM que en una a 120 BPM.</li>
+      <li><strong>Las conversiones basadas en tiempo</strong> —visualización de segundos, duración del bucle, longitud de la exportación de audio, tiempo de la exportación MIDI, longitudes y estiramiento de los clips de audio— se integran por tramos de tiempos a segundos a través de los nodos de tempo, así que un cambio de tempo altera cuánto duran los compases posteriores.</li>
+      <li><strong>Los cambios de compás</strong> cambian cuántos tiempos contiene cada compás a partir de ese compás; la regla, la numeración de compases y la aritmética de longitudes de compás de todos los editores siguen el mapa.</li>
+      <li>El cuadro <strong>BPM</strong> de la barra de herramientas edita el nodo de tempo del compás 1; el cuadro de compás de la barra de herramientas edita el compás efectivo al inicio de la canción. Ambos mantienen su comportamiento actual en canciones sin nodos adicionales.</li>
+      <li>Los proyectos guardados con un solo tempo se comportan exactamente igual que antes: el mapa es simplemente un nodo en el compás 1. Si dos nodos del diálogo acaban en el mismo compás de inicio al aplicarlo, prevalece el último; los compases de inicio más allá del final de la canción se limitan al final de la canción.</li>
+      <li>Los marcadores de acorde, los clips, las secciones y los mapas de tempo / compás se guardan en el archivo del proyecto; los cambios de tempo y compás también los respetan la exportación MIDI y la exportación de audio (consulta <a href="export.html">Exportación de audio, stems y masterización</a>).</li>
+    </ul>
+
+    <div class="tip">
+      <span class="tag">Truco</span>Para montar un arreglo clásico rápidamente: añade una sección <strong>Verse</strong> en el compás 1, un <strong>Chorus</strong> donde empieza el gancho y un <strong>Bridge</strong> antes del último estribillo. Después haz clic en Chorus en la ventana Markers y pulsa <strong>Set as loop range</strong> para escucharlo, usa <strong>Copy selected bars</strong> / <strong>Paste bars</strong> para repetir el estribillo más adelante y <strong>Double structure</strong> cuando quieras convertir una idea de 8 compases en una canción de 16 compases para seguir editando. Cada paso se puede deshacer.
+    </div>
+
+    <h2 id="faq">7. Preguntas frecuentes (FAQ)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pregunta / Síntoma</th><th>Respuesta</th></tr></thead>
+        <tbody>
+          <tr><td>¿Por qué al arrastrar un clip salta de compás en compás en vez de moverse con suavidad?</td><td>Los clips melódicos y de batería funcionan por compases: se ajustan a compases completos para que queden alineados con la cuadrícula. Solo los clips de audio se mueven libremente en pasos de ¼ de tiempo.</td></tr>
+          <tr><td>Arrastrar un clip de audio con Opción no crea una copia.</td><td>Los clips de audio no se duplican con Opción en la vista de arreglo. Clic derecho → Duplicate clip coloca una copia justo después del clip (o usa Copiar / Pegar dentro de las propiedades del clip de audio).</td></tr>
+          <tr><td>Recorté el borde izquierdo de un clip pero solo se movió.</td><td>El clip está en bucle, así que su borde izquierdo es un asa de movimiento. Usa primero Remove loop, recorta el inicio y luego restaura el bucle con Loop repeat….</td></tr>
+          <tr><td>¡Eliminar un clip me quitó mis notas!</td><td>Un clip es dueño de las notas que contiene. <kbd>Delete</kbd> y Delete clip eliminan el clip y sus notas a la vez; pulsa <kbd>⌘Z</kbd> para deshacer y usa <strong>Clip loop</strong> / <strong>Duplicate clip</strong> cuando quieras conservar el patrón.</td></tr>
+          <tr><td>Aparece «First drag on the bar ruler at the top of the arrangement view to select a bar range».</td><td>Copy / Paste / Insert / Delete / Move / Double / Halve necesitan una selección de rango de compases. Arrastra primero sobre los números de compás de la regla superior; los compases seleccionados se sombrean y la barra de estado muestra su rango.</td></tr>
+          <tr><td>Aparece «Cannot paste: exceeds the maximum bars or the tempo / meter node limit».</td><td>Pegar los compases copiados haría que la canción superara los 64 compases o que el número de nodos de tempo / cambios de compás superara el límite de 8. Elimina antes algunos compases o acorta el rango copiado.</td></tr>
+          <tr><td>Aparece «Target is inside the selection: move the playhead to the target bar first».</td><td>Move selected bars to playhead necesita un destino fuera del rango seleccionado. Haz clic en un compás de la regla (o en un punto vacío de una fila) fuera de la selección y vuelve a ejecutar el comando.</td></tr>
+          <tr><td>¿Qué copia exactamente Copy selected bars?</td><td>Todas las pistas enlazadas: notas y clips, clips de audio (con sus recortes / fundidos / puntos de división), automatización por pista, automatización general, marcadores de sección, nodos de tempo y nodos de compás de los compases seleccionados. No toca el portapapeles del sistema y se conserva hasta que cierras la aplicación.</td></tr>
+          <tr><td>¿Por qué Halve structure conservó un compás más de lo esperado?</td><td>La canción nunca se acorta por debajo de la primera mitad redondeada hacia arriba: 25 compases pasan a 13 (redondeo hacia arriba de 25 ÷ 2) para conservar el compás que cruza el punto medio. Usa Delete selected bars si necesitas una longitud exacta.</td></tr>
+          <tr><td>¿Puedo arrastrar un marcador de sección a otro compás?</td><td>No directamente en la regla. Haz doble clic en el marcador (o clic derecho en la regla → Edit section…) y cambia su Start bar, o usa Move Up / Move Down en la ventana Markers para desplazarlo un compás por clic.</td></tr>
+          <tr><td>Cambié el mapa de tempo: ¿por qué cambia la longitud de mi exportación de audio?</td><td>La exportación de audio y el tiempo de clips / posiciones se calculan en segundos a partir del mapa de tempo. Una sección más lenta hace que sus compases duren más, así que el WAV / MP3 exportado también es más largo. Usa el cuadro BPM de la barra de herramientas o el diálogo del mapa para restaurar el tempo original (deshacer con <kbd>⌘Z</kbd> también funciona).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    
+
+<nav class="pager">
+      <a class="prev" href="performance.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Expresión, herramientas rítmicas y acordes</span></a>
+      <a class="next" href="transport.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Reproducción, bucle y metrónomo</span></a>
+    </nav>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.2.3 · Capturas con la interfaz en inglés</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

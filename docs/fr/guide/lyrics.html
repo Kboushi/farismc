@@ -38,20 +38,23 @@
       <a href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
       <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
       <a href="recording.html">Enregistrement &amp; quantification</a>
+      <a href="audio.html">Pistes audio &amp; enregistrement</a>
       <a class="active" href="lyrics.html">Voix &amp; paroles</a>
+      <a href="performance.html">Expression, outils rythmiques &amp; accords</a>
+      <a href="arrange.html">Arrangement, clips, marqueurs &amp; carte de tempo</a>
       <p class="group">Son &amp; sortie</p>
       <a href="transport.html">Lecture, boucle &amp; métronome</a>
       <a href="instruments.html">Instruments, effets &amp; extensions</a>
       <a href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
       <a href="automation.html">Courbes d'automatisation</a>
       <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
-      <a href="export.html">Export WAV</a>
+      <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Documentation</a> / Voix &amp; paroles</p>
+<p class="crumb"><a href="../index.html">Documentation</a> / Voix &amp; paroles</p>
     <h1>Voix &amp; paroles</h1>
     <p class="lead">Dans FarisMC, la voix est chantée par un « timbre vocal » posé sur une piste mélodique, note par note : <strong>une note = une syllabe</strong>. Les paroles se saisissent dans l'ordre chronologique des notes ; elles prennent en charge les chœurs de fond (entre parenthèses), les voix composites (notes empilées dans la même mesure ou autre piste mélodique), la traduction mesure par mesure, ainsi que l'import et l'export de paroles synchronisées LRC standard / Enhanced. Ce chapitre présente la carte des paroles, la boîte de dialogue d'édition, les règles de saisie, les messages de validation et tout l'usage de LRC.</p>
 
@@ -74,14 +77,14 @@
         </tbody>
       </table>
     </div>
-    <p>Après avoir choisi un timbre vocal et saisi les paroles, pensez à lancer la lecture pour écouter, ou <a href="export.html">exportez en WAV</a> pour générer un audio avec voix.</p>
+    <p>Après avoir choisi un timbre vocal et saisi les paroles, pensez à lancer la lecture pour écouter, ou <a href="export.html">exportez l'audio</a> pour générer un audio avec voix.</p>
 
     <h2 id="panel">2. Carte des paroles (Lyrics Panel)</h2>
-    <p>Lorsqu'une <strong>piste mélodique</strong> est sélectionnée, une carte des paroles permanente apparaît sous la zone d'édition, à gauche du clavier virtuel (elle est masquée lorsqu'une piste batterie est sélectionnée). Pendant la lecture ou lorsque vous déplacez la tête de lecture, la carte se met à jour en temps réel selon la mesure en cours.</p>
+    <p>Lorsqu'une <strong>piste mélodique</strong> est sélectionnée, une carte des paroles permanente apparaît sous la zone d'édition, à gauche du clavier virtuel (elle est masquée lorsqu'une piste batterie ou une piste audio est sélectionnée). Pendant la lecture ou lorsque vous déplacez la tête de lecture, la carte se met à jour en temps réel selon la mesure en cours.</p>
 
     <figure class="shot w-520">
       <img src="../../images/lyrics-panel.png" alt="Carte des paroles">
-      <figcaption><b>Figure 8-1</b>　Carte des paroles : en haut l'étiquette « Lyrics » et la ligne d'état « Bar 4 · 78/78 words · 18 backing », à droite le bouton « Edit Lyrics… » ; au centre, de haut en bas, la phrase précédente, la phrase principale en cours (en bleu), les chœurs de fond (bleu clair en italique), la traduction et la phrase suivante ; la barre verticale d'accent à gauche et la ligne de progression en bas avancent avec la lecture</figcaption>
+      <figcaption><b>Figure 9-1</b>　Carte des paroles : en haut l'étiquette « Lyrics » et la ligne d'état « Bar 4 · 78/78 words · 18 backing », à droite le bouton « Edit Lyrics… » ; au centre, de haut en bas, la phrase précédente, la phrase principale en cours (en bleu), les chœurs de fond (bleu clair en italique), la traduction et la phrase suivante ; la barre verticale d'accent à gauche et la ligne de progression en bas avancent avec la lecture</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -142,7 +145,7 @@
 
     <figure class="shot w-820">
       <img src="../../images/lyrics-dialog.png" alt="Boîte de dialogue d'édition des paroles (tout est aligné)">
-      <figcaption><b>Figure 8-2</b>　Boîte de dialogue « Edit Lyrics — Vocal » (projet d'exemple, tout est aligné) : en haut les statistiques « “Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05 » et les boutons « Import LRC… » et « Export LRC… » ; colonnes du tableau : Bar / Time / Notes / Lyrics / Translation / Play ; en bas l'état « ✓ All aligned: 78 / 78 syllables filled »</figcaption>
+      <figcaption><b>Figure 9-2</b>　Boîte de dialogue « Edit Lyrics — Vocal » (projet d'exemple, tout est aligné) : en haut les statistiques « “Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05 » et les boutons « Import LRC… » et « Export LRC… » ; colonnes du tableau : Bar / Time / Notes / Lyrics / Translation / Play ; en bas l'état « ✓ All aligned: 78 / 78 syllables filled »</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -189,7 +192,7 @@
 
     <figure class="shot">
       <img src="../../images/lyrics-notes.png" alt="Affichage des paroles sur les notes">
-      <figcaption><b>Figure 8-3</b>　Le piano roll après saisie des paroles : chaque note affiche sa syllabe (par ex. Rain / on / your / coat), <code>(ooh)</code> apparaît en italique clair comme chœur de fond</figcaption>
+      <figcaption><b>Figure 9-3</b>　Le piano roll après saisie des paroles : chaque note affiche sa syllabe (par ex. Rain / on / your / coat), <code>(ooh)</code> apparaît en italique clair comme chœur de fond</figcaption>
     </figure>
 
     <h2 id="validation">6. Validation des syllabes et messages</h2>
@@ -197,7 +200,7 @@
 
     <figure class="shot w-820">
       <img src="../../images/lyrics-dialog-validation.png" alt="Boîte de dialogue d'édition des paroles (messages de validation en cas de discordance de syllabes)">
-      <figcaption><b>Figure 8-4</b>　Exemple de validation : la mesure 4 a 1 syllabe de moins (bordure ambre, compteur 3/4, message « 1 syllable(s) short: unfilled notes hum “ah” ») ; la mesure 5 a 1 syllabe de trop (bordure rouge, compteur 5/4, message « 1 extra syllable(s): extras are ignored when saving ») ; en bas le résumé « ⚠ bar 4: 1 syllable(s) short; bar 5: 1 extra syllable(s) (unfilled notes hum “ah”; extras are ignored) »</figcaption>
+      <figcaption><b>Figure 9-4</b>　Exemple de validation : la mesure 4 a 1 syllabe de moins (bordure ambre, compteur 3/4, message « 1 syllable(s) short: unfilled notes hum “ah” ») ; la mesure 5 a 1 syllabe de trop (bordure rouge, compteur 5/4, message « 1 extra syllable(s): extras are ignored when saving ») ; en bas le résumé « ⚠ bar 4: 1 syllable(s) short; bar 5: 1 extra syllable(s) (unfilled notes hum “ah”; extras are ignored) »</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -245,7 +248,7 @@
 
     <figure class="shot w-520">
       <img src="../../images/lyrics-panel-compound.png" alt="Carte des paroles avec voix composite">
-      <figcaption><b>Figure 8-5</b>　Exemple de voix composite (mesure 17 du projet d'exemple) : la mesure en cours contient le chœur de fond « (ooh) », la traduction « Au revoir. », et la ligne « Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる » indique la voix rap superposée dans la même mesure</figcaption>
+      <figcaption><b>Figure 9-5</b>　Exemple de voix composite (mesure 17 du projet d'exemple) : la mesure en cours contient le chœur de fond « (ooh) », la traduction « Au revoir. », et la ligne « Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる » indique la voix rap superposée dans la même mesure</figcaption>
     </figure>
 
     <p>Pour créer une voix composite, procédez ainsi :</p>
@@ -323,11 +326,11 @@
       </table>
     </div>
 
-    <nav class="pager">
-      <a class="prev" href="recording.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Enregistrement &amp; quantification</span></a>
-      <a class="next" href="transport.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Lecture, boucle &amp; métronome</span></a>
+<nav class="pager">
+      <a class="prev" href="audio.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Pistes audio &amp; enregistrement</span></a>
+      <a class="next" href="performance.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Expression, outils rythmiques &amp; accords</span></a>
     </nav>
-    <div class="site-foot">Guide FarisMC · Valable pour FarisMC v0.6.0 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.2.3 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

@@ -43,13 +43,27 @@ _CORE_MELODIC_KEYS = frozenset(key for key, _ in model.MELODIC_INSTRUMENTS)
 
 
 @dataclass
+class PhraseNote:
+    """乐句级渲染中的一个音符：start_s 为相对乐句起点的秒数，duration_s 为音符时值（秒）。"""
+
+    pitch: int
+    start_s: float
+    duration_s: float
+    velocity: int
+    lyric: str = ""
+
+
+@dataclass
 class ExtensionInstrument:
-    """扩展提供的一个音色。render 返回单声道波形（float 数组），返回 None 表示无法渲染（回退内置音色）。"""
+    """扩展提供的一个音色。render 返回单声道波形（float 数组），返回 None 表示无法渲染（回退内置音色）。
+    phrase_render（可选）接收整条乐句的音符列表，一次返回覆盖整个乐句的单声道波形（含尾音），
+    用于保留词与词之间的协同发音与连续音高；返回 None 时回退逐音渲染。"""
 
     key: str
     label: str
     vocal: bool = False
     render: Callable[[int, float, int, str], np.ndarray | None] | None = None
+    phrase_render: Callable[[list[PhraseNote]], np.ndarray | None] | None = None
 
 
 @dataclass
@@ -90,6 +104,16 @@ def examples_dir() -> Path:
 def runtimes_dir() -> Path:
     """用户运行库目录（扩展包里的 runtime/<名称>/** 安装到这里，供扩展以子进程调用）。"""
     return Path.home() / "Library" / "Application Support" / "FarisMC" / "runtimes"
+
+
+def packs_dir() -> Path:
+    """声明式扩展包（pack.json v2）的安装目录；测试设置了 FARISMC_EXTENSIONS_DIR 时跟随其父目录隔离。"""
+    override = os.environ.get("FARISMC_PACKS_DIR")
+    if override:
+        return Path(override).expanduser()
+    if os.environ.get("FARISMC_EXTENSIONS_DIR"):
+        return extensions_dir().parent / "packs"
+    return Path.home() / "Library" / "Application Support" / "FarisMC" / "packs"
 
 
 def extension_dirs() -> list[Path]:
@@ -156,6 +180,12 @@ def reset_extensions() -> None:
     _extensions.clear()
     _errors.clear()
     _loaded = False
+    vp = sys.modules.get(__package__ + ".voice_packs") if __package__ else None
+    if vp is not None:
+        try:
+            vp.shutdown_all()
+        except Exception:  # noqa: BLE001
+            log.warning("关闭扩展引擎失败", exc_info=True)
 
 
 def _with_source(ext: Extension, source: str) -> Extension:
@@ -231,16 +261,20 @@ def load_extensions(force: bool = False) -> None:
     if _loaded:
         return
     _loaded = True
-    for directory in extension_dirs():
-        if not directory.is_dir():
-            continue
-        for entry in sorted(directory.iterdir()):
-            if entry.name.startswith((".", "_")):
-                continue
-            if entry.is_file() and entry.suffix == ".py":
-                _load_path(entry, entry.name)
-            elif entry.is_dir() and (entry / "__init__.py").is_file():
-                _load_path(entry / "__init__.py", entry.name)
+    dirs = extension_dirs()
+    for idx, directory in enumerate(dirs):
+        if directory.is_dir():
+            for entry in sorted(directory.iterdir()):
+                if entry.name.startswith((".", "_")):
+                    continue
+                if entry.is_file() and entry.suffix == ".py":
+                    _load_path(entry, entry.name)
+                elif entry.is_dir() and (entry / "__init__.py").is_file():
+                    _load_path(entry / "__init__.py", entry.name)
+        if idx == 0:
+            _load_declarative_packs()
+    if not dirs:
+        _load_declarative_packs()
     try:
         from importlib.metadata import entry_points
 
@@ -258,7 +292,27 @@ def load_extensions(force: bool = False) -> None:
         log.warning("枚举扩展 entry points 失败: %s", exc)
 
 
+def _load_declarative_packs() -> None:
+    """扫描 packs/<id>/pack.json 并注册声明式扩展（加载失败记录到 load_errors）。"""
+    root = packs_dir()
+    if not root.is_dir():
+        return
+    from . import voice_packs
+
+    for entry in sorted(root.iterdir()):
+        if entry.name.startswith((".", "_")) or not entry.is_dir() or not (entry / "pack.json").is_file():
+            continue
+        try:
+            ext = voice_packs.load_pack_extension(entry)
+        except Exception as exc:  # noqa: BLE001
+            _errors.append((f"pack:{entry.name}", f"{type(exc).__name__}: {exc}"))
+            log.warning("声明式扩展包 %s 加载失败: %s", entry.name, exc)
+            continue
+        register_extension(ext)
+
+
 PACK_MANIFEST_NAME = "manifest.json"
+PACK_FORMAT_V2 = 2
 PACK_MAX_FILES = 20000
 PACK_MAX_BYTES = 1024 * 1024 * 1024
 _PACK_EXAMPLE_SUFFIXES = (".fmc", ".lrc", ".md", ".txt")
@@ -274,6 +328,9 @@ class PackInfo:
     version: str = ""
     description: str = ""
     requires: list[str] = field(default_factory=list)
+    format: int = 1
+    license: str = ""
+    min_app_version: str = ""
 
 
 @dataclass
@@ -287,6 +344,7 @@ class PackInstallResult:
     loaded_extensions: list[Extension] = field(default_factory=list)
     unavailable: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    has_scripts: bool = False
 
 
 def _pack_members(zf: zipfile.ZipFile, warnings: list[str]) -> list[tuple[zipfile.ZipInfo, PurePosixPath]]:
@@ -337,13 +395,12 @@ def _parse_pack_manifest(raw: bytes, fallback_name: str) -> PackInfo:
 
 
 def install_extension_pack(source: str | Path, *, reload: bool = True) -> PackInstallResult:
-    """导入扩展包（.zip / .fmcpkg）：安装到用户扩展 / 示例 / 运行库目录并重新加载扩展。
+    """导入扩展包（.zip / .fmcpkg）：支持声明式 pack.json（v2）与旧版 Python 扩展包（v1）。
 
-    包内布局：manifest.json（可选：id / name / version / description / requires）、
-    extensions/**（*.py 或含 __init__.py 的包目录，复制到用户扩展目录）、
-    examples/**（.fmc / .lrc / .md / .txt，复制到用户示例目录）、
-    runtime/<名称>/**（可选运行库，解压到用户运行库目录，压缩包里的可执行权限会保留）；
-    也接受直接放在根目录的 *.py / *.fmc。单个顶层目录会自动剥离。
+    v2 包：pack.json（format=2）+ 采样 / 模型资源（如 samples/*.wav）复制到用户 packs/<id>/ 目录，
+    可选 extensions/**、examples/**、runtime/<名称>/** 按旧规则安装。
+    v1 包：manifest.json（可选）、extensions/**（*.py 或包目录）、examples/**、runtime/<名称>/**，
+    也接受根目录 *.py / *.fmc。单个顶层目录会自动剥离。
     """
     source = Path(source)
     if not source.is_file() or not zipfile.is_zipfile(source):
@@ -353,9 +410,13 @@ def install_extension_pack(source: str | Path, *, reload: bool = True) -> PackIn
     rt_target_root = runtimes_dir()
     warnings: list[str] = []
     pack = PackInfo(name=source.stem)
+    decl_spec: dict | None = None
+    decl_raw = b""
     ext_entries: list[tuple[zipfile.ZipInfo, PurePosixPath]] = []
     ex_entries: list[tuple[zipfile.ZipInfo, PurePosixPath]] = []
     rt_entries: list[tuple[zipfile.ZipInfo, str, PurePosixPath]] = []
+    asset_entries: list[tuple[zipfile.ZipInfo, PurePosixPath]] = []
+    pending_entries: list[tuple[zipfile.ZipInfo, PurePosixPath]] = []
     total_bytes = 0
     with zipfile.ZipFile(source) as zf:
         members = _pack_members(zf, warnings)
@@ -367,8 +428,17 @@ def install_extension_pack(source: str | Path, *, reload: bool = True) -> PackIn
                 raise ValueError("扩展包解压后体积过大")
             parts = path.parts
             if parts == (PACK_MANIFEST_NAME,):
-                if info.file_size <= 65536:
+                if decl_spec is None and info.file_size <= 65536:
                     pack = _parse_pack_manifest(zf.read(info), source.stem)
+                continue
+            if parts == ("pack.json",):
+                if info.file_size > 262144:
+                    raise ValueError("pack.json 过大")
+                raw = zf.read(info)
+                from . import voice_packs
+
+                decl_spec = voice_packs.parse_pack_spec(raw, source.stem)
+                decl_raw = raw
                 continue
             if len(parts) >= 2 and parts[0] == "extensions":
                 rel = parts[1:]
@@ -389,9 +459,44 @@ def install_extension_pack(source: str | Path, *, reload: bool = True) -> PackIn
                 ext_entries.append((info, path))
             elif len(parts) == 1 and parts[0].lower().endswith(".fmc") and not parts[0].startswith("."):
                 ex_entries.append((info, path))
-        if not ext_entries and not ex_entries and not rt_entries:
+            elif not parts[0].startswith((".", "_")):
+                if "__pycache__" in parts or parts[-1].endswith((".pyc", ".pyo")):
+                    continue
+                pending_entries.append((info, path))
+        if decl_spec is not None:
+            asset_entries.extend(pending_entries)
+        is_declarative = decl_spec is not None
+        if not is_declarative and not ext_entries and not ex_entries and not rt_entries:
             raise ValueError("扩展包里没有可导入的扩展或示例工程")
-        result = PackInstallResult(pack=pack)
+        result = PackInstallResult(pack=pack, has_scripts=bool(ext_entries))
+        pack_source = ""
+        if is_declarative:
+            assert decl_spec is not None
+            from . import voice_packs
+
+            pid = voice_packs.slugify(decl_spec["id"], source.stem)
+            pack_dir = packs_dir() / pid
+            if pack_dir.is_dir():
+                shutil.rmtree(pack_dir)
+            elif pack_dir.exists():
+                pack_dir.unlink()
+            pack_dir.mkdir(parents=True, exist_ok=True)
+            for info, rel in asset_entries:
+                dest = pack_dir.joinpath(*rel.parts)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with zf.open(info) as src, open(dest, "wb") as out:
+                    shutil.copyfileobj(src, out)
+                mode = (info.external_attr >> 16) & 0o777
+                os.chmod(dest, (mode | 0o700) if mode & 0o111 else 0o644)
+            (pack_dir / "pack.json").write_bytes(decl_raw)
+            pack = PackInfo(
+                id=decl_spec["id"], name=decl_spec["name"], version=decl_spec["version"],
+                description=decl_spec["description"], requires=list(decl_spec["requires"]),
+                format=PACK_FORMAT_V2, license=decl_spec["license"],
+                min_app_version=decl_spec["min_app_version"],
+            )
+            result.pack = pack
+            pack_source = f"pack:{pid}"
         for rt_name in sorted({name for _info, name, _rel in rt_entries}):
             rt_dir = rt_target_root / rt_name
             if rt_dir.is_dir():
@@ -444,9 +549,14 @@ def install_extension_pack(source: str | Path, *, reload: bool = True) -> PackIn
     result.warnings = warnings
     if reload:
         load_extensions(force=True)
-        result.loaded_extensions = [ext for ext in _extensions.values() if ext.source in result.extensions]
+        wanted = list(result.extensions)
+        if pack_source:
+            wanted.append(pack_source)
+        result.loaded_extensions = [ext for ext in _extensions.values() if ext.source in wanted]
         loaded_sources = {ext.source for ext in result.loaded_extensions}
         result.unavailable = [name for name in result.extensions if name not in loaded_sources]
+        if pack_source and pack_source not in loaded_sources:
+            result.unavailable.append(result.pack.id or pack_source)
     return result
 
 
@@ -475,6 +585,20 @@ def clear_extension_caches() -> None:
 _render_lock = threading.RLock()  # 后台渲染线程与主线程试听可能同时调用扩展，串行化单音渲染
 
 
+def _validate_rendered_wave(wave: object) -> np.ndarray | None:
+    if wave is None:
+        return None
+    arr = np.asarray(wave, dtype=np.float32)
+    if arr.ndim != 1 or arr.size < 16:
+        return None
+    if not np.all(np.isfinite(arr)):
+        arr = np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=0.0)
+    peak = float(np.max(np.abs(arr)))
+    if peak > 0.95:
+        arr = (arr * (0.95 / peak)).astype(np.float32)
+    return np.ascontiguousarray(arr, dtype=np.float32)
+
+
 def render_extension(key: str, pitch: int, duration_s: float, velocity: int, lyric: str = "") -> np.ndarray | None:
     """调用扩展音色渲染一个音；返回校验过的单声道 float32 波形，不可用或失败返回 None。"""
     entry = _instruments.get(key)
@@ -489,17 +613,24 @@ def render_extension(key: str, pitch: int, duration_s: float, velocity: int, lyr
     except Exception:  # noqa: BLE001
         log.warning("扩展音色 %s 渲染失败", key, exc_info=True)
         return None
-    if wave is None:
+    return _validate_rendered_wave(wave)
+
+
+def render_phrase_extension(key: str, notes: list[PhraseNote]) -> np.ndarray | None:
+    """调用扩展音色的乐句级渲染（phrase_render）；不可用、未实现或失败返回 None（调用方回退逐音渲染）。"""
+    entry = _instruments.get(key)
+    if entry is None:
         return None
-    arr = np.asarray(wave, dtype=np.float32)
-    if arr.ndim != 1 or arr.size < 16:
+    ext, inst = entry
+    if inst.phrase_render is None or not notes:
         return None
-    if not np.all(np.isfinite(arr)):
-        arr = np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=0.0)
-    peak = float(np.max(np.abs(arr)))
-    if peak > 0.95:
-        arr = (arr * (0.95 / peak)).astype(np.float32)
-    return np.ascontiguousarray(arr, dtype=np.float32)
+    try:
+        with _render_lock:
+            wave = inst.phrase_render(list(notes))
+    except Exception:  # noqa: BLE001
+        log.warning("扩展音色 %s 乐句渲染失败", key, exc_info=True)
+        return None
+    return _validate_rendered_wave(wave)
 
 
 load_extensions()

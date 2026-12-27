@@ -38,22 +38,25 @@
       <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
       <a class="active" href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
       <a href="recording.html">录音与量化</a>
+      <a href="audio.html">音频轨与录音</a>
       <a href="lyrics.html">人声与歌词编排</a>
+      <a href="performance.html">表情、节奏工具与和弦</a>
+      <a href="arrange.html">编排、片段、标记与速度映射</a>
       <p class="group">声音与输出</p>
       <a href="transport.html">播放、循环与节拍器</a>
       <a href="instruments.html">音色、效果与扩展</a>
       <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
       <a href="automation.html">自动化曲线</a>
       <a href="midi.html">MIDI 导入、导出与外接键盘</a>
-      <a href="export.html">导出 WAV</a>
+      <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">文档首页</a> / 虚拟键盘、鼓垫与电脑键盘</p>
+<p class="crumb"><a href="../index.html">文档首页</a> / 虚拟键盘、鼓垫与电脑键盘</p>
     <h1>虚拟键盘、鼓垫与电脑键盘</h1>
-    <p class="lead">窗口底部的演奏面板会随当前轨道自动切换：选中<strong>旋律轨</strong>时显示两个八度的虚拟钢琴，选中<strong>鼓组轨</strong>时显示 24 个鼓垫。两种面板都可以用鼠标点击，也可以直接用电脑键盘弹奏，无需外接设备就能即时试听与录音。</p>
+    <p class="lead">窗口底部的演奏面板会随当前轨道自动切换：选中<strong>旋律轨</strong>时显示两个八度的虚拟钢琴，选中<strong>鼓组轨</strong>时显示 24 个鼓垫，选中<strong>音频轨</strong>时面板隐藏。两种面板都可以用鼠标点击，也可以直接用电脑键盘弹奏，无需外接设备就能即时试听与录音。</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -67,6 +70,7 @@
         <tbody>
           <tr><td>旋律轨（Melody）</td><td>虚拟钢琴（Virtual Piano）</td><td>Virtual Piano · Instrument: Electric Piano · C3 – C5 · Keys A W S E D F T G Y H U J K · Z / X to change octave</td></tr>
           <tr><td>鼓组轨（Drum Machine）</td><td>鼓垫（Drum Pads）</td><td>Drum Pads · Keys A S D F G H J K / W E T Y U I O P / 1–8 · Or click with the mouse</td></tr>
+          <tr><td>音频轨（Audio）</td><td>隐藏</td><td>—（音频轨没有钢琴或鼓垫）</td></tr>
         </tbody>
       </table>
     </div>
@@ -192,15 +196,16 @@
           <tr><td>提示行里的音色名是旧的？</td><td>提示行会跟随轨道音色刷新；如果刚从扩展安装了新音色，重新选择一次该音色即可。</td></tr>
           <tr><td>弹奏时声音断断续续？</td><td>虚拟钢琴通过当前轨道的合成器发声。如果同时打开了很多轨道与复杂效果，建议先停止播放再试听。</td></tr>
           <tr><td>可以用鼠标拖出滑音吗？</td><td>虚拟钢琴可以（按住左键左右滑动）；鼓垫只能单击触发。</td></tr>
+          <tr><td>为什么虚拟钢琴 / 鼓垫消失了？</td><td>当前选中的是音频轨。音频轨在编辑器中显示自己的片段，没有键盘面板；点击一条旋律轨或鼓组轨即可恢复面板。</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="drum-machine.html"><span class="lbl">← 上一章</span><span class="ttl">步进鼓机（鼓组轨）</span></a>
       <a class="next" href="recording.html"><span class="lbl">下一章 →</span><span class="ttl">录音与量化</span></a>
     </nav>
-    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

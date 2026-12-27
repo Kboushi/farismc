@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Secuenciador por pasos (pistas de batería)</a>
       <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>
       <a href="recording.html">Grabación y cuantización</a>
+      <a href="audio.html">Pistas de audio y grabación</a>
       <a href="lyrics.html">Voces y letras</a>
+      <a href="performance.html">Expresión, herramientas rítmicas y acordes</a>
+      <a href="arrange.html">Arreglo, clips, marcadores y mapa de tempo</a>
       <p class="group">Sonido y salida</p>
       <a href="transport.html">Reproducción, bucle y metrónomo</a>
       <a href="instruments.html">Instrumentos, efectos y extensiones</a>
       <a href="mixer.html">Mezclador: EQ, compresión, buses y envíos</a>
       <a href="automation.html">Curvas de automatización</a>
       <a href="midi.html">Importación, exportación MIDI y teclado externo</a>
-      <a href="export.html">Exportar WAV</a>
+      <a href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Documentación</a> / Piano roll (pistas melódicas)</p>
+<p class="crumb"><a href="../index.html">Documentación</a> / Piano roll (pistas melódicas)</p>
     <h1>Piano roll (pistas melódicas)</h1>
-    <p class="lead">El piano roll (Piano Roll) es el lugar donde editas las pistas melódicas: el eje vertical es la altura (el tono) y el horizontal, el tiempo. Puedes crear, arrastrar y alargar notas con el ratón sobre la cuadrícula, controlar la fuerza de cada nota con el carril de velocidad, copiar y pegar frases con el portapapeles y escribir las letras directamente sobre las notas. Este capítulo lo explica paso a paso siguiendo el flujo de trabajo.</p>
+    <p class="lead">El piano roll (Piano Roll) es el lugar donde editas las pistas melódicas: el eje vertical es la altura (el tono) y el horizontal, el tiempo. Puedes crear, arrastrar y alargar notas con el ratón sobre la cuadrícula, controlar la fuerza de cada nota con el carril de velocidad, dibujar curvas de pitch bend y modulación en dos carriles de control opcionales, copiar y pegar frases con el portapapeles y escribir las letras directamente sobre las notas. Este capítulo lo explica paso a paso siguiendo el flujo de trabajo.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -63,8 +66,9 @@
     <h2 id="open">1. Abrir el piano roll</h2>
     <ol class="steps">
       <li>En la lista de pistas de la izquierda, haz clic en una <strong>pista melódica</strong> (con la etiqueta de tipo «Melody», como «Piano Lead» en el proyecto de ejemplo).</li>
-      <li>El área de edición de la derecha cambia automáticamente al piano roll: a la izquierda hay un teclado de piano vertical, arriba la regla de compases, en el centro la cuadrícula de notas y abajo el carril de velocidad.</li>
+      <li>El área de edición de la derecha cambia automáticamente al piano roll: a la izquierda hay un teclado de piano vertical, arriba la regla de compases, en el centro la cuadrícula de notas y abajo el carril de velocidad (debajo se encuentran los carriles opcionales Pitch Bend y Modulation cuando están activados).</li>
       <li>Si la pista aún no tiene notas, en el centro de la cuadrícula aparece una indicación: «Click or drag on empty space to add a note» (haz clic o arrastra en un espacio vacío para añadir una nota).</li>
+      <li>Para ver las mismas notas como parte de toda la canción —en clips, junto a los marcadores de sección y el mapa de tempo— cambia a la vista de arreglo con el botón «Arrange» de la barra de herramientas o Arrange → Arrange (consulta <a href="arrange.html">Arreglo, clips, marcadores y mapa de tempo</a>).</li>
     </ol>
 
     <h2 id="header">2. Barra de título del editor y cuadrícula</h2>
@@ -87,8 +91,13 @@
           <tr><td>Teclado de piano izquierdo</td><td>C5, C4…</td><td>Muestra las alturas; haz clic en cualquier tecla para escuchar ese tono (velocidad 100).</td></tr>
           <tr><td>Cuadrícula de notas</td><td>—</td><td>En horizontal, el tiempo (líneas verticales de distinto grosor para los compases, los tiempos y los 1/16); en vertical, la altura (las filas de teclas negras tienen fondo oscuro).</td></tr>
           <tr><td>Carril de velocidad</td><td>Velocity lane</td><td>Situado al pie de la cuadrícula: cada barra vertical corresponde a la velocidad de una nota y se puede arrastrar directamente. Se muestra u oculta con «View → Show Velocity Lane» (ver → mostrar carril de velocidad).</td></tr>
+          <tr><td>Carril de pitch bend</td><td>Pitch Bend</td><td>Carril de control opcional debajo del carril de velocidad: dibuja una curva de pitch bend de ±2 semitonos (con una nota seleccionada, la curva pertenece a esa nota; si no, es de toda la pista). Se muestra u oculta con View → Show Pitch Bend Lane. Consulta <a href="performance.html#lanes">Carriles de control</a>.</td></tr>
+          <tr><td>Carril de modulación</td><td>Modulation</td><td>Carril de control opcional debajo del carril de pitch bend: dibuja la curva de modulación de toda la pista (MIDI CC1, 0–127). Se muestra u oculta con View → Show Modulation Lane.</td></tr>
         </tbody>
       </table>
+    </div>
+    <div class="note">
+      <span class="tag">Nota</span>Cuando <strong>Scale Lock</strong> (bloqueo de escala) está activado para la pista (en el panel Inspector de la derecha), las filas del piano roll que quedan fuera de la escala elegida se sombrean, para que destaquen las notas de la escala. Es solo una guía visual: puedes seguir creando cualquier nota. Consulta <a href="performance.html#scale">Scale Lock</a>.
     </div>
 
     <h2 id="create">3. Crear notas</h2>
@@ -205,6 +214,10 @@
       </table>
     </div>
 
+    <div class="note">
+      <span class="tag">Nota</span>Para copiar o mover <strong>compases completos</strong> —incluidos clips y clips de audio— usa en su lugar el menú Arrange: Copy selected bars (<kbd>⇧⌘C</kbd>), Paste bars (<kbd>⇧⌘V</kbd>), Insert empty bars, Delete selected bars y Move selected bars to playhead. Consulta <a href="arrange.html#structure">Selección de rango de compases y operaciones de estructura</a>.
+    </div>
+
     <h3>8.1 Pasos para pegar en el cursor de reproducción</h3>
     <ol class="steps">
       <li>Selecciona las notas que quieres copiar y pulsa <kbd>⌘C</kbd>.</li>
@@ -254,6 +267,9 @@
       </table>
     </div>
 
+    <h3>9.3 Clips y la vista de arreglo</h3>
+    <p>En la vista de arreglo, las notas de esta pista aparecen como clips en la fila de la pista; puedes moverlos, copiarlos, repetirlos en bucle y recortarlos allí, y hacer doble clic en un clip para volver directamente al piano roll en el compás de inicio del clip. Las notas y los clips son dos vistas de los mismos datos, así que todo lo que dibujas aquí se refleja de inmediato allí. Los detalles de los clips, los marcadores de sección y el mapa de tempo están en <a href="arrange.html">Arreglo, clips, marcadores y mapa de tempo</a>. Para correcciones de ritmo más rápidas y escribir acordes sobre las propias notas, consulta <a href="performance.html#rhythm">Rhythm &amp; Quantize Tools</a> (Tracks → Rhythm &amp; Quantize Tools…) y el <a href="performance.html#chords">Chord Editor</a>.</p>
+
     <h2 id="lyrics">10. Mostrar las letras sobre las notas</h2>
     <p>Cuando rellenas las letras de una pista melódica, cada nota muestra directamente su sílaba correspondiente, lo que te facilita ajustar la melodía mientras ves la letra.</p>
     <ul class="checks">
@@ -285,15 +301,17 @@
           <tr><td>¿No pasa nada al pulsar Delete?</td><td>Comprueba que el foco está dentro del piano roll (haz primero clic en la cuadrícula) y que hay notas seleccionadas; también puedes hacer clic derecho en una nota y elegir «Delete Note» (eliminar nota).</td></tr>
           <tr><td>¿Por qué las teclas de letras del teclado no introducen notas?</td><td>Las teclas de letras sirven para tocar el piano virtual; si mantienes pulsadas ⌘ / Control / Option no se toca ninguna nota. Más detalles en <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>.</td></tr>
           <tr><td>¿No ves el carril de velocidad?</td><td>Actívalo en el menú View → Show Velocity Lane (ver → mostrar carril de velocidad); el estado del interruptor se recuerda y se mantiene al volver a iniciar la aplicación.</td></tr>
+          <tr><td>¿Cómo añado Pitch Bend o Modulation debajo de las notas?</td><td>Activa View → Show Pitch Bend Lane y / o View → Show Modulation Lane; los carriles aparecen debajo del carril de velocidad y se dibujan haciendo clic y arrastrando, igual que las barras de velocidad. Consulta <a href="performance.html#lanes">Carriles de control</a>.</td></tr>
+          <tr><td>¿Por qué algunas filas de altura son más oscuras que otras?</td><td>O bien es una fila de tecla negra, o bien Scale Lock está activado para la pista y esa altura queda fuera de la escala elegida (panel Inspector → Scale Lock). No se bloquea nada; consulta <a href="performance.html#scale">Scale Lock</a>.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="tracks.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Gestión de pistas</span></a>
       <a class="next" href="drum-machine.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Secuenciador por pasos (pistas de batería)</span></a>
     </nav>
-    <div class="site-foot">Guía de FarisMC · Válido para FarisMC v0.6.0 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.2.3 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

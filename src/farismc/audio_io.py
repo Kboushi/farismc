@@ -148,8 +148,32 @@ def _decode_aiff(data: bytes) -> tuple[np.ndarray, int]:
     return _to_stereo(arr[:usable], channels), int(rate)
 
 
-def _decode_optional(path: str) -> tuple[np.ndarray, int] | None:
-    """FLAC / MP3 等：如环境安装了 soundfile 则使用，否则返回 None。"""
+def _decode_pedalboard(path: str) -> tuple[np.ndarray, int] | None:
+    try:
+        from pedalboard.io import AudioFile  # type: ignore
+    except Exception:
+        return None
+    try:
+        with AudioFile(path) as fh:
+            sr = int(fh.samplerate)
+            blocks = []
+            while True:
+                block = fh.read(65536)
+                if block is None or getattr(block, "size", 0) == 0:
+                    break
+                blocks.append(block)
+    except Exception as exc:
+        raise _fail("无法解码音频文件：{error}", error=exc) from None
+    if not blocks:
+        raise _fail("音频文件没有采样数据")
+    data = np.concatenate(blocks, axis=1).T
+    arr = np.ascontiguousarray(data, dtype=np.float32)
+    if arr.size == 0:
+        raise _fail("音频文件没有采样数据")
+    return _to_stereo(arr, arr.shape[1]), sr
+
+
+def _decode_soundfile(path: str) -> tuple[np.ndarray, int] | None:
     try:
         import soundfile as sf  # type: ignore
     except Exception:
@@ -163,6 +187,14 @@ def _decode_optional(path: str) -> tuple[np.ndarray, int] | None:
     return _to_stereo(np.asarray(data, dtype=np.float32), data.shape[1]), int(sr)
 
 
+def _decode_optional(path: str) -> tuple[np.ndarray, int] | None:
+    """FLAC / MP3 等：优先用内置依赖 pedalboard 解码，不可用时再尝试 soundfile。"""
+    result = _decode_pedalboard(path)
+    if result is not None:
+        return result
+    return _decode_soundfile(path)
+
+
 def decode_audio(path: str | os.PathLike) -> tuple[np.ndarray, int]:
     """解码音频文件为 (立体声 float32 数组 (n, 2), 采样率)。"""
     path = os.fspath(path)
@@ -174,7 +206,7 @@ def decode_audio(path: str | os.PathLike) -> tuple[np.ndarray, int]:
     if ext not in BUILTIN_EXTENSIONS:
         result = _decode_optional(path)
         if result is None:
-            raise _fail("当前环境不支持解码 {ext} 文件（WAV / AIFF 可内置解码；FLAC / MP3 需安装 soundfile）", ext=ext)
+            raise _fail("当前环境不支持解码 {ext} 文件（WAV / AIFF 可内置解码；FLAC / MP3 需要 pedalboard 或 soundfile）", ext=ext)
         return result
     try:
         with open(path, "rb") as fh:

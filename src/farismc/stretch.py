@@ -29,7 +29,11 @@ def _resample_len(arr: np.ndarray, out_len: int) -> np.ndarray:
     x_old = np.arange(n, dtype=np.float64)
     x_new = np.linspace(0.0, n - 1, out_len, dtype=np.float64)
     a = arr.astype(np.float64)
-    return np.interp(x_new, x_old, a).astype(np.float32)
+    if a.ndim == 1:
+        return np.interp(x_new, x_old, a).astype(np.float32)
+    return np.stack(
+        [np.interp(x_new, x_old, a[:, c]) for c in range(a.shape[1])], axis=1
+    ).astype(np.float32)
 
 
 def _fit_len(arr: np.ndarray, length: int) -> np.ndarray:

@@ -1,4 +1,4 @@
-"""内置合成器：34 种旋律音色（含管弦乐队全套乐器）+ 24 种鼓音色。人声 Vocal 使用内置真人合唱元音采样
+"""内置合成器：61 种旋律音色（键盘 / 合成器 / 弦乐 / 木管 / 铜管 / 打击乐 / 民族乐器 / 人声）+ 24 种鼓音色。人声 Vocal 使用内置真人合唱元音采样
 （epic-choir，源自 VocalSet，CC BY 4.0，见 assets/choir/ATTRIBUTION.txt）按歌词元音演唱，超出采样音域时退回程序合成；
 男声 Vocal 为共振峰合成（声道更短、共振峰下移），适合男声演唱与说唱。歌词支持英文音节与日文假名（一拍一音）。"""
 from __future__ import annotations
@@ -180,6 +180,33 @@ _MELODIC_GAIN = {
     "xylophone": 0.46,
     "glockenspiel": 0.44,
     "tubular_bells": 0.42,
+    "clavinet": 0.42,
+    "pipe_organ": 0.42,
+    "accordion": 0.4,
+    "celesta": 0.46,
+    "supersaw": 0.38,
+    "synth_brass": 0.42,
+    "arp": 0.46,
+    "choir_pad": 0.34,
+    "bass_808": 0.62,
+    "tremolo_strings": 0.36,
+    "fiddle": 0.42,
+    "recorder": 0.44,
+    "ocarina": 0.48,
+    "pan_flute": 0.44,
+    "english_horn": 0.4,
+    "flugelhorn": 0.42,
+    "brass_section": 0.38,
+    "vibraphone": 0.46,
+    "steel_drum": 0.46,
+    "music_box": 0.44,
+    "kalimba": 0.48,
+    "guzheng": 0.46,
+    "pipa": 0.48,
+    "sitar": 0.42,
+    "erhu": 0.42,
+    "dizi": 0.42,
+    "duduk": 0.44,
 }
 _MELODIC_RELEASE = {
     "epiano": 0.35,
@@ -216,6 +243,33 @@ _MELODIC_RELEASE = {
     "xylophone": 0.08,
     "glockenspiel": 0.35,
     "tubular_bells": 0.5,
+    "clavinet": 0.08,
+    "pipe_organ": 0.25,
+    "accordion": 0.12,
+    "celesta": 0.32,
+    "supersaw": 0.16,
+    "synth_brass": 0.12,
+    "arp": 0.08,
+    "choir_pad": 0.6,
+    "bass_808": 0.12,
+    "tremolo_strings": 0.3,
+    "fiddle": 0.1,
+    "recorder": 0.06,
+    "ocarina": 0.07,
+    "pan_flute": 0.08,
+    "english_horn": 0.09,
+    "flugelhorn": 0.14,
+    "brass_section": 0.14,
+    "vibraphone": 0.4,
+    "steel_drum": 0.25,
+    "music_box": 0.35,
+    "kalimba": 0.22,
+    "guzheng": 0.3,
+    "pipa": 0.12,
+    "sitar": 0.25,
+    "erhu": 0.13,
+    "dizi": 0.08,
+    "duduk": 0.14,
 }
 
 
@@ -1275,6 +1329,289 @@ def _tubular_bells(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
     )
 
 
+# ---- 新增：键盘 / 合成器 / 弦乐 / 木管 / 铜管 / 打击乐 / 民族乐器 ----
+
+def _clavinet(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _pluck_string(
+        freq, hold_s, rel_s, harmonics=20, rolloff=0.95, tau=0.45, attack_s=0.001,
+        formants=((500.0, 250.0, 0.45), (1600.0, 700.0, 0.32), (3200.0, 1100.0, 0.2)),
+        click=0.1, seed=62, damping=0.2,
+    )
+
+
+def _pipe_organ(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    n_hold, n_rel, t = _split_t(hold_s, rel_s)
+    n = n_hold + n_rel
+    tone = np.zeros(n, dtype=np.float64)
+    # 主音管：16' 8' 4' 2 2/3' 2' 3 1/5' 4' 5 1/3' 6' 8' 混合音栓
+    for ratio, amp in ((0.5, 0.5), (1.0, 1.0), (1.5, 0.28), (2.0, 0.6), (2.5, 0.15),
+                       (3.0, 0.35), (4.0, 0.28), (5.0, 0.1), (6.0, 0.16), (8.0, 0.1)):
+        fk = freq * ratio
+        if fk < NYQUIST - 300.0:
+            tone += amp * np.sin(2.0 * np.pi * fk * t)
+    # 第二排略失谐音管形成合唱感
+    for ratio, amp in ((0.5, 0.24), (1.0, 0.5), (2.0, 0.28), (3.0, 0.15), (4.0, 0.12)):
+        fk = freq * 1.003 * ratio
+        if fk < NYQUIST - 300.0:
+            tone += amp * np.sin(2.0 * np.pi * fk * t + 0.6)
+    noise = np.random.default_rng(71).standard_normal(n) * np.exp(-t / 0.03)
+    tone += 0.05 * _norm_wave(noise)
+    env = _attack_env(n_hold, n_rel, 0.09, decay_s=0.25, sustain=0.94)
+    return _norm_wave(tone * env)
+
+
+def _accordion(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    kw = dict(
+        harmonics=18, rolloff=1.05,
+        formants=((650.0, 260.0, 0.55), (1700.0, 480.0, 0.35), (3200.0, 900.0, 0.14)),
+        attack_s=0.03, vib_hz=5.1, vib_cents=4.0, sustain=0.93, decay_s=0.18,
+    )
+    tone = (
+        _bowed(freq * 0.9965, hold_s, rel_s, **kw)
+        + _bowed(freq, hold_s, rel_s, **kw)
+        + _bowed(freq * 1.0035, hold_s, rel_s, **kw)
+    )
+    return _norm_wave(tone)
+
+
+def _celesta(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _struck(
+        freq, hold_s, rel_s,
+        specs=((1.0, 1.0, 0.9), (2.0, 0.25, 0.35), (3.0, 0.18, 0.2),
+               (4.2, 0.3, 0.12), (6.3, 0.1, 0.06)),
+        attack_s=0.002, noise=0.02, seed=61, noise_tau=0.002,
+    )
+
+
+def _supersaw(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    n_hold, n_rel, t = _split_t(hold_s, rel_s)
+    tone = np.zeros_like(t)
+    for i, cents in enumerate((-22.0, -11.0, 0.0, 11.0, 22.0)):
+        f = freq * 2.0 ** (cents / 1200.0)
+        if f < NYQUIST - 500.0:
+            tone += (0.8 if cents == 0.0 else 0.55) * _additive(t, f, 11, 1.28, phase=i * 0.7)
+    env = _attack_env(n_hold, n_rel, 0.008, decay_s=0.15, sustain=0.85)
+    return _norm_wave(tone * env)
+
+
+def _synth_brass(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    n_hold, n_rel, t = _split_t(hold_s, rel_s)
+    n = n_hold + n_rel
+    depth = 2.0 ** (5.0 / 1200.0) - 1.0
+    ramp = np.clip((t - 0.14) / 0.3, 0.0, 1.0)
+    vib = ramp * np.sin(2.0 * np.pi * 5.1 * t)
+    phase = 2.0 * np.pi * np.cumsum(freq * (1.0 + depth * vib)) / SAMPLE_RATE
+    raw = np.zeros(n, dtype=np.float64)
+    for k in range(1, 15):
+        fk = freq * k
+        if fk >= NYQUIST - 300.0:
+            break
+        weight = _formant_weight(fk, ((900.0, 400.0, 0.6), (2000.0, 700.0, 0.3)))
+        raw += (1.0 / (k ** 1.05)) * weight * np.sin(k * phase)
+    brightness = 0.9 + 1.2 * (1.0 - np.exp(-t / 0.09))
+    driven = np.tanh(brightness * _norm_wave(raw))
+    env = _attack_env(n_hold, n_rel, 0.045, decay_s=0.22, sustain=0.86)
+    return _norm_wave(driven * env)
+
+
+def _arp(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    n_hold, n_rel, t = _split_t(hold_s, rel_s)
+    raw = 0.7 * _additive(t, freq, 12, 1.3) + 0.45 * _additive(t, freq * 1.004, 8, 1.4, phase=0.5)
+    decay = 0.85 * np.exp(-t / 0.11) + 0.15
+    env = _attack_env(n_hold, n_rel, 0.002, decay_s=0.08, sustain=0.55)
+    return _norm_wave(raw * decay * env)
+
+
+def _choir_pad(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    kw = dict(
+        harmonics=36, rolloff=1.1,
+        formants=((620.0, 150.0, 1.0), (1080.0, 200.0, 0.55),
+                  (2550.0, 360.0, 0.2), (3400.0, 500.0, 0.08)),
+        attack_s=0.32, sustain=0.97, decay_s=0.2,
+        vib_hz=5.0, vib_cents=6.0, vib_delay_s=0.25,
+    )
+    tone = (
+        _bowed(freq * 0.995, hold_s, rel_s, **kw)
+        + _bowed(freq, hold_s, rel_s, **kw)
+        + _bowed(freq * 1.005, hold_s, rel_s, **kw)
+    )
+    return _norm_wave(tone)
+
+
+def _bass_808(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    n_hold, n_rel, t = _split_t(hold_s, rel_s)
+    bend = 2.0 ** (0.9 * np.exp(-t / 0.035) / 12.0)
+    phase = 2.0 * np.pi * np.cumsum(freq * bend) / SAMPLE_RATE
+    core = np.sin(phase) + 0.45 * np.sin(2.0 * phase) * np.exp(-t / 0.3)
+    driven = np.tanh(1.5 * core) * 0.8
+    env = _attack_env(n_hold, n_rel, 0.004, decay_s=0.25, sustain=0.86)
+    return _norm_wave(driven * env * (0.75 + 0.25 * np.exp(-t / 0.6)))
+
+
+def _tremolo_strings(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    n_hold, n_rel, t = _split_t(hold_s, rel_s)
+    kw = dict(
+        harmonics=20, rolloff=1.15,
+        formants=((300.0, 160.0, 0.4), (750.0, 380.0, 0.35), (2400.0, 1000.0, 0.38)),
+        attack_s=0.12, sustain=0.95, decay_s=0.2,
+    )
+    tone = (
+        _bowed(freq * 0.997, hold_s, rel_s, vib_hz=5.6, vib_cents=5.0, **kw)
+        + _bowed(freq, hold_s, rel_s, vib_hz=5.9, vib_cents=6.0, **kw)
+        + _bowed(freq * 1.003, hold_s, rel_s, vib_hz=6.2, vib_cents=5.0, **kw)
+    )
+    trem = 1.0 + 0.32 * np.sin(2.0 * np.pi * 9.5 * t) * np.clip(t / 0.15, 0.0, 1.0)
+    return _norm_wave(_norm_wave(tone) * trem)
+
+
+def _fiddle(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _bowed(
+        freq, hold_s, rel_s, harmonics=28, rolloff=0.95,
+        formants=((350.0, 150.0, 0.5), (700.0, 220.0, 0.4), (2800.0, 1000.0, 0.5), (4500.0, 1300.0, 0.2)),
+        attack_s=0.025, vib_hz=6.3, vib_cents=14.0, sustain=0.82, decay_s=0.2, vib_delay_s=0.08,
+    )
+
+
+def _recorder(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _wind(
+        freq, hold_s, rel_s, harmonics=5, rolloff=2.2,
+        formants=((900.0, 500.0, 0.15),), attack_s=0.025, vib_hz=4.6, vib_cents=3.0,
+        breath=0.075, sustain=0.9, decay_s=0.2,
+    )
+
+
+def _ocarina(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _wind(
+        freq, hold_s, rel_s, harmonics=4, rolloff=2.5,
+        formants=((600.0, 300.0, 0.3), (1300.0, 500.0, 0.1)), attack_s=0.035,
+        vib_hz=4.8, vib_cents=5.0, breath=0.11, sustain=0.88, decay_s=0.2,
+    )
+
+
+def _pan_flute(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _wind(
+        freq, hold_s, rel_s, harmonics=6, rolloff=1.9,
+        formants=((800.0, 500.0, 0.2),), attack_s=0.03, vib_hz=4.5, vib_cents=6.0,
+        breath=0.17, sustain=0.85, decay_s=0.22,
+    )
+
+
+def _english_horn(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _wind(
+        freq, hold_s, rel_s, harmonics=18, rolloff=0.95,
+        formants=((560.0, 170.0, 0.9), (1000.0, 260.0, 0.55), (2500.0, 500.0, 0.25)),
+        attack_s=0.035, vib_hz=5.0, vib_cents=5.0, breath=0.02, sustain=0.9, decay_s=0.22,
+    )
+
+
+def _flugelhorn(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _brass(
+        freq, hold_s, rel_s, harmonics=12, rolloff=1.55,
+        formants=((480.0, 220.0, 0.7), (1050.0, 360.0, 0.25)),
+        attack_s=0.06, drive=1.25, vib_hz=4.9, vib_cents=3.0, sustain=0.9,
+    )
+
+
+def _brass_section(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    tone = (
+        _brass(freq * 0.994, hold_s, rel_s, harmonics=16, rolloff=1.05,
+               formants=((900.0, 420.0, 0.4), (2000.0, 700.0, 0.2)),
+               attack_s=0.045, drive=1.7, vib_hz=5.1, vib_cents=3.0, sustain=0.86)
+        + _brass(freq, hold_s, rel_s, harmonics=18, rolloff=0.95,
+                 formants=((1100.0, 480.0, 0.38), (2300.0, 700.0, 0.18)),
+                 attack_s=0.035, drive=2.0, vib_hz=5.5, vib_cents=4.0, sustain=0.86)
+        + _brass(freq * 1.006, hold_s, rel_s, harmonics=14, rolloff=1.25,
+                 formants=((430.0, 190.0, 0.65), (900.0, 320.0, 0.22)),
+                 attack_s=0.07, drive=1.2, vib_hz=4.9, vib_cents=3.0, sustain=0.88)
+    )
+    return _norm_wave(tone)
+
+
+def _vibraphone(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    n_hold, n_rel, t = _split_t(hold_s, rel_s)
+    wave = _struck(
+        freq, hold_s, rel_s,
+        specs=((1.0, 1.0, 1.0), (3.98, 0.32, 0.26), (9.6, 0.1, 0.06)),
+        attack_s=0.002, noise=0.025, seed=63, noise_tau=0.002,
+    )
+    trem = 1.0 + 0.22 * np.sin(2.0 * np.pi * 5.5 * t)
+    return _norm_wave(wave * trem)
+
+
+def _steel_drum(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _struck(
+        freq, hold_s, rel_s,
+        specs=((1.0, 1.0, 0.5), (2.0, 0.55, 0.3), (3.0, 0.22, 0.15), (4.1, 0.12, 0.08)),
+        attack_s=0.0015, noise=0.05, seed=64, noise_tau=0.004,
+    )
+
+
+def _music_box(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _struck(
+        freq, hold_s, rel_s,
+        specs=((1.0, 0.85, 0.7), (2.0, 0.35, 0.3), (4.0, 0.5, 0.15),
+               (6.0, 0.2, 0.08), (9.0, 0.1, 0.04)),
+        attack_s=0.001, noise=0.04, seed=65, noise_tau=0.002,
+    )
+
+
+def _kalimba(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _struck(
+        freq, hold_s, rel_s,
+        specs=((1.0, 1.0, 0.5), (2.0, 0.15, 0.2), (5.2, 0.35, 0.06), (8.5, 0.12, 0.03)),
+        attack_s=0.001, noise=0.07, seed=66, noise_tau=0.003,
+    )
+
+
+def _guzheng(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _pluck_string(
+        freq, hold_s, rel_s, harmonics=20, rolloff=1.15, tau=0.9, attack_s=0.002,
+        formants=((320.0, 150.0, 0.4), (1100.0, 450.0, 0.3), (2800.0, 800.0, 0.2)),
+        click=0.04, seed=67, damping=0.18,
+    )
+
+
+def _pipa(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _pluck_string(
+        freq, hold_s, rel_s, harmonics=18, rolloff=1.05, tau=0.32, attack_s=0.0015,
+        formants=((500.0, 220.0, 0.45), (1400.0, 500.0, 0.35), (3200.0, 900.0, 0.25)),
+        click=0.08, seed=68, damping=0.24,
+    )
+
+
+def _sitar(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    wave = _pluck_string(
+        freq, hold_s, rel_s, harmonics=26, rolloff=0.85, tau=1.1, attack_s=0.002,
+        formants=((250.0, 90.0, 0.3), (800.0, 280.0, 0.6), (2500.0, 700.0, 0.45)),
+        click=0.12, seed=69, damping=0.12,
+    )
+    return _norm_wave(np.tanh(2.2 * wave))
+
+
+def _erhu(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _bowed(
+        freq, hold_s, rel_s, harmonics=22, rolloff=1.05,
+        formants=((320.0, 130.0, 0.55), (650.0, 200.0, 0.5), (1900.0, 650.0, 0.45), (3200.0, 900.0, 0.15)),
+        attack_s=0.055, vib_hz=5.9, vib_cents=13.0, sustain=0.86, decay_s=0.2, vib_delay_s=0.1,
+    )
+
+
+def _dizi(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _wind(
+        freq, hold_s, rel_s, harmonics=10, rolloff=1.35,
+        formants=((1500.0, 700.0, 0.25), (3000.0, 1000.0, 0.15)),
+        attack_s=0.025, vib_hz=5.6, vib_cents=7.0, breath=0.09, sustain=0.88, decay_s=0.2,
+    )
+
+
+def _duduk(freq: float, hold_s: float, rel_s: float) -> np.ndarray:
+    return _wind(
+        freq, hold_s, rel_s, harmonics=12, rolloff=1.5,
+        formants=((450.0, 160.0, 0.85), (900.0, 280.0, 0.5), (2100.0, 500.0, 0.15)),
+        attack_s=0.07, vib_hz=5.2, vib_cents=8.0, breath=0.12, sustain=0.88, decay_s=0.22,
+    )
+
+
 _BUILDERS = {
     "epiano": _epiano,
     "lead": _lead,
@@ -1310,6 +1647,33 @@ _BUILDERS = {
     "xylophone": _xylophone,
     "glockenspiel": _glockenspiel,
     "tubular_bells": _tubular_bells,
+    "clavinet": _clavinet,
+    "pipe_organ": _pipe_organ,
+    "accordion": _accordion,
+    "celesta": _celesta,
+    "supersaw": _supersaw,
+    "synth_brass": _synth_brass,
+    "arp": _arp,
+    "choir_pad": _choir_pad,
+    "bass_808": _bass_808,
+    "tremolo_strings": _tremolo_strings,
+    "fiddle": _fiddle,
+    "recorder": _recorder,
+    "ocarina": _ocarina,
+    "pan_flute": _pan_flute,
+    "english_horn": _english_horn,
+    "flugelhorn": _flugelhorn,
+    "brass_section": _brass_section,
+    "vibraphone": _vibraphone,
+    "steel_drum": _steel_drum,
+    "music_box": _music_box,
+    "kalimba": _kalimba,
+    "guzheng": _guzheng,
+    "pipa": _pipa,
+    "sitar": _sitar,
+    "erhu": _erhu,
+    "dizi": _dizi,
+    "duduk": _duduk,
 }
 
 # ---------------------------------------------------------------------------
@@ -1584,6 +1948,49 @@ def render_vocal_lyric(pitch: int, duration_s: float, velocity: int, lyric: str,
     return out
 
 
+_phrase_cache: dict[tuple, np.ndarray] = {}
+_PHRASE_CACHE_LIMIT = 128
+
+
+def render_vocal_phrase(notes: list[object], instrument: str, *, params: dict | None = None) -> np.ndarray:
+    """渲染整条人声乐句：把音符列表交给扩展音色的 phrase_render（乐句级合成），
+    返回覆盖从乐句起点到最后一个音符结束（含释放尾音）的单声道 float32 波形；
+    扩展未实现乐句渲染或失败时返回空数组，由渲染器回退逐音渲染。"""
+    if not notes:
+        return np.zeros(0, dtype=np.float32)
+    clean_params = sanitize_synth_params(params)
+    params_key = _params_cache_key(clean_params)
+    background = lyric_is_background(getattr(notes[0], "lyric", ""))
+    key = (
+        "phrase", instrument,
+        tuple(
+            (int(n.pitch), round(float(n.start_s), 4), round(float(n.duration_s), 4),
+             int(n.velocity), str(getattr(n, "lyric", "")))
+            for n in notes
+        ),
+        background, params_key,
+    )
+    cached = _phrase_cache.get(key)
+    if cached is not None:
+        return cached
+    wave = _extensions.render_phrase_extension(instrument, notes)
+    if wave is None:
+        return np.zeros(0, dtype=np.float32)
+    if background:
+        wave = np.asarray(wave, dtype=np.float32) * np.float32(BACKGROUND_VOCAL_GAIN)
+    if params_key:
+        total_s = max(float(n.start_s) + float(n.duration_s) for n in notes)
+        wave = apply_synth_params(wave, clean_params, hold_s=total_s)
+        peak = float(np.max(np.abs(wave))) if wave.size else 0.0
+        if peak > 0.95:
+            wave *= 0.95 / peak
+        wave = np.asarray(wave, dtype=np.float32)
+    if len(_phrase_cache) >= _PHRASE_CACHE_LIMIT:
+        _phrase_cache.clear()
+    _phrase_cache[key] = wave
+    return wave
+
+
 _sampler_cache: dict[tuple, np.ndarray] = {}
 _SAMPLER_CACHE_LIMIT = 512
 
@@ -1620,8 +2027,13 @@ def render_sampler(
     root_note = int(_clamp(root_note, 0, 127))
     clean_params = sanitize_synth_params(params)
     params_key = _params_cache_key(clean_params)
+    stride = max(1, src.size // 64)
+    fingerprint = (
+        int(src.size), float(src[0]), float(src[src.size // 2]), float(src[-1]),
+        float(src[::stride].sum()),
+    )
     key = (
-        id(src), int(src.size), sample_rate, pitch, root_note, round(hold_s, 4), velocity,
+        id(sample), fingerprint, sample_rate, pitch, root_note, round(hold_s, 4), velocity,
         int(low_note), int(high_note), bool(loop_enabled), round(float(loop_start), 4),
         round(float(loop_end), 4), params_key,
     )
@@ -1976,6 +2388,7 @@ def render_click(accent: bool) -> np.ndarray:
 def clear_cache() -> None:
     _melodic_cache.clear()
     _lyric_cache.clear()
+    _phrase_cache.clear()
     _drum_cache.clear()
     _click_cache.clear()
     _extensions.clear_extension_caches()

@@ -12,7 +12,8 @@ from collections import OrderedDict
 
 import numpy as np
 
-from . import audio_io, loudness, mastering, mixer, performance, synth
+from . import audio_io, extensions as _extensions, loudness, mastering, mixer, performance
+from . import plugins as plugin_host, synth
 from . import stretch as stretch_mod
 from .i18n import t
 from .model import (
@@ -116,6 +117,47 @@ def _vocal_legato(notes: list, project: Project) -> dict[int, tuple[bool, bool, 
             prev = note
             prev_end = note.start + note.length
     return info
+
+
+def _vocal_phrase_groups(notes: list, project: Project) -> list[list]:
+    """把同轨相接、同为前景/背景的人声音符分成乐句，用于乐句级渲染：
+    除相接外，在小节线、单句 8 个音符或超过 6 秒处断句。"""
+    groups: dict[bool, list] = {}
+    for note in notes:
+        if note.lyric:
+            groups.setdefault(bool(lyric_is_background(note.lyric)), []).append(note)
+    ts = getattr(project, "time_signature", None) or [4, 4]
+    try:
+        bar_beats = float(ts[0]) * 4.0 / float(ts[1])
+    except (TypeError, ValueError, IndexError, ZeroDivisionError):
+        bar_beats = 4.0
+    out: list[list] = []
+    for group in groups.values():
+        group.sort(key=lambda n: (n.start, n.pitch))
+        cur: list = []
+        prev = None
+        prev_end = 0.0
+        for note in group:
+            starts_new = (
+                not cur
+                or prev is None
+                or abs(note.start - prev_end) > 0.02
+                or (bar_beats > 0 and abs(note.start / bar_beats - round(note.start / bar_beats)) < 1e-6)
+                or len(cur) >= 8
+                or project.beat_to_seconds(note.start + note.length) - project.beat_to_seconds(cur[0].start) > 6.0
+            )
+            if starts_new:
+                if cur:
+                    out.append(cur)
+                cur = [note]
+            else:
+                cur.append(note)
+            prev = note
+            prev_end = note.start + note.length
+        if cur:
+            out.append(cur)
+    out.sort(key=lambda g: (g[0].start, g[0].pitch))
+    return out
 
 
 _SAMPLER_SOURCE_LOCK = threading.RLock()
@@ -232,6 +274,107 @@ def _apply_note_controllers(
     return np.asarray(wave, dtype=np.float32)
 
 
+def _plugin_spec(slot) -> dict:
+    return {
+        "id": slot.plugin_id,
+        "format": getattr(slot, "format", "au"),
+        "kind": getattr(slot, "kind", "effect"),
+        "path": getattr(slot, "path", ""),
+    }
+
+
+def _plugin_failure(warnings: list | None, track: Track, slot, error: Exception) -> None:
+    if warnings is None:
+        return
+    message = str(error) or type(error).__name__
+    entry = {
+        "track_id": track.id,
+        "track": track.name,
+        "plugin_id": slot.plugin_id,
+        "plugin": getattr(slot, "name", "") or slot.plugin_id,
+        "error": message,
+    }
+    if entry not in warnings:
+        warnings.append(entry)
+
+
+def _render_plugin_instrument(
+    track: Track,
+    slot,
+    notes: list,
+    project: Project,
+    start_beat: float,
+    end_beat: float,
+    start_frame: int,
+    total_frames: int,
+    warnings: list | None,
+) -> np.ndarray | None:
+    events: list[tuple[int, int, int, int]] = []
+    for note in notes:
+        if note.start < start_beat - 1e-9 or note.start >= end_beat:
+            continue
+        n_start = frames_for_beat(project, note.start) - start_frame
+        n_end = frames_for_beat(project, note.start + max(0.01, float(note.length))) - start_frame
+        n_start = max(0, min(total_frames - 1, n_start))
+        n_end = max(0, min(total_frames, n_end))
+        if n_end <= n_start:
+            n_end = min(total_frames, n_start + 1)
+        pitch = max(0, min(127, int(note.pitch)))
+        velocity = max(1, min(127, int(note.velocity)))
+        events.append((n_start, 0x90, pitch, velocity))
+        events.append((n_end, 0x80, pitch, 0))
+    if not events:
+        return np.zeros(total_frames, dtype=np.float32)
+    events.sort(key=lambda ev: (ev[0], 0 if (ev[1] & 0xF0) == 0x80 else 1, ev[2]))
+    try:
+        out = plugin_host.get_host().render_instrument(
+            _plugin_spec(slot), events, total_frames, params=slot.params, sample_rate=SAMPLE_RATE,
+        )
+    except Exception as exc:  # noqa: BLE001 - 插件故障只影响当前轨道
+        _plugin_failure(warnings, track, slot, exc)
+        return None
+    arr = np.asarray(out, dtype=np.float32)
+    if arr.ndim != 2 or arr.shape[1] < 2:
+        return None
+    mono = (arr[:, 0] + arr[:, 1]) * np.float32(0.5)
+    if mono.size < total_frames:
+        mono = np.concatenate([mono, np.zeros(total_frames - mono.size, dtype=np.float32)])
+    elif mono.size > total_frames:
+        mono = mono[:total_frames]
+    mono = np.nan_to_num(mono, nan=0.0, posinf=0.0, neginf=0.0)
+    return np.ascontiguousarray(mono, dtype=np.float32)
+
+
+def _apply_plugin_effects(track: Track, track_buf: np.ndarray, warnings: list | None) -> np.ndarray:
+    slots = [slot for slot in (getattr(track, "plugin_effects", None) or []) if getattr(slot, "enabled", True)]
+    if not slots:
+        return track_buf
+    host = None
+    for slot in slots:
+        try:
+            if not plugin_host.is_plugin_active(slot.plugin_id):
+                continue
+            if host is None:
+                host = plugin_host.get_host()
+            out = host.process_effect(
+                _plugin_spec(slot), track_buf, params=slot.params, sample_rate=SAMPLE_RATE,
+            )
+            arr = np.asarray(out, dtype=np.float32)
+            if arr.ndim != 2 or arr.shape[1] != 2:
+                continue
+            if arr.shape[0] < track_buf.shape[0]:
+                arr = np.concatenate(
+                    [arr, np.zeros((track_buf.shape[0] - arr.shape[0], 2), dtype=np.float32)], axis=0,
+                )
+            elif arr.shape[0] > track_buf.shape[0]:
+                arr = arr[:track_buf.shape[0]]
+            arr = np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=0.0)
+            track_buf = np.ascontiguousarray(arr, dtype=np.float32)
+        except Exception as exc:  # noqa: BLE001 - 插件故障只旁通当前插件
+            _plugin_failure(warnings, track, slot, exc)
+    return track_buf
+
+
 def _render_track_mono(
     track: Track,
     project: Project,
@@ -239,12 +382,25 @@ def _render_track_mono(
     end_beat: float,
     start_frame: int,
     total_frames: int,
+    warnings: list | None = None,
 ) -> np.ndarray:
     mono_buf = np.zeros(total_frames, dtype=np.float32)
     is_drum = track.kind == "drum"
     notes = effective_notes(track)
     if not is_drum and getattr(track, "arp", None) is not None and track.arp.enabled:
         notes = performance.expand_arpeggio(notes, project, start_beat, end_beat, track.arp)
+    plugin_slot = None if is_drum else getattr(track, "plugin_instrument", None)
+    if plugin_slot is not None and getattr(plugin_slot, "enabled", True):
+        try:
+            active = plugin_host.is_plugin_active(plugin_slot.plugin_id)
+        except Exception:
+            active = False
+        if active:
+            plugin_mono = _render_plugin_instrument(
+                track, plugin_slot, notes, project, start_beat, end_beat, start_frame, total_frames, warnings,
+            )
+            if plugin_mono is not None:
+                return plugin_mono
     legato = _vocal_legato(notes, project) if (not is_drum and track.instrument in VOCAL_INSTRUMENTS) else {}
     synth_params = getattr(track, "synth_params", None) or None
     sampler_src = None
@@ -252,8 +408,49 @@ def _render_track_mono(
         sampler_src = _load_sampler_source(project, track)
         if sampler_src is None:
             return mono_buf
+    handled_phrase: set[int] = set()
+    ext_spec = None if (is_drum or track.instrument not in VOCAL_INSTRUMENTS) else _extensions.extension_instrument(track.instrument)
+    has_controllers = not is_drum and bool(
+        getattr(track, "bend_curve", None) or getattr(track, "mod_curve", None)
+        or getattr(track, "aftertouch_curve", None) or getattr(track, "cc_curves", None)
+        or any(getattr(n, "bend_points", None) or getattr(n, "mod_points", None) for n in notes)
+    )
+    if ext_spec is not None and getattr(ext_spec, "phrase_render", None) is not None and not has_controllers:
+        for group in _vocal_phrase_groups(notes, project):
+            if len(group) < 2:
+                continue
+            if not any(start_beat - 1e-9 <= n.start < end_beat for n in group):
+                continue
+            base_s = project.beat_to_seconds(group[0].start)
+            phrase_notes = []
+            for n in group:
+                n_start = project.beat_to_seconds(n.start)
+                n_dur = max(0.03, project.beat_to_seconds(n.start + n.length) - n_start)
+                phrase_notes.append(_extensions.PhraseNote(
+                    pitch=int(n.pitch),
+                    start_s=max(0.0, n_start - base_s),
+                    duration_s=n_dur,
+                    velocity=int(n.velocity),
+                    lyric=str(n.lyric or ""),
+                ))
+            wave = synth.render_vocal_phrase(phrase_notes, track.instrument, params=synth_params)
+            if wave.size == 0:
+                continue
+            offset = frames_for_beat(project, group[0].start) - start_frame
+            src0 = 0
+            if offset < 0:
+                src0 = -offset
+                offset = 0
+            n_copy = min(int(wave.size) - src0, total_frames - offset)
+            if n_copy <= 0:
+                continue
+            mono_buf[offset:offset + n_copy] += wave[src0:src0 + n_copy]
+            for item in group:
+                handled_phrase.add(id(item))
     for note in notes:
         if note.start < start_beat - 1e-9 or note.start >= end_beat:
+            continue
+        if id(note) in handled_phrase:
             continue
         if is_drum:
             mono = synth.render_drum(note.pitch, note.velocity)
@@ -497,6 +694,7 @@ def _process_track(
     start_frame: int,
     total_frames: int,
     raw_for,
+    warnings: list | None = None,
 ) -> tuple[np.ndarray, np.ndarray | None]:
     """轨道信号链：合成 → EQ → 压缩（可侧链）→ 声像 / 音量 → 轨道效果。
 
@@ -520,7 +718,7 @@ def _process_track(
     track_buf = np.zeros((total_frames, 2), dtype=np.float32)
     if gl == 0.0 and gr == 0.0 and vol_curve is None and not has_sends:
         return track_buf, None
-    mono = _render_track_mono(track, project, start_beat, end_beat, start_frame, total_frames)
+    mono = _render_track_mono(track, project, start_beat, end_beat, start_frame, total_frames, warnings)
     if eq is not None:
         low_c = _lane_curve(track, "eq.low_gain", project, start_frame, total_frames, eq.low_gain)
         mid_c = _lane_curve(track, "eq.mid_gain", project, start_frame, total_frames, eq.mid_gain)
@@ -671,8 +869,14 @@ def _reverb_ir(nfft: int) -> np.ndarray:
     ir = np.zeros((2, nfft), dtype=np.float64)
     for ch in range(2):
         noise = np.random.default_rng(11 + ch).standard_normal(length)
-        # 一阶低通让混响尾音偏暖、不刺耳
-        warm = np.convolve(noise, np.array([0.35, 0.35, 0.3]), mode="same")
+        # 两级一阶低通压掉脉冲响应的高频，否则卷积会把谐波抹成一片“吹气”噪声
+        warm = noise
+        for _ in range(2):
+            y = warm.copy()
+            a = 0.45
+            for i in range(1, length):
+                y[i] = y[i - 1] + a * (warm[i] - y[i - 1])
+            warm = y
         impulse = warm * decay
         energy = float(np.sqrt(np.sum(impulse ** 2))) or 1.0
         impulse = impulse / energy * 0.5
@@ -790,6 +994,7 @@ def render_range(
     master_volume: float = 1.0,
     include_metronome: bool = False,
     collect: dict | None = None,
+    warnings: list | None = None,
 ) -> np.ndarray:
     """渲染 [start_beat, end_beat) 区间，返回 (frames, 2) float32 立体声。
 
@@ -819,7 +1024,7 @@ def render_range(
         src = by_id.get(track_id)
         if src is None:
             return None
-        mono = _render_track_mono(src, project, start_beat, end_beat, start_frame, total_frames)
+        mono = _render_track_mono(src, project, start_beat, end_beat, start_frame, total_frames, warnings)
         raw_cache[track_id] = mono
         return mono
 
@@ -828,7 +1033,10 @@ def render_range(
     bus_ids = {bus.id for bus in buses}
     return_ids = {ret.id for ret in returns}
     for track in audible_tracks(project):
-        track_buf, pre_buf = _process_track(track, project, start_beat, end_beat, start_frame, total_frames, raw_for)
+        track_buf, pre_buf = _process_track(
+            track, project, start_beat, end_beat, start_frame, total_frames, raw_for, warnings,
+        )
+        track_buf = _apply_plugin_effects(track, track_buf, warnings)
         if collect is not None:
             track_bufs[track.id] = track_buf
         for send in getattr(track, "sends", []):
@@ -899,7 +1107,7 @@ def render_range(
     return result
 
 
-def render_playback(project: Project, collect: dict | None = None) -> np.ndarray:
+def render_playback(project: Project, collect: dict | None = None, warnings: list | None = None) -> np.ndarray:
     """播放缓冲：整首曲子（含节拍器、不含总音量——总音量由音频引擎实时施加；主音量自动化已烘焙）。"""
     return render_range(
         project,
@@ -908,6 +1116,7 @@ def render_playback(project: Project, collect: dict | None = None) -> np.ndarray
         master_volume=1.0,
         include_metronome=project.metronome,
         collect=collect,
+        warnings=warnings,
     )
 
 

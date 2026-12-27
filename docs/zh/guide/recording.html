@@ -38,22 +38,25 @@
       <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
       <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
       <a class="active" href="recording.html">录音与量化</a>
+      <a href="audio.html">音频轨与录音</a>
       <a href="lyrics.html">人声与歌词编排</a>
+      <a href="performance.html">表情、节奏工具与和弦</a>
+      <a href="arrange.html">编排、片段、标记与速度映射</a>
       <p class="group">声音与输出</p>
       <a href="transport.html">播放、循环与节拍器</a>
       <a href="instruments.html">音色、效果与扩展</a>
       <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
       <a href="automation.html">自动化曲线</a>
       <a href="midi.html">MIDI 导入、导出与外接键盘</a>
-      <a href="export.html">导出 WAV</a>
+      <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">文档首页</a> / 录音与量化</p>
+<p class="crumb"><a href="../index.html">文档首页</a> / 录音与量化</p>
     <h1>录音与量化</h1>
-    <p class="lead">FarisMC 的录音不是录制麦克风声音，而是把你用虚拟钢琴（电脑键盘、鼠标）或外接 MIDI 键盘弹出的音<strong>实时录入旋律轨</strong>：按下 <kbd>R</kbd> 后乐曲开始播放，停止时刚才弹奏的音符就会按时间出现在钢琴卷帘里。开启「量化 1/16」可以自动把音符对齐到网格，弹得稍微不准也能落在正确的拍子上。</p>
+    <p class="lead">FarisMC 的音符录音会把你用虚拟钢琴（电脑键盘、鼠标）或外接 MIDI 键盘弹出的音<strong>实时录入旋律轨</strong>：按下 <kbd>R</kbd> 后乐曲开始播放，停止时刚才弹奏的音符就会按时间出现在钢琴卷帘里。开启「量化 1/16」可以自动把音符对齐到网格，弹得稍微不准也能落在正确的拍子上。（用麦克风或线路输入乐器录制真正的<em>音频</em>是另一项功能：见<a href="audio.html">音频轨与录音</a>中的<a href="audio.html#record">录制音频</a>。）</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -65,7 +68,7 @@
 
     <figure class="shot">
       <img src="../../images/toolbar.png" alt="主工具栏">
-      <figcaption><b>图 7-1</b>　主工具栏（图标模式）：播放 ▶、停止 ■、录音 ●（红色圆点）、循环、BPM、拍号、节拍器、量化 1/16（磁铁图标，处于开启状态时高亮）、混音台、自动化、位置、Master、导出、设置</figcaption>
+      <figcaption><b>图 7-1</b>　主工具栏（图标模式）：播放 ▶、停止 ■、录音 ●（红色圆点）、循环、BPM、拍号、节拍器、量化 1/16（磁铁图标，处于开启状态时高亮）、混音台、自动化、编排、位置、Master、导出音频、设置</figcaption>
     </figure>
 
     <figure class="shot w-300">
@@ -135,7 +138,7 @@
         <tbody>
           <tr><td>电脑键盘</td><td>按 A W S E D F T G Y H U J K 弹奏，Z / X 切换八度</td><td>100</td></tr>
           <tr><td>鼠标</td><td>在虚拟钢琴琴键上按住 / 滑动</td><td>100</td></tr>
-          <tr><td><span id="ext"></span>外接 MIDI 键盘</td><td>需先在 MIDI 菜单中启用外接 MIDI 输入（见 <a href="midi.html#ext">外接 MIDI 键盘</a>）</td><td>设备传来的实际力度（1–127）；录音流程与电脑键盘、鼠标相同</td></tr>
+          <tr><td><span id="ext"></span>外接 MIDI 键盘</td><td>需先在 MIDI 菜单中启用外接 MIDI 输入（见 <a href="midi.html#ext">外接 MIDI 键盘</a>）</td><td>设备传来的实际力度（1–127）；录音流程与电脑键盘、鼠标相同。录音时若移动弯音轮或调制轮，动作会记录到轨道的弯音 / 调制车道（见 <a href="performance.html#record-expr">录制表情</a>）</td></tr>
         </tbody>
       </table>
     </div>
@@ -191,17 +194,18 @@
           <tr><td>录下的音符比弹的更整齐 / 位置被挪动了</td><td>量化 1/16 处于开启状态，音符被对齐到了网格。关闭磁铁图标后再录，即可保留原始时值。</td></tr>
           <tr><td>弹的音符没有录进去</td><td>请检查：是否在按 R 之后才开始弹；是否弹在乐曲长度之外（可增加小节总数）；是否选择了外接 MIDI 键盘但未在 MIDI 菜单中启用；界面焦点是否在 FarisMC 窗口内。</td></tr>
           <tr><td>录错了想重来</td><td>按一次 <kbd>⌘Z</kbd> 撤销整次录音；或重新按 R 再录一遍（新音符会追加在原轨道上，可按需删除旧的）。</td></tr>
-          <tr><td>可以录鼓组轨吗？</td><td>暂时不能。鼓组节奏请在步进鼓机中编排；鼓垫只用于试听。</td></tr>
+          <tr><td>可以录鼓组轨吗？</td><td>音符录音只针对旋律轨。鼓组节奏请在步进鼓机中编排（鼓垫只用于试听）；要录真实的鼓，请用「轨道（Tracks）→ 录制音频…（Record Audio…）」把音频录到音频轨（见 <a href="audio.html#record">录制音频</a>）。</td></tr>
+          <tr><td>如何录制麦克风或真实乐器？</td><td>按 R 只录音符。要录音频，请选择<strong>轨道（Tracks）→ 录制音频…（Record Audio…）</strong>：在「Record Audio」对话框中选择输入设备、声道和采样率，点击「Start Recording」，录完后点击「Stop Recording」再点击「Use Recording」。结果是一个位于音频轨上的音频片段。完整步骤见 <a href="audio.html#record">录制音频</a>。</td></tr>
           <tr><td>录音时声音听起来和播放时不一样？</td><td>弹奏时听到的是虚拟钢琴的试听音（轨道音色本身，不经过音量 / 声像 / 效果 / 均衡 / 压缩处理）。录音结束后播放即可听到混音后的效果。</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="keyboard.html"><span class="lbl">← 上一章</span><span class="ttl">虚拟键盘、鼓垫与电脑键盘</span></a>
-      <a class="next" href="lyrics.html"><span class="lbl">下一章 →</span><span class="ttl">人声与歌词编排</span></a>
+      <a class="next" href="audio.html"><span class="lbl">下一章 →</span><span class="ttl">音频轨与录音</span></a>
     </nav>
-    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

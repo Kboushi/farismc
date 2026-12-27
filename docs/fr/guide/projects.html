@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
       <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
       <a href="recording.html">Enregistrement &amp; quantification</a>
+      <a href="audio.html">Pistes audio &amp; enregistrement</a>
       <a href="lyrics.html">Voix &amp; paroles</a>
+      <a href="performance.html">Expression, outils rythmiques &amp; accords</a>
+      <a href="arrange.html">Arrangement, clips, marqueurs &amp; carte de tempo</a>
       <p class="group">Son &amp; sortie</p>
       <a href="transport.html">Lecture, boucle &amp; métronome</a>
       <a href="instruments.html">Instruments, effets &amp; extensions</a>
       <a href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
       <a href="automation.html">Courbes d'automatisation</a>
       <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
-      <a href="export.html">Export WAV</a>
+      <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Documentation</a> / Gestion des projets</p>
+<p class="crumb"><a href="../index.html">Documentation</a> / Gestion des projets</p>
     <h1>Gestion des projets</h1>
-    <p class="lead">Les projets FarisMC sont enregistrés dans des fichiers <code>.fmc</code> qui contiennent toutes les informations du morceau : pistes, notes, paroles et traductions, instruments, volume et pan, effets, paramètres d'égalisation et de compression, région de boucle, etc. Ce chapitre explique comment créer, ouvrir, enregistrer et configurer un projet, comment fusionner d'autres projets, et comment fonctionnent l'enregistrement automatique et la récupération après crash.</p>
+    <p class="lead">Les projets FarisMC sont enregistrés dans des fichiers <code>.fmc</code> qui contiennent toutes les informations du morceau : pistes, notes, clips, paroles et traductions, instruments et leurs réglages, volume et pan, effets, paramètres d'égalisation et de compression, bus et envois, automatisation, courbes d'expression, marqueurs de section, cartes de tempo et de signature rythmique, accords, réglages de mastering, région de boucle, etc. Les fichiers audio eux-mêmes ne sont pas intégrés au projet : celui-ci ne stocke que des références vers eux. Ce chapitre explique comment créer, ouvrir, enregistrer et configurer un projet, comment fusionner d'autres projets, comment regrouper les fichiers audio dans un dossier de projet, et comment fonctionnent l'enregistrement automatique et la récupération après crash.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -106,11 +109,10 @@
       <li>Si l'enregistrement échoue (par exemple faute de permission d'écriture), le message « Save Failed » (échec de l'enregistrement) s'affiche avec la cause de l'erreur.</li>
     </ol>
     <div class="note">
-      <span class="tag">Remarque</span>Le fichier <code>.fmc</code> est un fichier texte JSON encodé en UTF-8 : vous pouvez le sauvegarder sans risque et le consulter dans un éditeur de texte. Son contenu comprend : le nom du projet, le tempo, la signature rythmique, le nombre total de mesures, la région de boucle, le volume master, les interrupteurs du métronome et du limiteur, ainsi que, pour chaque piste, le type, l'instrument, le volume, le pan, l'effet, les paroles, la traduction mesure par mesure et les paramètres d'égalisation (eq) et de compression (comp) ; les paramètres par défaut ne sont pas écrits dans le fichier, et les projets des anciennes versions s'ouvrent directement.
-    </div>
+      <span class="tag">Remarque</span>Le fichier <code>.fmc</code> est un fichier texte JSON encodé en UTF-8 (version de format 6) : vous pouvez le sauvegarder sans risque et le consulter dans un éditeur de texte. Son contenu comprend : le nom du projet, le tempo, la signature rythmique, le nombre total de mesures, la région de boucle, le volume master, les interrupteurs du métronome et du limiteur maître, la chaîne de mastering (égaliseur maître, compresseur de bus, plafond / relâchement du limiteur brickwall, cible de loudness), les marqueurs de section, la carte de tempo et la carte de signature rythmique, les marqueurs d'accords, les bus, les pistes de retour et l'automatisation du projet ; et pour chaque piste, son type (mélodique / batterie / audio), son instrument et ses réglages (paramètres de synthèse, arpégiateur, Scale Lock, sampler), le volume, le pan, l'effet, les paroles, les traductions mesure par mesure, les clips, les courbes d'expression (pitch bend / modulation), les clips audio (avec des chemins de fichiers relatifs au dossier du projet lorsque c'est possible) ainsi que les paramètres d'égalisation (eq) et de compression (comp). Les paramètres par défaut ne sont pas écrits dans le fichier, et les projets des anciennes versions s'ouvrent directement. <strong>Les fichiers audio ne sont pas intégrés dans le <code>.fmc</code></strong> : le projet ne fait que les référencer ; voir <a href="#collect">Fichiers audio, Collect Files et Save As…</a>.</div>
     <figure class="shot w-360 center">
       <img src="../../images/menu-file.png" alt="Menu File">
-      <figcaption><b>Figure 2-2</b>　Menu « File (Fichier) » : New, Open…, Import Project, Save, Save As…, Recent Files, Export WAV / MIDI, Import MIDI, Settings…, Quit</figcaption>
+      <figcaption><b>Figure 2-2</b>　Menu « File (Fichier) » : New, Open…, Import Project, Save, Save As…, Recent Files, Example Projects, Import Extension Pack / Download Neural Voice Runtime, Export Audio / MIDI, Import MIDI / Audio, Mastering…, Collect Files and Save As…, Settings…, Quit</figcaption>
     </figure>
 
     <h2 id="settings">4. Paramètres du projet</h2>
@@ -157,7 +159,24 @@
       <li>Le résultat de l'import peut être annulé avec <kbd>⌘Z</kbd> : si vous n'en voulez pas, annulez simplement.</li>
     </ol>
 
-    <h2 id="recovery">7. Enregistrement automatique et récupération après crash</h2>
+    <h2 id="collect">7. Fichiers audio, Collect Files et Save As…</h2>
+    <p>Un projet <code>.fmc</code> ne stocke que les <strong>chemins</strong> des fichiers audio qu'il utilise : les clips audio des pistes audio et les échantillons chargés dans l'instrument Sampler. Lors de l'enregistrement d'un projet, les chemins qui pointent vers le dossier du projet (comme les enregistrements dans son sous-dossier <code>audio/</code>) sont écrits <strong>en relatif</strong> par rapport au fichier de projet, de sorte que tout le dossier peut être déplacé ou copié tel quel sur un autre Mac ; les fichiers situés ailleurs sur le disque sont enregistrés par chemin absolu.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>Ce qui se passe</th></tr></thead>
+        <tbody>
+          <tr><td>Save / Save As…</td><td>Seul le fichier de projet (<code>.fmc</code>) est écrit ; les fichiers audio existants restent où ils se trouvent et sont référencés depuis le nouvel emplacement.</td></tr>
+          <tr><td><strong>File → Collect Files and Save As…</strong></td><td>Demande un dossier de destination (« Collect Files and Save As: choose destination folder »), puis copie chaque fichier audio utilisé par les clips audio dans <code>&lt;dossier&gt;/audio/</code> et chaque échantillon du Sampler dans <code>&lt;dossier&gt;/samples/</code> (mêmes noms de fichiers ; un suffixe <code>-2</code>, <code>-3</code> est ajouté en cas de conflit de nom), réécrit tous les chemins en chemins relatifs et enregistre <code>&lt;dossier&gt;/&lt;Project Title&gt;.fmc</code>. Le nouveau projet devient le fichier courant, est ajouté aux fichiers récents et s'affiche comme enregistré. Barre d'état : « Collected <i>N</i> audio files and saved as <i>name</i> ». Si le dossier de destination contient déjà des fichiers identiques, ceux-ci sont réutilisés au lieu d'être dupliqués.</td></tr>
+          <tr><td>Échec de Collect</td><td>Boîte « Collect Files Failed » : « Cannot collect files: <i>erreur</i> », ou « Audio file not found: <i>chemin</i> » lorsqu'un fichier référencé est manquant — dans ce cas rien n'est copié ni modifié et le projet reste exactement tel qu'il était.</td></tr>
+          <tr><td>Fichiers manquants à l'ouverture</td><td>Lorsqu'un projet est ouvert et qu'un fichier audio est introuvable, une boîte de dialogue intitulée « Audio File Not Found » apparaît : « Audio file not found: <i>chemin</i> — Locate this file now? » avec <strong>Locate…</strong> (choisissez le fichier dans la boîte « Locate Audio File » ; la barre d'état affiche ensuite « Relocated <i>N</i> audio clips ») ou <strong>Skip</strong>. Les clips ignorés sont conservés et affichés comme « Audio file missing » ; ils restent muets et sont exclus des exports jusqu'à ce que vous les relocalisiez. Voir <a href="audio.html#files">Fichiers audio et portabilité du projet</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <span class="tag">Astuce</span>Avant d'envoyer un projet à quelqu'un ou de l'archiver, lancez toujours une fois <strong>File → Collect Files and Save As…</strong> et envoyez tout le dossier de destination (le <code>.fmc</code> ainsi que ses sous-dossiers <code>audio/</code> et <code>samples/</code>). Les exports (WAV / MP3 / stems) ne font pas partie du projet et ne sont pas collectés.
+    </div>
+
+    <h2 id="recovery">8. Enregistrement automatique et récupération après crash</h2>
     <p>Pour limiter les pertes en cas de fermeture accidentelle, FarisMC enregistre en arrière-plan une copie de récupération du projet actuel : une sauvegarde est faite environ 1,5 seconde après l'arrêt des modifications, et une autre toutes les 60 secondes. Ces copies ne servent qu'en cas de sortie anormale et ne modifient pas votre fichier de projet d'origine.</p>
     <ol class="steps">
       <li>Lorsque vous enregistrez normalement le projet, créez ou ouvrez un autre projet, ou fermez normalement FarisMC, la copie de récupération est automatiquement supprimée.</li>
@@ -170,14 +189,14 @@
       <figcaption><b>Figure 2-5</b>　Boîte de dialogue « Recover Unsaved Project » (récupérer un projet non enregistré) : Recover / Discard</figcaption>
     </figure>
 
-    <h2 id="close">8. Fermer la fenêtre et confirmer avant de quitter</h2>
+    <h2 id="close">9. Fermer la fenêtre et confirmer avant de quitter</h2>
     <ul class="checks">
       <li>Lorsque vous fermez la fenêtre principale ou choisissez <strong>File (Fichier) → Quit (Quitter)</strong> (<kbd>⌘Q</kbd>), si le projet contient des modifications non enregistrées, la boîte de dialogue « Unsaved Changes » (modifications non enregistrées) s'affiche (voir figure 2-1) : choisissez « Save » pour enregistrer puis quitter, « Don't Save » pour quitter directement, ou « Cancel » pour rester dans FarisMC et continuer l'édition.</li>
       <li>À la sortie, FarisMC arrête la lecture et l'entrée MIDI, libère toutes les voix en cours et supprime la copie de récupération.</li>
       <li>Si le même projet est en cours d'édition ailleurs, mieux vaut fermer la fenêtre en double avant d'enregistrer, pour éviter qu'elles ne s'écrasent mutuellement.</li>
     </ul>
 
-    <h2 id="faq">9. Questions fréquentes</h2>
+    <h2 id="faq">10. Questions fréquentes</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Symptôme / message</th><th>Cause et solution</th></tr></thead>
@@ -186,15 +205,18 @@
           <tr><td>Lors de l'import : « The current project already has 16 tracks (the maximum), cannot import more. »</td><td>Chaque projet FarisMC contient au maximum 16 pistes. Supprimez ou fusionnez d'abord quelques pistes, puis relancez l'import.</td></tr>
           <tr><td>À la création / l'ouverture : « Unsaved Changes »</td><td>Le projet actuel contient encore des modifications non enregistrées. Choisissez « Save » ou « Don't Save » pour continuer, ou « Cancel » pour revenir.</td></tr>
           <tr><td>Aucune invite de récupération n'apparaît</td><td>La dernière sortie s'est faite normalement ou le projet a déjà été enregistré : la copie de récupération a été supprimée ; c'est normal.</td></tr>
+          <tr><td>À l'ouverture : boîte de dialogue « Audio File Not Found »</td><td>Le projet fait référence à un fichier audio qui a été déplacé, renommé ou supprimé. Cliquez sur « Locate… » et choisissez le fichier (tous les clips qui l'utilisaient sont corrigés d'un coup), ou sur « Skip » pour conserver les clips comme « Audio file missing » pour l'instant. Pour l'éviter à l'avenir, utilisez File → Collect Files and Save As… et conservez le projet avec ses dossiers <code>audio/</code> et <code>samples/</code>.</td></tr>
+          <tr><td>« Collect Files Failed: Audio file not found: … » ou « Cannot collect files: … »</td><td>Un des fichiers audio ou d'échantillons référencés est manquant, ou le dossier de destination ne peut pas être écrit. Relocalisez d'abord le fichier manquant (voir la ligne précédente), ou choisissez un autre dossier de destination.</td></tr>
+          <tr><td>Puis-je déplacer un projet vers un autre Mac ?</td><td>Oui — lancez File → Collect Files and Save As… et copiez le dossier obtenu (le <code>.fmc</code> avec <code>audio/</code> et <code>samples/</code>). Sans Collect Files, les fichiers audio stockés en dehors du dossier du projet ne seront pas trouvés sur l'autre machine.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="overview.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Présentation de l'interface &amp; démarrage rapide</span></a>
       <a class="next" href="tracks.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Gestion des pistes</span></a>
     </nav>
-    <div class="site-foot">Guide FarisMC · Valable pour FarisMC v0.6.0 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.2.3 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

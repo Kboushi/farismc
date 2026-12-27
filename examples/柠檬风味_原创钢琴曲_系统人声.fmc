@@ -1,6 +1,6 @@
 {
   "format": "farismc-project",
-  "version": 2,
+  "version": 6,
   "title": "柠檬风味_原创钢琴曲_系统人声",
   "bpm": 88,
   "time_signature": [
@@ -22,7 +22,7 @@
       "kind": "melody",
       "instrument": "epiano",
       "volume": 0.8,
-      "pan": 0.0,
+      "pan": 0.1,
       "mute": false,
       "solo": false,
       "effect": "none",
@@ -435,15 +435,24 @@
           "length": 3.5,
           "velocity": 96
         }
+      ],
+      "plugin_effects": [
+        {
+          "id": "3bf58999042f44caaf34169e07ec8f2f",
+          "plugin_id": "au:aufx:bpas:appl",
+          "format": "au",
+          "name": "AUBandpass",
+          "kind": "effect"
+        }
       ]
     },
     {
       "id": "89aef1c23d8440b3865f052777c1c3f2",
       "name": "人声 Vocal",
       "kind": "melody",
-      "instrument": "macos_voice_f",
+      "instrument": "sing_voice_f",
       "volume": 1.0,
-      "pan": 0.0,
+      "pan": 0.11,
       "mute": false,
       "solo": false,
       "effect": "none",
@@ -1800,8 +1809,8 @@
       "name": "钢琴 · 说唱伴奏",
       "kind": "melody",
       "instrument": "epiano",
-      "volume": 0.52,
-      "pan": -0.12,
+      "volume": 0.59,
+      "pan": -0.26,
       "mute": false,
       "solo": false,
       "effect": "none",
@@ -2307,7 +2316,7 @@
       "kind": "drum",
       "instrument": "drumkit",
       "volume": 0.86,
-      "pan": 0.05,
+      "pan": -0.18,
       "mute": false,
       "solo": false,
       "effect": "none",
@@ -3056,7 +3065,7 @@
       "id": "3495a71a6c854b4da7db7a39f8eae274",
       "name": "男声说唱 Rap",
       "kind": "melody",
-      "instrument": "macos_voice_m",
+      "instrument": "sing_voice_m",
       "volume": 0.95,
       "pan": 0.0,
       "mute": false,
@@ -3893,6 +3902,314 @@
         "22": "就算离开了，我依然想你。",
         "23": "“我还在这里啊”——如今依然这么想。"
       }
+    },
+    {
+      "id": "1848f519904a4b50b37f017492541c06",
+      "name": "鼓组 1",
+      "kind": "drum",
+      "instrument": "drumkit",
+      "volume": 0.9,
+      "pan": 0.0,
+      "mute": false,
+      "solo": false,
+      "effect": "none",
+      "notes": [
+        {
+          "pitch": 36,
+          "start": 0.0,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 0.5,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 36,
+          "start": 1.0,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 39,
+          "start": 1.0,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 1.5,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 36,
+          "start": 2.0,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 2.5,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 36,
+          "start": 3.0,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 39,
+          "start": 3.0,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 3.5,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 36,
+          "start": 4.25,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 4.25,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 4.5,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 42,
+          "start": 4.75,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 5.0,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 42,
+          "start": 5.25,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 5.5,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 42,
+          "start": 5.75,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 6.0,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 38,
+          "start": 6.25,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 6.25,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 6.5,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 36,
+          "start": 6.75,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 6.75,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 7.0,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 42,
+          "start": 7.25,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 7.5,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 42,
+          "start": 7.75,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 8.0,
+          "length": 0.2,
+          "velocity": 72
+        }
+      ]
+    },
+    {
+      "id": "e39142a7717a40b9aaf5fc481b6f8cf6",
+      "name": "鼓组 2",
+      "kind": "drum",
+      "instrument": "drumkit",
+      "volume": 0.9,
+      "pan": 0.0,
+      "mute": false,
+      "solo": false,
+      "effect": "none",
+      "notes": [
+        {
+          "pitch": 36,
+          "start": 0.0,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 0.0,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 42,
+          "start": 0.5,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 46,
+          "start": 0.5,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 36,
+          "start": 1.0,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 39,
+          "start": 1.0,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 1.0,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 42,
+          "start": 1.5,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 46,
+          "start": 1.5,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 36,
+          "start": 2.0,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 2.0,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 42,
+          "start": 2.5,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 46,
+          "start": 2.5,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 36,
+          "start": 3.0,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 39,
+          "start": 3.0,
+          "length": 0.2,
+          "velocity": 100
+        },
+        {
+          "pitch": 42,
+          "start": 3.0,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 42,
+          "start": 3.5,
+          "length": 0.2,
+          "velocity": 72
+        },
+        {
+          "pitch": 46,
+          "start": 3.5,
+          "length": 0.2,
+          "velocity": 72
+        }
+      ]
     }
   ]
 }

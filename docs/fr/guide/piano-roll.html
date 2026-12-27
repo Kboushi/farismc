@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
       <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
       <a href="recording.html">Enregistrement &amp; quantification</a>
+      <a href="audio.html">Pistes audio &amp; enregistrement</a>
       <a href="lyrics.html">Voix &amp; paroles</a>
+      <a href="performance.html">Expression, outils rythmiques &amp; accords</a>
+      <a href="arrange.html">Arrangement, clips, marqueurs &amp; carte de tempo</a>
       <p class="group">Son &amp; sortie</p>
       <a href="transport.html">Lecture, boucle &amp; métronome</a>
       <a href="instruments.html">Instruments, effets &amp; extensions</a>
       <a href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
       <a href="automation.html">Courbes d'automatisation</a>
       <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
-      <a href="export.html">Export WAV</a>
+      <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Documentation</a> / Piano roll (pistes mélodiques)</p>
+<p class="crumb"><a href="../index.html">Documentation</a> / Piano roll (pistes mélodiques)</p>
     <h1>Piano roll (pistes mélodiques)</h1>
-    <p class="lead">Le piano roll (Piano Roll) est l'éditeur des pistes mélodiques : l'axe vertical représente la hauteur des notes, l'axe horizontal le temps. Vous y créez, déplacez et allongez les notes à la souris, vous dosez la force de chaque note grâce à la piste de vélocité, vous copiez / collez des phrases avec le presse-papiers et vous écrivez les paroles directement sur les notes. Ce chapitre décrit chaque opération dans l'ordre.</p>
+    <p class="lead">Le piano roll (Piano Roll) est l'éditeur des pistes mélodiques : l'axe vertical représente la hauteur des notes, l'axe horizontal le temps. Vous y créez, déplacez et allongez les notes à la souris, vous dosez la force de chaque note grâce à la piste de vélocité, vous tracez des courbes de pitch bend et de modulation dans deux voies de contrôleurs facultatives, vous copiez / collez des phrases avec le presse-papiers et vous écrivez les paroles directement sur les notes. Ce chapitre décrit chaque opération dans l'ordre.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1-4-10z"/></svg>
@@ -63,8 +66,9 @@
     <h2 id="open">1. Ouvrir le piano roll</h2>
     <ol class="steps">
       <li>Dans la liste des pistes à gauche, cliquez sur une <strong>piste mélodique</strong> (badge de type « Melody », par exemple « Piano Lead » dans le projet d'exemple).</li>
-      <li>La zone d'édition à droite bascule automatiquement sur le piano roll : à gauche le clavier de piano vertical, en haut la règle des mesures, au centre la grille des notes et en bas la piste de vélocité.</li>
+      <li>La zone d'édition à droite bascule automatiquement sur le piano roll : à gauche le clavier de piano vertical, en haut la règle des mesures, au centre la grille des notes et en bas la piste de vélocité (juste en dessous se trouvent les voies facultatives Pitch Bend et Modulation lorsqu'elles sont activées).</li>
       <li>Si la piste ne contient encore aucune note, un message d'aide s'affiche au centre de la grille : « Click or drag on empty space to add a note » (cliquez ou faites glisser sur une zone vide pour ajouter une note).</li>
+      <li>Pour retrouver ces mêmes notes dans l'ensemble du morceau — sous forme de clips, à côté des marqueurs de section et de la carte de tempo — basculez sur la vue Arrangement avec le bouton « Arrange » de la barre d'outils ou Arrange → Arrange (voir <a href="arrange.html">Arrangement, clips, marqueurs &amp; carte de tempo</a>).</li>
     </ol>
 
     <h2 id="header">2. Barre de titre de l'éditeur et grille</h2>
@@ -87,8 +91,13 @@
           <tr><td>Clavier de piano à gauche</td><td>C5, C4…</td><td>Affiche les hauteurs ; cliquez sur une touche pour entendre cette hauteur (vélocité 100).</td></tr>
           <tr><td>Grille des notes</td><td>—</td><td>Horizontalement le temps (traits verticaux de différentes épaisseurs pour les mesures, les temps et les 1/16), verticalement la hauteur (les lignes des touches noires ont un fond plus sombre).</td></tr>
           <tr><td>Piste de vélocité</td><td>Velocity lane</td><td>Située en bas de la grille ; chaque barre verticale correspond à la vélocité d'une note et se règle directement en la faisant glisser. On l'affiche ou la masque via View → Show Velocity Lane.</td></tr>
+          <tr><td>Voie de pitch bend</td><td>Pitch Bend</td><td>Voie de contrôleur facultative sous la piste de vélocité : tracez une courbe de pitch bend de ±2 demi-tons (si une note est sélectionnée, la courbe appartient à cette note ; sinon, elle s'applique à toute la piste). On l'affiche ou la masque via View → Show Pitch Bend Lane. Voir <a href="performance.html#lanes">Voies de contrôleurs</a>.</td></tr>
+          <tr><td>Voie de modulation</td><td>Modulation</td><td>Voie de contrôleur facultative sous la voie de pitch bend : tracez la courbe de modulation de toute la piste (MIDI CC1, 0–127). On l'affiche ou la masque via View → Show Modulation Lane.</td></tr>
         </tbody>
       </table>
+    </div>
+    <div class="note">
+      <span class="tag">Remarque</span>Lorsque <strong>Scale Lock</strong> est activé pour la piste (dans le panneau Inspector à droite), les lignes du piano roll situées hors de la gamme choisie sont assombries pour faire ressortir les notes de la gamme. Ce n'est qu'un repère visuel : vous pouvez toujours créer n'importe quelle note. Voir <a href="performance.html#scale">Scale Lock</a>.
     </div>
 
     <h2 id="create">3. Créer des notes</h2>
@@ -205,6 +214,10 @@
       </table>
     </div>
 
+    <div class="note">
+      <span class="tag">Remarque</span>Pour copier ou déplacer des <strong>mesures entières</strong> — y compris les clips et les clips audio — utilisez plutôt le menu Arrange : Copy selected bars (<kbd>⇧⌘C</kbd>), Paste bars (<kbd>⇧⌘V</kbd>), Insert empty bars, Delete selected bars et Move selected bars to playhead. Voir <a href="arrange.html#structure">Sélection d'une plage de mesures et opérations de structure</a>.
+    </div>
+
     <h3>8.1 Coller à la tête de lecture</h3>
     <ol class="steps">
       <li>Sélectionnez les notes à copier et appuyez sur <kbd>⌘C</kbd>.</li>
@@ -254,6 +267,9 @@
       </table>
     </div>
 
+    <h3>9.3 Clips et vue Arrangement</h3>
+    <p>Dans la vue Arrangement, les notes de cette piste apparaissent sous forme de clips sur la ligne de piste ; vous pouvez les y déplacer, les copier, les boucler et les ajuster, et double-cliquer sur un clip pour revenir directement au piano roll au début de la mesure du clip. Notes et clips sont deux vues des mêmes données : tout ce que vous dessinez ici se reflète aussitôt là-bas. Les détails sur les clips, les marqueurs de section et la carte de tempo se trouvent dans <a href="arrange.html">Arrangement, clips, marqueurs &amp; carte de tempo</a>. Pour corriger plus vite le rythme et écrire des accords directement sur les notes, voir <a href="performance.html#rhythm">Outils rythmiques &amp; quantification</a> (Tracks → Rhythm &amp; Quantize Tools…) et le <a href="performance.html#chords">Chord Editor</a>.</p>
+
     <h2 id="lyrics">10. Afficher les paroles sur les notes</h2>
     <p>Une fois les paroles saisies pour une piste mélodique, chaque note affiche directement la syllabe correspondante : vous pouvez ainsi retoucher la mélodie en gardant les paroles sous les yeux.</p>
     <ul class="checks">
@@ -285,15 +301,17 @@
           <tr><td>La touche Delete ne fait rien ?</td><td>Vérifiez que le focus est bien dans le piano roll (cliquez une fois sur la grille) et que des notes sont sélectionnées ; vous pouvez aussi faire un clic droit sur une note et choisir Delete Note.</td></tr>
           <tr><td>Pourquoi les lettres du clavier n'ajoutent-elles pas de notes ?</td><td>Les touches de lettres servent à jouer le piano virtuel ; elles ne déclenchent rien lorsqu'une touche ⌘ / Control / Option est maintenue enfoncée. Voir <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>.</td></tr>
           <tr><td>La piste de vélocité reste invisible ?</td><td>Cochez View → Show Velocity Lane ; l'état de cette option est mémorisé et conservé au prochain démarrage.</td></tr>
+          <tr><td>Comment ajouter du Pitch Bend ou de la Modulation sous les notes ?</td><td>Activez View → Show Pitch Bend Lane et / ou View → Show Modulation Lane ; les voies apparaissent sous la piste de vélocité et se dessinent au clic et au glisser, comme les barres de vélocité. Voir <a href="performance.html#lanes">Voies de contrôleurs</a>.</td></tr>
+          <tr><td>Pourquoi certaines lignes de hauteur sont-elles plus sombres que d'autres ?</td><td>Soit ce sont des lignes de touches noires, soit Scale Lock est activé pour la piste et cette hauteur est hors de la gamme choisie (panneau Inspector → Scale Lock). Rien n'est bloqué ; voir <a href="performance.html#scale">Scale Lock</a>.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="tracks.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Gestion des pistes</span></a>
       <a class="next" href="drum-machine.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Séquenceur pas-à-pas (pistes batterie)</span></a>
     </nav>
-    <div class="site-foot">Guide FarisMC · Valable pour FarisMC v0.6.0 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.2.3 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音频轨与录音 · FarisMC 操作文档</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="../index.html">首页</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/audio.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="audio.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/audio.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/audio.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/audio.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/audio.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="projects.html">工程管理</a>
+      <p class="group">编辑与创作</p>
+      <a href="tracks.html">轨道管理</a>
+      <a href="piano-roll.html">钢琴卷帘（旋律轨）</a>
+      <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
+      <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
+      <a href="recording.html">录音与量化</a>
+      <a class="active" href="audio.html">音频轨与录音</a>
+      <a href="lyrics.html">人声与歌词编排</a>
+      <a href="performance.html">表情、节奏工具与和弦</a>
+      <a href="arrange.html">编排、片段、标记与速度映射</a>
+      <p class="group">声音与输出</p>
+      <a href="transport.html">播放、循环与节拍器</a>
+      <a href="instruments.html">音色、效果与扩展</a>
+      <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
+      <a href="automation.html">自动化曲线</a>
+      <a href="midi.html">MIDI 导入、导出与外接键盘</a>
+      <a href="export.html">导出音频、分轨与母带</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">文档首页</a> / 音频轨与录音</p>
+    <h1>音频轨与录音</h1>
+    <p class="lead">除了旋律轨和鼓组轨的内置音色，FarisMC 还可以播放真实音频：<strong>音频轨</strong>用于放置波形片段，这些片段可以来自麦克风录音，也可以从 WAV / AIFF 导入（FLAC / MP3 由内置的 <code>pedalboard</code> 解码）。音频片段可以移动、裁剪、拆分、添加淡入淡出、调整增益、移调（±12 个半音）并使用 WSOLA 进行时间拉伸，既可以独立设置，也可以自动匹配工程 BPM。本章介绍如何添加音频轨、导入和录制音频、在时间线上编排片段、编辑片段属性，以及让音频文件随工程一起保持可移植。</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>本章截图为英文界面，正文以「中文（English）」对照说明。点击截图可放大。</span>
+    </div>
+
+    <h2 id="what">1. 什么是音频轨？</h2>
+    <p>音频轨是旋律轨和鼓组轨之外的第三种轨道类型。它不使用音色或音符，而是播放指向磁盘音频文件的<strong>音频片段</strong>。选中音频轨后，编辑区会变为音频轨时间线；虚拟键盘、步进鼓机和歌词面板都会隐藏，因为它们对音频并不适用。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>区域</th><th>英文界面</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>轨道卡片徽标</td><td>Audio</td><td>显示在轨道标题右侧。音色下拉框显示「Audio」并处于锁定状态（音频轨没有音色）。</td></tr>
+          <tr><td>默认音量</td><td>80%</td><td>新建音频轨的音量为 80%、声像居中；静音 / 独奏、声像、效果、发送、总线路由、均衡、压缩与自动化都与其他轨道完全一样地工作。</td></tr>
+          <tr><td>编辑器标题</td><td>Audio track · Audio 1   Double-click a clip to edit properties, drag to move, drag edges to trim, right-click to split / delete</td><td>音频轨时间线上方的编排标题，后面跟着一行鼠标操作提示。</td></tr>
+          <tr><td>轨道上限</td><td>At most 16 tracks</td><td>音频轨与旋律轨、鼓组轨一样，计入每个工程最多 16 条轨道的上限。</td></tr>
+          <tr><td>播放与导出</td><td>—</td><td>音频片段会经过轨道的音量、声像、均衡、压缩、效果、发送与自动化处理，并出现在 WAV / MP3 导出、分轨导出与导出前分析中。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="add">2. 添加音频轨</h2>
+    <ul class="checks">
+      <li><strong>轨道菜单</strong>：<strong>轨道（Tracks）→ 添加音频轨（Add Audio Track）</strong>。列表末尾会追加一条名为「Audio 1」「Audio 2」…的新轨道并自动选中。</li>
+      <li><strong>轨道面板</strong>：点击轨道列表底部的 <strong>＋ 添加轨道（+ Add Track）</strong>，选择 <strong>音频轨（录制 / 导入音频）（Audio track (record / import audio)）</strong>（也可以从「轨道 → 添加旋律轨」区域打开该菜单；按钮提示为「Add a melody, drum or audio track (up to 16)」）。</li>
+      <li><strong>自动创建</strong>：当当前选中的轨道不是音频轨时，<strong>文件（File）→ 导入音频…（Import Audio…）</strong> 与 <strong>轨道（Tracks）→ 录制音频…（Record Audio…）</strong> 会自动为你创建一条音频轨。如果工程已有 16 条轨道，状态栏会提示「At most 16 tracks are allowed; cannot create a new audio track」。</li>
+    </ul>
+    <div class="tip">
+      <span class="tag">小技巧</span>如果工程中已经有音频轨，导入或录音前先选中它——这样片段会添加到该轨道的播放头位置，而不是新建一条轨道。
+    </div>
+
+    <h2 id="import">3. 导入音频</h2>
+    <ol class="steps">
+      <li>把播放头移到片段应开始的位置（片段总是放在播放头处；为保证歌曲内至少保留 1/4 拍，播放头位置会被限制在该范围内）。</li>
+      <li>选择 <strong>文件（File）→ 导入音频…（Import Audio…）</strong>（提示为「Import WAV / AIFF / FLAC / MP3 into an audio track (creates one automatically if the current track is not an audio track)」）。</li>
+      <li>选择一个音频文件。WAV 与 AIFF / AIF 为内置支持；FLAC 与 MP3 由内置的 <code>pedalboard</code> 解码，无需额外安装。</li>
+      <li>FarisMC 会在音频轨上创建音频片段：片段名称即去掉扩展名的文件名（最多 60 个字符），长度按当前速度把文件时长换算为拍数（例如 88 BPM 下 6 秒约 8.8 拍）。如果片段超出最后一小节，工程会自动加长（最多 64 小节）。</li>
+      <li>片段被选中，状态栏提示「Imported audio “<em>name</em>” (<em>N</em> beats, undoable)」——按 <kbd>⌘Z</kbd> 可撤销导入。</li>
+    </ol>
+    <div class="warn">
+      <span class="tag">注意</span>如果导入失败，会弹出标题为「Audio import failed」的对话框，并显示以下消息之一：
+      <ul>
+        <li>「Audio file not found: <em>path</em>」——所选文件已不存在。</li>
+        <li>「Unsupported audio format: <em>ext</em> (supported: WAV / AIFF / FLAC / MP3)」——请选择受支持的格式。</li>
+        <li>「Cannot read audio file: <em>error</em>」——文件已损坏或无法解码（FLAC / MP3 使用内置 <code>pedalboard</code> 解码）。</li>
+      </ul>
+    </div>
+
+    <h2 id="record">4. 录制音频</h2>
+    <p>选择 <strong>轨道（Tracks）→ 录制音频…（Record Audio…）</strong> 打开「Record Audio」面板。如果走带正在播放，开始录音会先暂停播放。你可以一边听着歌曲的其余部分作为参考，一边把麦克风声音直接录进工程。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>控件（英文界面）</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>Input device:</td><td>列出可用的音频输入设备；第一项为「(System Default)」。没有设备时该字段显示「No audio input device detected」，此时无法录音。</td></tr>
+          <tr><td>Channels:</td><td>「Mono (1 channel)」或「Stereo (2 channels)」。</td></tr>
+          <tr><td>Sample rate:</td><td>44100 Hz 或 48000 Hz。录音始终保存为 24 位 WAV。</td></tr>
+          <tr><td>Monitoring:</td><td>「Input monitoring: send input straight to output while recording」——录音时实时监听输入。提示为「Monitoring has latency; wear headphones to avoid the microphone picking up the speakers and causing feedback」。</td></tr>
+          <tr><td>Reference playback:</td><td>「Play the project as a reference while recording (from the playhead)」——从播放头开始播放工程，方便你跟着弹奏（工程中有轨道时可用）。</td></tr>
+          <tr><td>电平表与状态</td><td>实时输入电平条；状态显示「Not recorded」「Recording… <em>0.0</em> s」，停止后显示「Recorded <em>dur</em> s (<em>sr</em> Hz · Mono/Stereo)」。</td></tr>
+          <tr><td>按钮</td><td>「Start Recording」/「Stop Recording」，随后是「Use Recording」（采用）或「Cancel」（丢弃这次录音）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="record-noise">噪音处理（录音设备）</h3>
+    <p>面板中的「噪音处理（录音设备）」兼顾两类用户：默认是给普通用户的简洁界面，展开<strong>专业模式</strong>后则提供精细修复参数。默认情况下，点击 <strong>Stop Recording</strong> 的瞬间就会自动处理这次录音；实时输入监听保持原始信号，以维持低延迟。录完后随时切换预设或微调参数都会立即重新处理，不需要重录。窗口高度不够时参数区域可以滚动，底部操作按钮始终固定可见。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>场景预设</th><th>适用场景</th><th>默认参数</th></tr></thead>
+        <tbody>
+          <tr><td>关闭（原始录音）</td><td>保留未经处理的原声</td><td>全部旁路</td></tr>
+          <tr><td>人声（唱歌 / 配音）</td><td>唱歌、主唱、配音</td><td>高通 80 Hz · 哼声 自动 · 降噪 12 dB · 噪声门 +6 dB</td></tr>
+          <tr><td>语音（旁白 / 播客）</td><td>旁白、播客、访谈</td><td>高通 100 Hz · 哼声 自动 · 降噪 18 dB · 噪声门 +5 dB</td></tr>
+          <tr><td>乐器（保留尾音）</td><td>吉他、钢琴、原声乐器</td><td>高通 60 Hz · 哼声 自动 · 降噪 8 dB · 噪声门 关闭（保留自然衰减）</td></tr>
+          <tr><td>环境 / 背景音（轻度净化）</td><td>环境声、自然声、实地录音</td><td>高通 40 Hz · 哼声 自动 · 降噪 6 dB · 噪声门 关闭</td></tr>
+          <tr><td>强力降噪（嘈杂环境）</td><td>嘈杂房间、风扇噪声很大</td><td>高通 120 Hz · 哼声 自动 · 降噪 24 dB · 噪声门 +6 dB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h4>简洁模式（始终显示）</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>控件</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>场景预设：</td><td>选择后会填入下方起始参数，并显示一行场景说明；之后仍可继续微调。选择「关闭（原始录音）」会禁用其余控件并保持录音原样。</td></tr>
+          <tr><td>降噪强度：</td><td>谱降噪量，0–36 dB。数值越大去除的稳定嘶声越多，但过大会让声音发闷、出现水声。</td></tr>
+          <tr><td>一键优化 / 分析提示：</td><td>录完一段后，提示会显示测得的底噪（dBFS）、动态范围（dB）以及是否检测到 50/60 Hz 电源哼声。点击<strong>一键优化</strong>会按当前预设自动套用一组合适的参数（降噪量、噪声门限、哼声模式）并立即重新处理。</td></tr>
+          <tr><td>噪声门（高于底噪）：</td><td>高于估计底噪 0–24 dB，0（显示为「不启用」）为关闭。低于「底噪 + 该值」的安静片段会被进一步压低，用于去掉句子间隙里的底噪。底噪自动估计；若整段录音都是持续声音则自动不启用。</td></tr>
+          <tr><td>高通滤波：</td><td>0–300 Hz，0（显示为「不启用」）为关闭。切除空调、桌面震动与近讲喷麦产生的低频轰鸣——人声一般 80 Hz 左右，乐器 60 Hz 左右。</td></tr>
+          <tr><td>电源哼声消除：</td><td>不启用 / 自动 / 50 Hz / 60 Hz。用窄带陷波去除 50/60 Hz 电源哼声及其谐波；「自动」会根据录音判断是 50 还是 60 Hz，没有哼声时不做处理。</td></tr>
+          <tr><td>环境底噪 / 采集环境底噪</td><td>可选。点击 <strong>采集环境底噪</strong> 并保持安静约 1.5 秒，即可采集房间与设备的底噪频谱，用于更精准的降噪；标签会变为「已采集（底噪 −<em>N</em> dBFS）」。不采集时，底噪谱会自动从录音中最安静的片段估计。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h4>专业模式（勾选「专业模式」展开精细参数与残差试听）</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>专业控件</th><th>范围 / 选项</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>干湿混合：</td><td>0–100%</td><td>把原始信号与处理后信号按比例混合。0% 为完全原始，100% 为完全处理；适合需要保留一点自然感的轻度处理。</td></tr>
+          <tr><td>自适应底噪：</td><td>0–100%</td><td>在处理过程中以 0.2 秒为单位跟踪底噪谱（噪声变大时快速上升、变小时缓慢回落，并限制在合理范围内），适合空调、交通等变化的背景噪声；0% 使用静态底噪谱。</td></tr>
+          <tr><td>谱分析窗：</td><td>1024 / 2048 / 4096</td><td>谱降噪的 FFT 大小（Hann 窗，75% 重叠）。1024 瞬态更清晰，2048 均衡（默认），4096 频率分辨更细，适合稳定嘶声与哼声。</td></tr>
+          <tr><td>立体声联动：</td><td>开 / 关</td><td>开启时用左右声道平均功率计算同一个增益，保持声像稳定；关闭时左右声道独立降噪，降噪更多但声像可能漂移。</td></tr>
+          <tr><td>高通阶数：</td><td>2 / 4 / 6 阶</td><td>零相位 Butterworth 高通，斜率分别为 12 / 24 / 36 dB/oct。阶数越高低频轰鸣切除越干净，但可能削掉低声部或乐器的厚度。</td></tr>
+          <tr><td>哼声谐波次数：</td><td>1–8</td><td>陷波基频以及最多 7 个谐波（50 Hz 对应 100、150 … 400 Hz；60 Hz 对应 120、180 … 480 Hz）。嗡嗡声带有明显高频谐波时可以调高。</td></tr>
+          <tr><td>噪声门参数：</td><td>门限 0–24 dB（高于底噪）· 比例 1.2–10 · 启动 0.5–50 ms · 保持 0–300 ms · 释放 20–1000 ms · 范围 10–90 dB</td><td>精细控制噪声门波形：启动/释放决定门打开和关闭的速度；保持让门在短停顿中不提前关上；范围控制关闭段被压低的幅度；比例控制略高于门限的信号被扩展的强度。</td></tr>
+          <tr><td>去咔哒：</td><td>0–100%（0 为不启用）</td><td>用二阶差分预测检测短促尖峰与咔哒声，将不超过 4 ms 的异常段用线性插值替换，每个声道两遍处理。</td></tr>
+          <tr><td>去齿音：</td><td>0–12 dB（0 为不启用）</td><td>压低 4.5–10 kHz 附近的齿音（「s / sh」），使用联动增益、快速启动与平滑释放。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h4>试听与对比（录完之后）</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>元素</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>波形对比</td><td>两条共用刻度的波形：<strong>原始</strong>（灰色）与<strong>降噪后</strong>（强调色），一眼看出响度与降噪幅度的变化。</td></tr>
+          <tr><td>▶ 原声 / ▶ 降噪后</td><td>通过应用的音频引擎试听原始录音或当前处理结果（必要时自动重采样到 44.1 kHz）。</td></tr>
+          <tr><td>▶ 去除的噪音（仅专业模式）</td><td>试听残差（<em>原声 − 降噪后</em>），方便专业用户确认处理究竟去掉了什么。只有展开专业模式后才显示。</td></tr>
+          <tr><td>■ 停止</td><td>立即停止试听。调整参数、点击采用或取消时也会先停止播放。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">说明</span>所有处理只会衰减、不会放大，因此不会让录音削波。开启降噪并停止录音后，状态显示「已录制 <em>dur</em> 秒（<em>sr</em> Hz · 单声道/立体声）· <em>预设</em>：底噪 <em>before</em> → <em>after</em> dBFS」；预设为「关闭（原始录音）」时显示原始录音状态。点击「Use Recording」保存并加入音频轨的就是处理后的 24 位 WAV。预设为「关闭（原始录音）」时无法采集底噪；采集失败会在面板内显示「采集环境底噪失败：<em>error</em>」，1.5 秒内没有录到数据则显示「没有采集到底噪数据」。如果没有可用的音频输出，试听会提示「无法试听（没有可用的音频输出）」。
+    </div>
+    <ol class="steps">
+      <li>选中要录进去的音频轨（或选中任意其他轨道——录音时会自动新建一条名为「Audio <em>N</em>」的音频轨）。</li>
+      <li>打开 <strong>轨道（Tracks）→ 录制音频…（Record Audio…）</strong>，选择输入设备、声道数与采样率，并可按需勾选监听（请使用耳机）或参考播放。选择噪音处理场景预设（默认「人声」），按需调整降噪强度；也可以先点「采集环境底噪」。</li>
+      <li>点击 <strong>Start Recording</strong>。首次使用时 macOS 会请求麦克风权限——点击「Allow」。如果之前拒绝过，请打开「系统设置 → 隐私与安全性 → 麦克风」，为 FarisMC 开启权限后再录。</li>
+      <li>弹奏或演唱，然后用 <strong>Stop Recording</strong> 停止。录音会自动处理，并在对比波形中显示处理前后的底噪。此时可以点<strong>一键优化</strong>、切换预设、展开<strong>专业模式</strong>微调参数、试听原声 / 降噪后 / 去除的噪音，或者重新录制。</li>
+      <li>点击 <strong>Use Recording</strong>。处理后的录音会以 24 位 WAV 保存，作为音频片段添加到音频轨的播放头位置（必要时工程会自动加长），并获得像「Recording 1」这样的唯一名称。状态栏提示「Added recording “<em>name</em>” to the audio track (<em>dur</em> s, undoable)」。</li>
+    </ol>
+    <div class="note">
+      <span class="tag">说明</span>录制的文件会写入工程文件旁的 <code>audio/</code> 文件夹，文件名为 <code>recording-YYYYMMDD-HHMMSS.wav</code>（如果同名则添加数字后缀）。如果工程尚未保存，录音会先存到 <code>~/Library/Application Support/FarisMC/recordings/</code>；之后可用 <strong>文件（File）→ 收集文件并另存为…（Collect Files and Save As…）</strong>（第 8 节）把它们打包进工程。
+    </div>
+    <div class="warn">
+      <span class="tag">注意</span>录音错误会显示在标题为「Cannot record」的对话框中：
+      <ul>
+        <li>「No audio input device is available in this environment; cannot record」——请连接麦克风或音频接口，然后重新打开面板。</li>
+        <li>「Recording failed: <em>error</em>」——输入流无法启动；请检查设备和所选采样率。</li>
+        <li>「No audio data was recorded」——没有录到任何内容；请在点击 Stop Recording 前至少录制一会儿。</li>
+      </ul>
+      如果 WAV 文件无法写入，标题为「Failed to Save Recording」的对话框会显示「Cannot save recording file: <em>error</em>」。
+    </div>
+
+    <h2 id="arrange">5. 在时间线上编排音频片段</h2>
+    <p>在音频轨上，编辑器显示一条轨道，每个片段都带有波形预览。以下操作可以直接在时间线上进行：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>操作</th><th>做法</th><th>结果 / 状态栏</th></tr></thead>
+        <tbody>
+          <tr><td>选中</td><td>单击片段。</td><td>「Audio clip “<em>name</em>”: starts at bar <em>N</em> · length <em>B</em> beats」。</td></tr>
+          <tr><td>移动</td><td>向左 / 向右拖动片段主体。</td><td>起点在歌曲范围内吸附到 1/4 拍步进；「Audio clip moved to bar <em>N</em> (undoable)」。</td></tr>
+          <tr><td>裁剪结尾</td><td>拖动右边缘。</td><td>结尾最多只能达到剩余源音频允许的范围；「Audio clip trimmed to end of bar <em>N</em> (undoable)」。</td></tr>
+          <tr><td>裁剪开头</td><td>拖动左边缘。</td><td>起点移动并相应调整<strong>起始偏移（Start offset）</strong>，使音频不会跳变；「Audio clip start trimmed to bar <em>N</em> (undoable)」。</td></tr>
+          <tr><td>复制</td><td>右键 → <strong>复制片段（Duplicate clip）</strong>。</td><td>Option 拖动不会复制音频片段。副本紧接在该片段之后：「Audio clip copied to bar <em>N</em> (undoable)」；如果没有空间，提示「No space after the clip to place a copy」。</td></tr>
+          <tr><td>删除</td><td>选中后按 <kbd>Delete</kbd> / <kbd>Backspace</kbd>，或右键 → <strong>删除片段（Delete clip）</strong>。</td><td>「Audio clip deleted (undoable)」；磁盘上的音频文件本身不会被删除。</td></tr>
+          <tr><td>清除选择</td><td>按 <kbd>Esc</kbd>。</td><td>—</td></tr>
+          <tr><td>编辑属性</td><td>双击片段，或右键 → <strong>打开属性…（Open properties…）</strong>。</td><td>打开「Audio clip — <em>name</em>」对话框（第 6 节）。</td></tr>
+          <tr><td>拆分</td><td>在拆分位置右键 → <strong>在点击处拆分（Split at click）</strong>。</td><td>两侧各至少保留 1/4 拍（否则该菜单项不可用，状态栏提示「Cannot split here: keep at least 1/4 beat from the clip edges」）。右侧部分从同一源音频继续，偏移相应前进，保留淡出且不带淡入。「Audio clip split here (undoable)」。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>片段之间可以相互重叠或首尾相接；轨道上的所有片段会混合在一起播放。被静音的片段会显示「Muted」标签，并在播放、导出与分析时被跳过。</p>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-audio-clip.png" alt="音频片段属性对话框：片段名称、起始位置、长度、起始偏移、增益、淡入淡出、音高、时间拉伸、跟随工程 BPM、静音复选框与一行信息">
+      <figcaption><b>图 8-1</b>　「Audio clip — Piano Intro」对话框：片段名称、以拍为单位的起始 / 长度、以源音频秒为单位的起始偏移、以 dB 为单位的增益、以拍为单位的淡入 / 淡出、以半音为单位的音高、时间拉伸、「Follow project BPM」与静音复选框；信息行显示「Effective stretch ×1.00 · clip plays 5.45 s · uses 5.45 s of source audio (6.00 s total)」以及「Gain -3.0 dB · pitch +2.0 semitones」</figcaption>
+    </figure>
+
+    <h2 id="props">6. 片段属性对话框</h2>
+    <p>双击片段（或右键 → <strong>打开属性…（Open properties…）</strong>）会打开「Audio clip — <em>name</em>」。点击 <strong>确定（OK）</strong> 时所有修改才会应用到片段；随后状态栏显示「Audio clip properties updated (undoable)」。<strong>取消（Cancel）</strong> 会放弃修改。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>字段（英文界面）</th><th>范围 / 默认值</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>Clip name:</td><td>最多 60 个字符</td><td>时间线与编排视图中绘制在片段上的标签。</td></tr>
+          <tr><td>Start position:</td><td>拍</td><td>片段在时间线上的起始位置（以拍计，吸附到 1/4 拍）。</td></tr>
+          <tr><td>Length:</td><td>拍</td><td>片段持续多久；受起始偏移之后剩余源音频与歌曲长度的限制。</td></tr>
+          <tr><td>Start offset (source audio):</td><td>秒</td><td>片段从原始音频文件的哪个位置开始——无需编辑文件即可跳过录音开头的静音。</td></tr>
+          <tr><td>Gain:</td><td>dB，−36 至 +24</td><td>叠加在轨道音量之上的片段增益。</td></tr>
+          <tr><td>Fades: Fade in / Fade out</td><td>拍，0 至片段长度</td><td>在片段开头线性淡入、结尾线性淡出，避免爆音以及裁剪后的突兀截断。</td></tr>
+          <tr><td>Pitch:</td><td>±12 个半音</td><td>在不改变长度的前提下为片段移调（通过时间拉伸补偿音高变化）。</td></tr>
+          <tr><td>Time stretch:</td><td>×0.5 至 ×2.0</td><td>在不改变音高的前提下放慢（系数更小、更长）或加快（系数更大、更短）源音频（WSOLA）。</td></tr>
+          <tr><td>Follow project BPM (source tempo: <em>N</em> BPM)</td><td>源速度 20–400 BPM</td><td>勾选后片段跟随工程速度：有效拉伸变为 <em>Time stretch × source tempo ÷ project BPM</em>（限制在 ×0.25–×4.0），因此以其他速度录制的循环也能保持对齐。</td></tr>
+          <tr><td>Mute this clip (excluded from playback and export)</td><td>开 / 关</td><td>仅静音此片段；轨道及其余片段照常播放。</td></tr>
+          <tr><td>信息行</td><td>—</td><td>例如「Effective stretch ×1.00 · clip plays 5.45 s · uses 5.45 s of source audio (6.00 s total)」与「Gain -3.0 dB · pitch +2.0 semitones」；当启用了音高、拉伸或 Follow BPM 时会加上「Pitch and time stretch (WSOLA) are applied during rendering; long clips may take a few seconds.」</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="stretch">7. 音高、时间拉伸与跟随 BPM</h2>
+    <ul class="checks">
+      <li><strong>音高与速度相互独立。</strong>Pitch 以半音为单位为片段移调（±12），同时保持片段长度；Time stretch 改变播放速度（从而改变片段消耗的源音频量）而保持音高。</li>
+      <li><strong>片段长度优先。</strong>时间线始终按片段的 <em>Length</em> 播放；拉伸只改变这段长度内使用了多少源文件。如果片段变得比拉伸后的源音频更长，剩余时间为静音。</li>
+      <li><strong>Follow BPM</strong> 是适配循环素材最简便的方式：勾选「Follow project BPM」并填入循环的原始速度；之后速度映射中的速度变化会相应地拉伸片段（在 ×0.25–×4.0 限制内）。</li>
+      <li><strong>渲染开销</strong>：移调与 WSOLA 拉伸在渲染时处理；结果按文件缓存，播放、导出与分析都会复用。很长的片段首次处理可能需要几秒钟。</li>
+    </ul>
+
+    <h2 id="files">8. 音频文件与工程可移植性</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>主题</th><th>行为</th></tr></thead>
+        <tbody>
+          <tr><td>音频存放在哪里</td><td>音频片段引用音频文件，而不会把音频嵌入 <code>.fmc</code> 工程。位于工程文件夹内的路径会相对于 <code>.fmc</code> 文件保存（例如 <code>audio/piano-intro.wav</code>），其他路径保存为绝对路径。</td></tr>
+          <tr><td>保存与自动保存</td><td>普通保存和自动保存只写入工程文件，绝不复制音频。新录制的音频会自动写入工程的 <code>audio/</code> 文件夹。</td></tr>
+          <tr><td>移动工程</td><td>把 <code>.fmc</code> 文件连同其 <code>audio/</code> 文件夹（如果使用 Sampler 音色，还有 <code>samples/</code> 文件夹）一起移动，以保持相对路径有效。</td></tr>
+          <tr><td>打开时文件缺失</td><td>打开工程时如果找不到某个音频文件，会弹出标题为「Audio File Not Found」的对话框，询问「Audio file not found: <em>path</em> — Locate this file now?」，可选 <strong>定位…（Locate…）</strong>（在「Locate Audio File」对话框中选择文件；随后状态栏显示「Relocated <em>N</em> audio clips」）或 <strong>跳过（Skip）</strong>。跳过的片段仍留在时间线上并显示「Audio file missing」；在重新定位之前它们保持静音。</td></tr>
+          <tr><td>打包全部文件</td><td><strong>文件（File）→ 收集文件并另存为…（Collect Files and Save As…）</strong> 会询问目标文件夹，把引用的所有音频文件复制到其中的 <code>audio/</code>（并把采样器样本复制到 <code>samples/</code>），把路径改写为相对路径，并在那里保存 <code>&lt;project title&gt;.fmc</code>。状态栏提示「Collected <em>N</em> audio files and saved as <em>name</em>」。失败时弹出「Collect Files Failed」/「Cannot collect files: <em>error</em>」或「Audio file not found: <em>path</em>」。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="faq">9. 常见问题</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>问题 / 现象</th><th>解答</th></tr></thead>
+        <tbody>
+          <tr><td>听不到音频片段。</td><td>检查轨道音量和主音量，轨道或片段是否被静音（M /「Mute this clip」），是否有其他轨道独奏，以及片段是否显示「Audio file missing」。</td></tr>
+          <tr><td>为什么虚拟键盘不见了？</td><td>当前选中的是音频轨。音频轨没有音色——选中旋律轨即可恢复钢琴卷帘、虚拟键盘和歌词面板。</td></tr>
+          <tr><td>导入 MP3 或 FLAC 失败。</td><td>文件可能损坏或使用了不支持的编码；FLAC / MP3 由内置 <code>pedalboard</code> 解码。可尝试把文件转换为 WAV 或 AIFF。</td></tr>
+          <tr><td>可以用 Option 拖动复制音频片段吗？</td><td>不可以——Option 拖动复制仅适用于旋律和鼓组片段。请使用右键 → <strong>复制片段（Duplicate clip）</strong>，它会在片段后面紧接着放置副本。</td></tr>
+          <tr><td>我的录音保存在哪里？</td><td>保存在工程旁的 <code>audio/</code> 文件夹中，文件名为 <code>recording-YYYYMMDD-HHMMSS.wav</code>；未保存的工程则保存在 <code>~/Library/Application Support/FarisMC/recordings/</code>。可使用 <strong>收集文件并另存为…（Collect Files and Save As…）</strong> 打包它们。</td></tr>
+          <tr><td>修改速度后片段长度变了。</td><td>只有勾选了「Follow project BPM」的片段才跟随速度（其有效拉伸会变化，因此相同的音乐长度会使用更多或更少的源音频）。取消勾选即可让片段保持固定。</td></tr>
+          <tr><td>分轨包含音频轨吗？</td><td>包含——每条可听轨道（包括音频轨）都会生成自己的分轨 WAV；见 <a href="export.html">导出音频</a>。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<nav class="pager">
+      <a class="prev" href="recording.html"><span class="lbl">← 上一章</span><span class="ttl">录音与量化</span></a>
+      <a class="next" href="lyrics.html"><span class="lbl">下一章 →</span><span class="ttl">人声与歌词编排</span></a>
+    </nav>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

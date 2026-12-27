@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
       <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
       <a href="recording.html">Enregistrement &amp; quantification</a>
+      <a href="audio.html">Pistes audio &amp; enregistrement</a>
       <a href="lyrics.html">Voix &amp; paroles</a>
+      <a href="performance.html">Expression, outils rythmiques &amp; accords</a>
+      <a href="arrange.html">Arrangement, clips, marqueurs &amp; carte de tempo</a>
       <p class="group">Son &amp; sortie</p>
       <a href="transport.html">Lecture, boucle &amp; métronome</a>
       <a href="instruments.html">Instruments, effets &amp; extensions</a>
       <a href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
       <a class="active" href="automation.html">Courbes d'automatisation</a>
       <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
-      <a href="export.html">Export WAV</a>
+      <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Documentation</a> / Courbes d'automatisation</p>
+<p class="crumb"><a href="../index.html">Documentation</a> / Courbes d'automatisation</p>
     <h1>Courbes d'automatisation</h1>
-    <p class="lead">Les courbes d'automatisation (Automation curve) font varier automatiquement les paramètres au fil de la lecture : fondu du volume, déplacement panoramique de gauche à droite, balayage du gain d'égaliseur, variation du seuil de compression, transition du dosage d'effet et fondu du volume général sur toute la chanson. La courbe enregistre ses points en « temps » (beats) et s'applique point par point en <strong>lecture</strong> et à l'<strong>export WAV</strong>.</p>
+    <p class="lead">Les courbes d'automatisation (Automation curve) font varier automatiquement les paramètres au fil de la lecture : fondu du volume, déplacement panoramique de gauche à droite, balayage du gain d'égaliseur, variation du seuil de compression, transition du dosage d'effet et fondu du volume général sur toute la chanson. La courbe enregistre ses points en « temps » (beats) et s'applique point par point en <strong>lecture</strong> et à l'<strong>export audio</strong> (WAV, MP3 et stems).</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -70,13 +73,13 @@
 
     <figure class="shot w-820">
       <img src="../../images/automation-view.png" alt="Vue Automation : la zone d'édition affiche la courbe de volume de la piste Vocal, avec trois points à 35 %, 90 % et 50 %, et la tête de lecture rouge en mesure 4">
-      <figcaption><b>Figure 12-1</b>　Vue Automation (Automation · Vocal) : à droite de la barre de titre, les boutons d'accrochage et de zoom sont grisés et inactifs (ils ne servent qu'au piano roll / séquenceur pas-à-pas) ; en haut de la zone d'édition se trouve la barre de sélection « Automation curve / Parameter / Interpolation / Snap », et le canevas en dessous affiche la courbe de volume (Volume) de la piste Vocal ; la ligne verticale rouge marque la position de la tête de lecture (mesure 4), tandis que la carte de paroles et le piano virtuel en bas restent inchangés</figcaption>
+      <figcaption><b>Figure 15-1</b>　Vue Automation (Automation · Vocal) : à droite de la barre de titre, les boutons d'accrochage et de zoom sont grisés et inactifs (ils ne servent qu'au piano roll / séquenceur pas-à-pas) ; en haut de la zone d'édition se trouve la barre de sélection « Automation curve / Parameter / Interpolation / Snap », et le canevas en dessous affiche la courbe de volume (Volume) de la piste Vocal ; la ligne verticale rouge marque la position de la tête de lecture (mesure 4), tandis que la carte de paroles et le piano virtuel en bas restent inchangés</figcaption>
     </figure>
 
     <h2 id="ui">2. Composition de l'interface</h2>
     <figure class="shot w-720">
       <img src="../../images/automation-editor.png" alt="Éditeur de courbe d'automatisation : en haut Automation curve / Parameter Volume / Interpolation Linear / Snap 1/16 ; le canevas va de 0 % à 100 % en ordonnée et de la mesure 1 à 25 en abscisse">
-      <figcaption><b>Figure 12-2</b>　Éditeur de courbe d'automatisation (agrandi) : en haut se trouvent successivement l'étiquette « Automation curve » (courbe d'automatisation), la liste Parameter (paramètre, actuellement Volume), la liste Interpolation (actuellement Linear) et la liste Snap (accrochage, actuellement 1/16) ; la deuxième ligne donne les astuces d'utilisation ; l'axe vertical à gauche du canevas affiche 5 graduations (0 %, 25 %, 50 %, 75 %, 100 %) et l'axe horizontal en bas numérote les mesures ; la ligne bleue est la courbe, les ronds sont les points, la ligne verticale rouge est la tête de lecture (ici en mesure 4 ; la courbe monte linéairement de 35 % en mesure 1 à 90 % en mesure 5, puis redescend à 50 % en mesure 9 et y reste jusqu'à la fin)</figcaption>
+      <figcaption><b>Figure 15-2</b>　Éditeur de courbe d'automatisation (agrandi) : en haut se trouvent successivement l'étiquette « Automation curve » (courbe d'automatisation), la liste Parameter (paramètre, actuellement Volume), la liste Interpolation (actuellement Linear) et la liste Snap (accrochage, actuellement 1/16) ; la deuxième ligne donne les astuces d'utilisation ; l'axe vertical à gauche du canevas affiche 5 graduations (0 %, 25 %, 50 %, 75 %, 100 %) et l'axe horizontal en bas numérote les mesures ; la ligne bleue est la courbe, les ronds sont les points, la ligne verticale rouge est la tête de lecture (ici en mesure 4 ; la courbe monte linéairement de 35 % en mesure 1 à 90 % en mesure 5, puis redescend à 50 % en mesure 9 et y reste jusqu'à la fin)</figcaption>
     </figure>
     <div class="table-wrap">
       <table>
@@ -180,7 +183,7 @@
     <p>Quand le paramètre sélectionné n'a encore aucun point, le canevas n'affiche qu'une <strong>ligne horizontale pointillée grise</strong>, qui indique que ce paramètre n'est pas automatisé et que la lecture et l'export utilisent les réglages statiques (fader / curseur / valeurs de la boîte de dialogue).</p>
     <figure class="shot w-720">
       <img src="../../images/automation-empty.png" alt="Courbe vide après passage du paramètre à Pan : l'axe vertical va de +1.00 à -1.00, avec une ligne horizontale pointillée grise au centre à 0.00">
-      <figcaption><b>Figure 12-3</b>　Courbe vide après avoir passé Parameter à Pan (panoramique) : les graduations de l'axe vertical deviennent +1.00 / +0.50 / +0.00 / −0.50 / −1.00, et la ligne pointillée grise à <code>+0.00</code> est la valeur par défaut de Pan ; la tête de lecture rouge reste en mesure 4. Pan n'est pas automatisé : le curseur de panoramique de la bande de canal reste utilisé</figcaption>
+      <figcaption><b>Figure 15-3</b>　Courbe vide après avoir passé Parameter à Pan (panoramique) : les graduations de l'axe vertical deviennent +1.00 / +0.50 / +0.00 / −0.50 / −1.00, et la ligne pointillée grise à <code>+0.00</code> est la valeur par défaut de Pan ; la tête de lecture rouge reste en mesure 4. Pan n'est pas automatisé : le curseur de panoramique de la bande de canal reste utilisé</figcaption>
     </figure>
     <ul class="checks">
       <li>La ligne pointillée est tracée sur la <strong>valeur par défaut</strong> du paramètre (par exemple 80 % pour Volume, 0.00 pour Pan, 100 % pour Effect mix) ; elle sert à indiquer la « position approximative en l'absence d'automatisation » et ne représente pas la position actuelle de votre fader.</li>
@@ -192,9 +195,9 @@
     <ul class="checks">
       <li>Tout en bas de la liste Parameter, choisissez <strong>Master volume (project)</strong> (volume général du projet) pour tracer une courbe de volume général sur toute la chanson (souvent utilisée pour un fondu de fin).</li>
       <li>Elle est enregistrée sur le <strong>projet</strong> et non sur une piste : quelle que soit la piste sélectionnée, c'est la même courbe de volume général ; changer de piste ne la modifie pas.</li>
-      <li><strong>Dès qu'une courbe existe (au moins un point), la lecture et l'export WAV calculent le volume général d'après la courbe, à la place des valeurs statiques du curseur Master de la barre d'outils et du fader Master du mixeur.</strong> Dans ce cas, déplacer le Master de la barre d'outils ou le fader principal du mixeur change la valeur affichée, mais le volume réel ne suit plus.</li>
+      <li><strong>Dès qu'une courbe existe (au moins un point), la lecture et l'export calculent le volume général d'après la courbe, à la place des valeurs statiques du curseur Master de la barre d'outils et du fader Master du mixeur.</strong> Dans ce cas, déplacer le Master de la barre d'outils ou le fader principal du mixeur change la valeur affichée, mais le volume réel ne suit plus.</li>
       <li>Pour revenir au contrôle du volume général par le fader : supprimez tous les points de « Master volume (project) » (clic droit / double-clic / Delete) ; la courbe disparaît et le volume général statique reprend effet immédiatement.</li>
-      <li>La courbe de volume général se situe tout à la fin de la chaîne du signal (après le limiteur) : elle ne fait que mettre à l'échelle la sortie globale et ne change pas le degré de distorsion / d'écrêtage.</li>
+      <li>La courbe de volume général se situe à la fin de la chaîne du signal : avec les réglages Mastering par défaut, elle est appliquée après le limiteur et ne fait que mettre à l'échelle la sortie globale ; lorsque le <a href="export.html#mastering">chaîne Mastering</a> est utilisée, elle est appliquée avant le gain automatique de la cible de loudness et le limiteur brickwall, ce qui change aussi la façon dont le limiteur travaille.</li>
     </ul>
     <div class="warn">
       <span class="tag">Attention</span>La courbe de volume général <b>remplace</b> le curseur Master de la barre d'outils, elle ne se multiplie pas avec lui. Si vous avez tracé une courbe de volume général puis poussé le curseur Master à 0 avant d'exporter, le volume réel suit toujours la courbe ; inversement, si vous pensez « j'ai déplacé Master et rien ne change », vérifiez d'abord qu'une courbe d'automatisation du volume général n'existe pas.
@@ -206,20 +209,20 @@
       <li><strong>Enregistré avec le projet</strong> : les courbes d'automatisation sont écrites dans le fichier de projet <code>.fmc</code> (enregistré avec <kbd>⌘S</kbd>). Après réouverture du projet, les courbes, l'interpolation et la position des points sont conservées.</li>
       <li><strong>Dupliquer une piste</strong> : lors de la duplication d'une piste (<a href="tracks.html#manage">Gestion des pistes · Dupliquer, déplacer et supprimer</a>), les courbes d'automatisation de la piste sont dupliquées avec elle ; « Master volume (project) » n'est pas dupliqué avec la piste.</li>
       <li><strong>Réinitialiser les réglages de mixage de la piste</strong> : réinitialiser une piste (bouton ↺ en haut à gauche de la bande de canal, ou « Tracks → Reset Track Mix Settings ») <strong>efface toutes les courbes d'automatisation de cette piste</strong> (la courbe de volume général n'est pas touchée) ; la réinitialisation est annulable. Voir <a href="mixer.html#reset">Mixeur · Réinitialiser les réglages de mixage d'une piste</a>.</li>
-      <li><strong>Lecture et export</strong> : l'automatisation s'applique en lecture comme à l'export WAV ; à l'export, c'est le segment de courbe correspondant à la plage exportée (chanson entière ou boucle) qui est utilisé.</li>
+      <li><strong>Lecture et export</strong> : l'automatisation s'applique en lecture comme à l'export audio (WAV, MP3 et stems) ; à l'export, c'est le segment de courbe correspondant à la plage exportée (chanson entière, zone de boucle ou mesures sélectionnées dans la vue Arrangement) qui est utilisé.</li>
     </ul>
 
     <h2 id="example">10. Exemple complet : voix d'abord douce, puis forte, puis atténuée</h2>
-    <p>Pour obtenir le résultat des figures 12-1 / 12-2, traçons une courbe de volume sur la piste Vocal : de 35 % en mesure 1, montée progressive jusqu'à 90 % en mesure 5, puis descente jusqu'à 50 % en mesure 9 et maintien jusqu'à la fin.</p>
+    <p>Pour obtenir le résultat des figures 15-1 / 15-2, traçons une courbe de volume sur la piste Vocal : de 35 % en mesure 1, montée progressive jusqu'à 90 % en mesure 5, puis descente jusqu'à 50 % en mesure 9 et maintien jusqu'à la fin.</p>
     <ol class="steps">
       <li>Sélectionnez la piste <strong>Vocal</strong> et cliquez sur le bouton Automation de la barre d'outils pour entrer dans la vue Automation : la barre de titre affiche « Automation · Vocal ».</li>
       <li>Vérifiez que <strong>Parameter</strong> vaut <code>Volume</code>, <strong>Interpolation</strong> vaut <code>Linear</code> et <strong>Snap</strong> vaut <code>1/16</code>.</li>
       <li>Cliquez dans un espace vide vers le temps 1 de la mesure 1, à une hauteur d'environ 35 % sur l'axe vertical, pour ajouter le premier point ; si la position est légèrement décalée, maintenez le clic et faites glisser jusqu'à la bonne place.</li>
       <li>Cliquez au temps 1 de la mesure 5 (graduation <code>5</code> sur l'axe horizontal), près du haut, à 90 %, pour ajouter le deuxième point.</li>
-      <li>Cliquez au temps 1 de la mesure 9 (graduation <code>9</code> sur l'axe horizontal), à la hauteur 50 %, pour ajouter le troisième point. La courbe est alors : montée oblique → descente oblique → ligne horizontale jusqu'à la fin (conforme à la figure 12-2).</li>
+      <li>Cliquez au temps 1 de la mesure 9 (graduation <code>9</code> sur l'axe horizontal), à la hauteur 50 %, pour ajouter le troisième point. La courbe est alors : montée oblique → descente oblique → ligne horizontale jusqu'à la fin (conforme à la figure 15-2).</li>
       <li>Appuyez sur <kbd>Espace</kbd> pour lire : la tête de lecture rouge avance le long de la ligne, la voix devient progressivement plus forte pendant les 4 premières mesures, redescend des mesures 5 à 9, puis reste à 50 %. Notez que le fader de volume de la bande de canal n'influence plus cette piste (la courbe remplace le volume statique).</li>
       <li>Pour obtenir un « changement brutal à l'arrivée du point », remplacez <strong>Interpolation</strong> par <code>Hold</code> : la courbe devient un escalier ; pour désactiver l'automatisation, supprimez les trois points un par un par clic droit, et le volume revient au contrôle par le fader.</li>
-      <li>Appuyez sur <kbd>⌘S</kbd> pour enregistrer ; à l'export WAV avec <kbd>⌘E</kbd>, les mêmes variations de volume sont écrites dans l'audio.</li>
+      <li>Appuyez sur <kbd>⌘S</kbd> pour enregistrer ; à l'export audio avec <kbd>⌘E</kbd>, les mêmes variations de volume sont écrites dans l'audio.</li>
     </ol>
     <div class="tip">
       <span class="tag">Conseil</span>Vous pouvez aussi passer à « Master volume (project) » et tracer sur les 4 dernières mesures une ligne droite allant de 80 % à 0 % pour faire un fondu de fin sur toute la chanson ; elle est indépendante de la courbe de volume de Vocal, et les deux s'appliquent ensemble à l'export.
@@ -237,6 +240,7 @@
           <tr><td>J'ai tracé une courbe de seuil du compresseur mais je n'entends aucun changement</td><td>Le compresseur doit d'abord être activé (Enable compressor coché dans la boîte de dialogue Channel) et avoir un taux de compression supérieur à 1 : 1 ; la courbe ne remplace que le seuil, pas les autres paramètres du compresseur.</td></tr>
           <tr><td>J'ai tracé une courbe Effect mix, sans effet</td><td>L'Effect de la piste doit être Delay ou Reverb ; quand Effect vaut None, le son n'est pas traité.</td></tr>
           <tr><td>J'ai tracé une courbe de gain d'EQ, mais ça change même avec l'interrupteur EQ éteint</td><td>C'est voulu : lorsqu'un paramètre de gain de l'égaliseur possède une courbe, le rendu calcule le gain de cette bande selon la courbe, indépendamment de l'interrupteur EQ ; la fréquence et la valeur Q restent celles réglées statiquement dans la boîte de dialogue Channel.</td></tr>
+          <tr><td>La courbe de volume général s'applique-t-elle encore lorsque Mastering est utilisé ?</td><td>Oui. Lorsque le projet a des réglages Mastering non par défaut, la courbe « Master volume (project) » remplace le fader statique au sein de la chaîne Mastering, avant le gain automatique de la cible de loudness et le limiteur brickwall (voir <a href="export.html#mastering">Export · Mastering</a>). Le fader statique et le curseur de la barre d'outils affichent toujours un nombre qui n'affecte plus la sortie.</td></tr>
           <tr><td>Je déplace le volume général de la barre d'outils / le fader principal du mixeur, rien ne change</td><td>Une courbe « Master volume (project) » existe dans le projet et remplace le volume général statique. Supprimez tous les points de cette courbe pour revenir en arrière (voir section 8).</td></tr>
           <tr><td>Après redémarrage, l'accrochage n'est plus sur 1/16 mais sur autre chose</td><td>C'est plutôt l'inverse : l'accrochage n'est pas enregistré, chaque démarrage repart sur 1/16 ; la position des points existants n'est pas affectée.</td></tr>
           <tr><td>Après avoir déplacé un point, je veux revenir à sa position précédente</td><td>Appuyez sur <kbd>⌘Z</kbd> pour annuler (les glissements continus pendant 1.5 seconde comptent pour une étape) ; vous pouvez aussi simplement ramener le point à la main.</td></tr>
@@ -245,11 +249,11 @@
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="mixer.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Mixeur : EQ, compression, bus &amp; envois</span></a>
       <a class="next" href="midi.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Import, export MIDI &amp; clavier externe</span></a>
     </nav>
-    <div class="site-foot">Guide FarisMC · Valable pour FarisMC v0.6.0 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.2.3 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

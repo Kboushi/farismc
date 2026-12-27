@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio Tracks &amp; Recording · FarisMC User Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Home</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="audio.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/audio.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/audio.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/audio.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/audio.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/audio.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="projects.html">Project Management</a>
+      <p class="group">Editing &amp; Creation</p>
+      <a href="tracks.html">Track Management</a>
+      <a href="piano-roll.html">Piano Roll (Melody Tracks)</a>
+      <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
+      <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
+      <a href="recording.html">Recording &amp; Quantize</a>
+      <a class="active" href="audio.html">Audio Tracks &amp; Recording</a>
+      <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <a href="performance.html">Expression, Rhythm Tools &amp; Chords</a>
+      <a href="arrange.html">Arrangement, Clips, Markers &amp; Tempo Map</a>
+      <p class="group">Sound &amp; Output</p>
+      <a href="transport.html">Playback, Loop &amp; Metronome</a>
+      <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
+      <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
+      <a href="automation.html">Automation Curves</a>
+      <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
+      <a href="export.html">Export Audio, Stems &amp; Mastering</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Docs Home</a> / Audio Tracks &amp; Recording</p>
+    <h1>Audio Tracks &amp; Recording</h1>
+    <p class="lead">Besides the built-in instruments of melody and drum tracks, FarisMC can play real audio: <strong>audio tracks</strong> hold waveform clips that you record from the microphone or import from WAV / AIFF (FLAC / MP3 are decoded by the bundled <code>pedalboard</code> library). Audio clips can be moved, trimmed, split, faded, gained, pitched (±12 semitones) and time-stretched with WSOLA, either independently or automatically matched to the project BPM. This chapter explains how to add an audio track, import and record audio, arrange clips on the timeline, edit clip properties, and keep audio files portable with the project.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Screenshots in this chapter use the English UI; interface names in the text match the screenshots. Click any screenshot to enlarge.</span>
+    </div>
+
+    <h2 id="what">1. What Is an Audio Track?</h2>
+    <p>An audio track is a third track type alongside melody tracks and drum tracks. It does not use an instrument or notes; it plays <strong>audio clips</strong> that point to audio files on disk. Select an audio track and the editing area turns into the audio track timeline; the virtual keyboard, the step sequencer and the lyrics panel are hidden because they do not apply to audio.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Area</th><th>English UI</th><th>Explanation</th></tr></thead>
+        <tbody>
+          <tr><td>Track card badge</td><td>Audio</td><td>Shown on the right side of the track header. The instrument dropdown reads “Audio” and is locked (audio tracks have no instrument).</td></tr>
+          <tr><td>Default volume</td><td>80%</td><td>New audio tracks start at 80% volume and centred pan; mute / solo, pan, effect, sends, bus routing, EQ, compressor and automation work exactly as on other tracks.</td></tr>
+          <tr><td>Editor title</td><td>Audio track · Audio 1   Double-click a clip to edit properties, drag to move, drag edges to trim, right-click to split / delete</td><td>The arrangement title above the audio track timeline, followed by a one-line reminder of the mouse gestures.</td></tr>
+          <tr><td>Track limit</td><td>At most 16 tracks</td><td>Audio tracks count toward the same limit of 16 tracks per project as melody and drum tracks.</td></tr>
+          <tr><td>Playback and export</td><td>—</td><td>Audio clips are rendered through the track's volume, pan, EQ, compressor, effect, sends and automation, and appear in WAV / MP3 export, stems and pre-export analysis.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="add">2. Adding an Audio Track</h2>
+    <ul class="checks">
+      <li><strong>Track menu</strong>: <strong>Tracks → Add Audio Track</strong>. A new track named “Audio 1”, “Audio 2”… is appended and selected.</li>
+      <li><strong>Track panel</strong>: click <strong>+ Add Track</strong> at the bottom of the track list and choose <strong>Audio track (record / import audio)</strong> (you can also open this menu from the Tracks → Add Melody Track area; the button tooltip reads “Add a melody, drum or audio track (up to 16)”).</li>
+      <li><strong>Automatic</strong>: <strong>File → Import Audio…</strong> and <strong>Tracks → Record Audio…</strong> create an audio track for you when the currently selected track is not an audio track. If the project already has 16 tracks, the status bar shows “At most 16 tracks are allowed; cannot create a new audio track”.</li>
+    </ul>
+    <div class="tip">
+      <span class="tag">Tip</span>If your project already has an audio track, select it first before importing or recording — then the clip is added to that track at the playhead position instead of creating a new track.
+    </div>
+
+    <h2 id="import">3. Importing Audio</h2>
+    <ol class="steps">
+      <li>Move the playhead to where the clip should start (the clip is always placed at the playhead position; it is clamped so at least 1/4 beat stays inside the song).</li>
+      <li>Choose <strong>File → Import Audio…</strong> (tooltip: “Import WAV / AIFF / FLAC / MP3 into an audio track (creates one automatically if the current track is not an audio track)”).</li>
+      <li>Pick an audio file. WAV and AIFF / AIF are supported built in; FLAC and MP3 are decoded by the bundled <code>pedalboard</code> library, with no extra installation needed.</li>
+      <li>FarisMC creates an audio clip on the audio track: the clip name is the file name without extension (at most 60 characters), and its length is the file duration converted to beats at the current tempo (for example, 6 seconds at 88 BPM ≈ 8.8 beats). If the clip extends past the last bar, the project automatically grows (up to 64 bars).</li>
+      <li>The clip is selected and the status bar shows “Imported audio “<em>name</em>” (<em>N</em> beats, undoable)” — press <kbd>⌘Z</kbd> to undo an import.</li>
+    </ol>
+    <div class="warn">
+      <span class="tag">Caution</span>If the import does not work, a dialog titled “Audio import failed” appears with one of these messages:
+      <ul>
+        <li>“Audio file not found: <em>path</em>” — the selected file no longer exists.</li>
+        <li>“Unsupported audio format: <em>ext</em> (supported: WAV / AIFF / FLAC / MP3)” — choose one of the supported formats.</li>
+        <li>“Cannot read audio file: <em>error</em>” — the file is damaged or cannot be decoded (FLAC / MP3 use the bundled <code>pedalboard</code> decoder).</li>
+      </ul>
+    </div>
+
+    <h2 id="record">4. Recording Audio</h2>
+    <p>Choose <strong>Tracks → Record Audio…</strong> to open the “Record Audio” panel. Recording pauses playback if the transport is running. You can record the microphone straight into the project while listening to the rest of the song as a reference.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Control (English UI)</th><th>Explanation</th></tr></thead>
+        <tbody>
+          <tr><td>Input device:</td><td>Lists the available audio input devices; the first entry is “(System Default)”. When no device exists the field shows “No audio input device detected” and recording is not possible.</td></tr>
+          <tr><td>Channels:</td><td>“Mono (1 channel)” or “Stereo (2 channels)”.</td></tr>
+          <tr><td>Sample rate:</td><td>44100 Hz or 48000 Hz. Recordings are always saved as 24-bit WAV.</td></tr>
+          <tr><td>Monitoring:</td><td>“Input monitoring: send input straight to output while recording” — hear the input while recording. Tooltip: “Monitoring has latency; wear headphones to avoid the microphone picking up the speakers and causing feedback”.</td></tr>
+          <tr><td>Reference playback:</td><td>“Play the project as a reference while recording (from the playhead)” — plays the project from the playhead so you can play along (available when the project has tracks).</td></tr>
+          <tr><td>Level meter and status</td><td>A live input level bar; the status reads “Not recorded”, “Recording… <em>0.0</em> s”, and after stopping “Recorded <em>dur</em> s (<em>sr</em> Hz · Mono/Stereo)”.</td></tr>
+          <tr><td>Buttons</td><td>“Start Recording” / “Stop Recording”, then “Use Recording” (accept) or “Cancel” (discard the take).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="record-noise">Noise processing (recording device)</h3>
+    <p>The “Noise Processing (Recording Device)” section is built for two kinds of users: a simple view for everyday recordings and an optional <strong>Pro mode</strong> for detailed repair. By default the take is cleaned up automatically as soon as you click <strong>Stop Recording</strong>; live input monitoring is intentionally left raw so it stays low-latency. Changing a preset or any parameter after recording reprocesses the take immediately — no need to record again. If the window is short, the settings area scrolls while the action buttons stay pinned at the bottom.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Scene preset</th><th>Best for</th><th>Default parameters</th></tr></thead>
+        <tbody>
+          <tr><td>Off (raw recording)</td><td>Keep the untouched signal</td><td>Everything bypassed</td></tr>
+          <tr><td>Vocals (singing / voice-over)</td><td>Singing, lead vocals, voice-over</td><td>High-pass 80 Hz · hum Auto · reduction 12 dB · gate +6 dB</td></tr>
+          <tr><td>Speech (narration / podcast)</td><td>Spoken word, podcasts, interviews</td><td>High-pass 100 Hz · hum Auto · reduction 18 dB · gate +5 dB</td></tr>
+          <tr><td>Instrument (keep tails)</td><td>Guitar, piano, acoustic instruments</td><td>High-pass 60 Hz · hum Auto · reduction 8 dB · gate Off (keeps natural decay)</td></tr>
+          <tr><td>Ambient / background (gentle cleanup)</td><td>Room tone, nature, field recordings</td><td>High-pass 40 Hz · hum Auto · reduction 6 dB · gate Off</td></tr>
+          <tr><td>Strong (noisy rooms)</td><td>Very noisy rooms, noisy computer fans</td><td>High-pass 120 Hz · hum Auto · reduction 24 dB · gate +6 dB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h4>Simple view (always visible)</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Control</th><th>Explanation</th></tr></thead>
+        <tbody>
+          <tr><td>Scene preset:</td><td>Picks the starting values below and shows a one-line description of the scene; you can still adjust them afterwards. Choosing Off disables the other controls and leaves the take untouched.</td></tr>
+          <tr><td>Noise reduction:</td><td>Spectral noise reduction, 0–36 dB. Higher values remove more steady hiss, but too high can make voices sound dull and watery.</td></tr>
+          <tr><td>Smart optimize / analysis hint:</td><td>After a take exists, the hint reports the measured noise floor (dBFS), dynamic range (dB) and whether 50/60 Hz mains hum was detected. Click <strong>One-click Optimize</strong> to apply a tuned suggestion for the current preset (reduction, gate threshold, hum mode) and reprocess the take immediately.</td></tr>
+          <tr><td>Noise gate (above floor):</td><td>0–24 dB above the estimated noise floor; 0 (shown as “Off”) disables the gate. Quiet passages below “noise floor + value” are attenuated further, which removes hiss in pauses between phrases. The floor is estimated automatically, and the gate is skipped if the whole take is continuous sound.</td></tr>
+          <tr><td>High-pass filter:</td><td>0–300 Hz; 0 (shown as “Off”) disables it. Cuts rumble from air conditioning, desk vibration and close plosives — around 80 Hz for vocals and 60 Hz for instruments.</td></tr>
+          <tr><td>Mains hum removal:</td><td>Off / Auto / 50 Hz / 60 Hz. Removes 50/60 Hz mains hum and its harmonics with narrow notches; Auto detects whether the recording hums at 50 or 60 Hz and does nothing when no hum is present.</td></tr>
+          <tr><td>Room noise / Capture Room Noise</td><td>Optional. Click <strong>Capture Room Noise</strong> and stay quiet for about 1.5 s — the device/room noise spectrum is captured and used for a more accurate reduction. The label changes to “Captured (floor −<em>N</em> dBFS)”. Without a capture, the noise profile is estimated automatically from the quietest parts of the take.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h4>Pro mode (expand “Pro mode” to show fine controls and residual audition)</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pro control</th><th>Range / options</th><th>Explanation</th></tr></thead>
+        <tbody>
+          <tr><td>Dry/wet mix:</td><td>0–100%</td><td>Blends the original signal with the processed signal. 0% is the untouched original, 100% is fully processed; useful for subtle parallel cleanup.</td></tr>
+          <tr><td>Adaptive noise floor:</td><td>0–100%</td><td>Tracks the noise profile in 0.2 s blocks during the take (fast rise when noise increases, slow fall when it drops, bounded to a sane range). Follows changing background noise such as air conditioning or traffic; 0% keeps the static profile.</td></tr>
+          <tr><td>Spectral window:</td><td>1024 / 2048 / 4096</td><td>FFT size for spectral denoising (Hann window, 75% overlap). 1024 keeps transients crisp, 2048 is a balanced default, 4096 gives finer frequency resolution for steady hiss and hum.</td></tr>
+          <tr><td>Stereo link:</td><td>On / Off</td><td>On computes one linked gain from the averaged stereo power, preserving the stereo image; Off processes left and right independently (more reduction, but the image can shift).</td></tr>
+          <tr><td>High-pass slope:</td><td>2 / 4 / 6 order</td><td>Zero-phase Butterworth slope of 12 / 24 / 36 dB per octave. Steeper slopes remove more low rumble but can remove more body from low voices or instruments.</td></tr>
+          <tr><td>Hum harmonics:</td><td>1–8</td><td>Notches the fundamental plus up to 7 harmonics (for 50 Hz: 100, 150 … 400 Hz; for 60 Hz: 120, 180 … 480 Hz). Increase when buzz has audible upper harmonics.</td></tr>
+          <tr><td>Noise gate parameters:</td><td>Threshold 0–24 dB above floor · ratio 1.2–10 · attack 0.5–50 ms · hold 0–300 ms · release 20–1000 ms · range 10–90 dB</td><td>Detailed gate shape. Attack and release set how quickly the gate opens and closes; Hold keeps it open through short gaps; Range controls how far closed passages are attenuated; Ratio controls how strongly signals just above threshold are expanded.</td></tr>
+          <tr><td>De-click:</td><td>0–100% (Off at 0)</td><td>Detects short spikes and clicks with a second-difference predictor and replaces runs up to 4 ms with linear interpolation; two passes per channel.</td></tr>
+          <tr><td>De-ess:</td><td>0–12 dB (Off at 0)</td><td>Reduces sibilance (“s” / “sh”) around 4.5–10 kHz using a linked gain with fast attack and smooth release.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h4>Take comparison and audition (after recording)</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Element</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Waveform comparison</td><td>Two stacked lanes on a shared scale: <strong>Original</strong> (gray) and <strong>Denoised</strong> (accent color), so you can visually compare loudness and noise reduction at a glance.</td></tr>
+          <tr><td>▶ Original / ▶ Denoised</td><td>Plays the raw take or the currently processed result through the app’s audio engine (resampled to 44.1 kHz when needed).</td></tr>
+          <tr><td>▶ Removed noise (Pro mode only)</td><td>Auditions the residual (<em>raw − processed</em>), so professionals can hear exactly what processing removed. Residual is available only in Pro mode.</td></tr>
+          <tr><td>■ Stop</td><td>Stops audition immediately. Changing a parameter or accepting/rejecting the dialog also stops playback first.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">Note</span>Processing only attenuates (it never boosts gain), so it cannot clip the take. After stopping with processing enabled, the status reads “Recorded <em>dur</em> s (<em>sr</em> Hz · Mono/Stereo) · <em>preset</em>: noise floor <em>before</em> → <em>after</em> dBFS”; with the preset set to Off it shows the plain raw take status. The processed audio is what “Use Recording” saves (24-bit WAV) and adds to the audio track. Capturing with the preset set to Off is not possible: “Could not capture room noise: <em>error</em>” appears inline in the panel, and “No noise data was captured” appears if nothing was recorded during the 1.5 s capture. If no audio output is available, audition shows “Cannot audition (no audio output available)”.
+    </div>
+    <ol class="steps">
+      <li>Select the audio track you want to record into (or any other track — recording then adds a new audio track automatically, named “Audio <em>N</em>”).</li>
+      <li>Open <strong>Tracks → Record Audio…</strong>, choose the input device, channels and sample rate, and optionally tick Monitoring (use headphones) or Reference playback. Pick a noise-processing preset (the default is Vocals), adjust Noise reduction if needed, and optionally click Capture Room Noise first.</li>
+      <li>Click <strong>Start Recording</strong>. The first time, macOS asks for microphone permission — click “Allow”. If you denied it earlier, open System Settings → Privacy &amp; Security → Microphone, enable FarisMC there, and record again.</li>
+      <li>Play or sing; stop with <strong>Stop Recording</strong>. The take is processed automatically and shown in the compare view with the noise floor before and after. Now you can click <strong>One-click Optimize</strong>, switch presets, expand <strong>Pro mode</strong> for fine controls, audition Original / Denoised / Removed noise, or record again before accepting.</li>
+      <li>Click <strong>Use Recording</strong>. The processed take is saved as 24-bit WAV, added as an audio clip at the playhead position on the audio track (the project grows automatically if needed) and given a unique name such as “Recording 1”. Status bar: “Added recording “<em>name</em>” to the audio track (<em>dur</em> s, undoable)”.</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Note</span>Recorded files are written to the <code>audio/</code> folder next to the project file as <code>recording-YYYYMMDD-HHMMSS.wav</code> (a numeric suffix is added if the name already exists). If the project has not been saved yet, recordings go to <code>~/Library/Application Support/FarisMC/recordings/</code>; use <strong>File → Collect Files and Save As…</strong> (section 8) to package them with the project later.
+    </div>
+    <div class="warn">
+      <span class="tag">Caution</span>Recording errors appear in a dialog titled “Cannot record”:
+      <ul>
+        <li>“No audio input device is available in this environment; cannot record” — connect a microphone or audio interface and reopen the panel.</li>
+        <li>“Recording failed: <em>error</em>” — the input stream could not be started; check the device and the selected sample rate.</li>
+        <li>“No audio data was recorded” — nothing was captured; record for at least a moment before clicking Stop Recording.</li>
+      </ul>
+      If the WAV file cannot be written, a box titled “Failed to Save Recording” shows “Cannot save recording file: <em>error</em>”.
+    </div>
+
+    <h2 id="arrange">5. Arranging Audio Clips on the Timeline</h2>
+    <p>On an audio track the editor shows one lane with a waveform preview for every clip. The following gestures work directly on the timeline:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>How</th><th>Result / status bar</th></tr></thead>
+        <tbody>
+          <tr><td>Select</td><td>Click a clip.</td><td>“Audio clip “<em>name</em>”: starts at bar <em>N</em> · length <em>B</em> beats”.</td></tr>
+          <tr><td>Move</td><td>Drag the clip body left / right.</td><td>The start snaps to 1/4-beat steps inside the song; “Audio clip moved to bar <em>N</em> (undoable)”.</td></tr>
+          <tr><td>Trim the end</td><td>Drag the right edge.</td><td>The end can only reach as far as the remaining source audio allows; “Audio clip trimmed to end of bar <em>N</em> (undoable)”.</td></tr>
+          <tr><td>Trim the start</td><td>Drag the left edge.</td><td>The start moves and <strong>Start offset</strong> is adjusted so the audio does not jump; “Audio clip start trimmed to bar <em>N</em> (undoable)”.</td></tr>
+          <tr><td>Copy</td><td>Right-click → <strong>Duplicate clip</strong>.</td><td>Option-drag does not duplicate audio clips. The copy is placed directly after the clip: “Audio clip copied to bar <em>N</em> (undoable)”; if there is no room, “No space after the clip to place a copy”.</td></tr>
+          <tr><td>Delete</td><td>Select and press <kbd>Delete</kbd> / <kbd>Backspace</kbd>, or right-click → <strong>Delete clip</strong>.</td><td>“Audio clip deleted (undoable)”; the audio file itself is not deleted from disk.</td></tr>
+          <tr><td>Clear selection</td><td>Press <kbd>Esc</kbd>.</td><td>—</td></tr>
+          <tr><td>Edit properties</td><td>Double-click the clip, or right-click → <strong>Open properties…</strong>.</td><td>Opens the “Audio clip — <em>name</em>” dialog (section 6).</td></tr>
+          <tr><td>Split</td><td>Right-click at the split position → <strong>Split at click</strong>.</td><td>Keeps at least 1/4 beat on each side (otherwise the item is disabled and the status bar says “Cannot split here: keep at least 1/4 beat from the clip edges”). The right part continues from the same source with its offset advanced, keeps the fade-out and starts without a fade-in. “Audio clip split here (undoable)”.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Clips can overlap or touch each other; all clips on the track are mixed together. A muted clip shows the “Muted” tag on the clip and is skipped during playback, export and analysis.</p>
+
+    <figure class="shot w-520 center">
+      <img src="../images/dialog-audio-clip.png" alt="Audio clip properties dialog: clip name, start position, length, start offset, gain, fades, pitch, time stretch, follow project BPM, mute checkbox and an info line">
+      <figcaption><b>Figure 8-1</b>　The “Audio clip — Piano Intro” dialog: clip name, start / length in beats, start offset in source seconds, gain in dB, fade in / fade out in beats, pitch in semitones, time stretch, “Follow project BPM” and the mute checkbox; the info line reports “Effective stretch ×1.00 · clip plays 5.45 s · uses 5.45 s of source audio (6.00 s total)” and “Gain -3.0 dB · pitch +2.0 semitones”</figcaption>
+    </figure>
+
+    <h2 id="props">6. Clip Properties Dialog</h2>
+    <p>Double-clicking a clip (or right-click → <strong>Open properties…</strong>) opens “Audio clip — <em>name</em>”. Every change is applied to the clip when you click <strong>OK</strong>; the status bar then shows “Audio clip properties updated (undoable)”. <strong>Cancel</strong> discards the changes.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Field (English UI)</th><th>Range / default</th><th>Explanation</th></tr></thead>
+        <tbody>
+          <tr><td>Clip name:</td><td>up to 60 characters</td><td>The label drawn on the clip in the timeline and in the arrangement view.</td></tr>
+          <tr><td>Start position:</td><td>beats</td><td>Where the clip starts on the timeline (in beats, snapped to 1/4 beat).</td></tr>
+          <tr><td>Length:</td><td>beats</td><td>How long the clip lasts; limited by the remaining source audio after the start offset and by the song length.</td></tr>
+          <tr><td>Start offset (source audio):</td><td>seconds</td><td>How far into the original audio file the clip begins — lets you skip the silent intro of a recording without editing the file.</td></tr>
+          <tr><td>Gain:</td><td>dB, −36 to +24</td><td>Clip gain applied on top of the track volume.</td></tr>
+          <tr><td>Fades: Fade in / Fade out</td><td>beats, 0 to clip length</td><td>Linear fade-in at the clip start and fade-out at the clip end, avoiding clicks and abrupt cut-offs after trims.</td></tr>
+          <tr><td>Pitch:</td><td>±12 semitones</td><td>Transposes the clip without changing its length (pitch shift is compensated by time stretching).</td></tr>
+          <tr><td>Time stretch:</td><td>×0.5 to ×2.0</td><td>Slows down (smaller factor, longer) or speeds up (larger factor, shorter) the source audio without changing pitch (WSOLA).</td></tr>
+          <tr><td>Follow project BPM (source tempo: <em>N</em> BPM)</td><td>source tempo 20–400 BPM</td><td>When ticked, the clip follows the project tempo: the effective stretch becomes <em>Time stretch × source tempo ÷ project BPM</em> (clamped to ×0.25–×4.0), so a loop recorded at another tempo stays in time.</td></tr>
+          <tr><td>Mute this clip (excluded from playback and export)</td><td>on / off</td><td>Mutes only this clip; the track and its other clips keep playing.</td></tr>
+          <tr><td>Info line</td><td>—</td><td>Example: “Effective stretch ×1.00 · clip plays 5.45 s · uses 5.45 s of source audio (6.00 s total)” and “Gain -3.0 dB · pitch +2.0 semitones”; when pitch, stretch or Follow BPM is in use it adds “Pitch and time stretch (WSOLA) are applied during rendering; long clips may take a few seconds.”</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="stretch">7. Pitch, Time Stretch &amp; Follow BPM</h2>
+    <ul class="checks">
+      <li><strong>Pitch and tempo are independent.</strong> Pitch shifts the clip in semitones (±12) while the clip keeps its length; Time stretch changes the playback speed (and therefore the amount of source audio the clip consumes) while keeping the pitch.</li>
+      <li><strong>Clip length wins.</strong> The timeline always plays the clip for its <em>Length</em>; stretching only changes how much of the source file is used inside that length. If the clip becomes longer than the stretched source, the remaining time is silent.</li>
+      <li><strong>Follow BPM</strong> is the easiest way to fit loops: tick “Follow project BPM” and enter the loop's original tempo; later tempo changes in the tempo map stretch the clip accordingly (within the ×0.25–×4.0 limit).</li>
+      <li><strong>Rendering cost</strong>: pitch shift and WSOLA stretching are processed when rendering; the result is cached per file, so playback, export and analysis reuse it. Very long clips may take a few seconds the first time.</li>
+    </ul>
+
+    <h2 id="files">8. Audio Files and Project Portability</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Topic</th><th>Behavior</th></tr></thead>
+        <tbody>
+          <tr><td>Where audio is stored</td><td>Audio clips reference the audio file; they do not embed it in the <code>.fmc</code> project. A path inside the project folder is saved relative to the <code>.fmc</code> file (for example <code>audio/piano-intro.wav</code>), other paths are saved as absolute paths.</td></tr>
+          <tr><td>Saving and autosave</td><td>Ordinary save and autosave only write the project file and never copy audio. New recordings are written into the project's <code>audio/</code> folder automatically.</td></tr>
+          <tr><td>Moving a project</td><td>Move the <code>.fmc</code> file together with its <code>audio/</code> folder (and the <code>samples/</code> folder if you use the Sampler instrument) to keep relative paths valid.</td></tr>
+          <tr><td>Missing files on open</td><td>If an audio file cannot be found when opening a project, a dialog titled “Audio File Not Found” asks “Audio file not found: <em>path</em> — Locate this file now?” with <strong>Locate…</strong> (choose the file in the “Locate Audio File” dialog; the status bar then shows “Relocated <em>N</em> audio clips”) or <strong>Skip</strong>. Skipped clips stay on the timeline and are drawn with “Audio file missing”; they stay silent until you relocate them.</td></tr>
+          <tr><td>Package everything</td><td><strong>File → Collect Files and Save As…</strong> asks for a destination folder, copies every referenced audio file into <code>audio/</code> (and sampler samples into <code>samples/</code>) inside it, rewrites the paths as relative paths, and saves <code>&lt;project title&gt;.fmc</code> there. Status bar: “Collected <em>N</em> audio files and saved as <em>name</em>”. On failure: “Collect Files Failed” / “Cannot collect files: <em>error</em>” or “Audio file not found: <em>path</em>”.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="faq">9. FAQ</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question / Symptom</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>I cannot hear the audio clip.</td><td>Check the track volume and master volume, whether the track or clip is muted (M / “Mute this clip”), whether another track is soloed, and whether the clip shows “Audio file missing”.</td></tr>
+          <tr><td>Why is the virtual keyboard gone?</td><td>An audio track is selected. Audio tracks have no instrument — select a melody track to get the piano roll, virtual keyboard and lyrics panel back.</td></tr>
+          <tr><td>Importing an MP3 or FLAC fails.</td><td>The file may be damaged or use an unsupported codec; FLAC / MP3 are decoded by the bundled <code>pedalboard</code> library. Try converting the file to WAV or AIFF.</td></tr>
+          <tr><td>Can I copy an audio clip with Option-drag?</td><td>No — Option-drag duplication is only for melody and drum clips. Use right-click → <strong>Duplicate clip</strong>, which places a copy right after the clip.</td></tr>
+          <tr><td>Where are my recordings saved?</td><td>In the <code>audio/</code> folder next to the project as <code>recording-YYYYMMDD-HHMMSS.wav</code>; for unsaved projects in <code>~/Library/Application Support/FarisMC/recordings/</code>. Use <strong>Collect Files and Save As…</strong> to bundle them.</td></tr>
+          <tr><td>The clip changed length after I changed the tempo.</td><td>Only clips with “Follow project BPM” ticked follow the tempo (their effective stretch changes, so the same musical length uses more or less source audio). Untick it to keep the clip fixed.</td></tr>
+          <tr><td>Do stems include audio tracks?</td><td>Yes — every audible track, including audio tracks, gets its own stem WAV; see <a href="export.html">Export Audio</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<nav class="pager">
+      <a class="prev" href="recording.html"><span class="lbl">← Previous</span><span class="ttl">Recording &amp; Quantize</span></a>
+      <a class="next" href="lyrics.html"><span class="lbl">Next →</span><span class="ttl">Vocals &amp; Lyrics</span></a>
+    </nav>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.3 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

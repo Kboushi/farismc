@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (
-    QComboBox,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -19,6 +18,8 @@ from PySide6.QtWidgets import (
 from ..i18n import t
 from ..model import AUDIO_KIND, DRUM_INSTRUMENT, TRACK_EFFECTS, Track, instrument_choices
 from . import icons, theme
+from .widgets import ComboBox, InstrumentComboBox
+from .browser import accept_library_drag, mime_ids
 
 
 class TrackItem(QFrame):
@@ -77,7 +78,7 @@ class TrackItem(QFrame):
         self.solo_btn.setToolTip(t("独奏（Solo）：只听独奏的轨道"))
         self.solo_btn.setFixedSize(24, 22)
         self.solo_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.instrument_combo = QComboBox()
+        self.instrument_combo = InstrumentComboBox()
         self.instrument_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.instrument_combo.setToolTip(t("音色"))
         if self.track.kind == "drum":
@@ -125,7 +126,7 @@ class TrackItem(QFrame):
         self.effect_label = QLabel(t("效果"))
         self.effect_label.setFixedWidth(46)
         self.effect_label.setStyleSheet("font-size:11px;")
-        self.effect_combo = QComboBox()
+        self.effect_combo = ComboBox()
         self.effect_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.effect_combo.setToolTip(t("轨道内置效果：无 / 延迟 / 混响"))
         for key, label in TRACK_EFFECTS:
@@ -313,9 +314,11 @@ class TrackListPanel(QWidget):
     duplicateRequested = Signal(int)
     moveUpRequested = Signal(int)
     moveDownRequested = Signal(int)
+    libraryDropRequested = Signal(str, int)  # 素材 id, 轨道序号（-1 = 无）
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self.setAcceptDrops(True)
         self.setMinimumWidth(240)
         self.setMaximumWidth(340)
         layout = QVBoxLayout(self)
@@ -338,10 +341,12 @@ class TrackListPanel(QWidget):
 
         holder = QWidget()
         h = QHBoxLayout(holder)
-        h.setContentsMargins(8, 6, 8, 8)
+        h.setContentsMargins(8, 8, 8, 8)
         self.add_btn = QPushButton(t("添加轨道"))
+        self.add_btn.setObjectName("addTrackBtn")
         self.add_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.add_btn.setIconSize(QSize(14, 14))
+        self.add_btn.setMinimumHeight(30)
         self.add_btn.setToolTip(t("添加旋律轨、鼓组轨或音频轨（最多 16 条）"))
         self.add_btn.clicked.connect(self._show_add_menu)
         h.addWidget(self.add_btn)
@@ -350,6 +355,33 @@ class TrackListPanel(QWidget):
         self.items: list[TrackItem] = []
         self.refresh_icons()
         self.refresh_theme()
+
+    # ------------------------------------------------------------------ 素材库拖入（v1.0 FR-X2）
+    def dragEnterEvent(self, event) -> None:
+        if accept_library_drag(event):
+            return
+        super().dragEnterEvent(event)
+
+    def dragMoveEvent(self, event) -> None:
+        if accept_library_drag(event):
+            return
+        super().dragMoveEvent(event)
+
+    def _drop_track_index(self, pos) -> int:
+        pt = self.container.mapFrom(self, pos.toPoint())
+        for i, item in enumerate(self.items):
+            if item.geometry().contains(pt):
+                return i
+        return -1
+
+    def dropEvent(self, event) -> None:
+        ids = mime_ids(event.mimeData())
+        if not ids:
+            super().dropEvent(event)
+            return
+        index = self._drop_track_index(event.position())
+        event.acceptProposedAction()
+        self.libraryDropRequested.emit(ids[0], index)
 
     def refresh_theme(self) -> None:
         self.header.setStyleSheet(f"padding: 6px 10px 4px 10px; color: {theme.TEXT_DIM}; font-size: 12px;")

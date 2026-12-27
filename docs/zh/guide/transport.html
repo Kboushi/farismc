@@ -38,22 +38,25 @@
       <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
       <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
       <a href="recording.html">录音与量化</a>
+      <a href="audio.html">音频轨与录音</a>
       <a href="lyrics.html">人声与歌词编排</a>
+      <a href="performance.html">表情、节奏工具与和弦</a>
+      <a href="arrange.html">编排、片段、标记与速度映射</a>
       <p class="group">声音与输出</p>
       <a class="active" href="transport.html">播放、循环与节拍器</a>
       <a href="instruments.html">音色、效果与扩展</a>
       <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
       <a href="automation.html">自动化曲线</a>
       <a href="midi.html">MIDI 导入、导出与外接键盘</a>
-      <a href="export.html">导出 WAV</a>
+      <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">文档首页</a> / 播放、循环与节拍器</p>
+<p class="crumb"><a href="../index.html">文档首页</a> / 播放、循环与节拍器</p>
     <h1>播放、循环与节拍器</h1>
-    <p class="lead">主工具栏中段的控件控制着乐曲的「走带」：播放 / 暂停、停止、回到起点、循环、速度（BPM）、拍号、节拍器、位置显示与总音量。本章逐项说明每个控件的操作方式、状态栏提示以及它们对播放和导出的影响。</p>
+    <p class="lead">主工具栏中段的控件控制着乐曲的「走带」：播放 / 暂停、停止、回到起点、循环、速度（BPM）、拍号、节拍器、位置显示与总音量。本章逐项说明每个控件的操作方式、状态栏提示以及它们对播放和导出的影响。（歌曲中的速度变化与拍号变化见 <a href="arrange.html#tempo">速度与拍号映射</a>。）</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -65,12 +68,12 @@
 
     <figure class="shot">
       <img src="../../images/toolbar.png" alt="主工具栏">
-      <figcaption><b>图 9-1</b>　主工具栏（图标模式）：播放 ▶、停止 ■、录音 ●、循环、BPM 88、拍号 4/4、节拍器、量化、混音台、自动化、位置、Master、导出、设置</figcaption>
+      <figcaption><b>图 12-1</b>　主工具栏（图标模式）：播放 ▶、停止 ■、录音 ●、循环、BPM 88、拍号 4/4、节拍器、量化、混音台、自动化、编排、位置、Master、导出（导出音频）、设置</figcaption>
     </figure>
 
     <figure class="shot w-300">
       <img src="../../images/menu-play.png" alt="播放菜单">
-      <figcaption><b>图 9-2</b>　「播放（Play）」菜单：Play（Space）、Stop、Record（R）、Go to Start（↵）、Loop（L）、Metronome（M）、Quantize 1/16</figcaption>
+      <figcaption><b>图 12-2</b>　「播放（Play）」菜单：Play（Space）、Stop、Record（R）、Go to Start（↵）、Loop（L）、Metronome（M）、Quantize 1/16</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -80,9 +83,9 @@
           <tr><td>播放 / 暂停（Play / Pause）</td><td>▶（播放时变为 ⏸）</td><td><kbd>Space</kbd></td><td>从当前播放头位置开始播放；播放中再按一次暂停并停在当前位置。</td></tr>
           <tr><td>停止（Stop）</td><td>■</td><td>—</td><td>停止播放并把播放头移回乐曲开头（1:1:1）。</td></tr>
           <tr><td>回到起点（Go to Start）</td><td>—（仅在「播放」菜单）</td><td><kbd>Return</kbd></td><td>把播放头移回乐曲开头；如果正在播放则从开头继续播放。</td></tr>
-          <tr><td>循环（Loop）</td><td>循环箭头（可勾选）</td><td><kbd>L</kbd></td><td>在循环区间内反复播放，区间在「设置」中修改。</td></tr>
-          <tr><td>速度（BPM）</td><td>数字输入框</td><td>—</td><td>设置每分钟拍数（40–240）。</td></tr>
-          <tr><td>拍号（Time Signature）</td><td>下拉框 4/4、3/4</td><td>—</td><td>设置每小节拍数。</td></tr>
+          <tr><td>循环（Loop）</td><td>循环箭头（可勾选）</td><td><kbd>L</kbd></td><td>在循环区间内反复播放，区间在「设置」中修改。循环开启时，导出音频对话框也会提供循环区域作为导出范围。</td></tr>
+          <tr><td>速度（BPM）</td><td>数字输入框</td><td>—</td><td>设置基础速度（每分钟拍数，40–240）。使用速度映射时，此输入框编辑其第一个节点（第 1 小节）的速度。</td></tr>
+          <tr><td>拍号（Time Signature）</td><td>下拉框 4/4、3/4</td><td>—</td><td>设置每小节拍数。使用拍号映射时，此下拉框编辑第一个节点（第 1 小节）的拍号。</td></tr>
           <tr><td>节拍器（Metronome）</td><td>节拍器图标（可勾选）</td><td><kbd>M</kbd></td><td>播放时发出规律的「嗒」声；不会录入导出文件。</td></tr>
           <tr><td>位置（Position）</td><td>文字 Position 1:1:1</td><td>—</td><td>实时显示播放头位置：小节 : 拍 : 十六分音符。</td></tr>
           <tr><td>总音量（Master）</td><td>Master 滑块</td><td>—</td><td>控制整体输出音量（0–100%），与混音台总音量推子同步。</td></tr>
@@ -121,11 +124,15 @@
       <li>修改 BPM 后，乐曲的播放速度、各小节对应的时间、人声渲染与后续导出都会按新速度更新；改动会记入撤销历史（<kbd>⌘Z</kbd> 可撤销）。</li>
     </ol>
     <p>BPM 输入框的工具提示为「速度：每分钟拍数（40–240）（Tempo: beats per minute (40–240)）」。</p>
+    <div class="note">
+      <span class="tag">说明</span>如果歌曲使用了多节点速度映射，BPM 框始终显示<strong>第一个节点（第 1 小节）</strong>的速度，输入新值只会修改该节点——后面的速度变化保持不变。要在歌曲内部添加速度变化，请使用「编排 → 速度与拍号映射…（Arrange → Tempo &amp; meter map…）」（<a href="arrange.html#tempo">速度与拍号映射</a>）。
+    </div>
 
     <h2 id="ts">5. 拍号（Time Signature）</h2>
     <ol class="steps">
       <li>点击工具栏的拍号下拉框（工具提示「拍号（Time Signature）」），在 <strong>4/4</strong> 与 <strong>3/4</strong> 之间选择。</li>
       <li>切换后立即生效，可 <kbd>⌘Z</kbd> 撤销。</li>
+      <li>此下拉框设置的是<strong>基础拍号（第 1 小节）</strong>。后面小节中的拍号变化在「编排 → 速度与拍号映射…（Arrange → Tempo &amp; meter map…）」中添加，并显示在标尺的同一位置（<a href="arrange.html#tempo">速度与拍号映射</a>）。</li>
     </ol>
     <div class="table-wrap">
       <table>
@@ -151,7 +158,7 @@
 
     <figure class="shot w-720">
       <img src="../../images/dialog-song-settings.png" alt="工程设置对话框">
-      <figcaption><b>图 9-3</b>　「工程设置（Project Settings）」对话框：Project name、Total bars、Loop start (bar)、Loop end (inclusive)</figcaption>
+      <figcaption><b>图 12-3</b>　「工程设置（Project Settings）」对话框：Project name、Total bars、Loop start (bar)、Loop end (inclusive)</figcaption>
     </figure>
 
     <h3>6.2 开启与关闭循环</h3>
@@ -166,7 +173,7 @@
       <li>循环区间以<strong>小节</strong>为单位，起止都包含（例如第 1–8 小节表示从第 1 小节开头到第 8 小节结尾）。</li>
       <li>如果播放头在循环区间之外，点击播放时会自动从循环区间起点开始播放。</li>
       <li>循环开关状态与区间会随工程一起保存，下次打开仍然有效。</li>
-      <li>循环开启时导出 WAV 会先询问导出范围（整首乐曲或仅循环区域），见 <a href="export.html#range">导出范围</a>。</li>
+      <li>循环开启时，导出音频对话框（<kbd>⌘E</kbd>）会提供循环区域作为导出范围：在「整首乐曲（Whole song）」旁有<strong>范围：循环区域（第 x–y 小节）（Range: Loop region (bars x–y)）</strong>——文件本身只包含该区域一次，而不是重复播放；见 <a href="export.html#dialog">音频导出对话框</a>。</li>
     </ul>
 
     <h2 id="metronome">7. 节拍器</h2>
@@ -176,7 +183,7 @@
       <li>按播放即可听到每拍一次的「嗒」声：每小节第 1 拍音高更高、更突出，其余拍子音高较低，方便确认小节重音。</li>
     </ol>
     <div class="note">
-      <span class="tag">说明</span>节拍器只在播放（含录音中的播放）时发声，<strong>不会写入导出的 WAV 文件</strong>；它的开关状态会保存在工程里。工具提示为「节拍器开关（M）：仅在播放时发声，不包含在导出文件中（Metronome (M): audible during playback only, not included in exports）」。
+      <span class="tag">说明</span>节拍器只在播放（含录音中的播放）时发声，<strong>不会写入导出的音频文件</strong>（WAV、MP3 或分轨）；它的开关状态会保存在工程里。工具提示为「节拍器开关（M）：仅在播放时发声，不包含在导出文件中（Metronome (M): audible during playback only, not included in exports）」。
     </div>
 
     <h2 id="position">8. 位置显示（Bar : Beat : Sixteenth）</h2>
@@ -192,14 +199,14 @@
       <li>调整立即生效（不必等重新渲染），状态栏不会额外提示；新音量会随工程保存。</li>
       <li>工具栏总音量与混音台底部的主音量推子<strong>双向同步</strong>，在任意一处拖动，另一处同步变化（见 <a href="mixer.html#master">主通道与限幅</a>）。</li>
     </ol>
-    <p>总音量作用于播放与 WAV 导出（最终混音乘以总音量）；导出的 WAV 始终按导出时的总音量渲染。若在混音台为总音量绘制了自动化曲线，播放与导出会按曲线变化（见 <a href="mixer.html">混音台</a> 与自动化曲线相关内容）。</p>
+    <p>总音量作用于播放与音频导出（混音乘以总音量）；导出的文件始终按导出时的总音量渲染。若在混音台为总音量绘制了自动化曲线，播放与导出会按曲线变化（见 <a href="mixer.html">混音台</a> 与<a href="automation.html#master-volume">自动化曲线章节</a>）。在总音量之上，母带处理链（主均衡、总线压缩、砖墙限幅器、响度目标）会在导出时塑造混音——见 <a href="export.html#mastering">母带处理</a>。</p>
 
     <h2 id="seek">10. 移动播放头</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>方式</th><th>操作</th><th>效果</th></tr></thead>
         <tbody>
-          <tr><td>点击标尺</td><td>在钢琴卷帘 / 步进鼓机的顶部小节标尺上单击</td><td>播放头跳到该位置（按网格吸附）</td></tr>
+          <tr><td>点击标尺</td><td>在钢琴卷帘 / 步进鼓机的顶部小节标尺上单击</td><td>播放头跳到该位置（按网格吸附）；编排视图的时间线标尺用法相同</td></tr>
           <tr><td>拖动标尺</td><td>在标尺上按住左右拖动</td><td>播放头连续移动，可快速拖听</td></tr>
           <tr><td>回到起点</td><td>按 <kbd>Return</kbd></td><td>播放头回到 1:1:1</td></tr>
           <tr><td>停止</td><td>点击工具栏 ■</td><td>停止并回到 1:1:1</td></tr>
@@ -224,20 +231,22 @@
         <tbody>
           <tr><td>按空格播放没反应</td><td>请确认焦点不在 BPM 输入框或弹窗中；第一次播放含人声的工程时需等待渲染完成（状态栏会提示「正在渲染人声，完成后自动播放…」）。</td></tr>
           <tr><td>播放到中间就停了 / 一直循环</td><td>检查是否开启了循环（工具栏循环图标是否高亮）：开启后会一直在循环区间内反复播放。按 <kbd>L</kbd> 关闭即可整首播放。</td></tr>
-          <tr><td>导出后听不到节拍器</td><td>这是正常设计：节拍器只在播放和录音时发声，不会写入导出的 WAV 或 MIDI。</td></tr>
+          <tr><td>导出后听不到节拍器</td><td>这是正常设计：节拍器只在播放和录音时发声，不会写入导出的 WAV / MP3 / 分轨文件，也不会写入导出的 MIDI。</td></tr>
+          <tr><td>开启了循环，但导出文件没有重复</td><td>循环只影响 FarisMC 内部的播放。范围设为循环区域（第 x–y 小节）时，导出文件只包含该区域一次，不会重复；要得到完整编排请导出「整首乐曲（Whole song）」（见 <a href="export.html#content">导出内容与音频规格</a>）。</td></tr>
+          <tr><td>BPM 框没有显示速度映射中的值</td><td>BPM 框始终显示第一个节点（第 1 小节）的速度。后面的速度变化列在「编排 → 速度与拍号映射…（Arrange → Tempo &amp; meter map…）」中，并显示在时间线标尺上（见 <a href="arrange.html#tempo">速度与拍号映射</a>）。</td></tr>
           <tr><td>改了 BPM 但速度没变</td><td>BPM 输入框按回车或失去焦点后才生效；另外请确认没有停在循环区间之外。</td></tr>
           <tr><td>改成 3/4 后后面的音符不见了</td><td>拍号改变导致乐曲变短，超出新长度的音符会被裁剪。可按 <kbd>⌘Z</kbd> 撤销拍号修改。</td></tr>
           <tr><td>位置显示和我想的不一样</td><td>位置格式为「小节 : 拍 : 十六分音符」，三个数字都从 1 开始计数，且受当前拍号影响（4/4 每小节 16 步，3/4 每小节 12 步）。</td></tr>
-          <tr><td>拖了 Master 滑块后导出文件变轻了</td><td>总音量会作用于导出结果。调回 100% 或重新导出即可。</td></tr>
+          <tr><td>拖了 Master 滑块后导出文件变轻了</td><td>总音量会作用于导出结果。调回 100% 或重新导出即可。如果通过「文件 → 母带处理…（File → Mastering…）」设置了响度目标，请检查导出音频对话框中的导出前分析（<a href="export.html#analysis">导出前分析</a>）。</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
-      <a class="prev" href="lyrics.html"><span class="lbl">← 上一章</span><span class="ttl">人声与歌词编排</span></a>
+<nav class="pager">
+      <a class="prev" href="arrange.html"><span class="lbl">← 上一章</span><span class="ttl">编排、片段、标记与速度映射</span></a>
       <a class="next" href="instruments.html"><span class="lbl">下一章 →</span><span class="ttl">音色、效果与扩展</span></a>
     </nav>
-    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

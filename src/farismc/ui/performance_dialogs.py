@@ -4,7 +4,6 @@ from __future__ import annotations
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QCheckBox,
-    QComboBox,
     QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
@@ -21,6 +20,7 @@ from .. import performance
 from ..i18n import t
 from ..model import Note, Project, Track
 from .keyboard import note_name
+from .widgets import ComboBox
 
 _GRID_CHOICES: list[tuple[str, float]] = [("1/4", 1.0), ("1/8", 0.5), ("1/16", 0.25), ("1/32", 0.125)]
 _SWING_GRID_CHOICES: list[tuple[str, float]] = [("1/8", 0.5), ("1/16", 0.25)]
@@ -78,7 +78,7 @@ class RhythmToolsDialog(QDialog):
         quant_box = QGroupBox(t("量化"))
         quant_grid = QGridLayout(quant_box)
         self.quantize_enabled = QCheckBox(t("启用量化"))
-        self.quantize_grid = QComboBox(self)
+        self.quantize_grid = ComboBox(self)
         for label, beats in _GRID_CHOICES:
             self.quantize_grid.addItem(label, float(beats))
         self.quantize_grid.setCurrentIndex(2)  # 1/16
@@ -99,7 +99,7 @@ class RhythmToolsDialog(QDialog):
         swing_box = QGroupBox(t("Swing"))
         swing_grid = QGridLayout(swing_box)
         self.swing_enabled = QCheckBox(t("启用 Swing"))
-        self.swing_grid = QComboBox(self)
+        self.swing_grid = ComboBox(self)
         for label, beats in _SWING_GRID_CHOICES:
             self.swing_grid.addItem(label, float(beats))
         self.swing_percent = QDoubleSpinBox(self)
@@ -155,7 +155,7 @@ class RhythmToolsDialog(QDialog):
         groove_box = QGroupBox(t("Groove 模板"))
         groove_grid = QGridLayout(groove_box)
         self.groove_enabled = QCheckBox(t("启用 Groove"))
-        self.groove_combo = QComboBox(self)
+        self.groove_combo = ComboBox(self)
         for key in ("straight8", "swing8_60", "swing8_66", "shuffle16", "laidback", "push16"):
             template = performance.GROOVE_BUILTINS[key]
             self.groove_combo.addItem(t(template["name"]), template)
@@ -285,12 +285,12 @@ class ChordEditorDialog(QDialog):
         self.bar_spin.setValue(max(1, min(project.bars, int(bar) + 1)))
         grid.addWidget(self.bar_spin, 0, 1)
         grid.addWidget(QLabel(t("根音")), 0, 2)
-        self.root_combo = QComboBox(self)
+        self.root_combo = ComboBox(self)
         for i, name in enumerate(performance.NOTE_NAMES):
             self.root_combo.addItem(name, i)
         grid.addWidget(self.root_combo, 0, 3)
         grid.addWidget(QLabel(t("和弦类型")), 1, 0)
-        self.quality_combo = QComboBox(self)
+        self.quality_combo = ComboBox(self)
         for key, label, _iv, _suffix in performance.CHORD_PRESETS:
             self.quality_combo.addItem(t(label), key)
         self.quality_combo.setCurrentIndex(8)  # 属七和弦

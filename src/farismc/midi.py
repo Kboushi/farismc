@@ -72,6 +72,33 @@ INSTRUMENT_GM_PROGRAM: dict[str, int] = {
     "flute": 73,
     "lead": 80,
     "pad": 88,
+    "clavinet": 7,
+    "pipe_organ": 19,
+    "accordion": 21,
+    "celesta": 8,
+    "supersaw": 81,
+    "synth_brass": 62,
+    "arp": 87,
+    "choir_pad": 91,
+    "bass_808": 38,
+    "tremolo_strings": 44,
+    "fiddle": 110,
+    "recorder": 74,
+    "ocarina": 79,
+    "pan_flute": 75,
+    "english_horn": 69,
+    "flugelhorn": 59,
+    "brass_section": 61,
+    "vibraphone": 112,
+    "steel_drum": 114,
+    "music_box": 10,
+    "kalimba": 108,
+    "guzheng": 107,
+    "erhu": 111,
+    "pipa": 105,
+    "dizi": 78,
+    "sitar": 104,
+    "duduk": 76,
 }
 
 _PROGRAM_TO_INSTRUMENT = {program: name for name, program in INSTRUMENT_GM_PROGRAM.items()}
@@ -222,6 +249,14 @@ def _track_chunk(track: Track, channel: int) -> bytes:
     return body
 
 
+def _encode_smf(chunks: list[bytes]) -> bytes:
+    header = b"MThd" + struct.pack(">IHHH", 6, 1, len(chunks), TICKS_PER_BEAT)
+    out = bytearray(header)
+    for chunk in chunks:
+        out += b"MTrk" + struct.pack(">I", len(chunk)) + chunk
+    return bytes(out)
+
+
 def project_to_midi(project: Project, *, include_markers: bool = True) -> bytes:
     tracks = list(project.tracks)
     if not tracks:
@@ -230,19 +265,25 @@ def project_to_midi(project: Project, *, include_markers: bool = True) -> bytes:
     chunks = [_tempo_track(project, include_markers=include_markers)]
     for track, channel in zip(tracks, channels):
         chunks.append(_track_chunk(track, channel))
-    header = b"MThd" + struct.pack(">IHHH", 6, 1, len(chunks), TICKS_PER_BEAT)
-    out = bytearray(header)
-    for chunk in chunks:
-        out += b"MTrk" + struct.pack(">I", len(chunk)) + chunk
-    return bytes(out)
+    return _encode_smf(chunks)
 
 
-def write_midi(project: Project, path: str | os.PathLike, *, include_markers: bool = True) -> int:
-    """导出工程为 SMF type 1 文件（含速度 / 拍号映射与段落标记），返回写入的轨道数。"""
-    data = project_to_midi(project, include_markers=include_markers)
+def track_to_midi(project: Project, track: Track, *, include_markers: bool = False) -> bytes:
+    """单条轨道编码为独立的 SMF type 1 文件（含速度 / 拍号轨，鼓组轨使用 GM 第 10 通道）。"""
+    channel = DRUM_CHANNEL if track.kind == "drum" else MELODY_CHANNELS[0]
+    return _encode_smf([_tempo_track(project, include_markers=include_markers), _track_chunk(track, channel)])
+
+
+def sanitize_filename(name: str, fallback: str = "Track") -> str:
+    text = "".join("_" if ch in '/\\:*?"<>|' or ord(ch) < 32 else ch for ch in str(name or ""))
+    text = " ".join(text.split()).strip(" .")
+    return text[:60] or fallback
+
+
+def _atomic_write_bytes(path: str | os.PathLike, data: bytes) -> None:
     path = os.fspath(path)
     directory = os.path.dirname(os.path.abspath(path)) or "."
-    fd, tmp = tempfile.mkstemp(prefix=".farismc-", suffix=".mid.tmp", dir=directory)
+    fd, tmp = tempfile.mkstemp(prefix=".farismc-", suffix=".tmp", dir=directory)
     try:
         with os.fdopen(fd, "wb") as fh:
             fh.write(data)
@@ -255,7 +296,36 @@ def write_midi(project: Project, path: str | os.PathLike, *, include_markers: bo
         except OSError:
             pass
         raise
+
+
+def write_midi(project: Project, path: str | os.PathLike, *, include_markers: bool = True) -> int:
+    """导出工程为 SMF type 1 文件（含速度 / 拍号映射与段落标记），返回写入的轨道数。"""
+    data = project_to_midi(project, include_markers=include_markers)
+    _atomic_write_bytes(path, data)
     return len(project.tracks)
+
+
+def write_midi_batch(project: Project, directory: str | os.PathLike) -> list[str]:
+    """批量导出：完整工程 MIDI（<工程名>.mid）+ 每条轨道一个 MIDI 文件（<工程名> - 01 轨道名.mid）。
+
+    返回写入的全部文件路径，第一个为完整工程文件。
+    """
+    tracks = list(project.tracks)
+    if not tracks:
+        raise ValueError(t("工程中没有轨道，无法导出 MIDI"))
+    directory = os.fspath(directory)
+    os.makedirs(directory, exist_ok=True)
+    base = sanitize_filename(project.title or t("未命名工程"), "project")
+    main_path = os.path.join(directory, f"{base}.mid")
+    _atomic_write_bytes(main_path, project_to_midi(project))
+    written = [main_path]
+    for index, track in enumerate(tracks, start=1):
+        # 序号前缀保证文件名唯一（重名轨道或大小写不敏感文件系统都不会互相覆盖）
+        tname = sanitize_filename(track.name, f"Track {index}")
+        path = os.path.join(directory, f"{base} - {index:02d} {tname}.mid")
+        _atomic_write_bytes(path, track_to_midi(project, track))
+        written.append(path)
+    return written
 
 
 # ====================================================================== 读取
@@ -550,3 +620,36 @@ def load_midi_project(path: str | os.PathLike) -> tuple[Project, int]:
         raise
     except Exception as exc:
         raise ValueError(t("MIDI 文件无效：{error}", error=exc)) from None
+
+
+def load_midi_files(paths: list[str | os.PathLike]) -> tuple[Project, int]:
+    """批量导入多个 MIDI 文件：按顺序合并轨道（上限 MAX_TRACKS），速度 / 拍号 / 标题取第一个文件。"""
+    files = [os.fspath(p) for p in paths]
+    if not files:
+        raise ValueError(t("MIDI 文件中没有可导入的音符"))
+    base: Project | None = None
+    merged: list[Track] = []
+    ignored_total = 0
+    for path in files:
+        incoming, ignored = load_midi_project(path)
+        ignored_total += ignored
+        tracks = list(incoming.tracks)
+        if base is None:
+            base = incoming
+        for track in tracks:
+            if len(merged) >= MAX_TRACKS:
+                break
+            track.id = new_id()
+            merged.append(track)
+    if base is None or not merged:
+        raise ValueError(t("MIDI 文件中没有可导入的音符"))
+    base.tracks = merged
+    max_end = max((n.start + n.length for tr in merged for n in tr.notes), default=0.0)
+    needed = base.bars_for_beat(max_end) if max_end > 0 else MIN_BARS
+    base.bars = max(MIN_BARS, min(MAX_BARS, int(needed)))
+    base.trim_notes()
+    base.clamp_loop()
+    base.loop.enabled = False
+    base.loop.start_bar = 0
+    base.loop.end_bar = base.bars
+    return base, ignored_total

@@ -38,22 +38,25 @@
       <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
       <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
       <a href="recording.html">录音与量化</a>
+      <a href="audio.html">音频轨与录音</a>
       <a href="lyrics.html">人声与歌词编排</a>
+      <a href="performance.html">表情、节奏工具与和弦</a>
+      <a href="arrange.html">编排、片段、标记与速度映射</a>
       <p class="group">声音与输出</p>
       <a href="transport.html">播放、循环与节拍器</a>
       <a href="instruments.html">音色、效果与扩展</a>
       <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
       <a href="automation.html">自动化曲线</a>
       <a href="midi.html">MIDI 导入、导出与外接键盘</a>
-      <a href="export.html">导出 WAV</a>
+      <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">文档首页</a> / 轨道管理</p>
+<p class="crumb"><a href="../index.html">文档首页</a> / 轨道管理</p>
     <h1>轨道管理</h1>
-    <p class="lead">FarisMC 用「轨道」组织音乐：旋律轨在钢琴卷帘里写音符，鼓组轨在步进鼓机里排鼓点。每个工程最多 16 条轨道、至少保留 1 条（此外还有用于统一控制多条轨道的「总线轨」，在混音台中管理）。本章说明轨道卡片上的每一项、如何添加 / 重命名 / 选择音色 / 调音量声像 / 静音独奏 / 复制移动删除轨道。</p>
+    <p class="lead">FarisMC 用「轨道」组织音乐：旋律轨在钢琴卷帘里写音符，鼓组轨在步进鼓机里排鼓点，音频轨则放置录制或导入的音频（详见<a href="audio.html">音频轨与录音</a>）。每个工程最多 16 条轨道、至少保留 1 条（此外还有用于统一控制多条轨道的「总线轨」，在混音台中管理）。本章说明轨道卡片上的每一项、如何添加 / 重命名 / 选择音色 / 调音量声像 / 静音独奏 / 复制移动删除轨道。</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -61,7 +64,7 @@
     </div>
 
     <h2 id="panel">1. 轨道列表与轨道卡片</h2>
-    <p>左侧「轨道（Tracks）」面板列出当前工程的所有轨道，每条轨道是一张卡片；当前选中的卡片带蓝色边框，右侧编辑区会显示该轨道的钢琴卷帘（旋律轨）或步进鼓机（鼓组轨）。</p>
+    <p>左侧「轨道（Tracks）」面板列出当前工程的所有轨道，每条轨道是一张卡片；当前选中的卡片带蓝色边框，右侧编辑区会显示该轨道的钢琴卷帘（旋律轨）、步进鼓机（鼓组轨）或音频片段时间线（音频轨）。选中旋律轨时，窗口右边缘还会出现「检查器（Inspector）」面板，用于微调音色、琶音器、音阶锁定与采样器（见 <a href="instruments.html#inspector">检查器面板</a>）。</p>
 
     <figure class="shot w-520">
       <img src="../../images/track-panel.png" alt="轨道列表与轨道卡片">
@@ -74,9 +77,9 @@
         <tbody>
           <tr><td>序号</td><td>1、2、3…</td><td>轨道在列表中的顺序，也是导出 MIDI 时的轨道顺序。</td></tr>
           <tr><td>轨道名称</td><td>Piano Lead、Vocal…</td><td><strong>双击名称</strong>可直接重命名；鼠标悬停提示「双击重命名」。</td></tr>
-          <tr><td>类型标签</td><td>Melody / Drum Machine</td><td>「旋律」表示旋律轨（钢琴卷帘），「鼓机」表示鼓组轨（步进鼓机）。</td></tr>
+          <tr><td>类型标签</td><td>Melody / Drum Machine / Audio</td><td>「旋律」表示旋律轨（钢琴卷帘），「鼓机」表示鼓组轨（步进鼓机），「音频」表示音频轨（音频片段时间线）。</td></tr>
           <tr><td>M / S 按钮</td><td>M / S</td><td>M = 静音（Mute），S = 独奏（Solo）：只听独奏的轨道。</td></tr>
-          <tr><td>音色下拉框</td><td>Electric Piano、Vocal…</td><td>旋律轨可选择 34 种内置音色（以及已安装的扩展音色）；鼓组轨固定为「鼓组（Drums）」且不可更改。</td></tr>
+          <tr><td>音色下拉框</td><td>Electric Piano、Vocal…</td><td>旋律轨可选择按分类折叠显示的 61 种内置音色以及「采样器（Sampler）」（还有已安装的扩展音色）；鼓组轨固定为「鼓组（Drums）」、音频轨固定为「音频（Audio）」，均不可更改。</td></tr>
           <tr><td>音量（Volume）</td><td>Volume</td><td>轨道音量滑杆 0–100%，与混音台通道推子同步。</td></tr>
           <tr><td>声像（Pan）</td><td>Pan</td><td>声像滑杆：左 -100 ～ 居中 0 ～ 右 +100，与混音台通道声像同步。</td></tr>
           <tr><td>效果（Effect）</td><td>Effect</td><td>轨道内置效果：无（None）/ 延迟（Delay）/ 混响（Reverb）。</td></tr>
@@ -94,18 +97,19 @@
         <ul>
           <li><strong>旋律轨（钢琴卷帘）</strong>（Melody Track (Piano Roll)）：用于旋律、和声、贝斯、人声等有音高的声部。</li>
           <li><strong>鼓组轨（步进鼓机）</strong>（Drum Track (Step Sequencer)）：用于鼓与打击乐节奏。</li>
+          <li><strong>音频轨（录制 / 导入音频）</strong>（Audio track (record / import audio)）：用于麦克风录音或导入的音频文件。见 <a href="audio.html">音频轨与录音</a>。</li>
         </ul>
       </li>
-      <li>新轨道会自动添加到列表末尾并被选中，状态栏提示「已添加轨道「旋律 1」/「鼓组 1」」。默认名称为「旋律 N」或「鼓组 N」，可用重命名改为更有意义的名字。</li>
+      <li>新轨道会自动添加到列表末尾并被选中，状态栏提示类似「已添加轨道「旋律 1」」（或「鼓组 1」「音频 1」）。默认名称为「旋律 N」「鼓组 N」或「音频 N」，可用重命名改为更有意义的名字。</li>
     </ol>
-    <p>也可以从菜单栏操作：<strong>轨道（Tracks）→ 添加旋律轨（Add Melody Track）</strong> 或 <strong>添加鼓组轨（Add Drum Track）</strong>。</p>
+    <p>也可以从菜单栏操作：<strong>轨道（Tracks）→ 添加旋律轨（Add Melody Track）</strong>、<strong>添加鼓组轨（Add Drum Track）</strong>或<strong>添加音频轨（Add Audio Track）</strong>。</p>
 
     <figure class="shot w-360">
       <img src="../../images/add-track-menu.png" alt="添加轨道菜单">
-      <figcaption><b>图 3-2</b>　「＋ 添加轨道」菜单：旋律轨（钢琴卷帘）/ 鼓组轨（步进鼓机）</figcaption>
+      <figcaption><b>图 3-2</b>　「＋ 添加轨道」菜单：旋律轨（钢琴卷帘）/ 鼓组轨（步进鼓机）/ 音频轨（录制 / 导入音频）</figcaption>
     </figure>
     <div class="note">
-      <span class="tag">说明</span>「＋ 添加轨道」菜单只添加旋律轨与鼓组轨。<strong>总线轨（Bus）</strong>不在轨道列表中占一行，而是添加在混音台里：菜单 <strong>轨道（Tracks）→ 添加总线轨（Bus）（Add Bus Track）</strong>（或混音台右上角的「＋ 总线（＋ Bus）」），详见 <a href="mixer.html#bus">总线与分组</a>。
+      <span class="tag">说明</span>「＋ 添加轨道」菜单添加旋律轨、鼓组轨与音频轨。<strong>总线轨（Bus）</strong>不在轨道列表中占一行，而是添加在混音台里：菜单 <strong>轨道（Tracks）→ 添加总线轨（Bus）（Add Bus Track）</strong>（或混音台右上角的「＋ 总线（＋ Bus）」），详见 <a href="mixer.html#bus">总线与分组</a>。
     </div>
 
     <div class="warn">
@@ -125,16 +129,16 @@
 
     <h2 id="instrument">4. 选择音色</h2>
     <ol class="steps">
-      <li>确认选中一条<strong>旋律轨</strong>（鼓组轨的音色固定为「鼓组」，下拉框不可用）。</li>
+      <li>确认选中一条<strong>旋律轨</strong>（鼓组轨的音色固定为「鼓组」，音频轨固定为「音频」，它们的下拉框都不可用）。</li>
       <li>点击轨道卡片第二行的<strong>音色下拉框</strong>，展开音色列表。</li>
-      <li>从列表中选择一个音色。列表包含 34 种内置音色（电钢琴、合成主音、贝斯、人声 Vocal、男声 Vocal、钢琴、弦乐、管乐、钟琴等）；如果安装了外接扩展，扩展音色会排在列表末尾。</li>
+      <li>从面板中选择一个音色。面板按分类折叠显示 61 种内置音色（键盘、合成器、弦乐、木管、铜管、打击乐、民族乐器与人声；如电钢琴、合成主音、贝斯、人声 Vocal、男声 Vocal、钢琴、弦乐、管乐、钟琴等），「其他」分类中还有<strong>采样器（Sampler）</strong>，可演奏你自己的 WAV / AIFF 样本；如果安装了外接扩展，扩展音色也会列出。</li>
       <li>选好后，底部虚拟钢琴与钢琴卷帘的音符试听、播放都会立刻使用新音色。</li>
     </ol>
     <figure class="shot w-300">
       <img src="../../images/instrument-list.png" alt="音色下拉列表">
-      <figcaption><b>图 3-4</b>　音色下拉列表（滚动可看到全部 34 种内置音色；扩展音色追加在末尾）</figcaption>
+      <figcaption><b>图 3-4</b>　音色下拉面板（按分类折叠显示全部 61 种内置音色；扩展音色与采样器在末尾）</figcaption>
     </figure>
-    <p>完整音色清单、人声音色说明与扩展安装方法见 <a href="instruments.html">音色、效果与扩展</a>。</p>
+    <p>若想在选定音色后进一步塑造声音，可使用检查器（Inspector）面板（合成器参数、琶音器、音阶锁定、采样器）。完整音色清单、人声音色说明与扩展安装方法见 <a href="instruments.html">音色、效果与扩展</a>。</p>
 
     <h2 id="volume-pan">5. 音量、声像与内置效果</h2>
     <p>每张轨道卡片上都有三组常用参数，修改会立即生效，并随工程一起保存：</p>
@@ -149,7 +153,7 @@
       </table>
     </div>
     <div class="tip">
-      <span class="tag">小技巧</span>想更精细地控制每条轨道？打开混音台（工具栏「混音台（Mixer）」），还可以调整三段均衡 EQ、压缩器 Compressor、效果干湿与发送（Send）、把多条轨道编入总线（Bus），以及主输出限幅，详见 <a href="mixer.html">混音台</a>。
+      <span class="tag">小技巧</span>想更精细地控制每条轨道？打开混音台（工具栏「混音台（Mixer）」），还可以调整三段均衡 EQ、压缩器 Compressor、效果干湿与发送（Send）、把多条轨道编入总线（Bus），以及主输出限幅。整首歌的收尾处理链（主均衡、总线压缩、砖墙限幅器、响度目标）见 <a href="export.html#mastering">母带处理</a>。详见 <a href="mixer.html">混音台</a>。
     </div>
 
     <h2 id="mute-solo">6. 静音与独奏</h2>
@@ -169,14 +173,14 @@
       </figure>
       <figure class="shot w-360">
         <img src="../../images/menu-track.png" alt="轨道菜单">
-        <figcaption><b>图 3-6</b>　「轨道（Tracks）」菜单：添加旋律轨 / 鼓组轨 / 总线轨、重命名、编辑歌词、混音通道（均衡 / 压缩）…、复位当前轨道混音参数、复制、上移 / 下移 / 删除当前轨道</figcaption>
+        <figcaption><b>图 3-6</b>　「轨道（Tracks）」菜单：添加旋律轨 / 鼓组轨 / 音频轨、录制音频…、添加总线轨、重命名当前轨道…、编辑歌词…、节奏与量化工具…、和弦编辑器…、加载样本…、混音通道（均衡 / 压缩）…、复位当前轨道混音参数，以及复制 / 上移 / 下移 / 删除当前轨道</figcaption>
       </figure>
     </figure>
 
     <h3>7.1 复制轨道</h3>
     <ol class="steps">
       <li>选中要复制的轨道，右键选择 <strong>复制轨道（Duplicate Track）</strong>，或菜单 <strong>轨道 → 复制当前轨道（Duplicate Current Track）</strong>。</li>
-      <li>FarisMC 在原轨道下方插入一条完整的副本：音符、歌词与翻译、音色、音量、声像、效果与效果干湿、均衡（EQ）与压缩参数、发送（Send）、总线归属与自动化曲线都会<strong>深拷贝</strong>一份，修改副本不会影响原轨道（静音 / 独奏状态不复制，副本默认为未静音、未独奏）。</li>
+      <li>FarisMC 在原轨道下方插入一条完整的副本：音符、歌词与翻译、音色、音量、声像、效果与效果干湿、均衡（EQ）与压缩参数、发送（Send）、总线归属、自动化曲线、音频轨上的音频片段、琶音器 / 音阶锁定 / 采样器设置，以及弯音 / 调制曲线都会<strong>深拷贝</strong>一份，修改副本不会影响原轨道（静音 / 独奏状态不复制，副本默认为未静音、未独奏）。</li>
       <li>副本默认命名为「原名称 (副本)」，重名时依次为「(副本 2)」「(副本 3)」…；状态栏提示「已复制轨道「原名」→「副本名」」。</li>
       <li>已达 16 条轨道上限时不会复制，并提示「最多只能有 16 条轨道」。</li>
     </ol>
@@ -218,15 +222,16 @@
           <tr><td>「添加总线轨」后轨道列表里为什么没有多出一条轨道？</td><td>总线轨不是独立声部，不会出现在轨道列表中，而是在混音台里显示为「Bus 1」通道条，用来统一控制被路由进来的多条轨道。详见 <a href="mixer.html#bus">总线与分组</a>。</td></tr>
           <tr><td>轨道可以拖动排序吗？</td><td>不能直接拖拽排序，请用右键菜单或「轨道」菜单里的「上移 / 下移」。</td></tr>
           <tr><td>删错了轨道怎么办？</td><td>按 <kbd>⌘Z</kbd> 撤销；重做用 <kbd>⇧⌘Z</kbd>。</td></tr>
+          <tr><td>如何录制麦克风或导入音频文件？</td><td>先在「＋ 添加轨道」菜单中添加一条「音频（Audio）」类型的轨道，然后使用<strong>轨道 → 录制音频…（Tracks → Record Audio…）</strong>或<strong>文件 → 导入音频…（File → Import Audio…）</strong>。见 <a href="audio.html">音频轨与录音</a>。</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="projects.html"><span class="lbl">← 上一章</span><span class="ttl">工程管理</span></a>
       <a class="next" href="piano-roll.html"><span class="lbl">下一章 →</span><span class="ttl">钢琴卷帘（旋律轨）</span></a>
     </nav>
-    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

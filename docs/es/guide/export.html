@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exportar WAV · Guía de FarisMC</title>
+<title>Exportación de audio, stems y masterización · Guía de FarisMC</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Secuenciador por pasos (pistas de batería)</a>
       <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>
       <a href="recording.html">Grabación y cuantización</a>
+      <a href="audio.html">Pistas de audio y grabación</a>
       <a href="lyrics.html">Voces y letras</a>
+      <a href="performance.html">Expresión, herramientas rítmicas y acordes</a>
+      <a href="arrange.html">Arreglo, clips, marcadores y mapa de tempo</a>
       <p class="group">Sonido y salida</p>
       <a href="transport.html">Reproducción, bucle y metrónomo</a>
       <a href="instruments.html">Instrumentos, efectos y extensiones</a>
       <a href="mixer.html">Mezclador: EQ, compresión, buses y envíos</a>
       <a href="automation.html">Curvas de automatización</a>
       <a href="midi.html">Importación, exportación MIDI y teclado externo</a>
-      <a class="active" href="export.html">Exportar WAV</a>
+      <a class="active" href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Documentación</a> / Exportar WAV</p>
-    <h1>Exportar WAV</h1>
-    <p class="lead">Exportar WAV convierte todo el proyecto en <strong>un archivo de audio</strong> (44.1 kHz · 16-bit · estéreo) que puedes copiar al móvil, enviar a un amigo o reproducir en cualquier reproductor. El resultado es la mezcla final que oyes en FarisMC: se incluyen todas las pistas, sonidos, ecualización, compresión, efectos, envíos, buses, curvas de automatización, volumen maestro y el limitador de salida principal; la única excepción es el <strong>metrónomo</strong> (nunca se exporta).</p>
+<p class="crumb"><a href="../index.html">Documentación</a> / Exportación de audio, stems y masterización</p>
+    <h1>Exportación de audio, stems y masterización</h1>
+    <p class="lead">Exportar convierte tu proyecto en audio que puedes compartir o publicar. Un único cuadro de diálogo <strong>Export Audio</strong> te permite elegir entre <strong>WAV</strong> (16, 24 o 32 bits en coma flotante; 44.1, 48 o 96 kHz), <strong>MP3</strong> (320 kbps, mediante un codificador externo) o <strong>stems</strong> (un WAV por pista audible más la mezcla maestra, guardados en una carpeta), de <strong>toda la canción</strong>, la <strong>región de bucle</strong> o los <strong>compases seleccionados en la vista de arreglo</strong>. Antes de guardar, FarisMC analiza el resultado y muestra el pico, el pico verdadero y la sonoridad integrada, y el cuadro de diálogo <strong>Mastering</strong> añade un EQ maestro, un compresor de bus, un limitador brickwall y un objetivo de sonoridad sobre la mezcla final. El metrónomo nunca se exporta.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -61,129 +64,212 @@
     </div>
 
     <h2 id="open">1. Abrir la exportación</h2>
-    <p>Hay tres formas equivalentes de exportar a WAV; elige cualquiera:</p>
+    <p>Hay tres formas equivalentes de iniciar una exportación; elige cualquiera:</p>
     <ul class="checks">
-      <li><strong>Botón de la barra de herramientas</strong>: haz clic en el <strong>icono de descarga</strong> del lado derecho de la barra de herramientas principal (el penúltimo botón, a la izquierda del botón de engranaje); el aviso contextual dice «Export as WAV audio (⌘E)» (exportar como audio WAV, ⌘E).</li>
-      <li><strong>Menú File</strong>: menú <strong>File (Archivo) → Export WAV (Exportar WAV)</strong>, con el atajo <kbd>⌘E</kbd> indicado a la derecha.</li>
+      <li><strong>Botón de la barra de herramientas</strong>: haz clic en el <strong>icono de descarga</strong> del lado derecho de la barra de herramientas principal (el penúltimo botón, a la izquierda del botón de engranaje); su aviso contextual dice «Export audio: WAV / MP3 / stems, with pre-export peak and loudness analysis (⌘E)» (exportar audio: WAV / MP3 / stems, con análisis de pico y sonoridad antes de exportar, ⌘E).</li>
+      <li><strong>Menú File</strong>: <strong>File (Archivo) → Export Audio</strong> (exportar audio), con el atajo <kbd>⌘E</kbd> indicado a la derecha.</li>
       <li><strong>Atajo</strong>: pulsa directamente <kbd>⌘E</kbd>.</li>
     </ul>
 
     <figure class="shot w-720 center">
-      <img src="../../images/toolbar.png" alt="Barra de herramientas principal de la interfaz en inglés: reproducir, detener, grabar, bucle, BPM 88, compás 4/4, metrónomo, mezclador, automatización, Position 1:1:1, deslizador Master, icono de descarga (exportar WAV) e icono de engranaje (ajustes)">
-      <figcaption><b>Figura 14-1</b>　Barra de herramientas principal: los dos botones del extremo derecho son, en orden, «Export WAV (icono de descarga, el penúltimo de la figura 14-1)» y «Settings… (icono de engranaje)». Al hacer clic en el icono de descarga empieza la exportación a WAV (en la imagen, el proyecto es la canción de ejemplo, con BPM 88 y compás 4/4, y el botón del mezclador está resaltado)</figcaption>
+      <img src="../../images/toolbar.png" alt="Barra de herramientas principal de la interfaz en inglés: Play, Stop, Record, Loop, BPM 88, compás 4/4, metrónomo, imán de cuantización, Mixer, Automation, Arrange, Position 1:1:1, deslizador Master, icono de descarga (Export Audio) e icono de engranaje (Settings)">
+      <figcaption><b>Figura 17-1</b>　Barra de herramientas principal: los dos botones del extremo derecho son «Export Audio (icono de descarga)» y «Settings… (icono de engranaje)». Al hacer clic en el icono de descarga se abre el cuadro de diálogo Audio Export para el proyecto actual (en la imagen, la canción de ejemplo: BPM 88, compás 4/4)</figcaption>
     </figure>
 
-    <h2 id="range">2. Rango de exportación</h2>
-    <p>Antes de exportar, FarisMC comprueba el interruptor de bucle del proyecto:</p>
-    <ul class="checks">
-      <li><strong>Con el bucle desactivado</strong>: se exporta directamente la <strong>canción completa</strong>, es decir, del compás 1 al último compás (el número de compases del proyecto), sin preguntar nada.</li>
-      <li><strong>Con el bucle activado</strong>: aparece primero el cuadro «Export Range» (rango de exportación), donde eliges entre exportar toda la canción o solo la región de bucle (el interruptor y el rango de compases de la <a href="transport.html#loop">región de bucle</a> se ajustan en «Settings…» o con el botón de bucle <kbd>L</kbd> de la barra de herramientas).</li>
-    </ul>
+    <figure class="shot w-360 center">
+      <img src="../../images/menu-file.png" alt="Menú File de la interfaz en inglés">
+      <figcaption><b>Figura 17-2</b>　Menú File (Archivo): a «Export Audio (⌘E)» le siguen «Export MIDI…», «Import MIDI…», «Import Audio…», «Mastering…» y «Collect Files and Save As…»</figcaption>
+    </figure>
 
-    <h3>2.1 El cuadro «Export Range»</h3>
-    <figure class="shot w-300 center">
-      <img src="../../images/dialog-export-range.png" alt="Cuadro Export Range: Loop is enabled. Choose what to export:, botones de opción Entire Song y Loop Region Only (bars 5 – 8), y abajo los botones Export y Cancel">
-      <figcaption><b>Figura 14-2</b>　Cuadro «Export Range» (rango de exportación): aviso «Loop is enabled. Choose what to export:» (el bucle está activado; elige qué exportar); las dos opciones son «Entire Song» (canción completa, seleccionada por defecto) y «Loop Region Only (bars 5 – 8)» (solo la región de bucle, compases 5–8); abajo están «Export» (exportar) y «Cancel» (cancelar)</figcaption>
+    <h2 id="dialog">2. El cuadro de diálogo Audio Export</h2>
+    <p>Al pulsar <kbd>⌘E</kbd> se abre el cuadro de diálogo <strong>«Export Audio»</strong>. Todos los ajustes de exportación están aquí; el cuadro no recuerda nada entre exportaciones, así que lo que ves es siempre el estado del proyecto actual.</p>
+    <figure class="shot w-720 center">
+      <img src="../../images/dialog-export-audio.png" alt="Cuadro de diálogo Export Audio: Format WAV (lossless PCM / float), Bit depth 16-bit PCM, Sample rate 44100 Hz, Range Whole song, casilla Stems, línea de estado de mastering, cuadro Pre-export analysis con duración, pico, pico verdadero y sonoridad integrada, Analyze again, Export y Cancel">
+      <figcaption><b>Figura 17-3</b>　Cuadro de diálogo «Export Audio»: Format, Bit depth, Sample rate, Range y Stems; debajo, la línea de estado de mastering y el cuadro «Pre-export analysis (with mastering chain)» (análisis previo a la exportación con la cadena de masterización)</figcaption>
     </figure>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Opción (interfaz en inglés)</th><th>Nombre en español</th><th>Función</th></tr></thead>
+        <thead><tr><th>Campo (interfaz en inglés)</th><th>Opciones</th><th>Descripción</th></tr></thead>
         <tbody>
-          <tr><td>Entire Song</td><td>Canción completa</td><td>Opción predeterminada. Renderiza desde el tiempo 1 del compás 1 hasta el final del último compás e ignora la región de bucle.</td></tr>
-          <tr><td>Loop Region Only (bars 5 – 8)</td><td>Solo la región de bucle (compases 5–8)</td><td>Renderiza solo los compases que abarca la región de bucle. Los números de compás de inicio y fin entre paréntesis <strong>se cuentan desde 1, como es habitual</strong>, e incluyen los compases inicial y final; por ejemplo, si el bucle está en los compases 5–8 en 4/4, se exportan 16 tiempos.</td></tr>
-          <tr><td>Export</td><td>Exportar</td><td>Confirma el rango elegido y pasa al cuadro de guardado del archivo.</td></tr>
-          <tr><td>Cancel</td><td>Cancelar</td><td>Descarta esta exportación sin escribir nada; también puedes pulsar <kbd>Esc</kbd> o cerrar el cuadro.</td></tr>
+          <tr><td>Format:</td><td>WAV (lossless PCM / float)<br>MP3 (320 kbps, external encoder)</td><td>Tipo de archivo de salida. <strong>MP3</strong> solo aparece cuando hay un codificador externo instalado (<code>ffmpeg</code> o <code>lame</code>); consulta <a href="#formats">Formatos y codificador</a>.</td></tr>
+          <tr><td>Bit depth:</td><td>16-bit PCM (default)<br>24-bit PCM<br>32-bit float</td><td>Palabras por muestra del WAV. Las profundidades mayores dan más margen para seguir editando. Desactivado cuando se elige MP3 (aviso contextual «MP3 is encoded as a lossy 16-bit format by an external encoder»: el MP3 se codifica como formato con pérdida de 16 bits mediante un codificador externo).</td></tr>
+          <tr><td>Sample rate:</td><td>44100 Hz (default)<br>48000 Hz<br>96000 Hz</td><td>Frecuencia de muestreo del WAV. La mezcla se renderiza a 44.1 kHz y se remuestrea a la frecuencia elegida. Desactivado cuando se elige MP3 (aviso contextual «MP3 is always encoded at 44.1 kHz»: el MP3 siempre se codifica a 44.1 kHz).</td></tr>
+          <tr><td>Range:</td><td>Whole song<br>Loop region (bars <i>S</i>–<i>E</i>)<br>Selected bars (<i>S</i>–<i>E</i>)</td><td>Qué parte de la canción se renderiza. «Loop region» solo aparece cuando el bucle está activado con al menos dos compases; «Selected bars» solo aparece cuando hay un rango de compases seleccionado en la vista de arreglo (consulta <a href="arrange.html#structure">selección de rango de compases</a>). Los números son números de compás contados desde 1 y ambos extremos están incluidos.</td></tr>
+          <tr><td>Stems:</td><td>Also export stems (one WAV per track + master mix, saved to a folder with the same name)</td><td>Al marcarla, FarisMC no escribe un único archivo, sino un WAV separado para cada pista audible más la mezcla maestra en una carpeta nueva. Aviso contextual: «Stems include track effects and automation but not the master bus / mastering; stems are always WAV» (los stems incluyen los efectos y la automatización de cada pista, pero no el bus maestro / la masterización; los stems son siempre WAV). Consulta <a href="#stems">Exportación de stems</a>.</td></tr>
+          <tr><td>Línea de estado de mastering</td><td>Mastering enabled · Loudness target −14 LUFS (auto gain) · Brickwall limiter ceiling −1 dBFS</td><td>Muestra qué partes de la <a href="#mastering">cadena de masterización</a> están activas. Cuando no hay nada activo dice «Mastering disabled (configure it in File → Mastering…)» (masterización desactivada; configúrala en File → Mastering…), salvo el limitador brickwall, que está activado de forma predeterminada y siempre aparece en la lista cuando lo está.</td></tr>
+          <tr><td>Cuadro de análisis</td><td>Pre-export analysis (with mastering chain)</td><td>Pico, pico verdadero y sonoridad del resultado, calculados en segundo plano; consulta <a href="#analysis">Análisis previo a la exportación</a>.</td></tr>
+          <tr><td>Export / Cancel</td><td>Export · Cancel</td><td>«Export» pasa al cuadro de guardado (o al selector de carpeta para los stems). «Cancel» (<kbd>Esc</kbd>) cierra el cuadro sin escribir nada.</td></tr>
         </tbody>
       </table>
     </div>
-
     <div class="note">
-      <span class="tag">Nota</span>«Export Range» solo sirve para que esta exportación tome una parte del proyecto y <strong>no modifica el proyecto</strong>: el interruptor de bucle, la región de bucle, el número de compases, las notas y los ajustes de mezcla quedan como estaban. Si eliges «Loop Region Only», se exporta la mezcla completa de la región de bucle (incluidas las colas de notas y de reverberación que cruzan los límites de la región, que se alargan al renderizar y luego se recortan), con un fundido de entrada y uno de salida muy breves en los extremos.
+      <span class="tag">Nota</span>Elegir un rango <strong>solo limita esta exportación</strong>; nunca modifica el proyecto: el interruptor de bucle, la región de bucle, la selección de compases, las notas y los ajustes de mezcla quedan como estaban. Si un rango termina en mitad de una nota que sigue sonando o de la cola de una reverberación, la cola se renderiza hasta el final del rango y se desvanece con el fundido de salida de 15 ms (consulta <a href="#content">contenido exportado y especificaciones de audio</a>).
     </div>
 
-    <h2 id="save">3. Guardar el archivo y aviso de finalización</h2>
+    <h2 id="analysis">3. Análisis previo a la exportación</h2>
+    <p>En cuanto se abre el cuadro, FarisMC renderiza en segundo plano el rango elegido con toda la cadena maestra (el cuadro muestra «Analyzing…»: analizando…) e informa de lo que medirá el archivo exportado. No te bloquea: puedes cambiar ajustes y pulsar <strong>Export</strong> en cualquier momento.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Línea del cuadro</th><th>Ejemplo</th><th>Significado</th></tr></thead>
+        <tbody>
+          <tr><td>Medición</td><td><code>Duration 1:05.45 · peak -1.06 dBFS · true peak -1.00 dBTP · integrated loudness -14.06 LUFS</code></td><td><strong>Duration</strong> (m:ss) del rango sin el silencio final; <strong>peak</strong> = valor de muestra más alto; <strong>true peak</strong> = pico entre muestras (dBTP, medido con sobremuestreo); <strong>integrated loudness</strong> = sonoridad global en LUFS (se muestra como «silent» en un rango vacío).</td></tr>
+          <tr><td>Línea de objetivo de sonoridad</td><td><code>Master loudness target -14 LUFS (currently +0.06 LU off)</code></td><td>Solo se muestra cuando hay un objetivo de sonoridad definido en <a href="#mastering">Mastering</a>: cuánto se aleja actualmente la mezcla del objetivo antes de aplicar la ganancia automática.</td></tr>
+          <tr><td>Aviso de pico verdadero</td><td><code>Hint: true peak exceeds -0.1 dBTP; enable the brickwall limiter in Mastering (ceiling -1 dBFS)</code></td><td>Solo se muestra cuando el pico verdadero supera −0.1 dBTP, normalmente porque el limitador brickwall está desactivado. Actívalo en File → Mastering… para mantener los picos bajo control.</td></tr>
+          <tr><td>Error</td><td><code>Cannot analyze: …</code></td><td>No se pudo renderizar el rango, por ejemplo porque falta el archivo de un clip de audio («Export failed: audio file not found: <i>path</i>»). Corrige la causa (consulta <a href="audio.html#files">archivos de audio y portabilidad del proyecto</a>) y vuelve a cerrar y abrir el cuadro.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li><strong>Analyze again</strong> vuelve a ejecutar el análisis tras cambiar Format, Bit depth, Sample rate, Range o Stems (cambiar Range lo vuelve a ejecutar automáticamente).</li>
+      <li>El análisis renderiza el rango <em>antes</em> del silencio final de 0.05 s y antes del ajuste de seguridad final de pico verdadero de 0 dBTP, así que el pico del archivo exportado puede ser ligeramente inferior a la cifra mostrada.</li>
+      <li>El análisis refleja siempre la cadena maestra (EQ maestro, compresor de bus, ganancia de sonoridad, limitador brickwall); es exactamente lo que oirás en el archivo exportado, salvo el metrónomo (que nunca forma parte de ninguno de los dos).</li>
+    </ul>
+
+    <h2 id="save">4. Guardar el archivo y avisos de finalización</h2>
     <ol class="steps">
-      <li>(Con el bucle activado) En el cuadro «Export Range», elige «Entire Song» o «Loop Region Only» y haz clic en <strong>Export (Exportar)</strong>.</li>
-      <li>En el cuadro de guardado, confirma la ubicación y el nombre del archivo. El título del cuadro es «Export WAV» (exportar WAV), el nombre de archivo predeterminado es «<em>título del proyecto</em>.wav» (si el proyecto no tiene título, es <code>Untitled Project.wav</code>) y el tipo de archivo es «WAV Audio (*.wav)». Si el nombre no incluye extensión, FarisMC añade <code>.wav</code> automáticamente.</li>
-      <li>Haz clic en <strong>Save (Guardar)</strong> para empezar a renderizar. La exportación es síncrona: si la canción es larga, la interfaz espera un momento y, al terminar, aparece un cuadro de aviso.</li>
-      <li>Si todo va bien, la barra de estado muestra «Exported <em>name</em> (<em>N</em> s)» (exportado <em>nombre</em>, <em>N</em> s) y aparece un cuadro informativo «Export Complete» (exportación completada) parecido a este:</li>
+      <li>Elige Format, Bit depth, Sample rate, Range (y Stems si los quieres) y haz clic en <strong>Export</strong>.</li>
+      <li><strong>WAV</strong>: aparece un cuadro de guardado titulado «Export WAV» con el filtro «WAV audio (*.wav)» y el nombre predeterminado «<i>título del proyecto</i>.wav» (<code>Untitled Project.wav</code> si el proyecto no tiene título). Si no escribes la extensión, se añade <code>.wav</code> automáticamente.</li>
+      <li><strong>MP3</strong>: el cuadro de guardado se titula «Export MP3», con el filtro «MP3 audio (*.mp3)» y el nombre predeterminado «<i>título del proyecto</i>.mp3»; <code>.mp3</code> se añade automáticamente si falta.</li>
+      <li><strong>Stems</strong>: en lugar de un cuadro de guardado aparece un selector de carpeta titulado «Export Stems: choose destination folder» (exportar stems: elige la carpeta de destino); consulta <a href="#stems">Exportación de stems</a>.</li>
+      <li>La exportación es síncrona, así que con una canción larga la ventana espera brevemente. Al terminar, la barra de estado y un cuadro de mensaje informan del resultado (tabla siguiente).</li>
     </ol>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Contenido del cuadro (interfaz en inglés)</th><th>Significado</th></tr></thead>
+        <thead><tr><th>Resultado</th><th>Cuadro de mensaje</th><th>Contenido</th></tr></thead>
         <tbody>
-          <tr><td><code>Exported to:<br>/Users/…/Lemon Flavor (Original).wav</code></td><td>Ruta completa del archivo exportado.</td></tr>
-          <tr><td><code>Duration 65.50 s (44.1 kHz · 16-bit · stereo WAV)</code></td><td>Duración exportada (segundos) y especificaciones de audio: frecuencia de muestreo de 44.1 kHz, profundidad de 16 bits y WAV estéreo. La duración ya incluye los 0.05 segundos de silencio añadidos al final; por ejemplo, una canción completa de 24 compases en 88 BPM y 4/4 dura unos 65.50 segundos.</td></tr>
+          <tr><td>WAV escrito</td><td><code>Export Complete</code></td><td><code>Exported to:<br>/Users/…/Lemon Flavor (Original).wav<br><br>Duration 65.50 s (44100 Hz · 16-bit PCM · stereo WAV)</code>: la ruta completa, la duración (en segundos, incluido el silencio final de 0.05 s) y la frecuencia de muestreo y profundidad de bits elegidas. Barra de estado: «Exported <i>name</i> (65.50 s)».</td></tr>
+          <tr><td>MP3 escrito</td><td><code>Export Complete</code></td><td><code>Exported to:<br>/Users/…/Lemon Flavor (Original).mp3<br><br>Duration 65.50 s (44.1 kHz · 320 kbps MP3)</code>. Barra de estado: «Exported <i>name</i> (65.50 s)».</td></tr>
+          <tr><td>Stems escritos</td><td><code>Stem Export Complete</code></td><td><code>Exported 8 WAV files to:<br>/Users/…/Lemon Flavor (Original)<br><br>(one stem per track + master mix; 16-bit PCM · 44100 Hz · stereo)</code>. Barra de estado: «Exported 8 stem files to Lemon Flavor (Original)».</td></tr>
+          <tr><td>Error de escritura</td><td><code>Export Failed</code></td><td>«Cannot export WAV: <i>error</i>», «Cannot export MP3: <i>error</i>» o «Cannot export stems: <i>error</i>». FarisMC escribe los WAV multicanal mediante un archivo temporal y solo sustituye el destino cuando la escritura ha tenido éxito, así que una exportación fallida nunca deja un WAV a medias ni daña un archivo existente con el mismo nombre.</td></tr>
+          <tr><td>Audio ausente</td><td><code>Export Failed</code></td><td>«Export failed: audio file not found: <i>path</i>»: una pista de audio o el Sampler apunta a un archivo que ya no está donde el proyecto lo espera. Localiza el archivo al abrir el proyecto o usa File → Collect Files and Save As… (<a href="audio.html#files">archivos de audio y portabilidad del proyecto</a>).</td></tr>
         </tbody>
       </table>
     </div>
-    <p>Si falla la escritura (por ejemplo, porque la carpeta de destino no tiene permiso de escritura o el disco está lleno), aparece un cuadro de error «Export Failed» (error al exportar) con el texto «Cannot export WAV: <em>error</em>» (no se puede exportar el WAV: <em>error</em>). FarisMC escribe primero un archivo temporal en la misma carpeta y, si todo va bien, sustituye el archivo de destino de una sola vez, así que si falla no queda un WAV a medias ni se daña el archivo anterior con el mismo nombre.</p>
+    <div class="tip">
+      <span class="tag">Consejo</span>Exportar no es guardar. Después de una exportación FarisMC no abre el archivo de salida y el estado «sin guardar» del proyecto no cambia: pulsa <kbd>⌘S</kbd> si has modificado la mezcla, el bucle o los ajustes de masterización.
+    </div>
 
+    <h2 id="stems">5. Exportación de stems</h2>
+    <p>Marcar <strong>Stems</strong> en el cuadro de diálogo Audio Export te permite entregar tu canción a un ingeniero de mezcla o de masterización, o simplemente conservar cada parte por separado. Haz clic en <strong>Export</strong>, elige una carpeta de destino en «Export Stems: choose destination folder» y FarisMC crea dentro de ella una subcarpeta con el nombre del proyecto.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Elemento</th><th>Regla</th></tr></thead>
+        <tbody>
+          <tr><td>Carpeta</td><td><code>&lt;destino&gt;/&lt;título del proyecto&gt;/</code>. Los caracteres no permitidos en nombres de archivo (<code>\ / : * ? " &lt; &gt; |</code>) se sustituyen por <code>_</code>, los nombres se recortan a 50 caracteres y un título vacío pasa a ser «FarisMC».</td></tr>
+          <tr><td>Stems de pista</td><td>Un WAV por cada pista <strong>audible</strong> (las pistas silenciadas se omiten; cuando algo está en solo, solo se escriben las pistas en solo), numerados en el orden de la lista de pistas: <code>&lt;ProjectTitle&gt;_01_&lt;TrackName&gt;.wav</code>, <code>_02_</code>, … Para el ejemplo de 7 pistas obtienes <code>Lemon Flavor (Original)_01_Piano Lead.wav</code> … <code>_07_Rap · Male Vocal.wav</code>.</td></tr>
+          <tr><td>Mezcla maestra</td><td><code>&lt;ProjectTitle&gt;_Master.wav</code>: idéntica a lo que produce una exportación normal del mismo rango (incluidos buses, pistas de retorno, volumen maestro y la cadena de masterización). 7 pistas + maestro = 8 archivos WAV.</td></tr>
+          <tr><td>Qué contiene un stem</td><td>La señal propia de esa pista después de volumen, panorama, EQ de 3 bandas, compresor (incluido sidechain), Track Effect / instrumento, renderizado del arpegiador y sus curvas de automatización. Los <strong>buses</strong> compartidos, las <strong>pistas de retorno</strong> Reverb / Delay, el <strong>volumen maestro</strong> y la <strong>cadena de masterización</strong> no se incluyen en los stems de pista: los oyes sumados en el archivo <code>_Master.wav</code>.</td></tr>
+          <tr><td>Formato</td><td>Los stems son <strong>siempre WAV</strong>, escritos con el Bit depth y el Sample rate seleccionados en el cuadro (PCM de 16/24 bits o coma flotante de 32 bits; 44.1/48/96 kHz). La casilla Stems tiene prioridad sobre Format: incluso cuando Format está en MP3, marcar Stems escribe los stems WAV y la mezcla maestra WAV; el MP3 nunca se divide en stems.</td></tr>
+          <tr><td>Rango</td><td>Se aplica el Range elegido: cada stem y la mezcla maestra cubren exactamente los mismos compases y tienen la misma duración (más el silencio final de 0.05 s).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">Nota</span>Importar los stems en otro DAW y sumarlos te da la canción sin el procesamiento de bus / retorno / masterización; usa el archivo <code>_Master.wav</code> cuando quieras la mezcla terminada exactamente como la reproduce FarisMC.
+    </div>
+
+    <h2 id="mastering">6. Masterización</h2>
+    <p><strong>File → Mastering…</strong> abre el cuadro de diálogo <strong>«Mastering»</strong>: una cadena de masterización que se sitúa en la salida maestra, después de todas las pistas, buses y retornos, y antes de escribir el archivo. Se aplica a la reproducción y a todas las exportaciones (también al archivo maestro de una exportación de stems).</p>
     <figure class="shot w-300 center">
-      <img src="../../images/menu-file.png" alt="Menú File de la interfaz en inglés: Export WAV (⌘E) es el primer elemento debajo de Recent Files y debajo están Export MIDI… e Import MIDI…">
-      <figcaption><b>Figura 14-3</b>　«Export WAV» (exportar WAV, ⌘E) del menú File (Archivo) es el primer elemento debajo del separador de Recent Files; en la misma zona están «Export MIDI…» (exportar MIDI…) e «Import MIDI…» (importar MIDI…)</figcaption>
+      <img src="../../images/dialog-mastering.png" alt="Cuadro de diálogo Mastering: Master EQ (Enable master EQ, preset, Low shelf gain, Low shelf frequency, Mid gain, Mid frequency, Mid Q, High shelf gain, High shelf frequency), Bus Compressor (Enable bus compressor, preset, Threshold, Ratio, Attack, Release, Makeup gain), Brickwall Limiter (Enable brickwall limiting, Ceiling, Release), Loudness target (auto gain) y botones Reset / OK / Cancel">
+      <figcaption><b>Figura 17-4</b>　Cuadro de diálogo «Mastering»: Master EQ, Bus Compressor, Brickwall Limiter y Loudness target (ganancia automática), con Reset / OK / Cancel en la parte inferior</figcaption>
     </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Grupo</th><th>Controles (interfaz en inglés)</th><th>Notas</th></tr></thead>
+        <tbody>
+          <tr><td>Master EQ</td><td><strong>Enable master EQ</strong>; <strong>Preset</strong> (Choose preset… → Flat / Vocal / Drums / Bass / Piano); Low shelf gain (dB), Low shelf frequency (Hz), Mid gain (dB), Mid frequency (Hz), Mid Q, High shelf gain (dB), High shelf frequency (Hz)</td><td>Un EQ de 3 bandas (estantes + campana) sobre toda la mezcla. El preset rellena los siete valores; después puedes ajustarlos con precisión. Desactivado de forma predeterminada.</td></tr>
+          <tr><td>Bus Compressor</td><td><strong>Enable bus compressor</strong>; <strong>Preset</strong> (los mismos cinco presets); Threshold (dB), Ratio, Attack (ms), Release (ms), Makeup gain (dB)</td><td>Un compresor estéreo que une la mezcla. Desactivado de forma predeterminada.</td></tr>
+          <tr><td>Brickwall Limiter</td><td><strong>Enable brickwall limiting (export true peak ≤ 0 dBTP)</strong>; Ceiling (−6.0 … −0.1 dBFS, predeterminado −1.0); Release (10 … 1000 ms, predeterminado 80)</td><td>Aviso contextual: «When off, no mastering limiting is applied; export still applies a 0 dBTP true-peak safety guard» (cuando está desactivado no se aplica limitación de masterización; la exportación sigue aplicando una protección de seguridad de pico verdadero de 0 dBTP). Indicación del cuadro: «Sample peaks never exceed the ceiling, and a 4× oversampled true-peak safety scale guarantees export true peak ≤ 0 dBTP» (los picos de muestra nunca superan el techo y un ajuste de seguridad de pico verdadero con sobremuestreo 4× garantiza un pico verdadero de exportación ≤ 0 dBTP). <strong>Activado de forma predeterminada</strong>; el interruptor es el mismo limitador maestro que se muestra en la sección maestra del mezclador.</td></tr>
+          <tr><td>Loudness target (auto gain)</td><td><strong>Target loudness</strong>: Off (no loudness normalization) / −14 LUFS (streaming) / −16 LUFS (podcast / Apple Music) / −23 LUFS (broadcast EBU R128) / Custom… (spin −30 … 0 LUFS)</td><td>Aviso contextual: «Automatically adjusts overall gain on export so integrated loudness matches the target, then the limiter controls peaks» (ajusta automáticamente la ganancia global al exportar para que la sonoridad integrada coincida con el objetivo, y luego el limitador controla los picos). Indicación del cuadro: «Recommended: -14 LUFS for streaming platforms, -16 LUFS for podcasts, -23 LUFS for broadcast; loudness normalization is followed by brickwall limiting for peaks» (recomendado: −14 LUFS para plataformas de streaming, −16 LUFS para pódcasts, −23 LUFS para radiodifusión; a la normalización de sonoridad le sigue la limitación brickwall para los picos). Desactivado de forma predeterminada.</td></tr>
+          <tr><td>Botones</td><td><strong>Reset</strong> · <strong>OK</strong> · <strong>Cancel</strong></td><td>«Reset» (aviso contextual «Reset master EQ, bus compressor, limiter and loudness target»: restablecer EQ maestro, compresor de bus, limitador y objetivo de sonoridad) devuelve el cuadro a los valores predeterminados (EQ y compresor desactivados, limitador activado, techo −1.0 dBFS, release 80 ms, sonoridad Off). OK aplica y Cancel descarta.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Al hacer clic en <strong>OK</strong> la cadena se guarda en el proyecto y la barra de estado muestra «Mastering settings updated (undoable)» (ajustes de masterización actualizados, se puede deshacer); deshaz con <kbd>⌘Z</kbd>. Si no has cambiado nada, OK solo cierra el cuadro.</li>
+      <li>Los ajustes se guardan dentro del archivo <code>.fmc</code> y viajan con el proyecto; los proyectos antiguos se abren con los valores predeterminados. Si el objetivo de sonoridad cambia la mezcla, la línea de análisis del cuadro Export Audio «Master loudness target … LUFS (currently … LU off)» te dice cuánto se aleja la mezcla de él.</li>
+      <li>Flujo de señal en la salida maestra: <strong>EQ maestro → compresor de bus → volumen maestro (o la curva de automatización Master Volume) → ganancia automática de sonoridad → limitador brickwall → ajuste de seguridad de pico verdadero de exportación</strong>. Mientras todos los controles de Mastering siguen en sus valores predeterminados, FarisMC mantiene en su lugar su limitador suave integrado más sencillo (unos −1.9 dBFS); activar cualquier opción en Mastering cambia a la cadena completa.</li>
+      <li>El limitador brickwall también funciona durante la <em>reproducción</em>, así que lo que oyes es lo que se exporta; el metrónomo se añade después de la cadena y nunca se limita ni se exporta.</li>
+    </ul>
 
-    <h2 id="content">4. Contenido exportado y especificaciones de audio</h2>
+    <h2 id="formats">7. Formatos y codificador</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Formato</th><th>Especificación</th><th>Requisitos</th></tr></thead>
+        <tbody>
+          <tr><td>WAV</td><td>WAV RIFF sin comprimir, estéreo (2 canales); PCM de 16 bits (predeterminado), PCM de 24 bits o coma flotante IEEE de 32 bits; 44.1 kHz (predeterminado), 48 kHz o 96 kHz.</td><td>Siempre disponible; integrado.</td></tr>
+          <tr><td>MP3</td><td>MPEG-1 Layer III, tasa de bits constante de 320 kbps, siempre a 44.1 kHz; FarisMC renderiza el rango internamente como un WAV de 16 bits / 44.1 kHz y lo entrega al codificador.</td><td>Requiere <code>ffmpeg</code> (con libmp3lame) o <code>lame</code> en el PATH del sistema. La entrada MP3 solo aparece en la lista Format cuando FarisMC encuentra uno de ellos; si el codificador desaparece antes de exportar, el cuadro informa «Export Failed: Cannot export MP3: External MP3 encoder not found (please install ffmpeg or lame)». Una codificación fallida informa «Cannot export MP3: MP3 encoding failed: <i>error</i>».</td></tr>
+          <tr><td>Stems</td><td>Solo WAV (consulta <a href="#stems">Exportación de stems</a>).</td><td>Siempre disponible.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <span class="tag">Consejo</span>En macOS, instala un codificador con Homebrew (<code>brew install ffmpeg</code> o <code>brew install lame</code>), vuelve a abrir FarisMC y la entrada MP3 aparecerá en la lista Format.
+    </div>
+
+    <h2 id="content">8. Contenido exportado y especificaciones de audio</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Elemento</th><th>Especificación / regla</th></tr></thead>
         <tbody>
-          <tr><td>Formato de archivo</td><td>WAV (PCM sin comprimir, cabecera RIFF), estéreo (2 canales), muestras enteras de 16 bits little-endian.</td></tr>
-          <tr><td>Frecuencia de muestreo</td><td>44.1 kHz (44,100 muestras por segundo), la misma calidad de audio que usa la reproducción del proyecto.</td></tr>
-          <tr><td>Rango de exportación</td><td>La canción completa (del compás 1 al último compás) o la región de bucle (seleccionable si el bucle está activado); consulta la sección 2.</td></tr>
-          <tr><td>Contenido incluido</td><td>Las notas y los sonidos de todas las <strong>pistas audibles</strong> (las silenciadas con M no cuentan; si alguna pista está en solo S, solo cuentan las pistas en solo); el volumen, el panorama, los efectos integrados de cada pista (Delay / Reverb) y su mezcla húmeda / seca; el ecualizador de tres bandas, el compresor (con sidechain) y la curva de automatización de pista; los envíos de efectos (Pre / Post) y la pista de retorno (Reverb / Delay); el ecualizador, la compresión y el volumen y panorama del bus (Bus); las curvas de automatización del proyecto (volumen, panorama, ganancia de EQ, umbral de compresión, mezcla húmeda de efectos, volumen maestro); el volumen maestro; y el limitador de salida principal (si está activado).</td></tr>
-          <tr><td>Contenido excluido</td><td>El <strong>metrónomo</strong> (aunque el botón del metrónomo de la barra de herramientas esté activado, la exportación nunca incluye metrónomo); la reproducción en bucle en sí (el bucle solo afecta a la elección del rango y no concatena repetidamente la región de bucle); el estado de selección del editor y la posición del cursor de reproducción.</td></tr>
-          <tr><td>Volumen maestro</td><td>Usa el volumen Master de la barra de herramientas / mezclador (0–100 %); si el proyecto tiene una <a href="automation.html#master-volume">curva de automatización</a> de «volumen maestro (proyecto)», se usa la curva y sustituye punto a punto el volumen maestro estático.</td></tr>
-          <tr><td>Limitador de salida principal</td><td>Cuando está activado, los picos de la salida principal que superan el umbral (unos −1.9 dBFS) se comprimen suavemente para que ninguna muestra supere 0 dBFS y no se produzca un recorte duro desagradable; cuando está desactivado no se limita, y las muestras que superan ±1.0 se truncan al escribir en 16 bits.</td></tr>
-          <tr><td>Fundidos y final</td><td>El fragmento exportado tiene un fundido de entrada de unos 3 ms al principio y un fundido de salida de unos 15 ms al final para evitar clics en el inicio y en el final; después se añaden 0.05 segundos de silencio al final (para que los reproductores no recorten la cola).</td></tr>
-          <tr><td>Duración resultante</td><td>Duración (s) = tiempos del rango elegido × 60 ÷ BPM + 0.05 s. Por ejemplo, en 4/4 y 88 BPM, 1 compás = 4 tiempos ≈ 2.73 s; 24 compases completos ≈ 65.45 + 0.05 = 65.50 s.</td></tr>
+          <tr><td>Rango de exportación</td><td>Toda la canción (del compás 1 al último compás), la región de bucle (cuando el bucle está activado) o los compases seleccionados en la vista de arreglo; consulta la <a href="#dialog">sección 2</a>.</td></tr>
+          <tr><td>Incluido</td><td>Todo lo que oyes durante la reproducción salvo el metrónomo: notas e instrumentos de todas las <strong>pistas audibles</strong> (las pistas silenciadas con M se excluyen; cuando alguna pista está en solo con S, solo se incluyen las pistas en solo), la salida del arpegiador y las curvas de expresión (pitch bend / modulación), las <strong>pistas de audio</strong> (clips con repeticiones de bucle, fundidos, ganancia, tono, time stretch y seguimiento de BPM), el volumen, el panorama, el Track Effect y la mezcla húmeda / seca de cada pista, el EQ de 3 bandas, el compresor (incluido sidechain) y las curvas de automatización, los envíos de efectos (Pre / Post) y las pistas de retorno Reverb / Delay, los buses y su EQ / compresión / volumen / panorama, las curvas de automatización del proyecto (incluido Master Volume), el volumen maestro y toda la <a href="#mastering">cadena de masterización</a>. Los cambios hechos en los <a href="arrange.html#sections">marcadores de sección</a> / el mapa de tempo se reflejan a través del mapa de tempo (la duración de los compases cambia con él).</td></tr>
+          <tr><td>No incluido</td><td><strong>El metrónomo</strong> (nunca se exporta, esté activado o desactivado el botón del metrónomo de la barra de herramientas); la repetición de reproducción en bucle (el bucle o el rango seleccionado se renderiza una vez, no se concatena repetidamente); los marcadores de sección y los símbolos de acorde que se muestran en la vista de arreglo (no forman parte del audio: los marcadores de sección se escriben en las exportaciones MIDI y los símbolos de acorde se quedan en FarisMC); el estado de selección del editor y la posición del cursor de reproducción.</td></tr>
+          <tr><td>Volumen maestro</td><td>Usa el deslizador Master de la barra de herramientas / mezclador (0–100 %); si el proyecto tiene una <a href="automation.html#master-volume">curva de automatización</a> «Master Volume», la curva sustituye punto a punto el volumen estático (y el objetivo de sonoridad, si está definido, se mide después de ella).</td></tr>
+          <tr><td>Protección de picos</td><td>Con la limitación brickwall activada (predeterminada, techo −1.0 dBFS), los picos de muestra nunca superan el techo. Con ella desactivada no se aplica limitación de masterización, pero toda exportación pasa aún por una <strong>protección de seguridad de pico verdadero de 0 dBTP</strong>: si el archivo remuestreado superara 0 dBTP, el archivo entero se baja exactamente en la cantidad necesaria. Nunca se produce recorte duro.</td></tr>
+          <tr><td>Fundidos y final</td><td>Un fundido de entrada de 3 ms al inicio y un fundido de salida de 15 ms al final del rango renderizado para evitar clics en los límites; después se añaden 0.05 segundos de silencio al archivo (para que los reproductores no recorten la cola).</td></tr>
+          <tr><td>Duración resultante</td><td>Duración (segundos) = el tiempo que abarcan los compases seleccionados + 0.05 s. Con tempo constante: tiempos × 60 ÷ BPM + 0.05. En 4/4 a 88 BPM, un compás ≈ 2.73 s, así que una canción de 24 compases dura 65.45 + 0.05 = 65.50 s. Cuando el <a href="arrange.html#tempo">mapa de tempo</a> tiene cambios de tempo, cada compás se mide a su propio tempo, por lo que el total sigue al mapa.</td></tr>
+          <tr><td>Tamaño de archivo</td><td>WAV: 16 bits / 44.1 kHz estéreo ≈ 10 MB por minuto; 24 bits / 96 kHz estéreo ≈ 35 MB por minuto. MP3 a 320 kbps ≈ 2.4 MB por minuto.</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="tip">
-      <span class="tag">Consejo</span>Si antes de exportar quieres «escuchar una vez el resultado final», pulsa <kbd>Espacio</kbd> para reproducir (o pulsa <kbd>L</kbd> para activar el bucle y repetir solo un fragmento); lo que oyes al reproducir es la mezcla que se exportará (salvo el metrónomo). Al terminar la exportación, FarisMC no abre automáticamente el archivo de salida ni cambia el estado de «sin guardar» del proyecto: exportar no es guardar; recuerda guardar el proyecto con <kbd>⌘S</kbd>.
+      <span class="tag">Consejo</span>Para «escuchar el resultado final» antes de exportar, pulsa <kbd>Espacio</kbd> para reproducir (activa el bucle con <kbd>L</kbd> para repetir una sección); la reproducción ya incluye la cadena de masterización, así que lo que oyes es lo que se exporta, salvo el metrónomo.
     </div>
 
-    <h2 id="example">5. Ejemplo completo: exportar la región de bucle</h2>
-    <p>Tomemos como ejemplo el proyecto de ejemplo incluido (24 compases, 88 BPM, 4/4) y exportemos solo el estribillo, del compás 5 al 8:</p>
+    <h2 id="example">9. Ejemplo completo: exportar el estribillo y sus stems</h2>
+    <p>Tomando como ejemplo el proyecto de ejemplo incluido (24 compases, 88 BPM, 4/4, 7 pistas), exportemos solo los compases 5–8: primero como WAV, después como stems:</p>
     <ol class="steps">
-      <li>Abre el proyecto de ejemplo y haz clic en «Settings…» (ajustes) para confirmar que los compases 5–8 son el fragmento que quieres (también puedes no cambiar nada; el bucle está desactivado por defecto).</li>
-      <li>Pulsa <kbd>L</kbd> o haz clic en el botón de bucle de la barra de herramientas para activar el bucle y, en «Settings…», ajusta la región de bucle a los compases 5–8.</li>
-      <li>Pulsa <kbd>⌘E</kbd> (o haz clic en el icono de descarga de la barra de herramientas). Como el bucle está activado, aparece primero el cuadro «Export Range» (rango de exportación).</li>
-      <li>Elige «Loop Region Only (bars 5 – 8)» (solo la región de bucle, compases 5–8) y haz clic en «Export» (exportar).</li>
-      <li>Cambia el nombre del archivo a <code>Lemon Flavor (Original) - bars 5-8.wav</code> y haz clic en Guardar. Aparece el cuadro «Export Complete» (exportación completada) con una duración de <strong>10.96 segundos</strong> (16 tiempos × 60 ÷ 88 ≈ 10.91 s, más 0.05 s de silencio final).</li>
-      <li>Si quieres exportar la canción completa (65.50 s), pulsa de nuevo <kbd>⌘E</kbd> y, en el cuadro, deja la opción predeterminada «Entire Song» (canción completa), o desactiva antes el bucle (<kbd>L</kbd>) y exporta: con el bucle desactivado ya no se pregunta el rango.</li>
+      <li>Abre el proyecto de ejemplo. Pulsa <kbd>L</kbd> (o haz clic en el botón de bucle) para activar el bucle y luego abre «Settings…» y ajusta la región de bucle a los compases 5–8.</li>
+      <li>Pulsa <kbd>⌘E</kbd> para abrir el cuadro de diálogo «Export Audio». En <strong>Range</strong> elige <strong>«Loop region (bars 5–8)»</strong>; el cuadro de análisis se actualiza y muestra una duración de unos 10.9 s (16 tiempos × 60 ÷ 88 ≈ 10.91 s).</li>
+      <li>Deja Format «WAV (lossless PCM / float)», Bit depth «16-bit PCM» y Sample rate «44100 Hz», y haz clic en <strong>Export</strong>.</li>
+      <li>En el cuadro «Export WAV» llama al archivo <code>Lemon Flavor (Original) - bars 5-8.wav</code> y haz clic en Save. El cuadro «Export Complete» informa de <strong>10.96 s (44100 Hz · 16-bit PCM · stereo WAV)</strong>.</li>
+      <li>Para los stems: pulsa de nuevo <kbd>⌘E</kbd>, marca <strong>Stems</strong>, deja Range «Loop region (bars 5–8)», haz clic en Export y elige una carpeta de destino. FarisMC crea <code>Lemon Flavor (Original)/</code> con siete WAV de pista (<code>Lemon Flavor (Original)_01_Piano Lead.wav</code> … <code>_07_Rap · Male Vocal.wav</code>) y <code>Lemon Flavor (Original)_Master.wav</code>, y el cuadro informa «Stem Export Complete — Exported 8 WAV files to: …».</li>
+      <li>Puedes llegar al mismo rango sin activar el bucle: abre la vista de arreglo (<strong>View → Arrange</strong>), arrastra sobre la regla de compases para seleccionar los compases 5–8, pulsa <kbd>⌘E</kbd> y elige <strong>«Selected bars (5–8)»</strong> en Range.</li>
     </ol>
 
     <div class="note">
-      <span class="tag">Nota</span>La exportación de la región de bucle es la mezcla completa de ese intervalo; los compases fuera del intervalo no aparecen en el archivo, pero las colas de notas largas y de efectos que cruzan los límites se renderizan correctamente y se conservan en el fundido de salida al final del fragmento.
+      <span class="tag">Nota</span>Elijas como elijas el rango, ese rango es solo una copia de la mezcla para ese tramo: los compases fuera de él no aparecen en el archivo, las colas de notas y efectos que cruzan el límite se renderizan hasta el final del rango y se desvanecen, y el proyecto en sí no cambia.
     </div>
 
-    <h2 id="faq">6. Preguntas frecuentes</h2>
+    <h2 id="faq">10. Preguntas frecuentes</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Síntoma / problema</th><th>Causa y solución</th></tr></thead>
         <tbody>
-          <tr><td>Pulsé ⌘E y primero aparece «Export Range»</td><td>El proyecto tiene el bucle activado (el botón de bucle de la barra de herramientas está resaltado). En el cuadro, elige «Entire Song» (canción completa) para exportar la canción entera, o pulsa primero <kbd>L</kbd> para desactivar el bucle y luego exporta.</td></tr>
-          <tr><td>El WAV exportado no tiene metrónomo</td><td>Es así por diseño: el metrónomo solo suena durante la reproducción y nunca se exporta.</td></tr>
-          <tr><td>Una pista no suena</td><td>Comprueba si la pista está silenciada (M) o si otra pista está en modo solo (S): cuando cualquier pista está en solo, las pistas que no lo están no cuentan en la exportación; comprueba también si el volumen de la pista, el volumen maestro o una curva de automatización la bajan demasiado.</td></tr>
-          <tr><td>La duración exportada es 0.05 segundos más larga de lo esperado</td><td>Es normal: al final siempre se añaden 0.05 segundos de silencio para que los reproductores no recorten la cola. La duración del cuadro ya incluye esos 0.05 segundos.</td></tr>
-          <tr><td>El archivo WAV es más grande de lo esperado</td><td>El WAV estéreo de 16 bits y 44.1 kHz sin comprimir ocupa unos 10 MB por minuto (176,400 bytes por segundo). Si necesitas un archivo más pequeño, conviértelo en otra herramienta a un formato con pérdida como MP3 / AAC.</td></tr>
-          <tr><td>Aparece «Export Failed: Cannot export WAV: …» (error al exportar: no se puede exportar el WAV: …)</td><td>Las causas habituales son que la carpeta de destino no tiene permiso de escritura, que no hay espacio en disco o que otro programa está usando el archivo. Prueba con otra carpeta u otro nombre de archivo.</td></tr>
-          <tr><td>El sonido tiene un ligero «clic» o los picos se oyen un poco más bajos</td><td>Al principio y al final hay un fundido de entrada de 3 ms y uno de salida de 15 ms para evitar chasquidos; con el limitador de salida principal activado, los picos que superan −1.9 dBFS se comprimen suavemente para evitar el recorte duro. Si quieres conservar los picos originales, desactiva el limitador de salida principal en el mezclador.</td></tr>
-          <tr><td>Después de exportar, el bucle o el cursor de reproducción del proyecto han cambiado</td><td>La exportación no modifica el proyecto; si ves cambios, puede que hayas ajustado el bucle o los ajustes antes de exportar. Al terminar la exportación, recuerda guardar el proyecto con <kbd>⌘S</kbd>.</td></tr>
-          <tr><td>Después de exportar quiero cambiar la mezcla</td><td>El WAV es audio final y no permite recuperar la información de edición. Conserva el archivo de proyecto <code>.fmc</code> (o exporta <a href="midi.html#export">MIDI</a> como copia de seguridad de las notas) y vuelve a exportar después de modificar la mezcla.</td></tr>
+          <tr><td>No aparece ninguna entrada MP3 en la lista Format</td><td>FarisMC no ha encontrado ni <code>ffmpeg</code> ni <code>lame</code>. Instala uno (por ejemplo <code>brew install ffmpeg</code> o <code>brew install lame</code>), reinicia FarisMC y aparecerá la entrada «MP3 (320 kbps, external encoder)». Bit depth y Sample rate están desactivados para MP3: siempre es 320 kbps a 44.1 kHz.</td></tr>
+          <tr><td>Range solo ofrece «Whole song»</td><td>La opción «Loop region» solo aparece mientras el bucle está activado (y abarca al menos dos compases), y «Selected bars» solo mientras hay un rango de compases seleccionado en la vista de arreglo. Activa el bucle con <kbd>L</kbd> o arrastra sobre la regla de arreglo para seleccionar compases.</td></tr>
+          <tr><td>El análisis muestra una sonoridad que no es exactamente el objetivo</td><td>El objetivo se aplica como una única ganancia global basada en la sonoridad integrada del rango, y el limitador brickwall posterior puede recortar algunos picos; las diferencias pequeñas (unas décimas de LU) son normales. Pulsa «Analyze again» después de cambiar Range o los ajustes de Mastering.</td></tr>
+          <tr><td>El cuadro dice «Hint: true peak exceeds -0.1 dBTP …»</td><td>El limitador brickwall está desactivado. Activa «Enable brickwall limiting» en File → Mastering… (se recomienda el techo −1 dBFS), haz clic en OK y vuelve a abrir el cuadro de exportación.</td></tr>
+          <tr><td>«Export Failed: Export failed: audio file not found: …»</td><td>Una pista de audio o el Sampler hace referencia a un archivo que no está en su ubicación guardada. Usa Locate… al abrir el proyecto, o File → Collect Files and Save As… para agrupar todo el audio con el proyecto (<a href="audio.html#files">archivos de audio y portabilidad del proyecto</a>).</td></tr>
+          <tr><td>La carpeta de stems tiene menos archivos que pistas tiene el proyecto</td><td>Solo las pistas <em>audibles</em> obtienen un stem: las pistas silenciadas (M) se omiten y, cuando alguna pista está en solo, solo se escriben las pistas en solo, además de <code>_Master.wav</code>, que siempre refleja el mismo estado de silencio / solo.</td></tr>
+          <tr><td>Un stem suena distinto que la pista en la mezcla completa</td><td>Por diseño: los stems de pista contienen los efectos y la automatización propios de la pista, pero no los buses compartidos, los retornos Reverb / Delay, el volumen maestro ni la cadena de masterización. Todo eso está incluido en el archivo <code>_Master.wav</code>.</td></tr>
+          <tr><td>El archivo exportado no tiene sonido de metrónomo</td><td>Es así por diseño: el metrónomo solo suena durante la reproducción y nunca forma parte de ninguna exportación (WAV, MP3 o stems).</td></tr>
+          <tr><td>La duración exportada es 0.05 segundos más larga de lo esperado</td><td>Es normal: al final siempre se añaden 0.05 segundos de silencio, y la duración que muestra el cuadro ya los incluye.</td></tr>
+          <tr><td>«Export Failed: Cannot export WAV: …» (o MP3 / stems)</td><td>Causas habituales: la carpeta de destino no tiene permiso de escritura, el disco está lleno, el archivo está abierto en otro programa o un archivo de audio de origen no se puede leer. Prueba con otra carpeta o nombre de archivo, o revisa los archivos de audio (archivos de audio y portabilidad del proyecto).</td></tr>
+          <tr><td>¿Cómo consigo que la mezcla suene tan alta como las canciones comerciales?</td><td>Abre File → Mastering…, activa el limitador brickwall (techo −1 dBFS), define Target loudness en −14 LUFS (streaming) o −16 LUFS (podcast / Apple Music) y comprueba la línea «Pre-export analysis» antes de exportar.</td></tr>
+          <tr><td>Quiero cambiar la mezcla después de exportar</td><td>Los archivos de audio son finales y no permiten recuperar los datos de edición. Conserva el proyecto <code>.fmc</code> (y, opcionalmente, <a href="midi.html#export">exporta MIDI</a> como copia de seguridad de las notas o los stems como copia de seguridad), modifica la mezcla y vuelve a exportar.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="midi.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Importación, exportación MIDI y teclado externo</span></a>
       <a class="next" href="appearance.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Apariencia, idioma y atajos</span></a>
     </nav>
-    <div class="site-foot">Guía de FarisMC · Válido para FarisMC v0.6.0 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.2.3 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

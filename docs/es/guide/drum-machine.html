@@ -38,20 +38,23 @@
       <a class="active" href="drum-machine.html">Secuenciador por pasos (pistas de batería)</a>
       <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>
       <a href="recording.html">Grabación y cuantización</a>
+      <a href="audio.html">Pistas de audio y grabación</a>
       <a href="lyrics.html">Voces y letras</a>
+      <a href="performance.html">Expresión, herramientas rítmicas y acordes</a>
+      <a href="arrange.html">Arreglo, clips, marcadores y mapa de tempo</a>
       <p class="group">Sonido y salida</p>
       <a href="transport.html">Reproducción, bucle y metrónomo</a>
       <a href="instruments.html">Instrumentos, efectos y extensiones</a>
       <a href="mixer.html">Mezclador: EQ, compresión, buses y envíos</a>
       <a href="automation.html">Curvas de automatización</a>
       <a href="midi.html">Importación, exportación MIDI y teclado externo</a>
-      <a href="export.html">Exportar WAV</a>
+      <a href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Documentación</a> / Secuenciador por pasos (pistas de batería)</p>
+<p class="crumb"><a href="../index.html">Documentación</a> / Secuenciador por pasos (pistas de batería)</p>
     <h1>Secuenciador por pasos (pistas de batería)</h1>
     <p class="lead">El secuenciador por pasos (Step Sequencer) sirve para escribir el ritmo de las pistas de batería: el eje vertical son las 24 piezas de batería y el horizontal, las 16 celdas de paso de semicorchea que tiene cada compás. Basta con hacer clic en una celda para marcar o quitar un golpe; si mantienes pulsado y arrastras, puedes pintar varios seguidos, y con el clic derecho también puedes copiar el ritmo de todo un compás a otros compases.</p>
 
@@ -132,6 +135,14 @@
       <li>Elige <strong>Delete This Hit</strong> (eliminar este golpe): solo se borra el golpe de esa celda.</li>
     </ol>
 
+        <h3>4.4 Selección en recuadro y borrado en lote</h3>
+    <ol class="steps">
+      <li>Mantén pulsada <kbd>Mayús</kbd> y <strong>arrastra</strong> sobre una zona vacía de la cuadrícula (o desde una celda vacía): aparece un recuadro discontinuo que selecciona todos los golpes que toca (los golpes seleccionados muestran un contorno oscuro resaltado).</li>
+      <li><kbd>Mayús</kbd> + <strong>clic</strong> en un golpe existente lo añade a la selección o lo quita; un clic normal en cualquier celda borra primero la selección y luego añade o quita ese golpe como de costumbre.</li>
+      <li>Con golpes seleccionados, pulsa <kbd>Supr</kbd> / <kbd>Retroceso</kbd> para borrarlos todos de una vez (se puede deshacer en un solo paso); también puedes hacer clic derecho en cualquier celda y elegir <strong>Eliminar seleccionados (N)</strong>.</li>
+      <li>Pulsa <kbd>Esc</kbd> para cancelar un recuadro en curso y restaurar la selección anterior; pulsa de nuevo para borrar la selección actual.</li>
+    </ol>
+
     <h2 id="copy-bar">5. Copiar el ritmo de un compás</h2>
     <p>Es la operación más habitual del secuenciador: programa primero un compás completo en el compás 1 y luego cópialo a otros compases con el clic derecho para cubrir rápidamente toda la pieza.</p>
     <ol class="steps">
@@ -182,15 +193,18 @@
           <tr><td>Forma de copiar</td><td>Clic derecho en el compás → copiar a otros compases</td><td>Seleccionar notas y usar ⌘C / ⌘V o ⌘D</td></tr>
           <tr><td>Zoom de la línea de tiempo</td><td>No</td><td>Sí</td></tr>
           <tr><td>Letras</td><td>No</td><td>Sí</td></tr>
+          <tr><td>Carriles de control</td><td>No</td><td>Carriles opcionales de Pitch Bend y Modulation</td></tr>
         </tbody>
       </table>
     </div>
+    <p>Los golpes de una pista de batería también aparecen como clips en la vista de arreglo, igual que las notas melódicas: puedes moverlos, copiarlos, repetirlos en bucle (por ejemplo, repetir un compás de ritmo en toda la canción con Loop repeat…) y recortarlos allí, y hacer doble clic en un clip para volver al secuenciador por pasos en el compás de inicio del clip. Consulta <a href="arrange.html#clips">Clips en pistas melódicas y de batería</a>.</p>
 
     <h2 id="faq">9. Preguntas frecuentes</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Pregunta</th><th>Respuesta</th></tr></thead>
         <tbody>
+          <tr><td>¿Cómo añado compases nuevos?</td><td>Opción 1: haz clic en el engranaje de la barra de herramientas o en <strong>Archivo → Ajustes…</strong> y aumenta <strong>Total de compases</strong> (1–64). Opción 2: cambia a la <strong>vista Arreglo</strong>, arrastra sobre la regla de compases de arriba para seleccionar un rango y elige <strong>Arreglo → Insertar compases vacíos</strong> (inserta un compás antes del rango) o <strong>Duplicar estructura</strong> (duplica toda la pieza después). La cuadrícula del secuenciador crece automáticamente con el número de compases.</td></tr>
           <tr><td>¿Por qué no veo las 24 piezas de batería?</td><td>La altura de fila del secuenciador es fija; hay que arrastrar hacia abajo la barra de desplazamiento vertical de la derecha (o girar la rueda del ratón) para ver Crash, Ride, la pandereta, etc. a partir de #13.</td></tr>
           <tr><td>¿Se puede cambiar la longitud de un golpe si es demasiado largo o demasiado corto?</td><td>Los golpes del secuenciador por pasos tienen una longitud fija de 1/16 y no se pueden ajustar individualmente; si necesitas un control rítmico más fino, usa una pista melódica.</td></tr>
           <tr><td>¿Se puede ajustar la velocidad de un golpe?</td><td>En el secuenciador no: los golpes nuevos tienen siempre velocidad 110; después de exportar a MIDI puedes ajustarla en otro programa.</td></tr>
@@ -200,11 +214,11 @@
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="piano-roll.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Piano roll (pistas melódicas)</span></a>
       <a class="next" href="keyboard.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Piano virtual, pads de batería y teclado del ordenador</span></a>
     </nav>
-    <div class="site-foot">Guía de FarisMC · Válido para FarisMC v0.6.0 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.2.3 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

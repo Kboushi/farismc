@@ -79,7 +79,8 @@ _SECTIONS: dict[str, tuple[str, list[tuple[str, object, str]], str | None]] = {
     "步进鼓机": (
         "drum",
         [
-            ("取消当前涂抹", "Esc", _KEY),
+            ("删除选中鼓点", "Delete / Backspace", _KEY),
+            ("取消当前涂抹 / 清除选择", "Esc", _KEY),
         ],
         None,
     ),
@@ -130,6 +131,7 @@ _SECTIONS: dict[str, tuple[str, list[tuple[str, object, str]], str | None]] = {
             ("调整力度", "拖动底部力度条", _TIP),
             ("删除音符 / 力度预设", "右键单击音符", _TIP),
             ("添加 / 删除鼓点", "单击步进鼓机格子，拖动可连续涂抹", _TIP),
+            ("加选 / 框选", "Shift+拖动空白框选鼓点 · Shift+单击加选", _TIP),
             ("复制小节到其他小节", "右键单击小节", _TIP),
             ("移动 / 复制 / 裁剪片段", "拖动片段（Option 复制）/ 拖边缘裁剪 / 双击编辑", _TIP),
             ("选择小节范围", "拖动顶部小节刻度", _TIP),

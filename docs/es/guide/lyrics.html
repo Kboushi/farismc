@@ -38,20 +38,23 @@
       <a href="drum-machine.html">Secuenciador por pasos (pistas de batería)</a>
       <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>
       <a href="recording.html">Grabación y cuantización</a>
+      <a href="audio.html">Pistas de audio y grabación</a>
       <a class="active" href="lyrics.html">Voces y letras</a>
+      <a href="performance.html">Expresión, herramientas rítmicas y acordes</a>
+      <a href="arrange.html">Arreglo, clips, marcadores y mapa de tempo</a>
       <p class="group">Sonido y salida</p>
       <a href="transport.html">Reproducción, bucle y metrónomo</a>
       <a href="instruments.html">Instrumentos, efectos y extensiones</a>
       <a href="mixer.html">Mezclador: EQ, compresión, buses y envíos</a>
       <a href="automation.html">Curvas de automatización</a>
       <a href="midi.html">Importación, exportación MIDI y teclado externo</a>
-      <a href="export.html">Exportar WAV</a>
+      <a href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Documentación</a> / Voces y letras</p>
+<p class="crumb"><a href="../index.html">Documentación</a> / Voces y letras</p>
     <h1>Voces y letras</h1>
     <p class="lead">La voz de FarisMC la cantan los «instrumentos de voz» de las pistas melódicas siguiendo las notas: <strong>una nota canta una sílaba</strong>. Las letras se escriben en el orden temporal de las notas y admiten coros de fondo (entre paréntesis), voces compuestas (notas superpuestas en el mismo compás u otras pistas melódicas), traducción compás a compás y la importación y exportación de letras sincronizadas LRC estándar / Enhanced LRC. Este capítulo explica todo sobre la tarjeta de letras, el diálogo de edición, las reglas de escritura, los avisos de validación y el uso de LRC.</p>
 
@@ -77,11 +80,11 @@
     <p>Después de elegir el instrumento de voz y escribir las letras, no olvides reproducir para escuchar o, directamente, <a href="export.html">exportar WAV</a> para generar audio con voz.</p>
 
     <h2 id="panel">2. Tarjeta de letras (Lyrics Panel)</h2>
-    <p>Al seleccionar cualquier <strong>pista melódica</strong>, debajo del área de edición y a la izquierda del teclado virtual aparece una tarjeta de letras fija (se oculta cuando está seleccionada una pista de batería). Al reproducir o arrastrar el cursor de reproducción, la tarjeta se actualiza en tiempo real siguiendo el compás actual.</p>
+    <p>Al seleccionar cualquier <strong>pista melódica</strong>, debajo del área de edición y a la izquierda del teclado virtual aparece una tarjeta de letras fija (se oculta cuando está seleccionada una pista de batería o una pista de audio). Al reproducir o arrastrar el cursor de reproducción, la tarjeta se actualiza en tiempo real siguiendo el compás actual.</p>
 
     <figure class="shot w-520">
       <img src="../../images/lyrics-panel.png" alt="Tarjeta de letras">
-      <figcaption><b>Figura 8-1</b>　Tarjeta de letras: arriba, la etiqueta «Lyrics» y la línea de estado «Bar 4 · 78/78 words · 18 backing», con el botón «Edit Lyrics…» a la derecha; en el centro, por orden, la frase anterior, la frase principal actual (resaltada en azul), los coros de fondo (azul claro en cursiva), la traducción y la frase siguiente; la barra vertical de énfasis de la izquierda y la línea de progreso del compás en la parte inferior avanzan con la reproducción</figcaption>
+      <figcaption><b>Figura 9-1</b>　Tarjeta de letras: arriba, la etiqueta «Lyrics» y la línea de estado «Bar 4 · 78/78 words · 18 backing», con el botón «Edit Lyrics…» a la derecha; en el centro, por orden, la frase anterior, la frase principal actual (resaltada en azul), los coros de fondo (azul claro en cursiva), la traducción y la frase siguiente; la barra vertical de énfasis de la izquierda y la línea de progreso del compás en la parte inferior avanzan con la reproducción</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -142,7 +145,7 @@
 
     <figure class="shot w-820">
       <img src="../../images/lyrics-dialog.png" alt="Diálogo de edición de letras (todo alineado)">
-      <figcaption><b>Figura 8-2</b>　Diálogo «Edit Lyrics — Vocal» (proyecto de ejemplo, todo alineado): arriba, el resumen «“Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05» y los botones «Import LRC…» y «Export LRC…»; las columnas de la tabla son Bar / Time / Notes / Lyrics / Translation / Play; abajo, el estado «✓ All aligned: 78 / 78 syllables filled»</figcaption>
+      <figcaption><b>Figura 9-2</b>　Diálogo «Edit Lyrics — Vocal» (proyecto de ejemplo, todo alineado): arriba, el resumen «“Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05» y los botones «Import LRC…» y «Export LRC…»; las columnas de la tabla son Bar / Time / Notes / Lyrics / Translation / Play; abajo, el estado «✓ All aligned: 78 / 78 syllables filled»</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -189,7 +192,7 @@
 
     <figure class="shot">
       <img src="../../images/lyrics-notes.png" alt="Letra mostrada en las notas">
-      <figcaption><b>Figura 8-3</b>　El piano roll después de rellenar la letra: cada nota muestra su propia sílaba (como Rain / on / your / coat), y <code>(ooh)</code> se muestra en cursiva clara como coro de fondo</figcaption>
+      <figcaption><b>Figura 9-3</b>　El piano roll después de rellenar la letra: cada nota muestra su propia sílaba (como Rain / on / your / coat), y <code>(ooh)</code> se muestra en cursiva clara como coro de fondo</figcaption>
     </figure>
 
     <h2 id="validation">6. Validación de sílabas y avisos</h2>
@@ -197,7 +200,7 @@
 
     <figure class="shot w-820">
       <img src="../../images/lyrics-dialog-validation.png" alt="Diálogo de edición de letras (avisos de validación por sílabas que no coinciden)">
-      <figcaption><b>Figura 8-4</b>　Ejemplo de validación: al Bar 4 le falta 1 sílaba (borde ámbar, recuento 3/4, indicación «1 syllable(s) short: unfilled notes hum “ah”»); al Bar 5 le sobra 1 sílaba (borde rojo, recuento 5/4, indicación «1 extra syllable(s): extras are ignored when saving»); el resumen inferior dice «⚠ bar 4: 1 syllable(s) short; bar 5: 1 extra syllable(s) (unfilled notes hum “ah”; extras are ignored)»</figcaption>
+      <figcaption><b>Figura 9-4</b>　Ejemplo de validación: al Bar 4 le falta 1 sílaba (borde ámbar, recuento 3/4, indicación «1 syllable(s) short: unfilled notes hum “ah”»); al Bar 5 le sobra 1 sílaba (borde rojo, recuento 5/4, indicación «1 extra syllable(s): extras are ignored when saving»); el resumen inferior dice «⚠ bar 4: 1 syllable(s) short; bar 5: 1 extra syllable(s) (unfilled notes hum “ah”; extras are ignored)»</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -245,7 +248,7 @@
 
     <figure class="shot w-520">
       <img src="../../images/lyrics-panel-compound.png" alt="Tarjeta de letras con voces compuestas">
-      <figcaption><b>Figura 8-5</b>　Ejemplo de voces compuestas (compás 17 del proyecto de ejemplo): el compás actual tiene el coro de fondo «(ooh)», la traducción «Adiós.», y debajo «Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる», que muestra la voz de rap superpuesta en el mismo compás</figcaption>
+      <figcaption><b>Figura 9-5</b>　Ejemplo de voces compuestas (compás 17 del proyecto de ejemplo): el compás actual tiene el coro de fondo «(ooh)», la traducción «Adiós.», y debajo «Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる», que muestra la voz de rap superpuesta en el mismo compás</figcaption>
     </figure>
 
     <p>Pasos para crear un fragmento de voces compuestas:</p>
@@ -323,11 +326,11 @@
       </table>
     </div>
 
-    <nav class="pager">
-      <a class="prev" href="recording.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Grabación y cuantización</span></a>
-      <a class="next" href="transport.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Reproducción, bucle y metrónomo</span></a>
+<nav class="pager">
+      <a class="prev" href="audio.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Pistas de audio y grabación</span></a>
+      <a class="next" href="performance.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Expresión, herramientas rítmicas y acordes</span></a>
     </nav>
-    <div class="site-foot">Guía de FarisMC · Válido para FarisMC v0.6.0 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.2.3 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

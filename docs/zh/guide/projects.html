@@ -38,22 +38,25 @@
       <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
       <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
       <a href="recording.html">录音与量化</a>
+      <a href="audio.html">音频轨与录音</a>
       <a href="lyrics.html">人声与歌词编排</a>
+      <a href="performance.html">表情、节奏工具与和弦</a>
+      <a href="arrange.html">编排、片段、标记与速度映射</a>
       <p class="group">声音与输出</p>
       <a href="transport.html">播放、循环与节拍器</a>
       <a href="instruments.html">音色、效果与扩展</a>
       <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
       <a href="automation.html">自动化曲线</a>
       <a href="midi.html">MIDI 导入、导出与外接键盘</a>
-      <a href="export.html">导出 WAV</a>
+      <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">文档首页</a> / 工程管理</p>
+<p class="crumb"><a href="../index.html">文档首页</a> / 工程管理</p>
     <h1>工程管理</h1>
-    <p class="lead">FarisMC 的工程以 <code>.fmc</code> 文件保存，包含乐曲的全部信息：轨道、音符、歌词与翻译、音色、音量声像、效果、均衡与压缩参数、循环区间等。本章说明如何新建、打开、保存、设置工程，如何合并其他工程，以及自动保存与崩溃恢复如何工作。</p>
+    <p class="lead">FarisMC 的工程以 <code>.fmc</code> 文件保存，包含乐曲的全部信息：轨道、音符、片段、歌词与翻译、音色及其设置、音量声像、效果、均衡与压缩参数、总线与发送、自动化、表情曲线、段落标记、速度与拍号映射、和弦、母带设置、循环区间等。音频文件本身不会嵌入工程——工程保存的是对它们的引用。本章说明如何新建、打开、保存、设置工程，如何合并其他工程，如何把音频文件打包进工程文件夹，以及自动保存与崩溃恢复如何工作。</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -106,11 +109,11 @@
       <li>如果保存失败（例如没有写入权限），会弹出「保存失败」并显示错误原因。</li>
     </ol>
     <div class="note">
-      <span class="tag">说明</span><code>.fmc</code> 是 UTF-8 编码的 JSON 文本文件，可以安全备份与用文本编辑器查看。保存内容包含：工程名称、速度、拍号、小节总数、循环区间、主音量、节拍器与限幅开关，以及每条轨道的类型、音色、音量、声像、效果、歌词、逐小节翻译、均衡（eq）与压缩（comp）参数；默认参数不会写入文件，旧版本工程可直接打开。
+      <span class="tag">说明</span><code>.fmc</code> 是 UTF-8 编码的 JSON 文本文件（格式版本 6），可以安全备份与用文本编辑器查看。保存内容包含：工程名称、速度、拍号、小节总数、循环区间、主音量、节拍器与主限幅开关、母带处理链（主均衡、总线压缩、砖墙限幅器的上限 / 释放、响度目标）、段落标记、速度映射与拍号映射、和弦标记、总线、返回轨道与工程自动化；以及每条轨道的类型（旋律 / 鼓组 / 音频）、音色及其设置（合成器参数、琶音器、音阶锁定、采样器）、音量、声像、效果、歌词、逐小节翻译、片段、表情曲线（弯音 / 调制）、音频片段（尽量使用相对于工程文件夹的路径）、均衡（eq）与压缩（comp）参数。默认参数不会写入文件，旧版本工程可直接打开。<strong>音频文件不会嵌入 <code>.fmc</code></strong>——工程只引用它们；见 <a href="#collect">音频文件、收集文件与另存为…</a>。
     </div>
     <figure class="shot w-360 center">
       <img src="../../images/menu-file.png" alt="文件菜单">
-      <figcaption><b>图 2-2</b>　「文件（File）」菜单：新建、打开、导入工程、保存、另存为、最近打开、导出 WAV / MIDI、导入 MIDI、设置…、退出</figcaption>
+      <figcaption><b>图 2-2</b>　「文件（File）」菜单：新建、打开、导入工程、保存、另存为、最近打开、示例工程、导入语音包 / 下载神经语音运行时、导出音频 / MIDI、导入 MIDI / 音频、母带处理…、收集文件并另存为…、设置…、退出</figcaption>
     </figure>
 
     <h2 id="settings">4. 工程设置</h2>
@@ -157,7 +160,24 @@
       <li>导入结果可以按 <kbd>⌘Z</kbd> 撤销，不想要时直接撤销即可。</li>
     </ol>
 
-    <h2 id="recovery">7. 自动保存与崩溃恢复</h2>
+    <h2 id="collect">7. 音频文件、收集文件与另存为…</h2>
+    <p><code>.fmc</code> 工程只保存它所使用的音频文件的<strong>路径</strong>：音频轨上的音频片段，以及加载到采样器（Sampler）音色中的样本。保存工程时，指向工程文件夹内部的路径（例如其 <code>audio/</code> 子文件夹中的录音）会以相对于工程文件的<strong>相对路径</strong>写入，因此整个文件夹可以原样移动或复制到另一台 Mac；磁盘其他位置的音频文件则按绝对路径保存。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>操作</th><th>发生什么</th></tr></thead>
+        <tbody>
+          <tr><td>保存 / 另存为…（Save / Save As…）</td><td>只写入工程文件（<code>.fmc</code>）；已有音频文件留在原处，从新位置引用它们。</td></tr>
+          <tr><td><strong>文件 → 收集文件并另存为…（File → Collect Files and Save As…）</strong></td><td>询问目标文件夹（「Collect Files and Save As: choose destination folder」），然后把音频片段使用的每个音频文件复制到 <code>&lt;folder&gt;/audio/</code>、把每个采样器样本复制到 <code>&lt;folder&gt;/samples/</code>（同名文件保留原文件名；重名时追加 <code>-2</code>、<code>-3</code> 后缀），把所有路径改写为相对路径，并保存 <code>&lt;folder&gt;/&lt;工程标题&gt;.fmc</code>。新工程成为当前文件，加入最近打开并显示为已保存。状态栏提示「Collected <i>N</i> audio files and saved as <i>name</i>」。如果目标文件夹中已有完全相同的文件，会直接复用而不是重复复制。</td></tr>
+          <tr><td>收集失败</td><td>弹出「Collect Files Failed」：「Cannot collect files: <i>error</i>」，或引用的文件缺失时显示「Audio file not found: <i>path</i>」——此时不会复制或更改任何内容，工程保持原样。</td></tr>
+          <tr><td>打开时文件缺失</td><td>打开工程时如果找不到某个音频文件，会弹出标题为「Audio File Not Found」的对话框：「Audio file not found: <i>path</i> — Locate this file now?」，可选 <strong>定位…（Locate…）</strong>（在「Locate Audio File」对话框中选择文件；随后状态栏显示「Relocated <i>N</i> audio clips」）或 <strong>跳过（Skip）</strong>。跳过的片段会被保留并显示为「Audio file missing」；在重新定位之前它们保持静音并在导出时被跳过。见 <a href="audio.html#files">音频文件与工程可移植性</a>。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <span class="tag">小技巧</span>把工程发给别人或归档之前，务必先执行一次<strong>文件 → 收集文件并另存为…（File → Collect Files and Save As…）</strong>，然后把整个目标文件夹（<code>.fmc</code> 及其 <code>audio/</code> 与 <code>samples/</code> 子文件夹）一起发送。导出文件（WAV / MP3 / 分轨）不属于工程，不会被收集。
+    </div>
+
+    <h2 id="recovery">8. 自动保存与崩溃恢复</h2>
     <p>为了减少意外退出带来的损失，FarisMC 在后台自动保存当前工程的恢复副本：编辑停止约 1.5 秒后会保存一次，同时每 60 秒也会定时保存。这些副本只在发生异常退出时才用得上，不会改动你的原始工程文件。</p>
     <ol class="steps">
       <li>正常保存工程、新建或打开其他工程、或正常关闭 FarisMC 时，恢复副本会被自动清除。</li>
@@ -170,14 +190,14 @@
       <figcaption><b>图 2-5</b>　「恢复未保存的工程（Recover Unsaved Project）」对话框：恢复 / 丢弃</figcaption>
     </figure>
 
-    <h2 id="close">8. 关闭窗口与退出前的确认</h2>
+    <h2 id="close">9. 关闭窗口与退出前的确认</h2>
     <ul class="checks">
       <li>关闭主窗口或按 <strong>文件（File）→ 退出（Quit）</strong>（<kbd>⌘Q</kbd>）时，如果工程有未保存的修改，会弹出「未保存的更改」对话框（见图 2-1）：选「保存」先保存再退出，选「不保存」直接退出，选「取消」留在 FarisMC 继续编辑。</li>
       <li>退出时 FarisMC 会停止播放与 MIDI 输入、释放所有发声并清理恢复副本。</li>
       <li>如果同一个工程正在另一处编辑，建议关闭重复窗口后再保存，以免互相覆盖。</li>
     </ul>
 
-    <h2 id="faq">9. 常见问题</h2>
+    <h2 id="faq">10. 常见问题</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>现象 / 提示</th><th>原因与处理</th></tr></thead>
@@ -186,15 +206,18 @@
           <tr><td>导入时提示「当前工程已有 16 条轨道（上限），无法继续导入」</td><td>FarisMC 每个工程最多 16 条轨道。先删除或合并一些轨道，再重新导入。</td></tr>
           <tr><td>新建/打开时提示「未保存的更改」</td><td>当前工程还有修改未保存。选「保存」或「不保存」继续，或选「取消」返回。</td></tr>
           <tr><td>没有弹出恢复提示</td><td>上次是正常退出或已保存过，恢复副本已被清除；这是正常现象。</td></tr>
+          <tr><td>打开时出现「Audio File Not Found」对话框</td><td>工程引用的某个音频文件已被移动、重命名或删除。点击「定位…（Locate…）」选择该文件（所有使用它的片段会一次性修复），或点击「跳过（Skip）」暂时把这些片段保留为「Audio file missing」。为避免以后再遇到，请使用文件 → 收集文件并另存为…（File → Collect Files and Save As…），并把工程与 <code>audio/</code>、<code>samples/</code> 文件夹一起保存。</td></tr>
+          <tr><td>出现「Collect Files Failed: Audio file not found: …」或「Cannot collect files: …」</td><td>引用的某个音频或采样器文件缺失，或目标文件夹无法写入。请先定位缺失的文件（见上一行），或选择其他目标文件夹。</td></tr>
+          <tr><td>可以把工程移动到另一台 Mac 吗？</td><td>可以——执行文件 → 收集文件并另存为…（File → Collect Files and Save As…），然后复制生成的文件夹（<code>.fmc</code> 连同 <code>audio/</code> 和 <code>samples/</code>）。不收集的话，保存在工程文件夹之外的音频文件在另一台机器上将找不到。</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="overview.html"><span class="lbl">← 上一章</span><span class="ttl">界面总览与快速开始</span></a>
       <a class="next" href="tracks.html"><span class="lbl">下一章 →</span><span class="ttl">轨道管理</span></a>
     </nav>
-    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

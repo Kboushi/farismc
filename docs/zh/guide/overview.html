@@ -38,22 +38,25 @@
       <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
       <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
       <a href="recording.html">录音与量化</a>
+      <a href="audio.html">音频轨与录音</a>
       <a href="lyrics.html">人声与歌词编排</a>
+      <a href="performance.html">表情、节奏工具与和弦</a>
+      <a href="arrange.html">编排、片段、标记与速度映射</a>
       <p class="group">声音与输出</p>
       <a href="transport.html">播放、循环与节拍器</a>
       <a href="instruments.html">音色、效果与扩展</a>
       <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
       <a href="automation.html">自动化曲线</a>
       <a href="midi.html">MIDI 导入、导出与外接键盘</a>
-      <a href="export.html">导出 WAV</a>
+      <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">文档首页</a> / 界面总览与快速开始</p>
+<p class="crumb"><a href="../index.html">文档首页</a> / 界面总览与快速开始</p>
     <h1>界面总览与快速开始</h1>
-    <p class="lead">本章先带你认识 FarisMC 的主界面：9 个区域分别做什么、7 个菜单里有什么，以及如何用几分钟时间完成「写音符 → 加鼓点 → 播放 → 导出」的完整流程。后面各章会按功能逐一展开。</p>
+    <p class="lead">本章先带你认识 FarisMC 的主界面：10 个区域分别做什么（包括检查器面板）、8 个菜单里有什么，以及如何用几分钟时间完成「写音符 → 加鼓点 → 播放 → 导出」的完整流程。后面各章会按功能逐一展开。</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -75,26 +78,27 @@
     </div>
 
     <h2 id="layout">2. 主界面一览</h2>
-    <p>下面的主界面总览图用 9 个蓝色编号标出了 FarisMC 的主要区域（示例曲目打开了 7 条轨道，当前选中第 2 轨「Vocal」人声轨）。</p>
+    <p>下面的主界面总览图用 10 个蓝色编号标出了 FarisMC 的主要区域（示例曲目打开了 7 条轨道，当前选中第 2 轨「Vocal」人声轨；右侧的检查器面板显示该轨道的音色设置）。</p>
 
     <figure class="shot">
-      <img src="../../images/interface-overview.png" alt="带 9 处编号标注的 FarisMC 主界面总览">
-      <figcaption><b>图 1-1</b>　主界面总览：编号 1–9 对应下表的 9 个区域（英文界面，深色主题）</figcaption>
+      <img src="../../images/interface-overview.png" alt="带 10 处编号标注的 FarisMC 主界面总览">
+      <figcaption><b>图 1-1</b>　主界面总览：编号 1–10 对应下表的 10 个区域（英文界面，深色主题）</figcaption>
     </figure>
 
     <div class="table-wrap">
       <table>
         <thead><tr><th>编号</th><th>区域</th><th>英文界面名称</th><th>作用</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>菜单栏</td><td>File / Edit / Play / Tracks / View / MIDI / Help</td><td>全部功能的入口：新建打开保存、撤销重做、播放设置、轨道操作、视图与主题语言、MIDI 输入、帮助。</td></tr>
-          <tr><td>2</td><td>主工具栏</td><td>播放 / 停止 / 录音 / 循环、BPM、拍号、节拍器、量化、混音台、自动化、位置、Master 音量、导出 WAV、设置</td><td>高频操作一键直达，详见下表。</td></tr>
-          <tr><td>3</td><td>轨道列表</td><td>Tracks</td><td>显示所有轨道卡片：序号、名称、类型、M / S、音色、音量、声像、效果；底部是「＋ 添加轨道（+ Add Track）」。</td></tr>
-          <tr><td>4</td><td>编辑器标题栏</td><td>Melody Track · Vocal / Drum Track · … / Mixer · 7 tracks / Automation · Vocal</td><td>显示当前编辑器名称与操作提示；钢琴卷帘和步进鼓机模式下还显示所选音符力度（Velocity）、吸附网格（Snap）与时间轴缩放按钮（混音台与自动化模式下这几项会变灰停用）。</td></tr>
-          <tr><td>5</td><td>编辑工作区</td><td>Piano Roll / Step Sequencer / Mixer / Automation</td><td>随当前轨道与视图切换：旋律轨显示钢琴卷帘（左侧钢琴键盘、上方小节标尺、网格中的蓝色音符），鼓组轨显示步进鼓机；点击工具栏「混音台」或「自动化」时，这里分别切换为混音台与自动化曲线编辑器。</td></tr>
-          <tr><td>6</td><td>力度条</td><td>Velocity</td><td>钢琴卷帘底部的力度编辑区，拖动竖条即可调整对应音符的力度（可在 视图 → 显示力度条 中显示 / 隐藏）。</td></tr>
-          <tr><td>7</td><td>歌词卡片</td><td>Lyrics</td><td>编辑器下方常驻的歌词面板：显示小节进度、上一句 / 当前句 / 下一句、背景和声、逐小节翻译与复合人声，右上角有「编辑歌词…（Edit Lyrics…）」。选中鼓组轨时隐藏。</td></tr>
-          <tr><td>8</td><td>虚拟键盘 / 鼓垫</td><td>Virtual Piano / Drum Pads</td><td>选中旋律轨时显示虚拟钢琴（C3–C5，支持电脑键盘弹奏）；选中鼓组轨时显示 24 个鼓垫。</td></tr>
+          <tr><td>1</td><td>菜单栏</td><td>File / Edit / Play / Tracks / Arrange / View / MIDI Input / Help</td><td>全部功能的入口：新建打开保存、撤销重做、播放设置、轨道操作、编排 / 标记 / 速度映射、视图与主题语言、MIDI 输入、帮助。</td></tr>
+          <tr><td>2</td><td>主工具栏</td><td>播放 / 停止 / 录音 / 循环、BPM、拍号、节拍器、量化、混音台、自动化、编排、位置、Master 音量、导出音频、设置</td><td>高频操作一键直达，详见下表。</td></tr>
+          <tr><td>3</td><td>轨道列表</td><td>Tracks</td><td>显示所有轨道卡片：序号、名称、类型标签（Melody / Drum Machine / Audio）、M / S、音色、音量、声像、效果；底部是「＋ 添加轨道（+ Add Track）」。</td></tr>
+          <tr><td>4</td><td>编辑器标题栏</td><td>Melody Track · Vocal / Drum Track · … / Audio track · … / Mixer · 7 tracks / Automation · Vocal / Arrangement · 7 tracks · 24 bars</td><td>显示当前编辑器名称与操作提示；钢琴卷帘和步进鼓机模式下还显示所选音符力度（Velocity）、吸附网格（Snap）与时间轴缩放按钮（混音台、自动化、编排与音频轨模式下吸附会变灰；混音台与自动化模式下缩放按钮也会变灰停用）。</td></tr>
+          <tr><td>5</td><td>编辑工作区</td><td>Piano Roll / Step Sequencer / Mixer / Automation / Arrangement</td><td>随当前轨道与视图切换：旋律轨显示钢琴卷帘（左侧钢琴键盘、上方小节标尺、网格中的蓝色音符），鼓组轨显示步进鼓机，音频轨显示音频片段时间线；点击工具栏「混音台」「自动化」或「编排」时，这里分别切换为混音台、自动化曲线编辑器或整首歌曲的编排视图。</td></tr>
+          <tr><td>6</td><td>力度条</td><td>Velocity</td><td>钢琴卷帘底部的力度编辑区，拖动竖条即可调整对应音符的力度。视图 → 显示力度条（Show Velocity Lane）、显示弯音车道（Show Pitch Bend Lane）与显示调制车道（Show Modulation Lane）可在钢琴卷帘下方显示力度条及两条控制器车道（弯音 ±2 半音、调制 CC1）。</td></tr>
+          <tr><td>7</td><td>歌词卡片</td><td>Lyrics</td><td>轨道列表下方常驻的歌词面板：显示小节进度、上一句 / 当前句 / 下一句、背景和声、逐小节翻译与复合人声，右上角有「编辑歌词…（Edit Lyrics…）」。当前轨道没有歌词时显示「还没有歌词（No lyrics yet）」。</td></tr>
+          <tr><td>8</td><td>虚拟键盘 / 鼓垫</td><td>Virtual Piano / Drum Pads</td><td>选中旋律轨时显示虚拟钢琴（C3–C5，支持电脑键盘弹奏）；选中鼓组轨时显示 24 个鼓垫；选中音频轨时隐藏。</td></tr>
           <tr><td>9</td><td>状态栏与输出电平</td><td>Status bar &amp; Output Level</td><td>左侧显示最近一次操作的结果提示，右侧是输出电平表（Level Meter）。</td></tr>
+          <tr><td>10</td><td>检查器面板</td><td>Inspector</td><td>窗口右边缘针对当前所选旋律轨的面板：音色参数（Attack、Decay、Sustain、Release、Cutoff、Resonance、Detune、Mix 与「Reset Synth Parameters」）、琶音器（Enable Arpeggiator、Mode、Rate、Gate、Octave Range）、音阶锁定（Enable Scale Lock、Root、Scale）与采样器（No sample loaded、「Load Sample…」、Root Note、Lowest Note、Highest Note、循环设置）。见 <a href="instruments.html#inspector">检查器面板</a>。</td></tr>
         </tbody>
       </table>
     </div>
@@ -106,18 +110,19 @@
         <tbody>
           <tr><td>播放（Play）/ 暂停（Pause）</td><td><kbd>空格</kbd></td><td>切换播放与暂停；播放头从当前位置继续。</td></tr>
           <tr><td>停止（Stop）</td><td>—</td><td>停止并回到起点。</td></tr>
-          <tr><td>录音（Record）/ 停止录音</td><td><kbd>R</kbd></td><td>开始播放并录制虚拟键盘弹奏；录音中按钮高亮。</td></tr>
+          <tr><td>录音（Record）/ 停止录音</td><td><kbd>R</kbd></td><td>工具提示「Record: play and input notes into the current melody track with the virtual keyboard (R)」；录音中按钮高亮。（麦克风录音从「轨道 → 录制音频…」开始，不是这个按钮。）</td></tr>
           <tr><td>循环（Loop）</td><td><kbd>L</kbd></td><td>循环播放当前循环区间（区间在「设置」中修改）。</td></tr>
-          <tr><td>BPM</td><td>—</td><td>速度 40–240 每分钟拍数。</td></tr>
-          <tr><td>拍号（Time Signature）</td><td>—</td><td>选择 4/4 或 3/4。</td></tr>
+          <tr><td>BPM</td><td>—</td><td>速度 40–240 每分钟拍数；编辑速度映射中第 1 小节的第一个节点（见 <a href="arrange.html#tempo">速度与拍号映射</a>）。</td></tr>
+          <tr><td>拍号（Time Signature）</td><td>—</td><td>选择 4/4 或 3/4；编辑速度映射的基础拍号。</td></tr>
           <tr><td>节拍器（Metronome）</td><td><kbd>M</kbd></td><td>播放时打节拍提示音，不会录入导出文件。</td></tr>
-          <tr><td>量化 1/16（Quantize 1/16）</td><td>—</td><td>录音时把录入的音符对齐到 1/16 网格（可开关）。</td></tr>
+          <tr><td>量化 1/16（Quantize 1/16）</td><td>—</td><td>录音量化（磁铁图标，默认开启）：工具提示「Record quantize: snap recorded notes to the 1/16-note grid when on」。录音时把录入的音符对齐到 1/16 网格；关闭后保留精确时值。</td></tr>
           <tr><td>混音台（Mixer）</td><td>—</td><td>把编辑区切换为混音台视图：通道条、总线、返回轨与主输出条（可勾选，再次点击回到音符编辑）。</td></tr>
-          <tr><td>自动化（Automation）</td><td>—</td><td>把编辑区切换为自动化曲线编辑器，让音量、声像、EQ 增益、压缩阈值、效果干湿与主音量随时间变化（与混音台视图互斥，再次点击回到音符编辑）。</td></tr>
+          <tr><td>自动化（Automation）</td><td>—</td><td>把编辑区切换为自动化曲线编辑器，让音量、声像、EQ 增益、压缩阈值、效果干湿与主音量随时间变化（可勾选；与混音台、编排互斥）。</td></tr>
+          <tr><td>编排（Arrange）</td><td>—</td><td>工具提示「Arrangement view: song-wide timeline overview (tracks × bars) to manage clips, section markers, tempo map and structure operations」。把编辑区切换为编排视图（可勾选；与混音台、自动化互斥）；见 <a href="arrange.html">编排、片段、标记与速度映射</a>。</td></tr>
           <tr><td>位置（Position）</td><td>—</td><td>实时显示播放头位置（小节:拍:十六分）。</td></tr>
           <tr><td>Master 滑块</td><td>—</td><td>主音量 0–100%，与混音台主输出推子同步。</td></tr>
-          <tr><td>导出 WAV（Export WAV）</td><td><kbd>⌘E</kbd></td><td>把乐曲导出为 WAV 音频文件。</td></tr>
-          <tr><td>设置…（Settings）</td><td>—</td><td>打开工程设置：工程名称、小节总数、循环区间。</td></tr>
+          <tr><td>导出音频（Export Audio）</td><td><kbd>⌘E</kbd></td><td>下载图标；工具提示「Export audio: WAV / MP3 / stems, with pre-export peak and loudness analysis (⌘E)」。打开音频导出对话框；见 <a href="export.html">导出音频、分轨与母带</a>。</td></tr>
+          <tr><td>设置…（Settings）</td><td>—</td><td>齿轮图标；工具提示「Project name, total bars, loop region」。打开工程设置。</td></tr>
         </tbody>
       </table>
     </div>
@@ -134,6 +139,7 @@
       <li><strong>钢琴卷帘</strong>：左侧是 C3–C6 的钢琴键盘，上方是小节标尺（1、2、3…），网格中的每个格子是一个吸附步长；单击空白即可新建音符。</li>
       <li><strong>歌词卡片</strong>：当前音色不是人声时，右上角提示「Switch to Vocal to hear them」（换成 Vocal 音色才会唱），表示可以填词但只有人声音色才会演唱。</li>
       <li><strong>虚拟钢琴</strong>：底部显示 C3–C5 两个八度的琴键与电脑键盘字母，选中的行列没有音符时弹奏只是试听。</li>
+      <li><strong>检查器面板</strong>：右侧边缘的检查器显示所选旋律轨的音色参数（Attack、Decay、Sustain、Release、Cutoff、Resonance、Detune、Mix）、琶音器、音阶锁定与采样器各区域——修改立即生效且可撤销（见 <a href="instruments.html#inspector">检查器面板</a>）。</li>
     </ul>
 
     <h2 id="first-song">4. 五分钟完成第一段音乐</h2>
@@ -144,10 +150,12 @@
       <li><strong>给旋律轨写音符</strong>：在左侧点击第 1 轨「Piano」，在钢琴卷帘空白处<strong>单击</strong>添加音符；<strong>按住拖动</strong>可一次把音符拉长；<strong>拖动已有的蓝色音符</strong>可改变音高和位置，<strong>拖动音符右边缘</strong>可调整长度。</li>
       <li><strong>给鼓组轨加鼓点</strong>：点击第 2 轨「Drums」，编辑区切换为步进鼓机；在每个鼓件行（Kick、Snare、Closed Hat…）的格子上<strong>单击</strong>添加 / 删除鼓点，<strong>按住拖动</strong>可以连续涂抹。右键任意小节可把这一小节的节奏复制到其他小节。</li>
       <li><strong>试听与循环</strong>：按 <kbd>空格</kbd> 播放 / 暂停；按 <kbd>L</kbd> 开启循环，只在循环区间内反复播放；按 <kbd>Return</kbd> 回到起点；按 <kbd>M</kbd> 开关节拍器。</li>
-      <li><strong>调整音色与混音</strong>：在轨道卡片上选择音色、拖动「音量（Volume）」「声像（Pan）」、选择「效果（Effect）」；需要更细致调整时点击工具栏「混音台（Mixer）」，为轨道设置均衡（EQ）、压缩器（Compressor，含预设与侧链）、发送（Send）、总线（Bus），再调整主音量与限幅开关。想让某个参数随小节自动变化，切到工具栏「自动化（Automation）」画曲线即可。</li>
+      <li><strong>调整音色与混音</strong>：在轨道卡片上选择音色、拖动「音量（Volume）」「声像（Pan）」、选择「效果（Effect）」，并在右侧<strong>检查器（Inspector）</strong>面板微调音色（Attack、Decay、Sustain、Release、Cutoff、Resonance、Detune、Mix，以及琶音器与音阶锁定开关）；需要更细致调整时点击工具栏「混音台（Mixer）」，为轨道设置均衡（EQ）、压缩器（Compressor，含预设与侧链）、发送（Send）、总线（Bus），再调整主音量与限幅开关。想让某个参数随小节自动变化，切到工具栏「自动化（Automation）」画曲线即可。</li>
       <li><strong>添加人声与歌词（可选）</strong>：把一条旋律轨的音色设为「人声 Vocal（Vocal）」或「男声 Vocal（Male Vocal）」，点击歌词卡片的「编辑歌词…（Edit Lyrics…）」按小节填写歌词与翻译。</li>
-      <li><strong>导出</strong>：按 <kbd>⌘E</kbd> 或点工具栏的导出图标导出 WAV；在「文件（File）」菜单里还可以导出 <code>.mid</code>。</li>
-      <li><strong>保存工程</strong>：按 <kbd>⌘S</kbd> 保存为 <code>.fmc</code> 文件。之后继续编辑时，FarisMC 会自动保存并在异常退出后提示恢复。</li>
+      <li><strong>添加音频与表情（可选）</strong>：<strong>轨道 → 录制音频…（Tracks → Record Audio…）</strong> 把麦克风录到音频轨，<strong>文件 → 导入音频…（File → Import Audio…）</strong> 导入 WAV / AIFF / FLAC / MP3 文件（双击片段可设置淡变、增益、音高与时间拉伸——见 <a href="audio.html">音频轨与录音</a>）。弹奏 MIDI 键盘可把弯音和调制录到弯音 / 调制车道（视图菜单中开关），用<strong>轨道 → 节奏与量化工具…（Tracks → Rhythm &amp; Quantize Tools…）</strong>（量化、摇摆、律动、人性化）塑造节奏，或用<strong>和弦编辑器（Chord Editor）</strong>标记和声（见 <a href="performance.html">表情、节奏工具与和弦</a>）。</li>
+      <li><strong>塑造编排（可选）</strong>：点击工具栏的<strong>编排（Arrange）</strong>查看整首歌曲；拖动片段移动它们（按住 Option 复制），拖动片段边缘裁剪，单击片段跳转到其编辑器。在小节标尺上拖动选择小节，然后用<strong>编排（Arrange）</strong>菜单复制、粘贴、插入、删除或移动小节，或整曲加倍 / 减半；用「添加段落标记…（Add section marker…）」添加段落标记，用「速度与拍号映射…（Tempo &amp; meter map…）」修改速度或拍号（见 <a href="arrange.html">编排、片段、标记与速度映射</a>）。</li>
+      <li><strong>导出</strong>：按 <kbd>⌘E</kbd> 或点击工具栏的下载图标打开<strong>导出音频（Export Audio）</strong>对话框，在其中选择 WAV（16 / 24 位、32 位浮点；44.1 / 48 / 96 kHz）、MP3 或分轨，以及导出范围和可选的导出前分析；如果希望使用主均衡、总线压缩、砖墙限幅器与响度目标，请先设置「文件 → 母带处理…（File → Mastering…）」。在「文件（File）」菜单里还可以导出 <code>.mid</code>。</li>
+      <li><strong>保存工程</strong>：按 <kbd>⌘S</kbd> 保存为 <code>.fmc</code> 文件；「文件 → 收集文件并另存为…（File → Collect Files and Save As…）」会把所有引用的音频文件复制到工程文件夹中。之后继续编辑时，FarisMC 会自动保存并在异常退出后提示恢复。</li>
     </ol>
 
     <figure class="shot">
@@ -156,24 +164,28 @@
     </figure>
 
     <h2 id="menus">5. 菜单栏速览</h2>
-    <p>FarisMC 顶部菜单栏共有 7 个菜单，几乎所有操作都能在这里找到入口。下表按菜单列出全部项目：</p>
+    <p>FarisMC 顶部菜单栏共有 8 个菜单，几乎所有操作都能在这里找到入口。下表按菜单列出全部项目：</p>
 
     <div class="table-wrap">
       <table>
         <thead><tr><th>菜单</th><th>菜单项</th><th>说明</th></tr></thead>
         <tbody>
           <tr>
-            <td rowspan="3"><strong>文件（File）</strong></td>
-            <td>新建（New）<kbd>⌘N</kbd>、打开…（Open…）<kbd>⌘O</kbd>、导入工程（合并轨道）…（Import Project (Merge Tracks)…）<kbd>⇧⌘I</kbd>、保存（Save）<kbd>⌘S</kbd>、另存为…（Save As…）<kbd>⇧⌘S</kbd>、最近打开（Recent Files）、退出（Quit）<kbd>⌘Q</kbd></td>
-            <td>工程文件的打开、保存与合并，详见 <a href="projects.html">工程管理</a>。</td>
+            <td rowspan="4"><strong>文件（File）</strong></td>
+            <td>新建（New）<kbd>⌘N</kbd>、打开…（Open…）<kbd>⌘O</kbd>、导入工程（合并轨道）…（Import Project (Merge Tracks)…）<kbd>⇧⌘I</kbd>、保存（Save）<kbd>⌘S</kbd>、另存为…（Save As…）<kbd>⇧⌘S</kbd>、最近打开（Recent Files）、示例工程（Example Projects）、退出（Quit）<kbd>⌘Q</kbd></td>
+            <td>工程文件的打开、保存、合并与示例工程，详见 <a href="projects.html">工程管理</a>。</td>
           </tr>
           <tr>
-            <td>导出 WAV（Export WAV）<kbd>⌘E</kbd>、导出 MIDI…（Export MIDI…）、导入 MIDI…（Import MIDI…）</td>
-            <td>导出音频 / MIDI、导入 MIDI，详见 <a href="export.html">导出 WAV</a> 与 <a href="midi.html">MIDI</a>。</td>
+            <td>导入语音包…（Import Extension Pack…）、下载神经语音运行时…（Download Neural Voice Runtime…）</td>
+            <td>安装外接人声扩展包与神经语音运行时，详见 <a href="instruments.html">音色、效果与扩展</a>。</td>
           </tr>
           <tr>
-            <td>设置…（Settings）</td>
-            <td>工程名称、小节总数、循环区间，详见 <a href="projects.html#settings">工程设置</a>。</td>
+            <td>导出音频（Export Audio）<kbd>⌘E</kbd>、导出 MIDI…（Export MIDI…）、导入 MIDI…（Import MIDI…）、导入音频…（Import Audio…）</td>
+            <td>导出音频（WAV / MP3 / 分轨）或 MIDI、把 MIDI 导入为轨道、把音频文件导入为音频片段，详见 <a href="export.html">导出音频、分轨与母带</a>、<a href="midi.html">MIDI</a> 与 <a href="audio.html">音频轨与录音</a>。</td>
+          </tr>
+          <tr>
+            <td>母带处理…（Mastering…）、收集文件并另存为…（Collect Files and Save As…）、设置…（Settings）</td>
+            <td>母带处理链；把音频文件打包进工程文件夹；工程名称、小节总数、循环区间。详见 <a href="export.html#mastering">母带处理</a>、<a href="audio.html#files">音频文件与工程可移植性</a> 与 <a href="projects.html#settings">工程设置</a>。</td>
           </tr>
           <tr>
             <td><strong>编辑（Edit）</strong></td>
@@ -182,28 +194,33 @@
           </tr>
           <tr>
             <td><strong>播放（Play）</strong></td>
-            <td>播放 / 暂停 <kbd>空格</kbd>、停止、录音 <kbd>R</kbd>、回到起点 <kbd>Return</kbd>；循环 <kbd>L</kbd>、节拍器 <kbd>M</kbd>、量化 1/16</td>
+            <td>播放（Play）<kbd>空格</kbd>、停止、录音 <kbd>R</kbd>、回到起点（Go to Start）<kbd>Return</kbd>；循环 <kbd>L</kbd>、节拍器 <kbd>M</kbd>、量化 1/16</td>
             <td>走带、循环、节拍器与录音量化，详见 <a href="transport.html">播放、循环与节拍器</a> 与 <a href="recording.html">录音与量化</a>。</td>
           </tr>
           <tr>
             <td><strong>轨道（Tracks）</strong></td>
-            <td>添加旋律轨、添加鼓组轨、添加总线轨（Bus）；重命名当前轨道…、编辑歌词…、混音通道（均衡 / 压缩）…、复位当前轨道混音参数（Reset Track Mix Settings）；复制当前轨道、上移当前轨道、下移当前轨道、删除当前轨道</td>
-            <td>轨道列表的全部操作，详见 <a href="tracks.html">轨道管理</a>、<a href="lyrics.html">歌词</a> 与 <a href="mixer.html">混音台</a>。</td>
+            <td>添加旋律轨、添加鼓组轨、添加音频轨、录制音频…（Record Audio…）、添加总线轨（Bus）；重命名当前轨道…、编辑歌词…、节奏与量化工具…（Rhythm &amp; Quantize Tools…）、和弦编辑器…（Chord Editor…）、加载样本…（Load Sample…）、混音通道（均衡 / 压缩）…、复位当前轨道混音参数（Reset Track Mix Settings）；复制当前轨道、上移当前轨道、下移当前轨道、删除当前轨道</td>
+            <td>轨道全部操作、麦克风录音、节奏工具、和弦与采样器加载，详见 <a href="tracks.html">轨道管理</a>、<a href="audio.html#record">录制音频</a>、<a href="performance.html">表情、节奏工具与和弦</a>、<a href="lyrics.html">歌词</a> 与 <a href="mixer.html">混音台</a>。</td>
+          </tr>
+          <tr>
+            <td><strong>编排（Arrange）</strong></td>
+            <td>编排（Arrange，切换视图）；添加段落标记…（Add section marker…）、标记…（Markers…）、速度与拍号映射…（Tempo &amp; meter map…）；复制所选小节（Copy selected bars）<kbd>⇧⌘C</kbd>、粘贴小节（Paste bars）<kbd>⇧⌘V</kbd>、插入空白小节（Insert empty bars）、删除所选小节（Delete selected bars）、将所选小节移到播放头（Move selected bars to playhead）、整曲加倍（Double structure）、整曲减半（Halve structure）</td>
+            <td>编排视图、段落标记、标记窗口、速度与拍号映射，以及小节范围的结构操作，详见 <a href="arrange.html">编排、片段、标记与速度映射</a>。</td>
           </tr>
           <tr>
             <td><strong>视图（View）</strong></td>
-            <td>放大时间轴 <kbd>⌘=</kbd>、缩小时间轴 <kbd>⌘−</kbd>；显示力度条（Show Velocity Lane）；混音台（Mixer）；自动化（Automation）；主题 ▸（Theme：跟随系统 / 浅色 / 深色）；语言 ▸（Language：简体中文 / English / العربية / Deutsch / Français / Español）</td>
-            <td>缩放、力度条、混音台与自动化视图、主题与语言，详见 <a href="appearance.html">外观、语言与快捷键</a>、<a href="mixer.html">混音台</a> 与 <a href="automation.html">自动化曲线</a>。</td>
+            <td>放大时间轴 <kbd>⌘=</kbd>、缩小时间轴 <kbd>⌘−</kbd>；显示力度条（Show Velocity Lane）、显示弯音车道（Show Pitch Bend Lane）、显示调制车道（Show Modulation Lane）；混音台（Mixer）；自动化（Automation）；编排（Arrange）；主题 ▸（Theme：跟随系统 / 浅色 / 深色）；语言 ▸（Language：简体中文 / English / العربية / Deutsch / Français / Español）</td>
+            <td>缩放、车道与视图开关、主题与语言，详见 <a href="appearance.html">外观、语言与快捷键</a>、<a href="piano-roll.html">钢琴卷帘</a>、<a href="performance.html#lanes">控制车道</a>、<a href="mixer.html">混音台</a>、<a href="automation.html">自动化曲线</a> 与 <a href="arrange.html">编排</a>。</td>
           </tr>
           <tr>
-            <td><strong>MIDI</strong></td>
+            <td><strong>MIDI 输入（MIDI Input）</strong></td>
             <td>启用外接 MIDI 输入、刷新 MIDI 设备、设备列表（未检测到时显示「未检测到 MIDI 输入设备」）</td>
             <td>外接 MIDI 键盘的开关与设备刷新，详见 <a href="midi.html#device">外接 MIDI 键盘</a>。</td>
           </tr>
           <tr>
             <td><strong>帮助（Help）</strong></td>
-            <td>快捷键速查、关于 FarisMC</td>
-            <td>打开快捷键对话框与关于对话框，详见 <a href="appearance.html#shortcuts">快捷键速查</a>。</td>
+            <td>快捷键（Keyboard Shortcuts）、关于 FarisMC（About FarisMC）</td>
+            <td>打开分组快捷键对话框与关于对话框，详见 <a href="appearance.html#shortcuts">快捷键速查</a>。</td>
           </tr>
         </tbody>
       </table>
@@ -215,13 +232,14 @@
         <thead><tr><th>操作</th><th>效果</th><th>出现位置</th></tr></thead>
         <tbody>
           <tr><td>单击</td><td>选中轨道、选中音符、切换鼓点、定位播放头（点标尺）</td><td>全局 / 钢琴卷帘 / 步进鼓机</td></tr>
-          <tr><td>双击</td><td>轨道：重命名；混音台通道条：打开均衡与压缩设置；自动化曲线：删除节点；钢琴卷帘：无</td><td>轨道列表 / 混音台 / 自动化</td></tr>
-          <tr><td>拖动</td><td>移动音符、调整长度、涂抹鼓点、拖动力度条、拖动推子与滑杆</td><td>钢琴卷帘 / 步进鼓机 / 混音台</td></tr>
-          <tr><td>右键</td><td>打开上下文菜单（音符、鼓点 / 鼓小节、轨道卡片）；自动化曲线：删除节点</td><td>钢琴卷帘 / 步进鼓机 / 轨道列表 / 自动化</td></tr>
+          <tr><td>双击</td><td>轨道：重命名；混音台通道条：打开均衡与压缩设置；自动化曲线：删除节点；编排视图：旋律 / 鼓组片段跳转到该小节的编辑器，音频片段打开其属性；标记窗口：跳转到该标记</td><td>轨道列表 / 混音台 / 自动化 / 编排</td></tr>
+          <tr><td>拖动</td><td>移动音符、调整长度、涂抹鼓点、拖动力度条、拖动推子与滑杆；在编排视图中拖动片段移动它、拖动片段边缘裁剪；在小节标尺上拖动选择一段小节范围</td><td>钢琴卷帘 / 步进鼓机 / 混音台 / 编排</td></tr>
+          <tr><td><kbd>Option</kbd> + 拖动</td><td>复制片段而不是移动它（旋律 / 鼓组片段吸附整小节；音频片段吸附 ¼ 拍）</td><td>编排</td></tr>
+          <tr><td>右键</td><td>打开上下文菜单（音符、鼓点 / 鼓小节、轨道卡片、编排视图中的片段，以及编排标尺上的段落标记以编辑它）；自动化曲线：删除节点</td><td>钢琴卷帘 / 步进鼓机 / 轨道列表 / 自动化 / 编排</td></tr>
           <tr><td><kbd>Shift</kbd> + 单击 / 拖动</td><td>加选 / 取消选择音符；在空白处拖动框选多个音符</td><td>钢琴卷帘</td></tr>
-          <tr><td><kbd>⌘</kbd>（macOS Command）</td><td>菜单中显示的 ⌘ 即 Command 键；<kbd>⌘</kbd> + 滚轮 / 触摸板缩放时间轴</td><td>钢琴卷帘</td></tr>
-          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>删除选中音符</td><td>钢琴卷帘</td></tr>
-          <tr><td><kbd>Esc</kbd></td><td>取消当前拖动 / 涂抹，或取消选中</td><td>钢琴卷帘 / 步进鼓机</td></tr>
+          <tr><td><kbd>⌘</kbd>（macOS Command）</td><td>菜单中显示的 ⌘ 即 Command 键；<kbd>⌘</kbd> + 滚轮 / 触摸板缩放时间轴；编排视图中 <kbd>Ctrl</kbd> + 滚轮缩放、<kbd>Shift</kbd> + 滚轮横向滚动</td><td>钢琴卷帘 / 编排</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>删除选中的音符，或编排视图中选中的片段（旋律 / 鼓组片段与音频片段皆可；用 ⌘Z 撤销）</td><td>钢琴卷帘 / 编排</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>取消当前拖动 / 涂抹，或取消选中（编排视图中也会取消小节范围选择）</td><td>钢琴卷帘 / 步进鼓机 / 编排</td></tr>
           <tr><td>电脑键盘字母</td><td>弹奏虚拟钢琴或触发鼓垫（选中旋律轨 / 鼓组轨时）</td><td>全局（无输入框焦点时）</td></tr>
         </tbody>
       </table>
@@ -233,14 +251,17 @@
       <li>想马上开始写旋律或鼓点？看 <a href="piano-roll.html">钢琴卷帘</a> 与 <a href="drum-machine.html">步进鼓机</a>。</li>
       <li>想让人声唱出歌词？看 <a href="lyrics.html">人声与歌词编排</a>。</li>
       <li>想让歌曲更饱满、更平衡？看 <a href="mixer.html">混音台</a> 与 <a href="automation.html">自动化曲线</a>。</li>
-      <li>想把作品导出成音频或 MIDI？看 <a href="export.html">导出 WAV</a> 与 <a href="midi.html">MIDI</a>。</li>
+      <li>想录制人声或乐器，或处理音频文件？看 <a href="audio.html">音频轨与录音</a>。</li>
+      <li>想塑造节奏、构建和弦、使用琶音器或添加弯音 / 调制？看 <a href="performance.html">表情、节奏工具与和弦</a>。</li>
+      <li>想管理片段、重复或删除整段乐曲、添加段落标记或改变歌曲中的速度？看 <a href="arrange.html">编排、片段、标记与速度映射</a>。</li>
+      <li>想把作品导出成音频（WAV / MP3 / 分轨）或 MIDI，或设置母带处理？看 <a href="export.html">导出音频、分轨与母带</a> 与 <a href="midi.html">MIDI</a>。</li>
     </ul>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="../index.html"><span class="lbl">← 返回</span><span class="ttl">文档首页</span></a>
       <a class="next" href="projects.html"><span class="lbl">下一章 →</span><span class="ttl">工程管理</span></a>
     </nav>
-    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

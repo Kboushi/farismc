@@ -38,22 +38,25 @@
       <a href="drum-machine.html">مُسلسِل الخطوات (مسارات الطبول)</a>
       <a href="keyboard.html">البيانو الافتراضي ولوحات الطبول ولوحة مفاتيح الحاسوب</a>
       <a class="active" href="recording.html">التسجيل والتكميم</a>
+      <a href="audio.html">مسارات الصوت والتسجيل</a>
       <a href="lyrics.html">الغناء والكلمات</a>
+      <a href="performance.html">التعبير وأدوات الإيقاع والكوردات</a>
+      <a href="arrange.html">التوزيع والمقاطع والعلامات وخريطة السرعة</a>
       <p class="group">الصوت والإخراج</p>
       <a href="transport.html">التشغيل والتكرار وبندول الإيقاع</a>
       <a href="instruments.html">الأصوات والمؤثرات والإضافات</a>
       <a href="mixer.html">المازج: إيكولايزر، ضغط، ناقلات (Bus) وإرسالات</a>
       <a href="automation.html">منحنيات الأتمتة</a>
       <a href="midi.html">استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</a>
-      <a href="export.html">تصدير WAV</a>
+      <a href="export.html">تصدير الصوت والمقاطع والماستر</a>
       <p class="group">الإعدادات والمراجع</p>
       <a href="appearance.html">المظهر واللغة والاختصارات</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">التوثيق</a> / التسجيل والتكميم</p>
+<p class="crumb"><a href="../index.html">التوثيق</a> / التسجيل والتكميم</p>
     <h1>التسجيل والتكميم</h1>
-    <p class="lead">التسجيل في FarisMC لا يسجّل صوت الميكروفون، بل <strong>يُدخل في الوقت الفعلي النغمات التي تعزفها على البيانو الافتراضي (بلوحة الحاسوب أو بالفأرة) أو على لوحة مفاتيح MIDI خارجية إلى المسار اللحني</strong>: بعد الضغط على <kbd>R</kbd> تبدأ القطعة بالتشغيل، وعند الإيقاف تظهر النغمات التي عزفتها للتو في بيانو رول وفق توقيتها. وتفعيل «Quantize 1/16 (تكميم 1/16)» يحاذي النغمات تلقائيًا مع الشبكة، فحتى لو لم يكن العزف دقيقًا تمامًا ستقع النغمات في الضربات الصحيحة.</p>
+    <p class="lead">تسجيل النوتات في FarisMC <strong>يسجّل النغمات التي تعزفها على المسار اللحني في الوقت الفعلي</strong> على البيانو الافتراضي (بلوحة الحاسوب أو بالفأرة) أو على لوحة مفاتيح MIDI خارجية: بعد الضغط على <kbd>R</kbd> تبدأ القطعة بالتشغيل، وعند الإيقاف تظهر النغمات التي عزفتها للتو في بيانو رول وفق توقيتها. وتفعيل «Quantize 1/16 (تكميم 1/16)» يحاذي النغمات تلقائيًا مع الشبكة، فحتى لو لم يكن العزف دقيقًا تمامًا ستقع النغمات في الضربات الصحيحة. (أما تسجيل صوت الميكروفون أو آلة بخط الإدخال (line-in) كـ<em>صوت</em> حقيقي فهو ميزة منفصلة: راجع <a href="audio.html#record">تسجيل الصوت</a> في <a href="audio.html">مسارات الصوت والتسجيل</a>.)</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -65,7 +68,7 @@
 
     <figure class="shot">
       <img src="../../images/toolbar.png" alt="شريط الأدوات الرئيسي">
-      <figcaption><b>الشكل 7-1</b>　شريط الأدوات الرئيسي (نمط الأيقونات): Play ▶، Stop ■، Record ● (نقطة حمراء)، Loop (التكرار)، BPM، Time Signature (الميزان)، Metronome (بندول الإيقاع)، Quantize 1/16 (أيقونة المغناطيس، وتُبرَز عند التفعيل)، Mixer (المازج)، Automation (الأتمتة)، Position (الموضع)، Master، Export (التصدير)، Settings (الإعدادات)</figcaption>
+      <figcaption><b>الشكل 7-1</b>　شريط الأدوات الرئيسي (نمط الأيقونات): Play ▶، Stop ■، Record ● (نقطة حمراء)، Loop (التكرار)، BPM، Time Signature (الميزان)، Metronome (بندول الإيقاع)، Quantize 1/16 (أيقونة المغناطيس، وتُبرَز عند التفعيل)، Mixer (المازج)، Automation (الأتمتة)، Arrange (التوزيع)، Position (الموضع)، Master، Export Audio (تصدير الصوت)، Settings (الإعدادات)</figcaption>
     </figure>
 
     <figure class="shot w-300">
@@ -84,7 +87,7 @@
         </tbody>
       </table>
     </div>
-    <p>تلميحات الأزرار (Tooltips) هي: زر التسجيل «Record: play and record the current melody track with the virtual keyboard (R)» (تسجيل: شغّل وسجّل المسار اللحني الحالي بلوحة المفاتيح الافتراضية)، وزر التكميم «Record quantize: snap recorded notes to 1/16-note grid when on» (تكميم التسجيل: عند التفعيل تُحاذى النغمات المسجّلة مع شبكة نغمات 1/16).</p>
+    <p>تلميحات الأزرار (Tooltips) هي: زر التسجيل «Record: play and input notes into the current melody track with the virtual keyboard (R)» (تسجيل: شغّل وأدخل النغمات في المسار اللحني الحالي بلوحة المفاتيح الافتراضية)، وزر التكميم «Record quantize: snap recorded notes to the 1/16-note grid when on» (تكميم التسجيل: عند التفعيل تُحاذى النغمات المسجّلة مع شبكة نغمات 1/16).</p>
 
     <h2 id="quantize">2. اختيار التكميم أو إلغاؤه</h2>
     <ol class="steps">
@@ -135,7 +138,7 @@
         <tbody>
           <tr><td>لوحة مفاتيح الحاسوب</td><td>اعزف بالأزرار A W S E D F T G Y H U J K، وبدّل الأوكتاف بالأزرار Z / X</td><td>100</td></tr>
           <tr><td>الفأرة</td><td>اضغط / اسحب على مفاتيح البيانو الافتراضي</td><td>100</td></tr>
-          <tr><td><span id="ext"></span>لوحة مفاتيح MIDI خارجية</td><td>يجب أولًا تمكين إدخال MIDI الخارجي من قائمة MIDI (راجع <a href="midi.html#ext">لوحة مفاتيح MIDI الخارجية</a>)</td><td>الشدة الفعلية القادمة من الجهاز (1–127)؛ ومسار التسجيل هو نفسه المتبع مع لوحة مفاتيح الحاسوب والفأرة</td></tr>
+          <tr><td><span id="ext"></span>لوحة مفاتيح MIDI خارجية</td><td>يجب أولًا تمكين إدخال MIDI الخارجي من قائمة MIDI (راجع <a href="midi.html#ext">لوحة مفاتيح MIDI الخارجية</a>)</td><td>الشدة الفعلية القادمة من الجهاز (1–127)؛ ومسار التسجيل هو نفسه المتبع مع لوحة مفاتيح الحاسوب والفأرة. وإذا حرّكت عجلة انحناء الطبقة (pitch bend) أو عجلة التعديل (modulation) أثناء التسجيل، تُسجَّل حركاتها في مسارَي Pitch Bend / Modulation للمسار (راجع <a href="performance.html#record-expr">تسجيل التعبير</a>)</td></tr>
         </tbody>
       </table>
     </div>
@@ -191,17 +194,18 @@
           <tr><td>النغمات المسجّلة أكثر انتظامًا من عزفي / تغيّرت مواضعها</td><td>خيار Quantize 1/16 مفعّل، فحُوذيت النغمات مع الشبكة. أوقف أيقونة المغناطيس ثم سجّل من جديد لتحتفظ بالتوقيت الأصلي.</td></tr>
           <tr><td>النغمات التي عزفتها لم تُسجَّل</td><td>تحقّق ممّا يلي: هل بدأت العزف بعد الضغط على R؛ هل عزفت خارج طول القطعة (يمكن زيادة إجمالي عدد المازورات)؛ هل اخترت لوحة مفاتيح MIDI خارجية دون تمكينها من قائمة MIDI؛ هل تركيز الواجهة داخل نافذة FarisMC.</td></tr>
           <tr><td>سجّلت خطأً وأريد الإعادة</td><td>اضغط <kbd>⌘Z</kbd> مرة واحدة لإلغاء التسجيل كاملًا؛ أو اضغط R من جديد وسجّل مرة أخرى (ستُضاف النغمات الجديدة إلى المسار الأصلي، ويمكنك حذف القديمة حسب الحاجة).</td></tr>
-          <tr><td>هل يمكن تسجيل مسار طبول؟</td><td>ليس حاليًا. نظّم إيقاع الطبول في مُسلسِل الخطوات؛ فلوحات الطبول للاستماع فقط.</td></tr>
+          <tr><td>هل يمكن تسجيل مسار طبول؟</td><td>لا يستهدف تسجيل النوتات إلا المسارات اللحنية. نظّم إيقاعات الطبول في مُسلسِل الخطوات (فلوحات الطبول للاستماع فقط)؛ وإذا أردت تسجيل طبول حقيقية فسجّلها صوتًا على مسار صوتي عبر Tracks → Record Audio… (راجع <a href="audio.html#record">تسجيل الصوت</a>).</td></tr>
+          <tr><td>كيف أسجّل الميكروفون أو آلة حقيقية؟</td><td>الضغط على R لا يسجّل إلا النوتات. وللصوت اختر <strong>Tracks → Record Audio…</strong>: في نافذة «Record Audio» اختر جهاز الإدخال والقنوات ومعدل أخذ العينات، وانقر «Start Recording»، وعند الانتهاء انقر «Stop Recording» ثم «Use Recording». والنتيجة مقطع صوتي على مسار صوتي. والخطوات الكاملة في <a href="audio.html#record">تسجيل الصوت</a>.</td></tr>
           <tr><td>أثناء التسجيل يبدو الصوت مختلفًا عن وقت التشغيل؟</td><td>أثناء العزف تسمع الصوت التجريبي للبيانو الافتراضي (صوت المسار نفسه، دون معالجة المستوى / التوزيع الصوتي (Pan) / المؤثرات / الإيكولايزر / الضغط). وبعد انتهاء التسجيل شغّل القطعة لتسمع النتيجة بعد المزج.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="keyboard.html"><span class="lbl">→ الفصل السابق</span><span class="ttl">البيانو الافتراضي ولوحات الطبول ولوحة مفاتيح الحاسوب</span></a>
-      <a class="next" href="lyrics.html"><span class="lbl">الفصل التالي ←</span><span class="ttl">الغناء والكلمات</span></a>
+      <a class="next" href="audio.html"><span class="lbl">الفصل التالي ←</span><span class="ttl">مسارات الصوت والتسجيل</span></a>
     </nav>
-    <div class="site-foot">دليل FarisMC · ينطبق على FarisMC v0.6.0 · لقطات الشاشة بواجهة إنجليزية</div>
+<div class="site-foot">دليل FarisMC · ينطبق على FarisMC v1.2.3 · لقطات الشاشة بواجهة إنجليزية</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

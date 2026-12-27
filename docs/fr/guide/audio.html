@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pistes audio &amp; enregistrement · Guide FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Afficher/masquer la navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guide d'utilisation</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Accueil</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../../guide/audio.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/audio.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/audio.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/audio.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="audio.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/audio.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Démarrage</p>
+      <a href="overview.html">Présentation de l'interface &amp; démarrage rapide</a>
+      <a href="projects.html">Gestion des projets</a>
+      <p class="group">Édition &amp; création</p>
+      <a href="tracks.html">Gestion des pistes</a>
+      <a href="piano-roll.html">Piano roll (pistes mélodiques)</a>
+      <a href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
+      <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
+      <a href="recording.html">Enregistrement &amp; quantification</a>
+      <a class="active" href="audio.html">Pistes audio &amp; enregistrement</a>
+      <a href="lyrics.html">Voix &amp; paroles</a>
+      <a href="performance.html">Expression, outils rythmiques &amp; accords</a>
+      <a href="arrange.html">Arrangement, clips, marqueurs &amp; carte de tempo</a>
+      <p class="group">Son &amp; sortie</p>
+      <a href="transport.html">Lecture, boucle &amp; métronome</a>
+      <a href="instruments.html">Instruments, effets &amp; extensions</a>
+      <a href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
+      <a href="automation.html">Courbes d'automatisation</a>
+      <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
+      <a href="export.html">Export audio, stems &amp; mastering</a>
+      <p class="group">Paramètres &amp; référence</p>
+      <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Documentation</a> / Pistes audio &amp; enregistrement</p>
+    <h1>Pistes audio &amp; enregistrement</h1>
+    <p class="lead">Outre les instruments intégrés des pistes mélodiques et batterie, FarisMC peut lire de l'audio réel : les <strong>pistes audio</strong> contiennent des extraits avec forme d'onde que vous enregistrez au microphone ou importez depuis WAV / AIFF (FLAC / MP3 décodés par <code>pedalboard</code> intégré). Les extraits audio peuvent être déplacés, rognés, scindés, pourvus de fondus, dotés d'un gain, transposés (±12 demi-tons) et étirés temporellement avec WSOLA, indépendamment ou automatiquement calés sur le BPM du projet. Ce chapitre explique comment ajouter une piste audio, importer et enregistrer de l'audio, disposer les extraits sur la timeline, modifier les propriétés d'un extrait et conserver des fichiers audio portables avec le projet.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Les captures de ce chapitre utilisent l'interface anglaise ; les noms d'interface cités dans le texte correspondent aux captures. Cliquez sur une capture pour l'agrandir.</span>
+    </div>
+
+    <h2 id="what">1. Qu'est-ce qu'une piste audio ?</h2>
+    <p>Une piste audio est un troisième type de piste, à côté des pistes mélodiques et des pistes batterie. Elle n'utilise ni instrument ni notes ; elle lit des <strong>extraits audio</strong> qui pointent vers des fichiers audio sur le disque. Sélectionnez une piste audio : la zone d'édition devient la timeline de la piste audio ; le clavier virtuel, le séquenceur pas-à-pas et le panneau des paroles sont masqués car ils ne s'appliquent pas à l'audio.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Zone</th><th>Interface anglaise</th><th>Explication</th></tr></thead>
+        <tbody>
+          <tr><td>Badge de la carte de piste</td><td>Audio</td><td>Affiché à droite de l'en-tête de la piste. La liste déroulante d'instrument affiche « Audio » et est verrouillée (les pistes audio n'ont pas d'instrument).</td></tr>
+          <tr><td>Volume par défaut</td><td>80%</td><td>Les nouvelles pistes audio démarrent à 80 % de volume et avec un pan centré ; mute / solo, pan, effet, envois, routage de bus, EQ, compresseur et automatisation fonctionnent exactement comme sur les autres pistes.</td></tr>
+          <tr><td>Titre de l'éditeur</td><td>Audio track · Audio 1   Double-click a clip to edit properties, drag to move, drag edges to trim, right-click to split / delete</td><td>Le titre d'arrangement au-dessus de la timeline de la piste audio, suivi d'un rappel en une ligne des gestes de la souris.</td></tr>
+          <tr><td>Limite de pistes</td><td>At most 16 tracks</td><td>Les pistes audio comptent dans la même limite de 16 pistes par projet que les pistes mélodiques et batterie.</td></tr>
+          <tr><td>Lecture et export</td><td>—</td><td>Les extraits audio sont rendus à travers le volume, le pan, l'EQ, le compresseur, l'effet, les envois et l'automatisation de la piste, et apparaissent dans l'export WAV / MP3, les stems et l'analyse avant export.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="add">2. Ajouter une piste audio</h2>
+    <ul class="checks">
+      <li><strong>Menu Tracks</strong> : <strong>Tracks → Add Audio Track</strong> (Pistes → Ajouter une piste audio). Une nouvelle piste nommée « Audio 1 », « Audio 2 »… est ajoutée à la fin et sélectionnée.</li>
+      <li><strong>Panneau des pistes</strong> : cliquez sur <strong>+ Add Track</strong> en bas de la liste des pistes et choisissez <strong>Audio track (record / import audio)</strong> (piste audio : enregistrer / importer de l'audio ; ce menu est aussi accessible depuis la zone Tracks → Add Melody Track ; l'info-bulle du bouton indique « Add a melody, drum or audio track (up to 16) » — ajouter une piste mélodique, batterie ou audio, jusqu'à 16).</li>
+      <li><strong>Automatique</strong> : <strong>File → Import Audio…</strong> et <strong>Tracks → Record Audio…</strong> créent une piste audio pour vous lorsque la piste actuellement sélectionnée n'est pas une piste audio. Si le projet compte déjà 16 pistes, la barre d'état affiche « At most 16 tracks are allowed; cannot create a new audio track » (16 pistes au maximum ; impossible de créer une nouvelle piste audio).</li>
+    </ul>
+    <div class="tip">
+      <span class="tag">Astuce</span>Si votre projet possède déjà une piste audio, sélectionnez-la d'abord avant d'importer ou d'enregistrer : l'extrait est alors ajouté à cette piste, à la position de la tête de lecture, au lieu de créer une nouvelle piste.
+    </div>
+
+    <h2 id="import">3. Importer de l'audio</h2>
+    <ol class="steps">
+      <li>Placez la tête de lecture à l'endroit où l'extrait doit commencer (l'extrait est toujours placé à la position de la tête de lecture ; il est borné pour qu'au moins 1/4 de temps reste dans le morceau).</li>
+      <li>Choisissez <strong>File → Import Audio…</strong> (info-bulle : « Import WAV / AIFF / FLAC / MP3 into an audio track (creates one automatically if the current track is not an audio track) » — importer un WAV / AIFF / FLAC / MP3 dans une piste audio, en créant une automatiquement si la piste actuelle n'est pas une piste audio).</li>
+      <li>Choisissez un fichier audio. WAV et AIFF / AIF sont pris en charge nativement ; FLAC et MP3 sont décodés par <code>pedalboard</code> intégré, sans installation supplémentaire.</li>
+      <li>FarisMC crée un extrait audio sur la piste audio : le nom de l'extrait est le nom du fichier sans extension (60 caractères au maximum), et sa durée est la durée du fichier convertie en temps au tempo actuel (par exemple, 6 secondes à 88 BPM ≈ 8,8 temps). Si l'extrait dépasse la dernière mesure, le projet s'agrandit automatiquement (jusqu'à 64 mesures).</li>
+      <li>L'extrait est sélectionné et la barre d'état affiche « Imported audio “<em>name</em>” (<em>N</em> beats, undoable) » (audio « <em>name</em> » importé, <em>N</em> temps, annulable) — appuyez sur <kbd>⌘Z</kbd> pour annuler un import.</li>
+    </ol>
+    <div class="warn">
+      <span class="tag">Attention</span>Si l'import échoue, une boîte de dialogue intitulée « Audio import failed » (échec de l'import audio) apparaît avec l'un de ces messages :
+      <ul>
+        <li>« Audio file not found: <em>path</em> » — le fichier choisi n'existe plus.</li>
+        <li>« Unsupported audio format: <em>ext</em> (supported: WAV / AIFF / FLAC / MP3) » — choisissez l'un des formats pris en charge.</li>
+        <li>« Cannot read audio file: <em>error</em> » — le fichier est endommagé ou ne peut pas être décodé (FLAC / MP3 utilisent le décodeur <code>pedalboard</code> intégré).</li>
+      </ul>
+    </div>
+
+    <h2 id="record">4. Enregistrer de l'audio</h2>
+    <p>Choisissez <strong>Tracks → Record Audio…</strong> (Pistes → Enregistrer de l'audio…) pour ouvrir le panneau « Record Audio ». L'ouverture de l'enregistrement met la lecture en pause si le transport est en cours. Vous pouvez enregistrer le microphone directement dans le projet tout en écoutant le reste du morceau comme référence.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Commande (interface anglaise)</th><th>Explication</th></tr></thead>
+        <tbody>
+          <tr><td>Input device:</td><td>Liste les périphériques d'entrée audio disponibles ; la première entrée est « (System Default) » (périphérique par défaut du système). Lorsqu'aucun périphérique n'existe, le champ affiche « No audio input device detected » (aucun périphérique d'entrée audio détecté) et l'enregistrement est impossible.</td></tr>
+          <tr><td>Channels:</td><td>« Mono (1 channel) » ou « Stereo (2 channels) ».</td></tr>
+          <tr><td>Sample rate:</td><td>44100 Hz ou 48000 Hz. Les enregistrements sont toujours sauvegardés en WAV 24 bits.</td></tr>
+          <tr><td>Monitoring:</td><td>« Input monitoring: send input straight to output while recording » (envoi direct de l'entrée vers la sortie pendant l'enregistrement) — permet d'entendre l'entrée pendant l'enregistrement. Info-bulle : « Monitoring has latency; wear headphones to avoid the microphone picking up the speakers and causing feedback » (la surveillance a une latence ; portez un casque pour éviter que le microphone capte les haut-parleurs et provoque un larsen).</td></tr>
+          <tr><td>Reference playback:</td><td>« Play the project as a reference while recording (from the playhead) » (jouer le projet comme référence pendant l'enregistrement, depuis la tête de lecture) — lance la lecture du projet depuis la tête de lecture pour jouer par-dessus (disponible lorsque le projet contient des pistes).</td></tr>
+          <tr><td>Vumètre et état</td><td>Une barre de niveau d'entrée en direct ; l'état indique « Not recorded » (non enregistré), « Recording… <em>0.0</em> s », puis après l'arrêt « Recorded <em>dur</em> s (<em>sr</em> Hz · Mono/Stereo) ».</td></tr>
+          <tr><td>Boutons</td><td>« Start Recording » / « Stop Recording » (démarrer / arrêter l'enregistrement), puis « Use Recording » (utiliser l'enregistrement, pour l'accepter) ou « Cancel » (annuler, pour rejeter la prise).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol class="steps">
+      <li>Sélectionnez la piste audio dans laquelle vous voulez enregistrer (ou n'importe quelle autre piste — l'enregistrement ajoute alors automatiquement une nouvelle piste audio, nommée « Audio <em>N</em> »).</li>
+      <li>Ouvrez <strong>Tracks → Record Audio…</strong>, choisissez le périphérique d'entrée, les canaux et la fréquence d'échantillonnage, et cochez éventuellement Monitoring (utilisez un casque) ou Reference playback.</li>
+      <li>Cliquez sur <strong>Start Recording</strong>. Au premier lancement, macOS demande l'autorisation d'utiliser le microphone — cliquez sur « Allow » (autoriser). Si vous l'avez refusée auparavant, ouvrez Réglages Système → Confidentialité et sécurité → Microphone, activez FarisMC à cet endroit, puis enregistrez à nouveau.</li>
+      <li>Jouez ou chantez ; arrêtez avec <strong>Stop Recording</strong>. Vous pouvez réécouter avec la lecture de référence et réenregistrer avant d'accepter.</li>
+      <li>Cliquez sur <strong>Use Recording</strong>. La prise est sauvegardée en WAV 24 bits, ajoutée comme extrait audio à la position de la tête de lecture sur la piste audio (le projet s'agrandit automatiquement si nécessaire) et reçoit un nom unique tel que « Recording 1 ». Barre d'état : « Added recording “<em>name</em>” to the audio track (<em>dur</em> s, undoable) » (enregistrement « <em>name</em> » ajouté à la piste audio, <em>dur</em> s, annulable).</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Remarque</span>Les fichiers enregistrés sont écrits dans le dossier <code>audio/</code> à côté du fichier de projet sous le nom <code>recording-YYYYMMDD-HHMMSS.wav</code> (un suffixe numérique est ajouté si le nom existe déjà). Si le projet n'a pas encore été enregistré, les enregistrements vont dans <code>~/Library/Application Support/FarisMC/recordings/</code> ; utilisez <strong>File → Collect Files and Save As…</strong> (section 8) pour les regrouper avec le projet plus tard.
+    </div>
+    <div class="warn">
+      <span class="tag">Attention</span>Les erreurs d'enregistrement apparaissent dans une boîte de dialogue intitulée « Cannot record » (enregistrement impossible) :
+      <ul>
+        <li>« No audio input device is available in this environment; cannot record » — branchez un microphone ou une interface audio, puis rouvrez le panneau.</li>
+        <li>« Recording failed: <em>error</em> » — le flux d'entrée n'a pas pu démarrer ; vérifiez le périphérique et la fréquence d'échantillonnage choisie.</li>
+        <li>« No audio data was recorded » — rien n'a été capturé ; enregistrez pendant au moins un instant avant de cliquer sur Stop Recording.</li>
+      </ul>
+      Si le fichier WAV ne peut pas être écrit, une boîte intitulée « Failed to Save Recording » (échec de l'enregistrement) affiche « Cannot save recording file: <em>error</em> ».
+    </div>
+
+    <h2 id="arrange">5. Disposer les extraits audio sur la timeline</h2>
+    <p>Sur une piste audio, l'éditeur affiche une piste unique avec un aperçu de forme d'onde pour chaque extrait. Les gestes suivants s'appliquent directement sur la timeline :</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Action</th><th>Comment</th><th>Résultat / barre d'état</th></tr></thead>
+        <tbody>
+          <tr><td>Sélectionner</td><td>Cliquez sur un extrait.</td><td>« Audio clip “<em>name</em>”: starts at bar <em>N</em> · length <em>B</em> beats » (extrait audio « <em>name</em> » : début mesure <em>N</em> · durée <em>B</em> temps).</td></tr>
+          <tr><td>Déplacer</td><td>Faites glisser le corps de l'extrait vers la gauche / la droite.</td><td>Le début s'aligne sur des pas de 1/4 de temps dans le morceau ; « Audio clip moved to bar <em>N</em> (undoable) ».</td></tr>
+          <tr><td>Rogner la fin</td><td>Faites glisser le bord droit.</td><td>La fin ne peut aller que jusqu'où le permet l'audio source restant ; « Audio clip trimmed to end of bar <em>N</em> (undoable) ».</td></tr>
+          <tr><td>Rogner le début</td><td>Faites glisser le bord gauche.</td><td>Le début se déplace et le <strong>Start offset</strong> (décalage de début) est ajusté pour que l'audio ne saute pas ; « Audio clip start trimmed to bar <em>N</em> (undoable) ».</td></tr>
+          <tr><td>Copier</td><td>Clic droit → <strong>Duplicate clip</strong> (dupliquer l'extrait).</td><td>Option-glisser ne duplique pas les extraits audio. La copie est placée directement après l'extrait : « Audio clip copied to bar <em>N</em> (undoable) » ; s'il n'y a pas de place, « No space after the clip to place a copy ».</td></tr>
+          <tr><td>Supprimer</td><td>Sélectionnez puis appuyez sur <kbd>Delete</kbd> / <kbd>Backspace</kbd>, ou clic droit → <strong>Delete clip</strong> (supprimer l'extrait).</td><td>« Audio clip deleted (undoable) » ; le fichier audio lui-même n'est pas supprimé du disque.</td></tr>
+          <tr><td>Effacer la sélection</td><td>Appuyez sur <kbd>Esc</kbd>.</td><td>—</td></tr>
+          <tr><td>Modifier les propriétés</td><td>Double-cliquez sur l'extrait, ou clic droit → <strong>Open properties…</strong> (ouvrir les propriétés…).</td><td>Ouvre la boîte « Audio clip — <em>name</em> » (section 6).</td></tr>
+          <tr><td>Scinder</td><td>Clic droit à la position de coupe → <strong>Split at click</strong> (scinder au clic).</td><td>Conserve au moins 1/4 de temps de chaque côté (sinon l'élément est désactivé et la barre d'état indique « Cannot split here: keep at least 1/4 beat from the clip edges »). La partie droite continue à partir de la même source avec son décalage avancé, conserve le fondu de sortie et démarre sans fondu d'entrée. « Audio clip split here (undoable) ».</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Les extraits peuvent se chevaucher ou se toucher ; tous les extraits de la piste sont mixés ensemble. Un extrait en sourdine affiche l'étiquette « Muted » (en sourdine) et est ignoré lors de la lecture, de l'export et de l'analyse.</p>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-audio-clip.png" alt="Boîte de propriétés d'un extrait audio : nom de l'extrait, position de départ, durée, décalage de début, gain, fondus, hauteur, étirement temporel, suivi du BPM du projet, case à cocher de sourdine et ligne d'informations">
+      <figcaption><b>Figure 8-1</b>　Boîte « Audio clip — Piano Intro » : nom de l'extrait, début / durée en temps, décalage de début en secondes de la source, gain en dB, fondu d'entrée / fondu de sortie en temps, hauteur en demi-tons, étirement temporel, « Follow project BPM » (suivre le BPM du projet) et la case de sourdine ; la ligne d'informations indique « Effective stretch ×1.00 · clip plays 5.45 s · uses 5.45 s of source audio (6.00 s total) » et « Gain -3.0 dB · pitch +2.0 semitones »</figcaption>
+    </figure>
+
+    <h2 id="props">6. Boîte de dialogue des propriétés de l'extrait</h2>
+    <p>Un double-clic sur un extrait (ou clic droit → <strong>Open properties…</strong>) ouvre « Audio clip — <em>name</em> ». Chaque modification est appliquée à l'extrait lorsque vous cliquez sur <strong>OK</strong> ; la barre d'état affiche alors « Audio clip properties updated (undoable) ». <strong>Cancel</strong> abandonne les modifications.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Champ (interface anglaise)</th><th>Plage / valeur par défaut</th><th>Explication</th></tr></thead>
+        <tbody>
+          <tr><td>Clip name:</td><td>60 caractères au maximum</td><td>L'étiquette dessinée sur l'extrait dans la timeline et dans la vue Arrangement.</td></tr>
+          <tr><td>Start position:</td><td>temps</td><td>La position de départ de l'extrait sur la timeline (en temps, alignée sur 1/4 de temps).</td></tr>
+          <tr><td>Length:</td><td>temps</td><td>La durée de l'extrait ; limitée par l'audio source restant après le décalage de début et par la durée du morceau.</td></tr>
+          <tr><td>Start offset (source audio):</td><td>secondes</td><td>À quel point de la source l'extrait commence — permet de sauter l'intro silencieuse d'un enregistrement sans modifier le fichier.</td></tr>
+          <tr><td>Gain:</td><td>dB, −36 à +24</td><td>Gain de l'extrait appliqué en plus du volume de la piste.</td></tr>
+          <tr><td>Fades: Fade in / Fade out</td><td>temps, 0 à la durée de l'extrait</td><td>Fondu d'entrée linéaire au début de l'extrait et fondu de sortie à la fin, pour éviter les clics et les coupures nettes après un rognage.</td></tr>
+          <tr><td>Pitch:</td><td>±12 demi-tons</td><td>Transpose l'extrait sans changer sa durée (le changement de hauteur est compensé par l'étirement temporel).</td></tr>
+          <tr><td>Time stretch:</td><td>×0.5 à ×2.0</td><td>Ralentit (facteur plus petit, plus long) ou accélère (facteur plus grand, plus court) l'audio source sans changer la hauteur (WSOLA).</td></tr>
+          <tr><td>Follow project BPM (source tempo: <em>N</em> BPM)</td><td>tempo source 20–400 BPM</td><td>Coché, l'extrait suit le tempo du projet : l'étirement effectif devient <em>Time stretch × source tempo ÷ project BPM</em> (borné à ×0,25–×4,0), de sorte qu'une boucle enregistrée à un autre tempo reste calée.</td></tr>
+          <tr><td>Mute this clip (excluded from playback and export)</td><td>activé / désactivé</td><td>Met en sourdine uniquement cet extrait ; la piste et ses autres extraits continuent de jouer.</td></tr>
+          <tr><td>Ligne d'informations</td><td>—</td><td>Exemple : « Effective stretch ×1.00 · clip plays 5.45 s · uses 5.45 s of source audio (6.00 s total) » et « Gain -3.0 dB · pitch +2.0 semitones » ; lorsque la hauteur, l'étirement ou Follow BPM est utilisé, elle ajoute « Pitch and time stretch (WSOLA) are applied during rendering; long clips may take a few seconds. » (le changement de hauteur et l'étirement temporel WSOLA sont appliqués au rendu ; les extraits longs peuvent prendre quelques secondes).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="stretch">7. Hauteur, étirement temporel et suivi du BPM</h2>
+    <ul class="checks">
+      <li><strong>La hauteur et le tempo sont indépendants.</strong> Pitch transpose l'extrait en demi-tons (±12) tout en conservant sa durée ; Time stretch modifie la vitesse de lecture (et donc la quantité d'audio source consommée par l'extrait) tout en conservant la hauteur.</li>
+      <li><strong>La durée de l'extrait prime.</strong> La timeline joue toujours l'extrait pendant sa <em>Length</em> ; l'étirement ne change que la quantité du fichier source utilisée dans cette durée. Si l'extrait devient plus long que la source étirée, le temps restant est silencieux.</li>
+      <li><strong>Follow BPM</strong> est le moyen le plus simple de caler des boucles : cochez « Follow project BPM » et saisissez le tempo d'origine de la boucle ; les changements de tempo ultérieurs dans la carte de tempo étirent l'extrait en conséquence (dans la limite ×0,25–×4,0).</li>
+      <li><strong>Coût de rendu</strong> : le changement de hauteur et l'étirement WSOLA sont traités au moment du rendu ; le résultat est mis en cache par fichier, si bien que la lecture, l'export et l'analyse le réutilisent. Les extraits très longs peuvent prendre quelques secondes la première fois.</li>
+    </ul>
+
+    <h2 id="files">8. Fichiers audio et portabilité du projet</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Sujet</th><th>Comportement</th></tr></thead>
+        <tbody>
+          <tr><td>Où l'audio est stocké</td><td>Les extraits audio référencent le fichier audio ; ils ne l'intègrent pas dans le projet <code>.fmc</code>. Un chemin situé dans le dossier du projet est enregistré relativement au fichier <code>.fmc</code> (par exemple <code>audio/piano-intro.wav</code>), les autres chemins sont enregistrés en chemins absolus.</td></tr>
+          <tr><td>Enregistrement et enregistrement automatique</td><td>L'enregistrement ordinaire et l'enregistrement automatique n'écrivent que le fichier de projet et ne copient jamais l'audio. Les nouveaux enregistrements sont écrits automatiquement dans le dossier <code>audio/</code> du projet.</td></tr>
+          <tr><td>Déplacer un projet</td><td>Déplacez le fichier <code>.fmc</code> avec son dossier <code>audio/</code> (et le dossier <code>samples/</code> si vous utilisez l'instrument Sampler) pour conserver des chemins relatifs valides.</td></tr>
+          <tr><td>Fichiers manquants à l'ouverture</td><td>Si un fichier audio est introuvable à l'ouverture d'un projet, une boîte de dialogue intitulée « Audio File Not Found » demande « Audio file not found: <em>path</em> — Locate this file now? » avec <strong>Locate…</strong> (choisir le fichier dans la boîte « Locate Audio File » ; la barre d'état affiche alors « Relocated <em>N</em> audio clips ») ou <strong>Skip</strong> (ignorer). Les extraits ignorés restent sur la timeline et sont dessinés avec « Audio file missing » (fichier audio manquant) ; ils restent silencieux jusqu'à ce que vous les relocalisiez.</td></tr>
+          <tr><td>Tout regrouper</td><td><strong>File → Collect Files and Save As…</strong> demande un dossier de destination, copie chaque fichier audio référencé dans <code>audio/</code> (et les échantillons du sampler dans <code>samples/</code>) à l'intérieur, réécrit les chemins en chemins relatifs et enregistre <code>&lt;project title&gt;.fmc</code> à cet endroit. Barre d'état : « Collected <em>N</em> audio files and saved as <em>name</em> ». En cas d'échec : « Collect Files Failed » / « Cannot collect files: <em>error</em> » ou « Audio file not found: <em>path</em> ».</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="faq">9. Questions fréquentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question / symptôme</th><th>Réponse</th></tr></thead>
+        <tbody>
+          <tr><td>Je n'entends pas l'extrait audio.</td><td>Vérifiez le volume de la piste et le volume master, si la piste ou l'extrait est en sourdine (M / « Mute this clip »), si une autre piste est en solo, et si l'extrait affiche « Audio file missing ».</td></tr>
+          <tr><td>Pourquoi le clavier virtuel a-t-il disparu ?</td><td>Une piste audio est sélectionnée. Les pistes audio n'ont pas d'instrument — sélectionnez une piste mélodique pour retrouver le piano roll, le clavier virtuel et le panneau des paroles.</td></tr>
+          <tr><td>L'import d'un MP3 ou d'un FLAC échoue.</td><td>Le fichier est peut-être endommagé ou utilise un codec non pris en charge ; FLAC / MP3 sont décodés par <code>pedalboard</code> intégré. Essayez de convertir le fichier en WAV ou AIFF.</td></tr>
+          <tr><td>Puis-je copier un extrait audio avec Option-glisser ?</td><td>Non — la duplication par Option-glisser ne concerne que les extraits mélodiques et batterie. Utilisez clic droit → <strong>Duplicate clip</strong>, qui place une copie juste après l'extrait.</td></tr>
+          <tr><td>Où sont enregistrés mes enregistrements ?</td><td>Dans le dossier <code>audio/</code> à côté du projet sous le nom <code>recording-YYYYMMDD-HHMMSS.wav</code> ; pour les projets non enregistrés, dans <code>~/Library/Application Support/FarisMC/recordings/</code>. Utilisez <strong>Collect Files and Save As…</strong> pour les regrouper.</td></tr>
+          <tr><td>La durée de l'extrait a changé après une modification du tempo.</td><td>Seuls les extraits dont « Follow project BPM » est coché suivent le tempo (leur étirement effectif change, si bien qu'une même durée musicale utilise plus ou moins d'audio source). Décochez-le pour que l'extrait reste fixe.</td></tr>
+          <tr><td>Les stems incluent-ils les pistes audio ?</td><td>Oui — chaque piste audible, y compris les pistes audio, reçoit son propre stem WAV ; voir <a href="export.html">Export audio</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<nav class="pager">
+      <a class="prev" href="recording.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Enregistrement &amp; quantification</span></a>
+      <a class="next" href="lyrics.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Voix &amp; paroles</span></a>
+    </nav>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.2.3 · Captures d'écran en interface anglaise</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

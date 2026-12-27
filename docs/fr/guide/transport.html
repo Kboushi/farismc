@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
       <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
       <a href="recording.html">Enregistrement &amp; quantification</a>
+      <a href="audio.html">Pistes audio &amp; enregistrement</a>
       <a href="lyrics.html">Voix &amp; paroles</a>
+      <a href="performance.html">Expression, outils rythmiques &amp; accords</a>
+      <a href="arrange.html">Arrangement, clips, marqueurs &amp; carte de tempo</a>
       <p class="group">Son &amp; sortie</p>
       <a class="active" href="transport.html">Lecture, boucle &amp; métronome</a>
       <a href="instruments.html">Instruments, effets &amp; extensions</a>
       <a href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
       <a href="automation.html">Courbes d'automatisation</a>
       <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
-      <a href="export.html">Export WAV</a>
+      <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Documentation</a> / Lecture, boucle &amp; métronome</p>
+<p class="crumb"><a href="../index.html">Documentation</a> / Lecture, boucle &amp; métronome</p>
     <h1>Lecture, boucle &amp; métronome</h1>
-    <p class="lead">Dans la barre d'outils principale, les contrôles de la partie centrale gèrent le « transport » du morceau : lecture / pause, arrêt, retour au début, boucle, tempo (BPM), signature rythmique, métronome, affichage de la position et volume général. Ce chapitre décrit, un par un, la façon d'utiliser chaque contrôle, les messages affichés dans la barre d'état et leur effet sur la lecture et sur l'export.</p>
+    <p class="lead">Dans la barre d'outils principale, les contrôles de la partie centrale gèrent le « transport » du morceau : lecture / pause, arrêt, retour au début, boucle, tempo (BPM), signature rythmique, métronome, affichage de la position et volume général. Ce chapitre décrit, un par un, la façon d'utiliser chaque contrôle, les messages affichés dans la barre d'état et leur effet sur la lecture et sur l'export. (Les changements de tempo au fil du morceau et les changements de signature rythmique sont traités dans <a href="arrange.html#tempo">Carte de tempo et de signature rythmique</a>.)</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -65,12 +68,12 @@
 
     <figure class="shot">
       <img src="../../images/toolbar.png" alt="Barre d'outils principale">
-      <figcaption><b>Figure 9-1</b>　Barre d'outils principale (mode icônes) : lecture ▶, arrêt ■, enregistrement ●, boucle, BPM 88, signature 4/4, métronome, quantification, mixeur, automatisation, position, Master, export, réglages</figcaption>
+      <figcaption><b>Figure 12-1</b>　Barre d'outils principale (mode icônes) : lecture ▶, arrêt ■, enregistrement ●, boucle, BPM 88, signature 4/4, métronome, quantification, mixeur, automatisation, arrange, position, Master, export (Export Audio), réglages</figcaption>
     </figure>
 
     <figure class="shot w-300">
       <img src="../../images/menu-play.png" alt="Menu Play">
-      <figcaption><b>Figure 9-2</b>　Menu « Play » (Lecture) : Play (Space), Stop, Record (R), Go to Start (↵), Loop (L), Metronome (M), Quantize 1/16</figcaption>
+      <figcaption><b>Figure 12-2</b>　Menu « Play » (Lecture) : Play (Space), Stop, Record (R), Go to Start (↵), Loop (L), Metronome (M), Quantize 1/16</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -80,9 +83,9 @@
           <tr><td>Lecture / pause (Play / Pause)</td><td>▶ (devient ⏸ pendant la lecture)</td><td><kbd>Space</kbd></td><td>Démarre la lecture depuis la position actuelle de la tête de lecture ; appuyez une nouvelle fois pendant la lecture pour mettre en pause et rester sur place.</td></tr>
           <tr><td>Arrêt (Stop)</td><td>■</td><td>—</td><td>Arrête la lecture et ramène la tête de lecture au début du morceau (1:1:1).</td></tr>
           <tr><td>Retour au début (Go to Start)</td><td>— (uniquement dans le menu Play)</td><td><kbd>Return</kbd></td><td>Ramène la tête de lecture au début du morceau ; si la lecture est en cours, elle reprend depuis le début.</td></tr>
-          <tr><td>Boucle (Loop)</td><td>icône de boucle en flèches (cochable)</td><td><kbd>L</kbd></td><td>Lit en boucle à l'intérieur de la plage de boucle ; la plage se modifie dans les réglages (« Settings »).</td></tr>
-          <tr><td>Tempo (BPM)</td><td>champ numérique</td><td>—</td><td>Définit le nombre de battements par minute (40–240).</td></tr>
-          <tr><td>Signature rythmique (Time Signature)</td><td>liste déroulante 4/4, 3/4</td><td>—</td><td>Définit le nombre de temps par mesure.</td></tr>
+          <tr><td>Boucle (Loop)</td><td>icône de boucle en flèches (cochable)</td><td><kbd>L</kbd></td><td>Lit en boucle à l'intérieur de la plage de boucle ; la plage se modifie dans les réglages (« Settings »). Lorsque la boucle est active, la boîte de dialogue Export Audio propose aussi la plage de boucle comme plage d'export.</td></tr>
+          <tr><td>Tempo (BPM)</td><td>champ numérique</td><td>—</td><td>Définit le tempo de base en battements par minute (40–240). Lorsqu'une carte de tempo est utilisée, ce champ modifie le tempo de son premier nœud (mesure 1).</td></tr>
+          <tr><td>Signature rythmique (Time Signature)</td><td>liste déroulante 4/4, 3/4</td><td>—</td><td>Définit le nombre de temps par mesure. Lorsqu'une carte de signature rythmique est utilisée, ce champ modifie la signature du premier nœud (mesure 1).</td></tr>
           <tr><td>Métronome (Metronome)</td><td>icône de métronome (cochable)</td><td><kbd>M</kbd></td><td>Émet un « clic » régulier pendant la lecture ; il n'est jamais enregistré dans le fichier exporté.</td></tr>
           <tr><td>Position (Position)</td><td>texte Position 1:1:1</td><td>—</td><td>Affiche en temps réel la position de la tête de lecture : mesure : temps : double-croche.</td></tr>
           <tr><td>Volume général (Master)</td><td>curseur Master</td><td>—</td><td>Contrôle le volume de sortie global (0–100 %), synchronisé avec le fader master du mixeur.</td></tr>
@@ -121,11 +124,15 @@
       <li>Modifier le BPM met à jour la vitesse de lecture du morceau, le temps correspondant à chaque mesure, le rendu des voix et les exports suivants ; la modification entre dans l'historique d'annulation (<kbd>⌘Z</kbd> permet de l'annuler).</li>
     </ol>
     <p>L'infobulle du champ BPM est « Tempo: beats per minute (40–240) » (Tempo : battements par minute (40–240)).</p>
+    <div class="note">
+      <span class="tag">Remarque</span>Si le morceau utilise une carte de tempo à plusieurs points, le champ BPM affiche toujours le tempo du <strong>premier nœud (mesure 1)</strong> et saisir une nouvelle valeur ne modifie que ce nœud : les changements de tempo suivants restent tels quels. Pour ajouter des changements de tempo au fil du morceau, utilisez Arrange → Tempo &amp; meter map… (<a href="arrange.html#tempo">Carte de tempo et de signature rythmique</a>).
+    </div>
 
     <h2 id="ts">5. Signature rythmique (Time Signature)</h2>
     <ol class="steps">
       <li>Cliquez sur la liste déroulante de signature de la barre d'outils (infobulle « Time Signature », soit Signature rythmique) et choisissez entre <strong>4/4</strong> et <strong>3/4</strong>.</li>
       <li>Le changement prend effet immédiatement ; <kbd>⌘Z</kbd> permet de l'annuler.</li>
+      <li>Cette liste déroulante définit la <strong>signature de base (mesure 1)</strong>. Les changements de signature aux mesures suivantes s'ajoutent dans Arrange → Tempo &amp; meter map… et s'affichent au même endroit sur la règle (<a href="arrange.html#tempo">Carte de tempo et de signature rythmique</a>).</li>
     </ol>
     <div class="table-wrap">
       <table>
@@ -151,7 +158,7 @@
 
     <figure class="shot w-720">
       <img src="../../images/dialog-song-settings.png" alt="Boîte de dialogue Project Settings">
-      <figcaption><b>Figure 9-3</b>　Boîte de dialogue « Project Settings » (Réglages du projet) : Project name, Total bars, Loop start (bar), Loop end (inclusive)</figcaption>
+      <figcaption><b>Figure 12-3</b>　Boîte de dialogue « Project Settings » (Réglages du projet) : Project name, Total bars, Loop start (bar), Loop end (inclusive)</figcaption>
     </figure>
 
     <h3>6.2 Activer et désactiver la boucle</h3>
@@ -166,7 +173,7 @@
       <li>La plage de boucle se compte en <strong>mesures</strong>, bornes incluses (par exemple mesures 1–8 signifie du début de la mesure 1 à la fin de la mesure 8).</li>
       <li>Si la tête de lecture se trouve en dehors de la plage de boucle, appuyer sur lecture démarre automatiquement au début de la plage de boucle.</li>
       <li>L'état de la boucle et la plage sont enregistrés avec le projet et restent valables à la prochaine ouverture.</li>
-      <li>Quand la boucle est active, l'export WAV demande d'abord la plage à exporter (morceau entier ou plage de boucle uniquement), voir <a href="export.html#range">Plage d'export</a>.</li>
+      <li>Quand la boucle est active, la boîte de dialogue Export Audio (<kbd>⌘E</kbd>) propose la plage de boucle comme plage d'export : <strong>Range: Loop region (bars x–y)</strong> à côté de Whole song — le fichier contient lui-même la plage une seule fois, sans répétition ; voir <a href="export.html#dialog">La boîte de dialogue Export Audio</a>.</li>
     </ul>
 
     <h2 id="metronome">7. Métronome</h2>
@@ -176,7 +183,7 @@
       <li>Lancez la lecture pour entendre un « clic » à chaque temps : le 1er temps de chaque mesure est plus aigu et plus marqué, les autres temps sont plus graves, ce qui permet de repérer facilement l'accent de la mesure.</li>
     </ol>
     <div class="note">
-      <span class="tag">Remarque</span>Le métronome ne sonne que pendant la lecture (y compris pendant la lecture qui accompagne l'enregistrement) et <strong>n'est pas écrit dans le fichier WAV exporté</strong> ; son état est enregistré dans le projet. L'infobulle est « Metronome (M): audible during playback only, not included in exports » (Métronome (M) : audible uniquement pendant la lecture, non inclus dans les exports).
+      <span class="tag">Remarque</span>Le métronome ne sonne que pendant la lecture (y compris pendant la lecture qui accompagne l'enregistrement) et <strong>n'est pas écrit dans les fichiers audio exportés</strong> (WAV, MP3 ou stems) ; son état est enregistré dans le projet. L'infobulle est « Metronome (M): audible during playback only, not included in exports » (Métronome (M) : audible uniquement pendant la lecture, non inclus dans les exports).
     </div>
 
     <h2 id="position">8. Affichage de la position (Bar : Beat : Sixteenth)</h2>
@@ -192,14 +199,14 @@
       <li>Le réglage prend effet immédiatement (inutile d'attendre un nouveau rendu) et la barre d'état n'affiche rien de particulier ; le nouveau volume est enregistré avec le projet.</li>
       <li>Le volume général de la barre d'outils et le fader de volume principal en bas du mixeur sont <strong>synchronisés dans les deux sens</strong> : faire glisser l'un fait bouger l'autre (voir <a href="mixer.html#master">Canal principal et limiteur</a>).</li>
     </ol>
-    <p>Le volume général s'applique à la lecture et à l'export WAV (le mixage final est multiplié par le volume général) ; le WAV exporté est toujours rendu avec le volume général du moment de l'export. Si vous avez dessiné une courbe d'automatisation pour le volume général dans le mixeur, la lecture et l'export suivent cette courbe (voir <a href="mixer.html">Mixeur</a> et le chapitre consacré aux courbes d'automatisation).</p>
+    <p>Le volume général s'applique à la lecture et à l'export audio (le mixage est multiplié par le volume général) ; le fichier exporté est toujours rendu avec le volume général du moment de l'export. Si vous avez dessiné une courbe d'automatisation pour le volume général dans le mixeur, la lecture et l'export suivent cette courbe (voir <a href="mixer.html">Mixeur</a> et le <a href="automation.html#master-volume">chapitre consacré aux courbes d'automatisation</a>). En plus du volume général, la chaîne Mastering (égaliseur maître, compresseur de bus, limiteur brickwall, cible de loudness) façonne le mixage à l'export — voir <a href="export.html#mastering">Mastering</a>.</p>
 
     <h2 id="seek">10. Déplacer la tête de lecture</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Méthode</th><th>Action</th><th>Effet</th></tr></thead>
         <tbody>
-          <tr><td>Cliquer sur la règle</td><td>Cliquer sur la règle des mesures en haut du piano roll / du séquenceur pas-à-pas</td><td>La tête de lecture saute à cet endroit (avec aimantation à la grille)</td></tr>
+          <tr><td>Cliquer sur la règle</td><td>Cliquer sur la règle des mesures en haut du piano roll / du séquenceur pas-à-pas</td><td>La tête de lecture saute à cet endroit (avec aimantation à la grille) ; la règle de la ligne de temps de la vue Arrangement fonctionne de la même façon</td></tr>
           <tr><td>Faire glisser sur la règle</td><td>Maintenir le clic et glisser vers la gauche ou la droite sur la règle</td><td>La tête de lecture se déplace en continu, pour une écoute rapide</td></tr>
           <tr><td>Retour au début</td><td>Appuyer sur <kbd>Return</kbd></td><td>La tête de lecture revient à 1:1:1</td></tr>
           <tr><td>Arrêt</td><td>Cliquer sur ■ dans la barre d'outils</td><td>Arrête et revient à 1:1:1</td></tr>
@@ -224,20 +231,22 @@
         <tbody>
           <tr><td>Appuyer sur Espace ne lance rien</td><td>Vérifiez que le focus n'est pas dans le champ BPM ni dans une fenêtre de dialogue ; lors de la première lecture d'un projet contenant des voix, attendez la fin du rendu (la barre d'état affiche « Rendering vocals… playback starts automatically when ready »).</td></tr>
           <tr><td>La lecture s'arrête au milieu / tourne sans fin</td><td>Vérifiez si la boucle est activée (l'icône de boucle de la barre d'outils est-elle mise en évidence ?) : une fois activée, la lecture tourne en continu dans la plage de boucle. Appuyez sur <kbd>L</kbd> pour la désactiver et lire le morceau en entier.</td></tr>
-          <tr><td>On n'entend pas le métronome dans l'export</td><td>C'est le fonctionnement normal : le métronome ne sonne que pendant la lecture et l'enregistrement ; il n'est écrit ni dans le WAV ni dans le MIDI exportés.</td></tr>
+          <tr><td>On n'entend pas le métronome dans l'export</td><td>C'est le fonctionnement normal : le métronome ne sonne que pendant la lecture et l'enregistrement ; il n'est écrit ni dans les fichiers WAV / MP3 / stems ni dans le MIDI exportés.</td></tr>
+          <tr><td>J'ai activé Loop, mais le fichier exporté n'est pas répété</td><td>La boucle n'affecte que la lecture dans FarisMC. Avec Range réglé sur Loop region (bars x–y), le fichier exporté contient cette plage une seule fois, sans répétition ; exportez Whole song pour obtenir l'arrangement complet (voir <a href="export.html#content">Contenu exporté et spécifications audio</a>).</td></tr>
+          <tr><td>Le champ BPM n'affiche pas la valeur de ma carte de tempo</td><td>Le champ BPM affiche toujours le tempo du premier nœud (mesure 1). Les changements de tempo suivants sont listés dans Arrange → Tempo &amp; meter map… et affichés sur la règle de la ligne de temps (voir <a href="arrange.html#tempo">Carte de tempo et de signature rythmique</a>).</td></tr>
           <tr><td>J'ai changé le BPM mais la vitesse n'a pas changé</td><td>Le champ BPM ne s'applique qu'après avoir appuyé sur Entrée ou perdu le focus ; vérifiez aussi que la tête de lecture ne se trouve pas en dehors de la plage de boucle.</td></tr>
           <tr><td>En passant en 3/4, les notes suivantes ont disparu</td><td>Le changement de signature raccourcit le morceau et les notes qui dépassent la nouvelle longueur sont tronquées. Appuyez sur <kbd>⌘Z</kbd> pour annuler le changement de signature.</td></tr>
           <tr><td>L'affichage de position ne correspond pas à ce que j'attendais</td><td>Le format est « mesure : temps : double-croche », les trois nombres commencent à 1 et dépendent de la signature actuelle (16 pas par mesure en 4/4, 12 pas par mesure en 3/4).</td></tr>
-          <tr><td>Le fichier exporté est plus faible après avoir bougé le curseur Master</td><td>Le volume général s'applique au résultat exporté. Remettez-le à 100 % ou relancez l'export.</td></tr>
+          <tr><td>Le fichier exporté est plus faible après avoir bougé le curseur Master</td><td>Le volume général s'applique au résultat exporté. Remettez-le à 100 % ou relancez l'export. Si vous avez utilisé File → Mastering… avec une cible de loudness, vérifiez l'analyse pré-export dans la boîte de dialogue Export Audio (<a href="export.html#analysis">Analyse pré-export</a>).</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
-      <a class="prev" href="lyrics.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Voix &amp; paroles</span></a>
+<nav class="pager">
+      <a class="prev" href="arrange.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Arrangement, clips, marqueurs &amp; carte de tempo</span></a>
       <a class="next" href="instruments.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Instruments, effets &amp; extensions</span></a>
     </nav>
-    <div class="site-foot">Guide FarisMC · Valable pour FarisMC v0.6.0 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.2.3 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

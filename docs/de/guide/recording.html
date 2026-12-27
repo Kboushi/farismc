@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
       <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
       <a class="active" href="recording.html">Aufnahme &amp; Quantisierung</a>
+      <a href="audio.html">Audiospuren &amp; Aufnahme</a>
       <a href="lyrics.html">Gesang &amp; Songtext</a>
+      <a href="performance.html">Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</a>
+      <a href="arrange.html">Arrangement, Clips, Markierungen &amp; Tempo Map</a>
       <p class="group">Klang &amp; Ausgabe</p>
       <a href="transport.html">Wiedergabe, Loop &amp; Metronom</a>
       <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
       <a href="mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
       <a href="automation.html">Automationskurven</a>
       <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
-      <a href="export.html">WAV-Export</a>
+      <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Dokumentation</a> / Aufnahme &amp; Quantisierung</p>
+<p class="crumb"><a href="../index.html">Dokumentation</a> / Aufnahme &amp; Quantisierung</p>
     <h1>Aufnahme &amp; Quantisierung</h1>
-    <p class="lead">Die Aufnahme in FarisMC ist keine Mikrofonaufnahme: Sie nimmt die Töne, die Sie mit dem virtuellen Klavier (Computertastatur, Maus) oder einem externen MIDI-Keyboard spielen, <strong>in Echtzeit in einer Melodiespur</strong> auf. Nach dem Drücken von <kbd>R</kbd> beginnt die Wiedergabe des Stücks; beim Beenden erscheinen die gerade gespielten Noten zeitgenau in der Klavierrolle. Mit aktiviertem „Quantize 1/16“ (Quantisierung auf 1/16) werden die Noten automatisch am Raster ausgerichtet, sodass selbst ein etwas ungenaues Spielen auf dem richtigen Schlag landet.</p>
+    <p class="lead">Die Notenaufnahme in FarisMC nimmt die Töne, die Sie mit dem virtuellen Klavier (Computertastatur, Maus) oder einem externen MIDI-Keyboard spielen, <strong>in Echtzeit in einer Melodiespur</strong> auf. Nach dem Drücken von <kbd>R</kbd> beginnt die Wiedergabe des Stücks; beim Beenden erscheinen die gerade gespielten Noten zeitgenau in der Klavierrolle. Mit aktiviertem „Quantize 1/16“ (Quantisierung auf 1/16) werden die Noten automatisch am Raster ausgerichtet, sodass selbst ein etwas ungenaues Spielen auf dem richtigen Schlag landet. (Das Aufnehmen eines Mikrofons oder Line-In-Instruments als echte <em>Audio</em>-Aufnahme ist eine separate Funktion: siehe <a href="audio.html#record">Audio aufnehmen</a> in <a href="audio.html">Audiospuren &amp; Aufnahme</a>.)</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -65,7 +68,7 @@
 
     <figure class="shot">
       <img src="../../images/toolbar.png" alt="Haupt-Werkzeugleiste">
-      <figcaption><b>Abbildung 7-1</b>　Haupt-Werkzeugleiste (Icon-Modus): Wiedergabe ▶, Stopp ■, Aufnahme ● (roter Punkt), Loop, BPM, Taktart, Metronom, Quantize 1/16 (Magnet-Symbol, hervorgehoben, wenn aktiv), Mixer, Automation, Position, Master, Export, Einstellungen</figcaption>
+      <figcaption><b>Abbildung 7-1</b>　Haupt-Werkzeugleiste (Icon-Modus): Wiedergabe ▶, Stopp ■, Aufnahme ● (roter Punkt), Loop, BPM, Taktart, Metronom, Quantize 1/16 (Magnet-Symbol, hervorgehoben, wenn aktiv), Mixer, Automation, Arrange, Position, Master, Export Audio, Einstellungen</figcaption>
     </figure>
 
     <figure class="shot w-300">
@@ -84,7 +87,7 @@
         </tbody>
       </table>
     </div>
-    <p>Die Tooltips der Schaltflächen lauten: „Aufnahme: Wiedergabe starten und in die aktuelle Melodiespur mit dem virtuellen Keyboard aufnehmen (R)“ und „Aufnahme-Quantisierung: Aufgenommene Noten beim Aktivieren auf das 1/16-Notenraster ausrichten“.</p>
+    <p>Die Tooltips der Schaltflächen lauten: „Aufnahme: Wiedergabe starten und Noten in die aktuelle Melodiespur mit dem virtuellen Keyboard eingeben (R)“ und „Aufnahme-Quantisierung: Aufgenommene Noten beim Aktivieren auf das 1/16-Notenraster ausrichten“.</p>
 
     <h2 id="quantize">2. Quantisierung wählen</h2>
     <ol class="steps">
@@ -135,7 +138,7 @@
         <tbody>
           <tr><td>Computertastatur</td><td>Mit A W S E D F T G Y H U J K spielen, mit Z / X die Oktave wechseln</td><td>100</td></tr>
           <tr><td>Maus</td><td>Auf den Tasten des virtuellen Klaviers drücken / gleiten</td><td>100</td></tr>
-          <tr><td><span id="ext"></span>Externes MIDI-Keyboard</td><td>Zuerst im Menü MIDI die externe MIDI-Eingabe aktivieren (siehe <a href="midi.html#ext">Externes MIDI-Keyboard</a>)</td><td>Die tatsächliche Anschlagstärke des Geräts (1–127); der Aufnahmeablauf ist derselbe wie bei Computertastatur und Maus</td></tr>
+          <tr><td><span id="ext"></span>Externes MIDI-Keyboard</td><td>Zuerst im Menü MIDI die externe MIDI-Eingabe aktivieren (siehe <a href="midi.html#ext">Externes MIDI-Keyboard</a>)</td><td>Die tatsächliche Anschlagstärke des Geräts (1–127); der Aufnahmeablauf ist derselbe wie bei Computertastatur und Maus. Wenn Sie während der Aufnahme das Pitch-Bend-Rad oder das Modulationsrad bewegen, werden die Bewegungen in die Pitch-Bend- / Modulationsspuren der Spur aufgenommen (siehe <a href="performance.html#record-expr">Ausdruck aufnehmen</a>)</td></tr>
         </tbody>
       </table>
     </div>
@@ -191,17 +194,18 @@
           <tr><td>Die aufgenommenen Noten liegen ordentlicher als gespielt / wurden verschoben</td><td>Quantize 1/16 ist aktiv, die Noten wurden am Raster ausgerichtet. Deaktivieren Sie das Magnet-Symbol, bevor Sie erneut aufnehmen, um die ursprünglichen Zeitwerte zu erhalten.</td></tr>
           <tr><td>Gespielte Noten wurden nicht aufgenommen</td><td>Prüfen Sie: Haben Sie erst nach dem Drücken von R zu spielen begonnen? Haben Sie außerhalb der Stücklänge gespielt (erhöhen Sie ggf. die Gesamtzahl der Takte)? Haben Sie ein externes MIDI-Keyboard gewählt, es aber nicht im Menü MIDI aktiviert? Liegt der Fokus der Oberfläche im FarisMC-Fenster?</td></tr>
           <tr><td>Falsch aufgenommen und neu beginnen</td><td>Machen Sie die gesamte Aufnahme mit einmal <kbd>⌘Z</kbd> rückgängig; oder drücken Sie erneut R und nehmen Sie noch einmal auf (neue Noten werden an die Spur angehängt, alte können Sie bei Bedarf löschen).</td></tr>
-          <tr><td>Kann man Drum-Spuren aufnehmen?</td><td>Derzeit nicht. Drum-Rhythmen programmieren Sie im Step-Sequenzer; die Drum-Pads dienen nur zum Probehören.</td></tr>
+          <tr><td>Kann man Drum-Spuren aufnehmen?</td><td>Die Notenaufnahme gilt nur für Melodiespuren. Drum-Rhythmen programmieren Sie im Step-Sequenzer (die Drum-Pads dienen nur zum Probehören); wenn Sie echte Drums aufnehmen möchten, nehmen Sie sie über Tracks → Record Audio… als Audio auf einer Audiospur auf (siehe <a href="audio.html#record">Audio aufnehmen</a>).</td></tr>
+          <tr><td>Wie nehme ich ein Mikrofon oder ein echtes Instrument auf?</td><td>Mit <kbd>R</kbd> werden nur Noten aufgenommen. Für Audio wählen Sie <strong>Tracks → Record Audio…</strong>: Wählen Sie im Dialog „Record Audio“ Eingabegerät, Kanäle und Abtastrate, klicken Sie auf „Start Recording“, und wenn Sie fertig sind auf „Stop Recording“ und anschließend auf „Use Recording“. Das Ergebnis ist ein Audio-Clip auf einer Audiospur. Die vollständigen Schritte stehen in <a href="audio.html#record">Audio aufnehmen</a>.</td></tr>
           <tr><td>Der Klang während der Aufnahme klingt anders als bei der Wiedergabe?</td><td>Beim Spielen hören Sie den Vorschauklang des virtuellen Klaviers (den Spuraklang selbst, ohne Lautstärke / Panorama / Effekte / EQ / Kompression). Starten Sie nach dem Ende der Aufnahme die Wiedergabe, um das gemischte Ergebnis zu hören.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="keyboard.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</span></a>
-      <a class="next" href="lyrics.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Gesang &amp; Songtext</span></a>
+      <a class="next" href="audio.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Audiospuren &amp; Aufnahme</span></a>
     </nav>
-    <div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v0.6.0 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.2.3 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

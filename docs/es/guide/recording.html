@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Secuenciador por pasos (pistas de batería)</a>
       <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>
       <a class="active" href="recording.html">Grabación y cuantización</a>
+      <a href="audio.html">Pistas de audio y grabación</a>
       <a href="lyrics.html">Voces y letras</a>
+      <a href="performance.html">Expresión, herramientas rítmicas y acordes</a>
+      <a href="arrange.html">Arreglo, clips, marcadores y mapa de tempo</a>
       <p class="group">Sonido y salida</p>
       <a href="transport.html">Reproducción, bucle y metrónomo</a>
       <a href="instruments.html">Instrumentos, efectos y extensiones</a>
       <a href="mixer.html">Mezclador: EQ, compresión, buses y envíos</a>
       <a href="automation.html">Curvas de automatización</a>
       <a href="midi.html">Importación, exportación MIDI y teclado externo</a>
-      <a href="export.html">Exportar WAV</a>
+      <a href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Documentación</a> / Grabación y cuantización</p>
+<p class="crumb"><a href="../index.html">Documentación</a> / Grabación y cuantización</p>
     <h1>Grabación y cuantización</h1>
-    <p class="lead">La grabación de FarisMC no graba sonido de micrófono, sino que <strong>graba en tiempo real en una pista melódica</strong> las notas que tocas con el piano virtual (teclado del ordenador, ratón) o con un teclado MIDI externo: al pulsar <kbd>R</kbd> la canción empieza a reproducirse y, cuando la detienes, las notas que acabas de tocar aparecen por tiempo en el piano roll. Si activas «Quantize 1/16» (cuantizar 1/16), las notas se alinean automáticamente a la cuadrícula, de modo que, aunque toques con algo de imprecisión, caen en el tiempo correcto.</p>
+    <p class="lead">La grabación de notas de FarisMC <strong>graba en tiempo real en una pista melódica</strong> las notas que tocas con el piano virtual (teclado del ordenador, ratón) o con un teclado MIDI externo: al pulsar <kbd>R</kbd> la canción empieza a reproducirse y, cuando la detienes, las notas que acabas de tocar aparecen por tiempo en el piano roll. Si activas «Quantize 1/16» (cuantizar 1/16), las notas se alinean automáticamente a la cuadrícula, de modo que, aunque toques con algo de imprecisión, caen en el tiempo correcto. (Grabar un micrófono o un instrumento de línea como <em>audio</em> real es una función independiente: consulta <a href="audio.html#record">Grabar audio</a> en <a href="audio.html">Pistas de audio y grabación</a>.)</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -65,7 +68,7 @@
 
     <figure class="shot">
       <img src="../../images/toolbar.png" alt="Barra de herramientas principal">
-      <figcaption><b>Figura 7-1</b>　Barra de herramientas principal (modo iconos): reproducir ▶, detener ■, grabar ● (círculo rojo), bucle, BPM, indicación de compás, metrónomo, cuantizar 1/16 (icono de imán, resaltado cuando está activado), mezclador, automatización, posición, Master, exportar, ajustes</figcaption>
+      <figcaption><b>Figura 7-1</b>　Barra de herramientas principal (modo iconos): reproducir ▶, detener ■, grabar ● (círculo rojo), bucle, BPM, indicación de compás, metrónomo, cuantizar 1/16 (icono de imán, resaltado cuando está activado), mezclador, automatización, arreglo, posición, Master, exportar audio, ajustes</figcaption>
     </figure>
 
     <figure class="shot w-300">
@@ -84,7 +87,7 @@
         </tbody>
       </table>
     </div>
-    <p>Las indicaciones emergentes de los botones son: «Grabar: reproducir y grabar la pista melódica actual con el teclado virtual (R)» y «Cuantización de grabación: cuando está activada, alinea las notas grabadas a la cuadrícula de notas de 1/16».</p>
+    <p>Las indicaciones emergentes de los botones son: «Grabar: reproducir e introducir notas en la pista melódica actual con el teclado virtual (R)» y «Cuantización de grabación: alinea las notas grabadas a la cuadrícula de notas de 1/16 cuando está activada».</p>
 
     <h2 id="quantize">2. Elegir si cuantizar</h2>
     <ol class="steps">
@@ -135,7 +138,7 @@
         <tbody>
           <tr><td>Teclado del ordenador</td><td>Toca con A W S E D F T G Y H U J K; Z / X para cambiar de octava</td><td>100</td></tr>
           <tr><td>Ratón</td><td>Mantén pulsado / desliza sobre las teclas del piano virtual</td><td>100</td></tr>
-          <tr><td><span id="ext"></span>Teclado MIDI externo</td><td>Primero hay que activar la entrada MIDI externa en el menú MIDI (consulta <a href="midi.html#ext">Teclado MIDI externo</a>)</td><td>La velocidad real que envía el dispositivo (1–127); el proceso de grabación es el mismo que con el teclado del ordenador o el ratón</td></tr>
+          <tr><td><span id="ext"></span>Teclado MIDI externo</td><td>Primero hay que activar la entrada MIDI externa en el menú MIDI (consulta <a href="midi.html#ext">Teclado MIDI externo</a>)</td><td>La velocidad real que envía el dispositivo (1–127); el proceso de grabación es el mismo que con el teclado del ordenador o el ratón. Si mueves la rueda de pitch bend o la rueda de modulación durante la grabación, los movimientos se graban en los carriles Pitch Bend / Modulation de la pista (consulta <a href="performance.html#record-expr">Grabar expresión</a>)</td></tr>
         </tbody>
       </table>
     </div>
@@ -191,17 +194,18 @@
           <tr><td>Las notas grabadas salen más ordenadas de lo que toqué / se han desplazado de sitio</td><td>La opción Quantize 1/16 está activada y las notas se han alineado a la cuadrícula. Desactiva el icono de imán y vuelve a grabar para conservar el tiempo original.</td></tr>
           <tr><td>Las notas que toqué no se han grabado</td><td>Comprueba: si empezaste a tocar después de pulsar R; si tocaste fuera de la longitud de la canción (puedes aumentar el total de compases); si seleccionaste un teclado MIDI externo pero no lo activaste en el menú MIDI; y si el foco de la interfaz está en la ventana de FarisMC.</td></tr>
           <tr><td>Me he equivocado al grabar y quiero empezar de nuevo</td><td>Pulsa <kbd>⌘Z</kbd> una vez para deshacer toda la grabación; o pulsa R de nuevo y graba otra vez (las notas nuevas se añaden a la pista original; puedes borrar las antiguas si quieres).</td></tr>
-          <tr><td>¿Se puede grabar en una pista de batería?</td><td>Por ahora no. Crea los ritmos de batería en el secuenciador por pasos; los pads solo sirven para escuchar.</td></tr>
+          <tr><td>¿Se puede grabar en una pista de batería?</td><td>La grabación de notas solo se aplica a pistas melódicas. Crea los ritmos de batería en el secuenciador por pasos (los pads solo sirven para escuchar); si quieres grabar batería real, grábala como audio en una pista de audio con Tracks → Record Audio… (consulta <a href="audio.html#record">Grabar audio</a>).</td></tr>
+          <tr><td>¿Cómo grabo un micrófono o un instrumento real?</td><td>Pulsar R solo graba notas. Para audio, elige <strong>Tracks → Record Audio…</strong>: en el diálogo «Record Audio» selecciona el dispositivo de entrada, los canales y la frecuencia de muestreo, haz clic en «Start Recording» y, cuando termines, haz clic en «Stop Recording» y después en «Use Recording». El resultado es un clip de audio en una pista de audio. Los pasos completos están en <a href="audio.html#record">Grabar audio</a>.</td></tr>
           <tr><td>¿Por qué durante la grabación el sonido suena distinto que al reproducir?</td><td>Al tocar se oye el sonido de escucha previa del piano virtual (el instrumento de la pista tal cual, sin pasar por el volumen / panorama / efectos / ecualización / compresión). Cuando termines la grabación, reproduce para oír el resultado después de la mezcla.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="keyboard.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Piano virtual, pads de batería y teclado del ordenador</span></a>
-      <a class="next" href="lyrics.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Voces y letras</span></a>
+      <a class="next" href="audio.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Pistas de audio y grabación</span></a>
     </nav>
-    <div class="site-foot">Guía de FarisMC · Válido para FarisMC v0.6.0 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.2.3 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

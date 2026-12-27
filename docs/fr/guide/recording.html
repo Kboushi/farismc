@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
       <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
       <a class="active" href="recording.html">Enregistrement &amp; quantification</a>
+      <a href="audio.html">Pistes audio &amp; enregistrement</a>
       <a href="lyrics.html">Voix &amp; paroles</a>
+      <a href="performance.html">Expression, outils rythmiques &amp; accords</a>
+      <a href="arrange.html">Arrangement, clips, marqueurs &amp; carte de tempo</a>
       <p class="group">Son &amp; sortie</p>
       <a href="transport.html">Lecture, boucle &amp; métronome</a>
       <a href="instruments.html">Instruments, effets &amp; extensions</a>
       <a href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
       <a href="automation.html">Courbes d'automatisation</a>
       <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
-      <a href="export.html">Export WAV</a>
+      <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Documentation</a> / Enregistrement &amp; quantification</p>
+<p class="crumb"><a href="../index.html">Documentation</a> / Enregistrement &amp; quantification</p>
     <h1>Enregistrement &amp; quantification</h1>
-    <p class="lead">Dans FarisMC, enregistrer ne consiste pas à capturer le son d'un microphone : vous jouez des notes avec le piano virtuel (clavier de l'ordinateur, souris) ou un clavier MIDI externe et elles sont <strong>enregistrées en temps réel dans une piste mélodique</strong>. Après avoir appuyé sur <kbd>R</kbd>, le morceau démarre ; à l'arrêt, les notes que vous venez de jouer apparaissent dans le piano roll au bon moment. Avec « Quantize 1/16 » (quantification 1/16) activé, les notes s'alignent automatiquement sur la grille : même un jeu légèrement imprécis tombe sur les bons temps.</p>
+    <p class="lead">Dans FarisMC, l'enregistrement de notes <strong>enregistre en temps réel les notes que vous jouez dans une piste mélodique</strong> avec le piano virtuel (clavier de l'ordinateur, souris) ou un clavier MIDI externe : après avoir appuyé sur <kbd>R</kbd>, le morceau démarre ; à l'arrêt, les notes que vous venez de jouer apparaissent dans le piano roll au bon moment. Avec « Quantize 1/16 » (quantification 1/16) activé, les notes s'alignent automatiquement sur la grille : même un jeu légèrement imprécis tombe sur les bons temps. (Enregistrer un microphone ou un instrument branché en entrée ligne en véritable <em>audio</em> est une fonction distincte : voir <a href="audio.html#record">Enregistrement audio</a> dans <a href="audio.html">Pistes audio &amp; enregistrement</a>.)</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -65,7 +68,7 @@
 
     <figure class="shot">
       <img src="../../images/toolbar.png" alt="Barre d'outils principale">
-      <figcaption><b>Figure 7-1</b>　Barre d'outils principale (mode icônes) : Play ▶, Stop ■, Record ● (point rouge), Loop, BPM, Time Signature, Metronome, Quantize 1/16 (icône aimant, en surbrillance lorsqu'elle est activée), Mixer, Automation, Position, Master, Export, Settings</figcaption>
+      <figcaption><b>Figure 7-1</b>　Barre d'outils principale (mode icônes) : Play ▶, Stop ■, Record ● (point rouge), Loop, BPM, Time Signature, Metronome, Quantize 1/16 (icône aimant, en surbrillance lorsqu'elle est activée), Mixer, Automation, Arrange, Position, Master, Export Audio, Settings</figcaption>
     </figure>
 
     <figure class="shot w-300">
@@ -84,7 +87,7 @@
         </tbody>
       </table>
     </div>
-    <p>Les infobulles des boutons sont : « Record : lire et enregistrer dans la piste mélodique en cours avec le clavier virtuel (R) » et « Record quantize : lorsqu'elle est activée, aligne les notes enregistrées sur la grille de 1/16 de note ».</p>
+    <p>Les infobulles des boutons sont : « Record : lire et saisir des notes dans la piste mélodique en cours avec le clavier virtuel (R) » et « Record quantize : lorsqu'elle est activée, aligne les notes enregistrées sur la grille de 1/16 de note ».</p>
 
     <h2 id="quantize">2. Choisir d'activer ou non la quantification</h2>
     <ol class="steps">
@@ -135,7 +138,7 @@
         <tbody>
           <tr><td>Clavier d'ordinateur</td><td>Appuyez sur A W S E D F T G Y H U J K pour jouer, Z / X pour changer d'octave</td><td>100</td></tr>
           <tr><td>Souris</td><td>Maintenez / faites glisser sur les touches du piano virtuel</td><td>100</td></tr>
-          <tr><td><span id="ext"></span>Clavier MIDI externe</td><td>Activez d'abord l'entrée MIDI externe dans le menu MIDI (voir <a href="midi.html#ext">clavier MIDI externe</a>)</td><td>Vélocité réelle transmise par l'appareil (1–127) ; le déroulement de l'enregistrement est le même qu'avec le clavier d'ordinateur ou la souris</td></tr>
+          <tr><td><span id="ext"></span>Clavier MIDI externe</td><td>Activez d'abord l'entrée MIDI externe dans le menu MIDI (voir <a href="midi.html#ext">clavier MIDI externe</a>)</td><td>Vélocité réelle transmise par l'appareil (1–127) ; le déroulement de l'enregistrement est le même qu'avec le clavier d'ordinateur ou la souris. Si vous déplacez la molette de pitch bend ou de modulation pendant l'enregistrement, les mouvements sont enregistrés dans les voies Pitch Bend / Modulation de la piste (voir <a href="performance.html#record-expr">Enregistrer l'expression</a>)</td></tr>
         </tbody>
       </table>
     </div>
@@ -191,17 +194,18 @@
           <tr><td>Les notes enregistrées sont plus régulières que ce que j'ai joué / leur position a bougé</td><td>La quantification 1/16 est activée et les notes ont été alignées sur la grille. Désactivez l'icône aimant avant d'enregistrer pour conserver les durées d'origine.</td></tr>
           <tr><td>Les notes jouées n'ont pas été enregistrées</td><td>Vérifiez : avez-vous commencé à jouer après avoir appuyé sur R ; avez-vous joué au-delà de la longueur du morceau (augmentez le nombre total de mesures si besoin) ; avez-vous choisi un clavier MIDI externe sans l'activer dans le menu MIDI ; le focus de l'interface est-il bien dans la fenêtre FarisMC.</td></tr>
           <tr><td>J'ai enregistré une erreur et je veux recommencer</td><td>Appuyez une fois sur <kbd>⌘Z</kbd> pour annuler tout l'enregistrement ; ou appuyez de nouveau sur R pour réenregistrer (les nouvelles notes s'ajoutent sur la piste d'origine ; supprimez les anciennes au besoin).</td></tr>
-          <tr><td>Peut-on enregistrer une piste batterie ?</td><td>Pas pour le moment. Programmez la rythmique de batterie dans le séquenceur pas-à-pas ; les pads servent uniquement à l'écoute.</td></tr>
+          <tr><td>Peut-on enregistrer une piste batterie ?</td><td>L'enregistrement de notes ne vise que les pistes mélodiques. Programmez la rythmique de batterie dans le séquenceur pas-à-pas (les pads servent uniquement à l'écoute) ; pour enregistrer une vraie batterie, enregistrez-la en audio sur une piste audio avec Tracks → Record Audio… (voir <a href="audio.html#record">Enregistrement audio</a>).</td></tr>
+          <tr><td>Comment enregistrer un microphone ou un instrument réel ?</td><td>Appuyer sur R n'enregistre que les notes. Pour l'audio, choisissez <strong>Tracks → Record Audio…</strong> : dans la boîte de dialogue « Record Audio », choisissez le périphérique d'entrée, les canaux et la fréquence d'échantillonnage, cliquez sur « Start Recording », puis une fois terminé cliquez sur « Stop Recording » et enfin sur « Use Recording ». Le résultat est un clip audio sur une piste audio. Toutes les étapes sont dans <a href="audio.html#record">Enregistrement audio</a>.</td></tr>
           <tr><td>Pendant l'enregistrement, le son n'est pas le même qu'à la lecture ?</td><td>Pendant que vous jouez, vous entendez le son de préécoute du piano virtuel (le timbre de la piste lui-même, sans les traitements de volume / panoramique / effets / EQ / compression). Après l'arrêt de l'enregistrement, lancez la lecture pour entendre le rendu mixé.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="keyboard.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</span></a>
-      <a class="next" href="lyrics.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Voix &amp; paroles</span></a>
+      <a class="next" href="audio.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Pistes audio &amp; enregistrement</span></a>
     </nav>
-    <div class="site-foot">Guide FarisMC · Valable pour FarisMC v0.6.0 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.2.3 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

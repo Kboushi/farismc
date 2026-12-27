@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expression, outils rythmiques &amp; accords · Guide FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Afficher/masquer la navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guide d'utilisation</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Accueil</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../../guide/performance.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/performance.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/performance.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/performance.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="performance.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/performance.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Démarrage</p>
+      <a href="overview.html">Présentation de l'interface &amp; démarrage rapide</a>
+      <a href="projects.html">Gestion des projets</a>
+      <p class="group">Édition &amp; création</p>
+      <a href="tracks.html">Gestion des pistes</a>
+      <a href="piano-roll.html">Piano roll (pistes mélodiques)</a>
+      <a href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
+      <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
+      <a href="recording.html">Enregistrement &amp; quantification</a>
+      <a href="audio.html">Pistes audio &amp; enregistrement</a>
+      <a href="lyrics.html">Voix &amp; paroles</a>
+      <a class="active" href="performance.html">Expression, outils rythmiques &amp; accords</a>
+      <a href="arrange.html">Arrangement, clips, marqueurs &amp; carte de tempo</a>
+      <p class="group">Son &amp; sortie</p>
+      <a href="transport.html">Lecture, boucle &amp; métronome</a>
+      <a href="instruments.html">Instruments, effets &amp; extensions</a>
+      <a href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
+      <a href="automation.html">Courbes d'automatisation</a>
+      <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
+      <a href="export.html">Export audio, stems &amp; mastering</a>
+      <p class="group">Paramètres &amp; référence</p>
+      <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Documentation</a> / Expression, outils rythmiques &amp; accords</p>
+    <h1>Expression, outils rythmiques &amp; accords</h1>
+    <p class="lead">Les notes seules ne suffisent pas à créer une interprétation. Ce chapitre présente les outils qui donnent à une piste mélodique l'impression d'être jouée plutôt que saisie : les <strong>voies de contrôleur de pitch bend et de modulation</strong> dans le piano roll, la boîte de dialogue <strong>Rhythm &amp; Quantize Tools</strong> (quantification, swing, modèles de groove et humanisation), l'<strong>éditeur d'accords</strong> (Chord Editor) pour marquer et poser des accords mesure par mesure, ainsi que les sections <strong>Arpeggiator</strong> et <strong>Scale Lock</strong> du panneau Inspector. Tout ce qui précède s'applique aux pistes mélodiques et est enregistré avec le projet.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Les captures de ce chapitre utilisent l'interface anglaise ; les noms d'interface cités dans le texte correspondent aux captures. Cliquez sur une capture pour l'agrandir.</span>
+    </div>
+
+    <h2 id="lanes">1. Voies de contrôleur : pitch bend et modulation</h2>
+    <p>Sous la grille du piano roll, FarisMC peut afficher deux voies de contrôleur facultatives en plus de la bande de vélocité : une voie <strong>Pitch Bend</strong> (modulation de hauteur) et une voie <strong>Modulation</strong>. Les deux sont masquées par défaut et se basculent depuis le menu View ; leur état actif / inactif est mémorisé à la prochaine ouverture de l'application.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Élément de menu (menu View)</th><th>Étiquette de la voie</th><th>Plage</th><th>Ce qu'elle édite</th></tr></thead>
+        <tbody>
+          <tr><td>Show Pitch Bend Lane</td><td>Pitch Bend</td><td>−2.00 à +2.00 demi-tons (ligne centrale = aucune modulation)</td><td>Lorsqu'une note est sélectionnée : la courbe de pitch bend propre à cette note, dessinée relativement au début de la note et limitée à sa durée. Sans note sélectionnée : la courbe de pitch bend de toute la piste.</td></tr>
+          <tr><td>Show Modulation Lane</td><td>Modulation</td><td>0 à 127 (CC1, ligne centrale = 64)</td><td>La courbe de modulation de toute la piste (MIDI CC1).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Les voies sont empilées sous la bande de vélocité dans l'ordre <strong>Pitch Bend</strong> puis <strong>Modulation</strong>. Chaque voie affiche une ligne centrale en pointillés et, lorsqu'elle contient des points, une courbe colorée avec des points de contrôle ronds.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Geste de la souris dans une voie de contrôleur</th><th>Résultat</th></tr></thead>
+        <tbody>
+          <tr><td>Clic gauche dans une zone vide</td><td>Ajoute un point de contrôle à la hauteur cliquée ; le temps s'aligne sur la grille d'aimantation du piano roll (croche 1/16 = 0,25 temps).</td></tr>
+          <tr><td>Faire glisser un point de contrôle</td><td>Le déplace à la fois dans le temps (aligné sur la grille) et en valeur ; la courbe est redessinée en direct.</td></tr>
+          <tr><td>Faire glisser vers le haut / le bas près du bord supérieur ou inférieur</td><td>La valeur est bornée à la plage de la voie (±2 demi-tons pour le pitch bend, 0–127 pour la modulation).</td></tr>
+          <tr><td>Clic droit sur un point de contrôle → Delete Control Point</td><td>Retire ce point de la courbe.</td></tr>
+          <tr><td><kbd>⌘Z</kbd> / <kbd>⇧⌘Z</kbd></td><td>Annuler / rétablir la dernière modification de la voie, comme pour toute édition de notes.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <span class="tag">Astuce</span>Pour ne tordre qu'une seule note (un glissé style guitare ou une montée bluesy sur une note tenue), cliquez sur la note pour la sélectionner, puis dessinez dans la voie Pitch Bend : la voie bascule sur la courbe propre à cette note et ne s'affiche que du début à la fin de la note. Cliquez dans une zone vide du piano roll pour effacer la sélection et la voie revient à la courbe de toute la piste. La voie Modulation est toujours celle de toute la piste.
+    </div>
+    <p>Les courbes de contrôleur sont stockées avec la piste dans le fichier de projet. Copier, couper et coller des notes dans le piano roll conserve avec elles les points de pitch bend et de modulation propres à chaque note, et les courbes sont incluses lors des annulations et rétablissements. Les pistes batterie et audio n'ont pas de voies de contrôleur.</p>
+
+    <h2 id="expression">2. Comment l'expression sonne à la lecture</h2>
+    <p>Les courbes de contrôleur sont appliquées à la forme d'onde de chaque note au moment du rendu, pour la lecture et pour tous les types d'export audio. Lorsqu'une courbe est vide, rien ne change : les pistes sans expression sonnent exactement comme avant.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Courbe</th><th>Effet sur le son</th></tr></thead>
+        <tbody>
+          <tr><td>Pitch bend (courbe de la note en priorité, sinon courbe de la piste)</td><td>Décale la hauteur en douceur entre −2 et +2 demi-tons autour de la note modulée, en rééchantillonnant la forme d'onde de la note pour que les longs bends ne changent pas sa durée.</td></tr>
+          <tr><td>Modulation (CC1, courbe de la note en priorité, sinon courbe de la piste)</td><td>Vibrato : à modulation maximale, la hauteur oscille de ±0,35 demi-ton à 5,5 Hz, avec un léger trémolo (jusqu'à 15 % du volume).</td></tr>
+          <tr><td>Channel aftertouch</td><td>Un vibrato plus discret (±0,18 demi-ton à 5,5 Hz à pression maximale ; impossible à dessiner dans les voies, uniquement enregistrable depuis un clavier MIDI externe, voir section 3).</td></tr>
+          <tr><td>CC7 (Channel Volume) et CC11 (Expression)</td><td>Multiplient le volume de la note par la valeur de la courbe ÷ 127 (127 = niveau maximal, 0 = silence).</td></tr>
+          <tr><td>CC74 (Timbre / Brightness)</td><td>Assombrit la note en réduisant la part du son au-dessus de 700 Hz ; 127 laisse la note intacte.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">Remarque</span>Ces courbes sont des données de piste FarisMC, pas des réglages en direct : elles sont rendues dans l'audio à la lecture et à l'export, et l'export de fichier MIDI ne les écrit pas (voir <a href="midi.html">Import, export MIDI &amp; clavier externe</a>).
+    </div>
+
+    <h2 id="record-expr">3. Enregistrer l'expression depuis un clavier MIDI externe</h2>
+    <p>Si vous possédez un clavier MIDI muni d'une molette de pitch bend, d'une molette de modulation ou d'aftertouch, vous pouvez enregistrer l'expression en même temps que les notes.</p>
+    <ol class="steps">
+      <li>Activez <strong>MIDI Input → Enable External MIDI Input</strong> et assurez-vous que votre périphérique est détecté (voir <a href="midi.html">Import, export MIDI &amp; clavier externe</a>).</li>
+      <li>Sélectionnez une piste mélodique et appuyez sur <kbd>R</kbd> pour lancer l'enregistrement comme d'habitude.</li>
+      <li>Pendant l'enregistrement, jouez des notes et déplacez la molette de pitch bend, la molette de modulation (CC1), l'aftertouch de canal ou tout autre contrôleur.</li>
+      <li>Arrêtez l'enregistrement avec <kbd>R</kbd> ou <kbd>Espace</kbd>. Les notes sont ajoutées à la piste comme d'habitude, et les mouvements de contrôleur capturés sont fusionnés dans les courbes de la piste :
+        <ul>
+          <li>Molette de pitch bend → voie Pitch Bend (courbe de bend de la piste, pleine échelle ±2 demi-tons) ;</li>
+          <li>Molette de modulation (CC1) → voie Modulation (courbe de modulation de la piste, 0–127) ;</li>
+          <li>Aftertouch de canal → courbe d'aftertouch de la piste ;</li>
+          <li>Autres contrôleurs (par exemple CC7, CC11, CC74) → stockés par numéro de contrôleur dans les courbes CC de la piste (jusqu'à 16 contrôleurs différents par piste).</li>
+        </ul>
+      </li>
+      <li>Les nouveaux points sont fusionnés avec les points de courbe existants et triés par temps ; l'enregistrement est validé comme une seule étape d'annulation, si bien qu'un seul <kbd>⌘Z</kbd> retire à la fois les notes et leur expression de cette prise.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Astuce</span>Si vous n'avez bougé que la molette sans jouer de note, les courbes de contrôleur sont quand même fusionnées et la prise reste annulable. Ouvrez la voie Pitch Bend ou Modulation pour voir ce qui a été capturé, puis affinez-le en faisant glisser les points.
+    </div>
+
+    <h2 id="rhythm">4. Outils Rhythm &amp; Quantize (quantifier, swing, groove, humaniser)</h2>
+    <p><strong>Tracks → Rhythm &amp; Quantize Tools…</strong> (Pistes → Outils de rythme et de quantification…) ouvre une boîte de dialogue qui façonne la rythmique et la dynamique de la piste mélodique sélectionnée en une seule passe. La boîte comporte cinq groupes — Scope (portée), Quantize (quantification), Swing, Humanize (humanisation) et Groove Template (modèle de groove) — et chaque groupe n'est appliqué que si sa case d'activation est cochée.</p>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-rhythm-tools.png" alt="Boîte de dialogue Rhythm &amp; Quantize Tools">
+      <figcaption><b>Figure 10-1</b>　Boîte de dialogue Rhythm &amp; Quantize Tools : Scope (Whole Track sélectionné, Start Bar 1 / End Bar 24 désactivés), Quantize (1/16, 100 %), Swing (1/8, 60.0 %, 100 %), Humanize (0.020 temps, 10, 8 %), Groove Template (8th Swing 60 %, 100 %) et les boutons Apply / Cancel</figcaption>
+    </figure>
+
+    <h3>Scope (mesures concernées)</h3>
+    <ul class="checks">
+      <li><strong>Whole Track</strong> (piste entière) — coché par défaut ; toute la piste mélodique est traitée et les champs Start Bar / End Bar (mesure de début / de fin) sont désactivés.</li>
+      <li>Décochez-le pour ne traiter qu'une plage de mesures : définissez <strong>Start Bar</strong> et <strong>End Bar</strong> (numérotation à partir de 1, dans le nombre de mesures du projet).</li>
+      <li>Si vous aviez sélectionné une plage de mesures dans la vue Arrangement avant d'ouvrir la boîte, Whole Track est décoché et Start Bar / End Bar sont préremplis avec la plage sélectionnée.</li>
+      <li>Les notes qui commencent dans la plage sont traitées ; celles qui en sont en dehors restent intactes.</li>
+    </ul>
+
+    <h3>Quantize (quantification)</h3>
+    <ul class="checks">
+      <li><strong>Enable Quantize</strong> — active la quantification pour cette passe.</li>
+      <li><strong>Grid</strong> — 1/4, 1/8, 1/16 (par défaut) ou 1/32 ; la grille correspond à un quart, une croche, une double-croche ou une triple-croche.</li>
+      <li><strong>Strength</strong> — 0–100 % (100 % par défaut). Le début de chaque note se rapproche de la ligne de grille la plus proche de ce pourcentage : 100 % l'aligne exactement sur la grille, 50 % le déplace à mi-chemin, 0 % ne fait rien.</li>
+    </ul>
+
+    <h3>Swing</h3>
+    <ul class="checks">
+      <li><strong>Enable Swing</strong> — active le swing.</li>
+      <li><strong>Grid</strong> — 1/8 (par défaut) ou 1/16 : la valeur de note qui forme les paires de swing.</li>
+      <li><strong>Swing Amount</strong> — 50,0–75,0 % (60,0 % par défaut). 50 % correspond au jeu droit ; la note en contretemps de chaque paire est retardée jusqu'à cette position entre le temps et la paire suivante, si bien que 60 % donne un swing léger et 66 % ou plus un shuffle.</li>
+      <li><strong>Strength</strong> — 0–100 % (100 % par défaut) : la part de ce retard effectivement appliquée. Les notes déjà sur le temps ne sont pas déplacées.</li>
+    </ul>
+
+    <h3>Humanize (humanisation)</h3>
+    <ul class="checks">
+      <li><strong>Enable Humanize</strong> — active l'humanisation.</li>
+      <li><strong>Timing Offset</strong> — 0–0,25 temps (0,020 temps par défaut) : le début de chaque note est décalé d'une valeur aléatoire dans ± cette valeur (il ne descend jamais sous le temps 0).</li>
+      <li><strong>Velocity Offset</strong> — 0–40 (10 par défaut) : la vélocité de chaque note est modifiée d'un entier aléatoire dans ± cette valeur (maintenue entre 1 et 127).</li>
+      <li><strong>Length Offset</strong> — 0–50 % (8 % par défaut) : la durée de chaque note est multipliée par un facteur aléatoire dans ± ce pourcentage (durée minimale 0,05 temps).</li>
+    </ul>
+
+    <h3>Groove Template (modèle de groove)</h3>
+    <ul class="checks">
+      <li><strong>Enable Groove</strong> — active le traitement par groove.</li>
+      <li><strong>Template</strong> — un ressenti intégré, ou un modèle que vous avez extrait vous-même (par défaut 8th Swing 60%) :
+        <ul>
+          <li><strong>Straight 8th</strong> — croches régulières (aucun décalage).</li>
+          <li><strong>8th Swing 60%</strong> — croches en contretemps repoussées de 20 % d'une croche, légèrement plus douces.</li>
+          <li><strong>8th Shuffle 66%</strong> — croches en contretemps repoussées jusqu'à un shuffle ternaire, plus douces.</li>
+          <li><strong>16th Shuffle</strong> — doubles croches en motif shuffle, plus douces sur les pas en contretemps.</li>
+          <li><strong>Laid Back 16th</strong> — doubles croches progressivement en retard, avec des pas en contretemps plus doux.</li>
+          <li><strong>Push 16th</strong> — doubles croches en avance, légèrement plus fortes.</li>
+        </ul>
+      </li>
+      <li><strong>Strength</strong> — 0–100 % (100 % par défaut) : met à l'échelle à la fois les décalages de temps et de vélocité du modèle.</li>
+      <li><strong>Extract Groove from Notes</strong> — analyse les notes de la piste actuelle dans la portée choisie, fait la moyenne de l'écart de temps et de vélocité de chaque double-croche et ajoute le résultat à la liste Template sous le nom <strong>« Extracted: {track name} »</strong> (il est aussi sélectionné et Enable Groove est coché). Les valeurs Timing Offset / Velocity Offset du modèle extrait s'affichent sous le bouton. Vous pouvez ainsi copier le ressenti d'une piste de groove sur une piste mélodique. L'aide sous le bouton indique « Use a built-in template or extract one from the current track » (utiliser un modèle intégré ou en extraire un depuis la piste actuelle).</li>
+    </ul>
+
+    <h3>Appliquer les outils</h3>
+    <ol class="steps">
+      <li>Sélectionnez la piste mélodique dans la liste des pistes (si une piste batterie, une piste audio ou rien n'est sélectionné, la barre d'état affiche « Select a melody track first » et aucune boîte ne s'ouvre).</li>
+      <li>Ouvrez <strong>Tracks → Rhythm &amp; Quantize Tools…</strong>, cochez les outils souhaités, définissez la portée et les paramètres, puis cliquez sur <strong>Apply</strong> (appliquer) ou <strong>Cancel</strong> (annuler).</li>
+      <li>Les outils s'exécutent dans un ordre fixe : <strong>Quantize → Swing → Groove → Humanize</strong>. Toute la passe constitue une seule étape d'annulation.</li>
+      <li>La barre d'état confirme : « Rhythm tools: adjusted {count} notes (undoable) » ou, si rien n'a changé, « Rhythm tools: no notes to adjust ».</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Remarque</span>Utilisez d'abord Quantize pour resserrer le rythme, puis Swing / Groove pour réintroduire du ressenti ; activer Humanize en même temps que Quantize donne un résultat carré mais humain, car Quantize redresse les notes et Humanize ajoute ensuite de petits décalages aléatoires. Un seul <kbd>⌘Z</kbd> annule toute la passe et permet d'essayer d'autres réglages.
+    </div>
+
+    <h2 id="arp">5. Arpégiateur</h2>
+    <p>Chaque piste mélodique possède son propre arpégiateur, situé dans le panneau <strong>Inspector</strong> (voir <a href="instruments.html#inspector">Instruments, effets &amp; extensions</a>). Il transforme les accords tenus en arpèges continus à la lecture et à l'export, sans modifier les notes que vous avez dessinées.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Commande</th><th>Valeurs</th><th>Comportement</th></tr></thead>
+        <tbody>
+          <tr><td>Enable Arpeggiator</td><td>Off / On</td><td>Désactivé par défaut. Une fois activé, la barre d'état confirme « Arpeggiator: on » / « Arpeggiator: off ».</td></tr>
+          <tr><td>Mode</td><td>Up, Down, Up / Down, Random, As Played</td><td>Up (par défaut) joue l'accord de la note la plus grave vers le haut ; Down de la plus aiguë vers le bas ; Up / Down monte puis redescend sans répéter les notes extrêmes ; Random choisit les notes au hasard ; As Played conserve l'ordre dans lequel les notes de l'accord apparaissent dans la piste. Lorsque Octave Range est supérieur à 1, Up / Down / Random répètent l'accord sur chaque octave.</td></tr>
+          <tr><td>Rate</td><td>1/8, 1/16 (par défaut), 1/32</td><td>Le temps entre deux pas d'arpège : un demi-temps, un quart de temps ou un huitième de temps.</td></tr>
+          <tr><td>Gate</td><td>0,05–1,00 (0,80 par défaut)</td><td>Durée de chaque pas en fraction du Rate : 1,00 fait se toucher les notes, les valeurs plus basses laissent un espace entre les pas.</td></tr>
+          <tr><td>Octave Range</td><td>1–4 (1 par défaut)</td><td>Nombre d'octaves couvertes par le motif ; chaque octave supplémentaire ajoute l'accord une octave plus haut.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Reconnaissance des accords : les notes qui commencent à moins de 0,05 temps d'écart forment un groupe ; un groupe de deux hauteurs différentes ou plus est un accord, et toute note durant au moins un Rate est également développée. Chaque groupe développé joue une note par pas pendant la durée des notes d'origine, avec la vélocité moyenne de l'accord. Une note isolée avec Octave Range 1 et une durée inférieure au Rate reste exactement telle quelle. Les notes d'origine restent dans le piano roll et dans l'export MIDI ; seuls la lecture, l'export audio et les stems entendent le résultat arpégé. Le mode Random utilise une graine fixe par accord, si bien que la lecture et tous les exports sonnent à l'identique. Les réglages de l'arpégiateur sont enregistrés avec le projet et annulables comme les autres modifications.</p>
+    <div class="tip">
+      <span class="tag">Astuce</span>Dessinez un accord long dans le piano roll (toutes les notes commençant ensemble et durant une mesure ou plus), activez l'arpégiateur avec Rate 1/16 et Gate 0,8, puis essayez Up / Down avec Octave Range 2 : vous obtenez un arpège de piano classique et fluide sans écrire une seule note supplémentaire. Si vous voulez écrire l'arpège sous forme de vraies notes (par exemple pour modifier chaque pas), désactivez l'arpégiateur et appliquez le motif manuellement.
+    </div>
+
+    <h2 id="chords">6. Éditeur d'accords (Chord Editor)</h2>
+    <p><strong>Tracks → Chord Editor…</strong> (Pistes → Éditeur d'accords…) ouvre une boîte de dialogue pour travailler l'harmonie mesure par mesure : elle préécoute n'importe quel accord, peut écrire cet accord dans la mesure courante sous forme de notes, et peut marquer les mesures avec des symboles d'accord enregistrés avec le projet.</p>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/dialog-chord-editor.png" alt="Boîte de dialogue Chord Editor">
+      <figcaption><b>Figure 10-2</b>　Éditeur d'accords : Bar 8, Root Note C, Chord Type Dominant 7, symbole C7 avec les hauteurs C4 E4 G4 A#4, le marqueur de la mesure courante G7, la progression d'accords 5: C · 6: Am7 · 7: Fmaj7 · 8: G7, la case à cocher de remplacement des notes et les quatre boutons d'action</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Élément</th><th>Interface anglaise</th><th>Explication</th></tr></thead>
+        <tbody>
+          <tr><td>Mesure</td><td>Bar</td><td>Numéro de mesure à partir de 1, prérempli avec la mesure sous la tête de lecture.</td></tr>
+          <tr><td>Note fondamentale</td><td>Root Note</td><td>C, C#, D, D#, E, F, F#, G, G#, A, A#, B.</td></tr>
+          <tr><td>Type d'accord</td><td>Chord Type</td><td>L'un des 17 types d'accords (tableau ci-dessous) ; Dominant 7 par défaut.</td></tr>
+          <tr><td>Grand symbole</td><td>par ex. C7</td><td>Le nom de l'accord construit à partir de Root Note + Chord Type, mis à jour lorsque vous les changez.</td></tr>
+          <tr><td>Aperçu des hauteurs</td><td>par ex. C4 E4 G4 A#4</td><td>Les notes qui seront écrites, à l'octave 4.</td></tr>
+          <tr><td>Accord de la mesure courante</td><td>Current bar chord: G7</td><td>Le marqueur déjà enregistré pour la mesure choisie, ou « No chord marked for this bar yet » (aucun accord marqué pour cette mesure).</td></tr>
+          <tr><td>Progression d'accords</td><td>Chord progression: 5: C  6: Am7  7: Fmaj7  8: G7</td><td>Tous les marqueurs d'accord du projet, dans l'ordre des mesures (masqué lorsqu'aucune mesure n'est marquée).</td></tr>
+          <tr><td>Option de remplacement</td><td>Replace notes in the current bar when laying down a chord</td><td>Cochée par défaut. Lorsque vous posez un accord, les notes existantes qui commencent dans cette mesure sont d'abord supprimées ; décochez-la pour ajouter l'accord par-dessus.</td></tr>
+          <tr><td>Lay Chord into Current Bar</td><td>Lay Chord into Current Bar</td><td>Écrit l'accord dans la mesure courante de la piste mélodique sélectionnée. Désactivé lorsque la piste courante n'est pas une piste mélodique.</td></tr>
+          <tr><td>Mark Current Bar</td><td>Mark Current Bar</td><td>Enregistre ce symbole d'accord comme marqueur de la mesure sans toucher aux notes.</td></tr>
+          <tr><td>Clear Bar Marker</td><td>Clear Bar Marker</td><td>Retire le marqueur de la mesure.</td></tr>
+          <tr><td>Close</td><td>Close</td><td>Ferme la boîte de dialogue ; les modifications déjà effectuées sont conservées.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Types d'accords</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Chord Type</th><th>Suffixe du symbole</th><th>Exemple sur C</th><th>Chord Type</th><th>Suffixe du symbole</th><th>Exemple sur C</th></tr></thead>
+        <tbody>
+          <tr><td>Major</td><td>(aucun)</td><td>C</td><td>Major 7</td><td>maj7</td><td>Cmaj7</td></tr>
+          <tr><td>Minor</td><td>m</td><td>Cm</td><td>Minor 7</td><td>m7</td><td>Cm7</td></tr>
+          <tr><td>Diminished</td><td>dim</td><td>Cdim</td><td>Half-diminished 7</td><td>m7b5</td><td>Cm7b5</td></tr>
+          <tr><td>Augmented</td><td>aug</td><td>Caug</td><td>Diminished 7</td><td>dim7</td><td>Cdim7</td></tr>
+          <tr><td>Sus2</td><td>sus2</td><td>Csus2</td><td>Add 9</td><td>add9</td><td>Cadd9</td></tr>
+          <tr><td>Sus4</td><td>sus4</td><td>Csus4</td><td>Minor 9</td><td>m9</td><td>Cm9</td></tr>
+          <tr><td>Major 6</td><td>6</td><td>C6</td><td>Dominant 9</td><td>9</td><td>C9</td></tr>
+          <tr><td>Minor 6</td><td>m6</td><td>Cm6</td><td>7sus4</td><td>7sus4</td><td>C7sus4</td></tr>
+          <tr><td>Dominant 7</td><td>7</td><td>C7</td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Poser un accord</h3>
+    <ol class="steps">
+      <li>Ouvrez une piste mélodique, puis choisissez <strong>Tracks → Chord Editor…</strong>.</li>
+      <li>Définissez <strong>Bar</strong>, <strong>Root Note</strong> et <strong>Chord Type</strong> ; vérifiez le grand symbole et l'aperçu des hauteurs.</li>
+      <li>Laissez « Replace notes in the current bar when laying down a chord » coché pour écraser les notes existantes de la mesure, ou décochez-le pour superposer l'accord par-dessus.</li>
+      <li>Cliquez sur <strong>Lay Chord into Current Bar</strong>. L'accord est écrit avec toutes les notes à l'<strong>octave 4</strong>, à la <strong>vélocité 90</strong>, et chaque note dure la <strong>mesure entière</strong>. La barre d'état affiche « Layed chord {symbol} into bar {bar} ({count} notes, undoable) ».</li>
+      <li>Vous pouvez poser plusieurs mesures d'affilée sans fermer la boîte — un moyen rapide d'esquisser une progression d'accords pour un nouveau morceau.</li>
+    </ol>
+
+    <h3>Marquer les accords</h3>
+    <ol class="steps">
+      <li>Définissez Bar, Root Note et Chord Type, puis cliquez sur <strong>Mark Current Bar</strong>. La barre d'état affiche « Chord marker: bar {bar} {symbol} », et le marqueur apparaît sous « Current bar chord » et dans la ligne de progression d'accords.</li>
+      <li>Pour modifier un marqueur, choisissez le nouvel accord et cliquez de nouveau sur Mark Current Bar. Pour le retirer, cliquez sur <strong>Clear Bar Marker</strong> (« Cleared chord marker for bar {bar} » ; si la mesure n'a pas de marqueur, vous obtenez « This bar has no chord marker yet »).</li>
+      <li>Les marqueurs sont stockés dans le fichier de projet, annulables, et purement indicatifs — ils ne créent pas de notes et ne sont pas écrits dans les fichiers MIDI exportés.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Astuce</span>Les marqueurs sont idéaux comme notes de composition (« cette mesure est en G7 ») et comme repère lorsque vous écrirez plus tard lignes de basse ou mélodies. Ne posez l'accord que lorsque vous voulez de vraies notes : posez un accord sur une piste mélodique, puis utilisez Rhythm &amp; Quantize Tools pour ajouter du swing ou de l'humanisation, ou l'arpégiateur pour le transformer en motif fluide.
+    </div>
+
+    <h2 id="scale">7. Scale Lock</h2>
+    <p>Chaque piste mélodique possède aussi une section <strong>Scale Lock</strong> (verrouillage de gamme) dans le panneau Inspector (voir <a href="instruments.html#inspector">Instruments, effets &amp; extensions</a>). C'est un guide visuel pour composer dans la tonalité, pas une restriction.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Commande</th><th>Valeurs</th><th>Comportement</th></tr></thead>
+        <tbody>
+          <tr><td>Enable Scale Lock</td><td>Off / On</td><td>Désactivé par défaut. Son basculement met immédiatement à jour le piano roll ; la barre d'état affiche « Scale lock updated ».</td></tr>
+          <tr><td>Root</td><td>C (par défaut) à B</td><td>La tonique de la gamme.</td></tr>
+          <tr><td>Scale</td><td>Major (par défaut), Minor, Pentatonic, Harmonic Minor, Dorian, Mixolydian, Blues</td><td>Le motif de gamme appliqué à partir de la tonique.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Lorsque Scale Lock est activé, les rangées du piano roll qui sortent de la gamme choisie sont assombries pour faire ressortir les notes de la gamme. Rien n'est bloqué : vous pouvez toujours dessiner n'importe quelle note, les notes existantes ne sont ni déplacées ni supprimées, et la lecture, l'export et l'export MIDI ne sont pas affectés. Le réglage est enregistré par piste, est annulable et ne change que lorsque vous le modifiez.</p>
+    <div class="note">
+      <span class="tag">Remarque</span>Utilisez Scale Lock avec l'éditeur d'accords : marquez votre progression avec des accords de la même tonalité, activez Scale Lock sur la piste mélodique, et le piano roll vous guidera vers les notes qui conviennent.
+    </div>
+
+    <h2 id="faq">8. Questions fréquentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question / symptôme</th><th>Réponse</th></tr></thead>
+        <tbody>
+          <tr><td>Je ne vois pas la voie Pitch Bend ni la voie Modulation.</td><td>Les deux voies sont masquées par défaut. Activez-les avec View → Show Pitch Bend Lane / Show Modulation Lane ; le choix est mémorisé pour le prochain lancement.</td></tr>
+          <tr><td>Pourquoi la voie Pitch Bend s'est-elle réduite à une seule note ?</td><td>Une note est sélectionnée : la voie édite donc la courbe de bend propre à cette note (de son début à sa fin). Cliquez dans une zone vide du piano roll pour désélectionner et retrouver la courbe de toute la piste.</td></tr>
+          <tr><td>J'ai déplacé un point de contrôleur, mais je ne peux pas le supprimer avec Delete.</td><td>Cliquez avec le bouton droit sur le point et choisissez Delete Control Point. Delete / Backspace dans le piano roll ne supprime que les notes sélectionnées.</td></tr>
+          <tr><td>« Select a melody track first » apparaît lorsque j'ouvre Rhythm &amp; Quantize Tools ou l'action de pose de l'éditeur d'accords.</td><td>La piste actuellement sélectionnée est une piste batterie ou audio (ou il n'y en a aucune). Sélectionnez une piste mélodique dans la liste des pistes.</td></tr>
+          <tr><td>Les outils de rythme n'ont laissé aucune note modifiée.</td><td>La barre d'état indique « Rhythm tools: no notes to adjust ». Vérifiez que la plage de mesures choisie contient bien des notes, qu'au moins un outil est coché et que Strength / Swing Amount / les décalages ne sont pas à zéro (Swing Amount 50 % correspond au jeu droit).</td></tr>
+          <tr><td>Où est enregistré le modèle de groove extrait ?</td><td>Il est ajouté à la liste Template de la boîte de dialogue ouverte, uniquement pour cette session, sous le nom « Extracted: {track name} » ; pour conserver son effet sur la piste, cliquez sur Apply dans la même boîte. Les modèles intégrés sont toujours disponibles.</td></tr>
+          <tr><td>L'arpégiateur modifie-t-il mes notes ?</td><td>Non. Il développe les accords en arpèges à la lecture et à l'export ; le piano roll, le fichier de projet et l'export MIDI conservent les accords d'origine. Désactivez-le pour retrouver les accords tenus d'origine.</td></tr>
+          <tr><td>Mon arpège semble aléatoire à la lecture, mais identique à chaque fois.</td><td>C'est voulu : le mode Random utilise une graine fixe par accord, si bien que la lecture, l'export WAV et les stems produisent toujours le même motif.</td></tr>
+          <tr><td>Les marqueurs d'accords sont-ils exportés en MIDI ?</td><td>Non. Les marqueurs sont stockés dans le projet à titre indicatif uniquement ; l'export MIDI écrit les notes (et, depuis la fenêtre Markers, les marqueurs d'arrangement), pas les symboles d'accords.</td></tr>
+          <tr><td>Scale Lock m'empêche-t-il de saisir des notes « fausses » ?</td><td>Non. Il assombrit seulement les rangées hors gamme comme repère ; vous pouvez placer n'importe quelle note, et la lecture et l'export ne sont pas affectés.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<nav class="pager">
+      <a class="prev" href="lyrics.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Voix &amp; paroles</span></a>
+      <a class="next" href="arrange.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Arrangement, clips, marqueurs &amp; carte de tempo</span></a>
+    </nav>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.2.3 · Captures d'écran en interface anglaise</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

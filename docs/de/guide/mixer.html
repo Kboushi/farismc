@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
       <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
       <a href="recording.html">Aufnahme &amp; Quantisierung</a>
+      <a href="audio.html">Audiospuren &amp; Aufnahme</a>
       <a href="lyrics.html">Gesang &amp; Songtext</a>
+      <a href="performance.html">Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</a>
+      <a href="arrange.html">Arrangement, Clips, Markierungen &amp; Tempo Map</a>
       <p class="group">Klang &amp; Ausgabe</p>
       <a href="transport.html">Wiedergabe, Loop &amp; Metronom</a>
       <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
       <a class="active" href="mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
       <a href="automation.html">Automationskurven</a>
       <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
-      <a href="export.html">WAV-Export</a>
+      <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Dokumentation</a> / Mixer: EQ, Kompression, Busse &amp; Sends</p>
+<p class="crumb"><a href="../index.html">Dokumentation</a> / Mixer: EQ, Kompression, Busse &amp; Sends</p>
     <h1>Mixer: EQ, Kompression, Busse &amp; Sends</h1>
-    <p class="lead">Der Mixer stellt jede Spur als einen <strong>Channel Strip (Kanalzug)</strong> dar: Hier schalten Sie den dreistufigen Equalizer und den Kompressor ein und aus, stellen Panorama und Fader ein, wählen die integrierten Effekte samt Mischverhältnis (Dry/Wet), senden Signale an die Hall-/Delay-Return-Spuren und können mehrere Spuren zu einem <strong>Bus</strong> zusammenfassen und gemeinsam steuern; der ganz rechts fest stehende <strong>Master</strong>-Kanalzug übernimmt Gesamtlautstärke und Limiter.</p>
+    <p class="lead">Der Mixer stellt jede Spur als einen <strong>Channel Strip (Kanalzug)</strong> dar: Hier schalten Sie den dreistufigen Equalizer und den Kompressor ein und aus, stellen Panorama und Fader ein, wählen die integrierten Effekte samt Mischverhältnis (Dry/Wet), senden Signale an die Hall-/Delay-Return-Spuren und können mehrere Spuren zu einem <strong>Bus</strong> zusammenfassen und gemeinsam steuern; der ganz rechts fest stehende <strong>Master</strong>-Kanalzug übernimmt Gesamtlautstärke, Limiter und die <strong>Mastering</strong>-Kette (Master-EQ, Bus-Kompressor, Lautheitsziel und Brickwall-Limiter). Audiospuren erscheinen im Mixer wie Melodie- und Drum-Spuren als normale Kanalzüge.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -69,20 +72,20 @@
 
     <figure class="shot w-820">
       <img src="../../images/mixer-view.png" alt="Mixer-Ansicht: Die Mixer-Schaltfläche in der Symbolleiste ist aktiv; der Bearbeitungsbereich zeigt 7 Spuren-Kanalzüge, Bus 1, zwei Return-Spuren und rechts den fest stehenden Master-Kanalzug">
-      <figcaption><b>Abbildung 11-1</b>　Mixer-Ansicht (Mixer · 7 tracks): oben die Hinweisleiste und die Schaltfläche „＋ Bus“; im horizontal scrollbaren Kanalzugbereich folgen nacheinander die Spuren (1 Piano Lead … 7 Rap · Male Vocal), der Bus Bus 1 sowie die Return-Spuren Return · Reverb und Return · Delay; ganz rechts wird fest der Master-Kanalzug angezeigt. Der aktuell ausgewählte Vocal-Kanalzug hat einen blauen Rahmen, die Statusleiste zeigt das Ergebnis des letzten Schritts</figcaption>
+      <figcaption><b>Abbildung 14-1</b>　Mixer-Ansicht (Mixer · 7 tracks): oben die Hinweisleiste und die Schaltfläche „＋ Bus“; im horizontal scrollbaren Kanalzugbereich folgen nacheinander die Spuren (1 Piano Lead … 7 Rap · Male Vocal), der Bus Bus 1 sowie die Return-Spuren Return · Reverb und Return · Delay; ganz rechts wird fest der Master-Kanalzug angezeigt. Der aktuell ausgewählte Vocal-Kanalzug hat einen blauen Rahmen, die Statusleiste zeigt das Ergebnis des letzten Schritts</figcaption>
     </figure>
 
     <p>Der Mixer besteht aus vier Bereichen:</p>
     <ul class="checks">
       <li><strong>Obere Hinweisleiste</strong>: Links steht der Hinweis „Click a strip to select its track · Double-click to edit EQ and compressor“ (Klicken Sie auf einen Kanalzug, um dessen Spur auszuwählen · Doppelklick, um EQ und Kompressor zu bearbeiten), rechts befindet sich die Schaltfläche „＋ Bus“ (siehe Abschnitt 6).</li>
-      <li><strong>Kanalzugbereich</strong>: Die Kanalzüge der Spuren stehen in der Reihenfolge der Spurenliste; nach den Spuren folgen die Bus-Kanalzüge (Bus 1, Bus 2 …) und die beiden festen Return-Spuren (Return · Reverb, Return · Delay). Bei vielen Einträgen scrollen Sie mit dem Mausrad oder mit der Scrollleiste unten horizontal.</li>
+      <li><strong>Kanalzugbereich</strong>: Die Kanalzüge der Spuren stehen in der Reihenfolge der Spurenliste – Melodie-, Drum- und <a href="audio.html">Audiospuren</a> gleichermaßen; nach den Spuren folgen die Bus-Kanalzüge (Bus 1, Bus 2 …) und die beiden festen Return-Spuren (Return · Reverb, Return · Delay). Bei vielen Einträgen scrollen Sie mit dem Mausrad oder mit der Scrollleiste unten horizontal.</li>
       <li><strong>Master-Kanalzug</strong>: Er ist am rechten Rand des Mixers fixiert, scrollt nicht mit dem Kanalzugbereich und ist immer sichtbar (siehe Abschnitt 7).</li>
       <li><strong>Spurenliste links sowie Songtext / Klaviatur unten</strong>: Sie bleiben neben der Mixer-Ansicht erhalten. Ein Klick auf einen beliebigen Kanalzug wählt die entsprechende Spur aus; die Spurkarte links wird gleichzeitig hervorgehoben.</li>
     </ul>
 
     <figure class="shot w-140 center">
       <img src="../../images/mixer-strip.png" alt="Kanalzug der Vocal-Spur: EQ und COMP eingeschaltet, Effekt None, Bus-Routing Master, Hall-Send -8.0 dB Post, Delay-Send -12.0 dB Pre">
-      <figcaption><b>Abbildung 11-2</b>　Kanalzug der Vocal-Spur: Oben links die Reset-Schaltfläche, EQ und COMP sind beide eingeschaltet, der Effekt (Effect) ist None, das Bus-Routing ist Master; die beiden Send-Regler darunter sind Hall (−8.0 dB, Post) und Delay (−12.0 dB, Pre)</figcaption>
+      <figcaption><b>Abbildung 14-2</b>　Kanalzug der Vocal-Spur: Oben links die Reset-Schaltfläche, EQ und COMP sind beide eingeschaltet, der Effekt (Effect) ist None, das Bus-Routing ist Master; die beiden Send-Regler darunter sind Hall (−8.0 dB, Post) und Delay (−12.0 dB, Pre)</figcaption>
     </figure>
 
     <p>Ein Spuren-Kanalzug enthält von oben nach unten folgende Bedienelemente:</p>
@@ -92,7 +95,7 @@
         <tbody>
           <tr><td>↺-Schaltfläche oben links (Reset)</td><td>Alle Mix-Einstellungen dieser Spur zurücksetzen (Reset all mix settings for this track)</td><td>Setzt Lautstärke, Panorama, Stumm/Solo, Effekt, Sends, Equalizer, Kompressor und Automation dieser Spur mit einem Klick auf die Standardwerte zurück; widerrufbar. Siehe Abschnitt 9.</td></tr>
           <tr><td>Nummer + Spurname</td><td>—</td><td>Zum Beispiel „2 Vocal“. Bei Auswahl erhält der gesamte Kanalzug einen blauen Rahmen.</td></tr>
-          <tr><td>Klang-Etikett</td><td>Vocal / Electric Piano / Drums…</td><td>Zeigt den aktuellen Klang schreibgeschützt an; Drum-Spuren zeigen „Drums“ (Schlagzeug).</td></tr>
+          <tr><td>Klang-Etikett</td><td>Vocal / Electric Piano / Drums…</td><td>Zeigt den aktuellen Klang schreibgeschützt an; Drum-Spuren zeigen „Drums“ (Schlagzeug), Audiospuren „audio“.</td></tr>
           <tr><td><code>EQ</code>-Schalter</td><td>Dreiband-Equalizer: Low Shelf / Mid Peak / High Shelf (Schalter)<br>Three-band EQ: low shelf / mid peak / high shelf (toggle)</td><td>Schaltet den Equalizer dieser Spur direkt ein/aus (blau = ein), ohne dass ein Dialog geöffnet werden muss.</td></tr>
           <tr><td><code>COMP</code>-Schalter</td><td>Kompressor-Schalter (Threshold / Ratio / Attack / Release)<br>Compressor toggle (threshold / ratio / attack / release)</td><td>Schaltet den Kompressor dieser Spur direkt ein/aus.</td></tr>
           <tr><td><code>M</code> / <code>S</code></td><td>Stumm (Mute) / Solo: nur die Solo-Spuren hören</td><td>Synchron mit M / S auf der Spurkarte links.</td></tr>
@@ -143,7 +146,7 @@
 
     <figure class="shot w-440 center">
       <img src="../../images/dialog-channel.png" alt="Dialog Channel: Parameter von Equalizer (EQ) und Compressor, Preset-Auswahlfeld, Sidechain-Quelle und Sidechain-Hochpass, unten die Schaltflächen Reset / OK / Cancel">
-      <figcaption><b>Abbildung 11-3</b>　Dialog „Channel — Vocal“: Die obere Hälfte ist der Equalizer (aktiv: Low Shelf +2.0 dB @ 120 Hz, Mid −1.5 dB @ 1200 Hz Q 1.20, High Shelf +2.0 dB @ 8000 Hz); die untere Hälfte ist der Kompressor (aktiv: Threshold −18.0 dB, Ratio 3.0 : 1, Attack 15 ms, Release 120 ms, Makeup 2.0 dB, Sidechain-Quelle Drums · Rap Beat, Sidechain-Hochpass 120 Hz)</figcaption>
+      <figcaption><b>Abbildung 14-3</b>　Dialog „Channel — Vocal“: Die obere Hälfte ist der Equalizer (aktiv: Low Shelf +2.0 dB @ 120 Hz, Mid −1.5 dB @ 1200 Hz Q 1.20, High Shelf +2.0 dB @ 8000 Hz); die untere Hälfte ist der Kompressor (aktiv: Threshold −18.0 dB, Ratio 3.0 : 1, Attack 15 ms, Release 120 ms, Makeup 2.0 dB, Sidechain-Quelle Drums · Rap Beat, Sidechain-Hochpass 120 Hz)</figcaption>
     </figure>
 
     <h3>3.1 Equalizer-Parameter im Überblick (Equalizer (EQ))</h3>
@@ -232,7 +235,7 @@
     <ul class="checks">
       <li><strong>Sidechain source</strong>: Standard „None (self)“ (keine (selbst)) – der Kompressor wird vom eigenen Signal der Spur gesteuert. Wählen Sie im Auswahlfeld eine andere Spur (z. B. <code>Drums · Rap Beat</code>), steuert deren Signal den Kompressor. Tooltip: „Sidechain compression: the selected track drives the compressor; its signal is not added to the output“ (Sidechain-Kompression: Die gewählte Spur steuert den Kompressor; ihr Signal wird dem Ausgang nicht hinzugefügt).</li>
       <li><strong>Sidechain HPF</strong>: 0 bedeutet aus; eingegebene Werte zwischen 1 und 79 werden automatisch als 80 Hz gespeichert, der gültige Bereich ist 80–300 Hz. Ist er aktiv, wird nur das Erkennungssignal hochpassgefiltert, damit tiefe Anteile wie die Kick die Erkennung weniger beeinflussen; der Ausgangsklang der eigenen Spur ändert sich nicht. Tooltip: „Sidechain high-pass filter: 0 = off, on 80–300 Hz; affects detection only, does not change the output“ (Sidechain-Hochpassfilter: 0 = aus, aktiv 80–300 Hz; beeinflusst nur die Erkennung, nicht den Ausgang).</li>
-      <li>Die typische Anwendung ist <strong>„die Drums machen Platz für den Gesang“</strong>: Bei jedem Schlag des Schlagzeugs wird die Stimme leicht abgesenkt; die Drums wirken klarer, das Ganze kompakter. In Abbildung 11-3 hat der Kompressor von Vocal genau diese Einstellung: Sidechain-Quelle Drums · Rap Beat, Sidechain-Hochpass 120 Hz.</li>
+      <li>Die typische Anwendung ist <strong>„die Drums machen Platz für den Gesang“</strong>: Bei jedem Schlag des Schlagzeugs wird die Stimme leicht abgesenkt; die Drums wirken klarer, das Ganze kompakter. In Abbildung 14-3 hat der Kompressor von Vocal genau diese Einstellung: Sidechain-Quelle Drums · Rap Beat, Sidechain-Hochpass 120 Hz.</li>
       <li>Der Mix-Kanal-Dialog eines Busses hat <strong>keine</strong> Sidechain-Einstellungen (Sidechain gibt es nur bei Spuren).</li>
     </ul>
 
@@ -267,7 +270,7 @@
     <p>Es gibt zwei fest vorhandene Return-Spuren; sie stehen am Ende des Kanalzugbereichs (nach den Bussen, vor dem Master): <code>Return · Reverb</code> und <code>Return · Delay</code>.</p>
     <figure class="shot w-140 center">
       <img src="../../images/mixer-return.png" alt="Kanalzug der Return-Spur Return · Reverb: Titel, Return-Etikett, Fader, Pegelanzeige und -1.9-dB-Anzeige">
-      <figcaption><b>Abbildung 11-4</b>　Return · Reverb: nur Pegel-Fader, Pegelanzeige und dB-Anzeige, Standard 80 % (−1.9 dB); alle Hall-Sends der Spuren werden hier zusammengeführt und gemeinsam gesteuert</figcaption>
+      <figcaption><b>Abbildung 14-4</b>　Return · Reverb: nur Pegel-Fader, Pegelanzeige und dB-Anzeige, Standard 80 % (−1.9 dB); alle Hall-Sends der Spuren werden hier zusammengeführt und gemeinsam gesteuert</figcaption>
     </figure>
     <ul class="checks">
       <li>Die Return-Spur summiert alle von den Spuren gesendeten Signale, verarbeitet sie mit ihrem eigenen Hall bzw. Delay, gibt <strong>nur das Nasssignal</strong> aus, multipliziert es mit dem Return-Pegel (Fader 0–100 %, Standard 80 % = −1.9 dB) und führt es direkt in den Master. Tooltip: „Return level: outputs only the wet signal of sends through reverb / delay“ (Return-Pegel: gibt nur das Nasssignal der Sends nach Hall/Delay aus).</li>
@@ -292,8 +295,8 @@
     <ol class="steps">
       <li>Suchen Sie im Mixer den Kanalzug von Vocal.</li>
       <li>Ziehen Sie den Regler der ersten Send-Zeile (Hall) auf etwa 40 %; die Anzeige zeigt <code>-8.0 dB</code>. Lassen Sie die Schaltfläche rechts auf <strong>Post</strong> (nach dem Fader), damit der Send dem Fader folgt.</li>
-      <li>Hören Sie bei der Wiedergabe hin: Wirkt der Hall zu nass / zu trocken, ziehen Sie den Fader der Return-Spur <code>Return · Reverb</code>, um die Hall-Menge insgesamt anzupassen (Abbildung 11-4).</li>
-      <li>Soll der Hall-Nachhall auch dann bleiben, wenn Sie den Vocal-Fader herunterziehen, klicken Sie die Schaltfläche rechts in der Send-Zeile auf <strong>Pre</strong> (vor dem Fader); die Schaltfläche wechselt auf „Pre“ und wird blau hervorgehoben. In Abbildung 11-2 ist der Delay-Send von Vocal auf Pre gestellt.</li>
+      <li>Hören Sie bei der Wiedergabe hin: Wirkt der Hall zu nass / zu trocken, ziehen Sie den Fader der Return-Spur <code>Return · Reverb</code>, um die Hall-Menge insgesamt anzupassen (Abbildung 14-4).</li>
+      <li>Soll der Hall-Nachhall auch dann bleiben, wenn Sie den Vocal-Fader herunterziehen, klicken Sie die Schaltfläche rechts in der Send-Zeile auf <strong>Pre</strong> (vor dem Fader); die Schaltfläche wechselt auf „Pre“ und wird blau hervorgehoben. In Abbildung 14-2 ist der Delay-Send von Vocal auf Pre gestellt.</li>
       <li>Um einen Send ganz abzuschalten, ziehen Sie den zugehörigen Regler ganz nach links (<code>-∞ dB</code>).</li>
     </ol>
 
@@ -309,13 +312,13 @@
 
     <figure class="shot w-140 center">
       <img src="../../images/mixer-bus.png" alt="Kanalzug des Busses Bus 1: Name, Löschen-Schaltfläche X, Bus-Etikett, EQ/COMP-Schalter, Stift-Schaltfläche, Panorama, Fader und Pegelanzeige, dB-Anzeige und Effekt-Auswahlfeld">
-      <figcaption><b>Abbildung 11-5</b>　Kanalzug des Busses Bus 1: <code>×</code> oben rechts ist die Löschen-Schaltfläche; im Vergleich zum Spuren-Kanalzug gibt es keine Send-Regler, kein Bus-Auswahlfeld und keinen Effekt-Mix-Regler, die übrigen Bedienelemente (EQ / COMP, Stift, Panorama, Fader, Pegelanzeige, Effect) sind gleich</figcaption>
+      <figcaption><b>Abbildung 14-5</b>　Kanalzug des Busses Bus 1: <code>×</code> oben rechts ist die Löschen-Schaltfläche; im Vergleich zum Spuren-Kanalzug gibt es keine Send-Regler, kein Bus-Auswahlfeld und keinen Effekt-Mix-Regler, die übrigen Bedienelemente (EQ / COMP, Stift, Panorama, Fader, Pegelanzeige, Effect) sind gleich</figcaption>
     </figure>
 
     <h3>6.2 Spuren auf einen Bus routen</h3>
     <ol class="steps">
       <li>Suchen Sie im Kanalzug der Spur, die Sie gruppieren möchten, unten das <strong>Bus-Auswahlfeld</strong> (standardmäßig <code>Master</code>; Tooltip „Route to bus: master or a bus“ (Routing auf Bus: Master oder ein Bus)).</li>
-      <li>Öffnen Sie das Auswahlfeld und wählen Sie einen Bus wie <code>Bus 1</code>. In Abbildung 11-1 zeigen Piano Lead und Piano · Arpeggio im Auswahlfeld <code>Bus 1</code>.</li>
+      <li>Öffnen Sie das Auswahlfeld und wählen Sie einen Bus wie <code>Bus 1</code>. In Abbildung 14-1 zeigen Piano Lead und Piano · Arpeggio im Auswahlfeld <code>Bus 1</code>.</li>
       <li>Wiederholen Sie die Schritte für weitere Spuren, die auf denselben Bus sollen; um eine Spur wieder herauszunehmen, stellen Sie das Auswahlfeld auf <code>Master</code> (Master-Ausgang) zurück.</li>
     </ol>
     <p>Nach dem Routing auf einen Bus verläuft der Klang der Spur so:</p>
@@ -323,7 +326,7 @@
       <li>Bearbeitung in der Spur selbst: Synthese → EQ → Kompressor (inkl. Sidechain) → Lautstärke / Panorama → integrierter Spureffekt (Effect mix). Fader, Panorama, EQ, Kompressor und Effekt der Spur <strong>bleiben wirksam</strong>, danach geht die Spur aber nicht mehr direkt in den Master.</li>
       <li>Der Send-Zweig ist vom Bus nicht betroffen: Pre-/Post-Sends gehen weiterhin direkt an die Hall-/Delay-Return-Spuren.</li>
       <li>Eingang in den Bus: Die Ausgänge der gerouteten Spuren werden summiert und laufen nacheinander durch <strong>Bus-EQ (linker und rechter Kanal getrennt) → Bus-Kompressor (Stereo-verlinkt) → Bus-Lautstärke / Panorama → Bus-Effekt (Delay / Reverb, mit Standard-Mixanteil)</strong>.</li>
-      <li>Der Bus-Ausgang fließt in den Master und dann durch Limiter und Master-Lautstärke (Abschnitt 7). Busse lassen sich nicht ineinander verschachteln (Busse haben kein Bus-Auswahlfeld).</li>
+      <li>Der Bus-Ausgang fließt in den Master und dann durch den Master-Bereich: Limiter oder Mastering-Kette und Master-Lautstärke (Abschnitt 7). Busse lassen sich nicht ineinander verschachteln (Busse haben kein Bus-Auswahlfeld).</li>
     </ol>
 
     <h3>6.3 Equalizer und Kompressor eines Busses</h3>
@@ -352,28 +355,40 @@
       <li>Eine einzelne Spur regeln Sie weiterhin in ihrem eigenen Kanalzug; mit <code>×</code> oben rechts in Bus 1 heben Sie die Gruppierung jederzeit auf.</li>
     </ol>
 
-    <h2 id="master">7. Master und Limiter</h2>
-    <p>Der Master-Kanalzug ist am rechten Rand des Mixers fixiert und die letzte Station, an der alle Klänge zusammenkommen: Der Master-Fader bestimmt die Gesamtlautstärke, der Limiter verhindert Übersteuerung (Clipping).</p>
+    <h2 id="master">7. Master-Ausgang: Master-Lautstärke, Limiter und Mastering</h2>
+    <p>Der Master-Kanalzug ist am rechten Rand des Mixers fixiert und die letzte Station, an der alle Klänge zusammenkommen: Der Master-Fader bestimmt die Gesamtlautstärke, der Limiter verhindert Übersteuerung (Clipping), und die optionale Mastering-Kette poliert den fertigen Mix.</p>
     <figure class="shot w-140 center">
       <img src="../../images/mixer-master.png" alt="Master-Kanalzug: Titel Master, Schaltfläche Limit (ein), Fader, Pegelanzeige und -1.9-dB-Anzeige">
-      <figcaption><b>Abbildung 11-6</b>　Master-Kanalzug: oben der Titel <code>Master</code>, darunter die Limiter-Schaltfläche <code>Limit</code> (standardmäßig ein, blau hervorgehoben), darunter Master-Fader und Master-Pegelanzeige; die dB-Anzeige unten zeigt die aktuelle Master-Lautstärke (Standard 80 %, also −1.9 dB)</figcaption>
+      <figcaption><b>Abbildung 14-6</b>　Master-Kanalzug: oben der Titel <code>Master</code>, darunter die Limiter-Schaltfläche <code>Limit</code> (standardmäßig ein, blau hervorgehoben), darunter Master-Fader und Master-Pegelanzeige; die dB-Anzeige unten zeigt die aktuelle Master-Lautstärke (Standard 80 %, also −1.9 dB)</figcaption>
     </figure>
 
     <h3>7.1 Master-Lautstärke-Fader</h3>
     <ul class="checks">
       <li>Ziehen Sie den Fader im Master-Kanalzug: Bereich 0–100 % (Tooltip „Master fader 0–100% (synced with the toolbar master volume)“ (Master-Fader 0–100 %, synchron mit der Gesamtlautstärke in der Symbolleiste)), Standard 80 %.</li>
       <li>Er ist mit dem Regler <strong>Master</strong> rechts in der Symbolleiste <strong>in beide Richtungen synchron</strong>: Ziehen Sie an einer Stelle, folgt die andere sofort; die Statusleiste meldet nichts zusätzlich.</li>
-      <li>Die Master-Lautstärke wirkt <strong>nach</strong> dem Limiter: Endausgang = Mix nach Limiter × Master-Lautstärke. Sie wird mit dem Projekt gespeichert und gilt für Wiedergabe und WAV-Export.</li>
+      <li>Bei standardmäßigen Mastering-Einstellungen wirkt die Master-Lautstärke <strong>nach</strong> dem Limiter: Endausgang = Mix nach Limiter × Master-Lautstärke. Ist die Mastering-Kette im Einsatz, ist der Fader Teil dieser Kette (siehe 7.3). Sie wird mit dem Projekt gespeichert und gilt für Wiedergabe und Export.</li>
       <li>Haben Sie für die <a href="automation.html#master-volume">Master-Lautstärke (Projekt)</a> eine Automationskurve gezeichnet, gelten bei Wiedergabe und Export die Werte der Kurve; Fader und Symbolleisten-Regler ändern dann den tatsächlichen Ausgang nicht mehr (siehe Kapitel Automationskurven).</li>
     </ul>
 
     <h3>7.2 Limiter (Limit)</h3>
     <ul class="checks">
       <li>Die Schaltfläche <strong>Limit</strong> ist standardmäßig eingeschaltet (blau hervorgehoben). Tooltip: „Master limiter: smoothly compresses peaks above -1.9 dBFS so output stays below 0 dBFS“ (Master-Limiter: komprimiert Spitzen über -1.9 dBFS sanft, damit der Ausgang unterhalb von 0 dBFS bleibt).</li>
-      <li>Ist er aktiv, werden Spitzen über etwa −1.9 dBFS (0,8 lineare Amplitude) sanft abgesenkt, sodass der Ausgang in keinem Fall 0 dBFS überschreitet und keine scharfen Clipping-Verzerrungen entstehen.</li>
+      <li><strong>Bei standardmäßigen Mastering-Einstellungen</strong> (nichts im Mastering-Dialog geändert): Die Schaltfläche schaltet den integrierten Soft-Limiter. Ist er aktiv, werden Spitzen über etwa −1.9 dBFS (0,8 lineare Amplitude) sanft abgesenkt, sodass der Ausgang in keinem Fall 0 dBFS überschreitet und keine scharfen Clipping-Verzerrungen entstehen.</li>
+      <li><strong>Wenn Mastering im Einsatz ist</strong> (irgendeine Mastering-Einstellung weicht vom Standard ab, siehe 7.3): Der Master-Bereich durchläuft die Mastering-Kette, und dieselbe Schaltfläche schaltet den <strong>Brickwall-Limiter</strong> am Ende dieser Kette. Dessen Ceiling und Release stammen dann aus dem Mastering-Dialog (Standard Ceiling −1.0 dBFS, Release 80 ms), und der Soft-Limiter wird nicht mehr verwendet.</li>
+      <li>Die Schaltfläche und das Kontrollkästchen <strong>Enable brickwall limiting (export true peak ≤ 0 dBTP)</strong> im Mastering-Dialog sind derselbe Schalter: Wenn Sie <code>Limit</code> im Master-Kanalzug umschalten und im Mastering-Dialog auf OK klicken, bleiben beide immer synchron.</li>
       <li>Ein Klick schaltet ein / aus: Die Statusleiste meldet „Master limiter: on“ (Master-Limiter: ein) oder „Master limiter: off“ (Master-Limiter: aus). Der Schalter wird mit dem Projekt gespeichert und landet auch im Undo-Stapel.</li>
-      <li>Der Limiter wirkt bei Wiedergabe und WAV-Export gleichermaßen. Bei ausgeschaltetem Limiter kann es passieren, dass hoher Master-Fader und viele überlagerte Spuren Spitzen über 0 dBFS erzeugen; beim Export wird dann hart abgeschnitten (Clipping), was hart klingt – bleiben Sie beim Einschalten, außer Sie benötigen wirklich die volle Dynamik.</li>
-      <li>Der Limiter sitzt nach dem Ein-/Ausblenden und vor der Master-Lautstärke und ist die letzte Bearbeitungsstufe der Signalkette.</li>
+      <li>Der Limiter wirkt bei Wiedergabe und Export gleichermaßen. Bei ausgeschaltetem Limiter kann es passieren, dass hoher Master-Fader und viele überlagerte Spuren Spitzen über 0 dBFS erzeugen und hart klingen – bleiben Sie beim Einschalten, außer Sie benötigen wirklich die volle Dynamik.</li>
+      <li>Im Standardmodus sitzt der Soft-Limiter nach dem Ein-/Ausblenden und vor der Master-Lautstärke; im Mastering-Modus ist der Brickwall-Limiter die letzte Stufe der Mastering-Kette.</li>
+    </ul>
+
+    <h3>7.3 Mastering-Kette</h3>
+    <p><strong>File → Mastering…</strong> öffnet den Dialog „Mastering“ mit Master-EQ, Bus-Kompressor, Brickwall-Limiter und Lautheitsziel (Auto Gain); jedes Bedienelement wird unter <a href="export.html#mastering">Audioexport, Stems &amp; Mastering · Mastering</a> beschrieben. Die Einstellungen gehören zum Master-Bereich und gelten für Wiedergabe und jeden Export.</p>
+    <ul class="checks">
+      <li><strong>Wann sie verwendet wird</strong>: Solange alle Mastering-Regler noch auf ihrem Standardwert stehen (Master-EQ und Bus-Kompressor aus, Ceiling −1.0 dBFS, Release 80 ms, Lautheitsziel Off), bleibt der Master-Bereich im einfachen Modus von 7.1 / 7.2 mit dem Soft-Limiter. Sobald Sie etwas ändern und auf <strong>OK</strong> klicken, meldet die Statusleiste „Mastering settings updated (undoable)“ (Mastering-Einstellungen aktualisiert, widerrufbar), und die unten beschriebene vollständige Kette wird verwendet.</li>
+      <li><strong>Reihenfolge der Kette</strong>: <strong>Master-EQ</strong> (wenn Enable master EQ angehakt ist und mindestens eine Verstärkung nicht 0 ist) → <strong>Bus-Kompressor</strong> (wenn Enable bus compressor angehakt ist mit einer Ratio über 1.0 : 1) → <strong>Master-Lautstärke</strong> (oder die Automationskurve Master volume) → <strong>Auto Gain des Lautheitsziels</strong> (wenn ein Ziel wie −14 LUFS gewählt ist) → <strong>Brickwall-Limiter</strong> (wenn <code>Limit</code> im Master-Kanalzug eingeschaltet ist). Beim Export sitzt der Fader wie beschrieben innerhalb der Kette; bei der Wiedergabe läuft dieselbe Kette, wobei der Fader direkt danach angewendet wird.</li>
+      <li><strong>Lautheitsziel</strong>: FarisMC misst die integrierte Lautheit (LUFS) des Mixes und dreht den gesamten Mix leiser oder lauter, bis das Ziel erreicht ist (standardmäßig aus; −14 LUFS Streaming, −16 LUFS Podcast / Apple Music, −23 LUFS Broadcast oder Custom…). Der Brickwall-Limiter dahinter hält die Spitzen anschließend unter dem Ceiling.</li>
+      <li><strong>Zurück zum einfachen Modus</strong>: Öffnen Sie File → Mastering…, klicken Sie auf <strong>Reset</strong> (Tooltip „Reset master EQ, bus compressor, limiter and loudness target“ (Master-EQ, Bus-Kompressor, Limiter und Lautheitsziel zurücksetzen)) und dann auf OK. Alle Standardwerte sind wiederhergestellt (Reset hakt auch Enable brickwall limiting wieder an), und der Master-Bereich nutzt wieder den Soft-Limiter.</li>
+      <li>Die Kette wird in der <code>.fmc</code>-Projektdatei gespeichert; widerrufen mit <kbd>⌘Z</kbd>. Die Master-Pegelanzeige zeigt stets den Endausgang nach dem Master-Bereich.</li>
     </ul>
 
     <h2 id="meters">8. Pegelanzeigen (Level Meter)</h2>
@@ -382,8 +397,8 @@
       <li><strong>Dünne horizontale Linie = Peak</strong>: normalerweise grün, nahe Vollausschlag (≥ 70 %) gelb, bei Clipping (≥ 98 %) rot.</li>
       <li><strong>Gefüllter Balken = RMS (durchschnittliche Lautheit)</strong>: normalerweise grün, bei sehr hoher Lautheit (≥ 70 %) bernsteinfarben.</li>
       <li><strong>Leuchte oben = Clip-Anzeige</strong>: Sobald eine Spitze ≥ 98 % auftritt, leuchtet die Anzeige hellrot und <strong>bleibt 3 Sekunden</strong> stehen – so erkennen Sie auch kurz aufblitzende Übersteuerungen.</li>
-      <li>Die Pegelanzeigen dienen nur der Anzeige und beeinflussen das Audio nicht. Abgriffpunkte: Spuren-Kanalzug = Ausgang nach Spurlautstärke, Panorama und integriertem Effekt; Bus-Kanalzug = Ausgang nach der Busverarbeitung; Return-Spur = Nasssignal × Return-Pegel; Master = Endausgang nach Limiter und Master-Lautstärke.</li>
-      <li>Sehen Sie eine rote Lampe, senken Sie den Fader des betroffenen Kanals oder die Master-Lautstärke, oder prüfen Sie, ob <code>Limit</code> im Master eingeschaltet ist.</li>
+      <li>Die Pegelanzeigen dienen nur der Anzeige und beeinflussen das Audio nicht. Abgriffpunkte: Spuren-Kanalzug = Ausgang nach Spurlautstärke, Panorama und integriertem Effekt; Bus-Kanalzug = Ausgang nach der Busverarbeitung; Return-Spur = Nasssignal × Return-Pegel; Master = Endausgang des Master-Bereichs (Limiter oder Mastering-Kette, dann Master-Lautstärke).</li>
+      <li>Sehen Sie eine rote Lampe, senken Sie den Fader des betroffenen Kanals oder die Master-Lautstärke, oder prüfen Sie, ob <code>Limit</code> im Master eingeschaltet ist (im Mastering-Modus ist das der Brickwall-Limiter).</li>
     </ul>
 
     <h2 id="reset">9. Mix-Parameter einer Spur zurücksetzen</h2>
@@ -406,20 +421,20 @@
       <li><strong>Post-Fader-Zweig</strong>: Post-Sends werden hier abgegriffen und an die Return-Spur geschickt; ist die Spur auf einen Bus geroutet, geht das Hauptsignal in diesen Bus, sonst direkt in den Master.</li>
       <li><strong>Bus (falls vorhanden)</strong>: Ausgänge werden summiert → Bus-EQ → Bus-Kompressor (Stereo-verlinkt) → Bus-Lautstärke / Panorama → Bus-Effekt → Master.</li>
       <li><strong>Return-Spuren</strong>: Hall-/Delay-Return multipliziert nur das Nasssignal mit dem Return-Pegel und schickt es in den Master (nicht über einen Bus).</li>
-      <li><strong>Master</strong>: Metronom (nur bei Wiedergabe hinzugefügt, nicht im Export) → Ein-/Ausblenden → Limiter (wenn aktiv) → Master-Lautstärke → Ausgabe an die Soundkarte oder Export als WAV.</li>
+      <li><strong>Master-Bereich</strong>: Metronom (nur bei Wiedergabe hinzugefügt, nicht im Export) → Ein-/Ausblenden → Master-Bereich. Bei standardmäßigen Mastering-Einstellungen: Soft-Limiter (wenn <code>Limit</code> eingeschaltet ist) → Master-Lautstärke (oder die Automationskurve Master volume). Bei aktivem Mastering: Master-EQ → Bus-Kompressor → Master-Lautstärke / Automation → Auto Gain des Lautheitsziels → Brickwall-Limiter (wenn <code>Limit</code> eingeschaltet ist) → Ausgabe an die Soundkarte oder Export (WAV, MP3, Stems).</li>
     </ol>
     <div class="tip">
       <span class="tag">Tipp</span>Die <b>Lautstärke, das Panorama, die drei EQ-Verstärkungen, der Kompressor-Threshold, der Effekt-Mix</b> von Melodiespuren sowie die <b>Master-Lautstärke (Projekt)</b> lassen sich als <a href="automation.html">Automationskurve</a> über die Zeit steuern; hat ein Parameter eine Kurve, gilt die Kurve (außerhalb des ersten und letzten Knotens bleibt der Endwert), und sie wird unabhängig vom statischen Fader / Regler gespeichert.
     </div>
 
     <h2 id="example">11. Vollständiges Beispiel: Ein einfacher Mix für das Beispielprojekt</h2>
-    <p>Am Beispielprojekt „Lemon Flavor (Original)“ (7 Spuren) erreichen Sie in 5 Schritten den Zustand von Abbildung 11-1:</p>
+    <p>Am Beispielprojekt „Lemon Flavor (Original)“ (7 Spuren) erreichen Sie in 5 Schritten den Zustand von Abbildung 14-1:</p>
     <ol class="steps">
       <li><strong>Mixer öffnen</strong>: Klicken Sie auf die Mixer-Schaltfläche in der Symbolleiste; im Bearbeitungsbereich erscheint „Mixer · 7 tracks“.</li>
       <li><strong>Gesang Vocal bearbeiten</strong>: Doppelklicken Sie auf den Vocal-Kanalzug → Enable EQ anhaken, Low Shelf +2.0 dB @ 120 Hz, Mid −1.5 dB @ 1200 Hz Q 1.20, High Shelf +2.0 dB @ 8000 Hz einstellen; Enable compressor anhaken, Threshold −18.0 dB, Ratio 3.0 : 1, Attack 15 ms, Release 120 ms, Makeup +2.0 dB, Sidechain source <code>Drums · Rap Beat</code>, Sidechain HPF 120 Hz → OK. Im Kanalzug leuchten EQ und COMP gleichzeitig auf.</li>
       <li><strong>Raum für Vocal</strong>: Hall-Send-Regler auf etwa 40 % (<code>-8.0 dB</code>) ziehen, Post lassen; Delay-Send-Regler auf etwa 25 % (<code>-12.0 dB</code>) ziehen und auf Pre stellen.</li>
       <li><strong>Beide Klavierspuren gruppieren</strong>: „＋ Bus“ klicken, um Bus 1 anzulegen; bei Piano Lead und Piano · Arpeggio das Bus-Auswahlfeld auf <code>Bus 1</code> stellen; nach Bedarf Bus 1 doppelklicken und EQ / Kompressor anpassen.</li>
-      <li><strong>Master prüfen</strong>: Sicherstellen, dass <code>Limit</code> im Master aktiv und die Master-Lautstärke bei etwa 80 % (−1.9 dB) steht; mit <kbd>Leertaste</kbd> abspielen, Pegelanzeigen der Kanäle und die Clip-Lampe des Masters beobachten und die Fader bei Bedarf feinjustieren. Zum Schluss mit <kbd>⌘S</kbd> das Projekt speichern – alle Mix-Parameter werden mit dem Projekt gespeichert.</li>
+      <li><strong>Master prüfen</strong>: Sicherstellen, dass <code>Limit</code> im Master aktiv und die Master-Lautstärke bei etwa 80 % (−1.9 dB) steht; mit <kbd>Leertaste</kbd> abspielen, Pegelanzeigen der Kanäle und die Clip-Lampe des Masters beobachten und die Fader bei Bedarf feinjustieren. Möchten Sie einen lauteren, dichteren fertigen Track, öffnen Sie anschließend <strong>File → Mastering…</strong> (Bus-Kompressor, ein Lautheitsziel wie −14 LUFS und der Brickwall-Limiter; siehe <a href="export.html#mastering">Export · Mastering</a>). Zum Schluss mit <kbd>⌘S</kbd> das Projekt speichern – alle Mix-Parameter werden mit dem Projekt gespeichert.</li>
     </ol>
 
     <h2 id="faq">12. Häufige Fragen</h2>
@@ -438,17 +453,20 @@
           <tr><td>Die Send- oder Bus-Routing-Bedienelemente einer Spur fehlen</td><td>Das ist ein Bus- oder Return-Kanalzug: Busse haben keine Sends und kein Bus-Routing, Return-Spuren nur Fader und Pegelanzeige.</td></tr>
           <tr><td>„＋ Bus“ angeklickt, aber kein neuer Bus</td><td>Ein Projekt hat höchstens 8 Busse; die Statusleiste meldet „At most 8 buses allowed“. Löschen Sie zuerst nicht benötigte Busse und fügen Sie dann neue hinzu.</td></tr>
           <tr><td>Master-Regler in der Symbolleiste oder Master-Fader im Mixer ohne Wirkung</td><td>Existiert im Projekt eine Automationskurve „Master volume (project)“, gilt die Kurve; löschen Sie in der Automationsansicht alle Knoten dieser Kurve, um wieder mit dem Fader zu steuern (siehe <a href="automation.html#master-volume">Master-Lautstärke (Projekt)-Automation</a>).</td></tr>
-          <tr><td>Rote Lampe oben an der Master-Pegelanzeige leuchtet</td><td>Es ist gerade eine Spitze ≥ 98 % aufgetreten (3 Sekunden gehalten). Senken Sie die Master-Lautstärke oder den Fader des überlasteten Kanals und lassen Sie <code>Limit</code> eingeschaltet; die Clip-Anzeige ist nur ein Hinweis und beeinflusst das Audio nicht.</td></tr>
+          <tr><td>Rote Lampe oben an der Master-Pegelanzeige leuchtet</td><td>Es ist gerade eine Spitze ≥ 98 % aufgetreten (3 Sekunden gehalten). Senken Sie die Master-Lautstärke oder den Fader des überlasteten Kanals und lassen Sie <code>Limit</code> eingeschaltet; ist Mastering aktiv, prüfen Sie außerdem das Ceiling unter File → Mastering… (Standard −1.0 dBFS). Die Clip-Anzeige ist nur ein Hinweis und beeinflusst das Audio nicht.</td></tr>
+          <tr><td><code>Limit</code> begrenzt Spitzen nicht mehr auf etwa −1.9 dBFS</td><td>Die Mastering-Einstellungen des Projekts stehen nicht mehr auf Standard, daher läuft im Master-Bereich die Mastering-Kette: <code>Limit</code> schaltet jetzt den Brickwall-Limiter am Ende der Kette, und Ceiling / Release stammen aus dem Mastering-Dialog (Standard −1.0 dBFS / 80 ms). Um zum integrierten Soft-Limiter zurückzukehren, öffnen Sie File → Mastering…, klicken auf <strong>Reset</strong> und dann auf OK (siehe Abschnitt 7.3).</td></tr>
+          <tr><td>Mein Mix ist viel leiser als kommerzielle Tracks – wie stelle ich die Lautheit ein?</td><td>Öffnen Sie <strong>File → Mastering…</strong> und wählen Sie ein Lautheitsziel (Target loudness) wie −14 LUFS (Streaming) oder −16 LUFS (Podcast / Apple Music), lassen Sie Enable brickwall limiting angehakt und klicken Sie auf OK. Die Analyse im Dialog „Audio Export“ zeigt die aktuelle Lautheit und wie weit sie vom Ziel entfernt ist (siehe <a href="export.html#mastering">Mastering</a> und <a href="export.html#analysis">Analyse vor dem Export</a>).</td></tr>
+          <tr><td>Was ist der Unterschied zwischen Master-Lautstärke-Fader und Lautheitsziel?</td><td>Der Master-Lautstärke-Fader ist ein manueller Pegel (0–100 %, Standard 80 %), den Sie selbst ziehen; er wird mit dem Mix gespeichert. Das Lautheitsziel ist ein automatischer Gain innerhalb der Mastering-Kette: Es misst die integrierte Lautheit des Mixes und dreht den ganzen Mix leiser oder lauter, bis das Ziel erreicht ist; danach fängt der Brickwall-Limiter die Spitzen ab. Eine bestehende Automationskurve Master volume ersetzt den Fader-Wert.</td></tr>
           <tr><td>Versehentlich auf die Reset-Schaltfläche geklickt, alle Einstellungen weg</td><td>Das Zurücksetzen landet im Undo-Stapel: Mit <kbd>⌘Z</kbd> stellen Sie alle Mix-Parameter von vor dem Zurücksetzen wieder her.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="instruments.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Klänge, Effekte &amp; Erweiterungen</span></a>
       <a class="next" href="automation.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Automationskurven</span></a>
     </nav>
-    <div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v0.6.0 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.2.3 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

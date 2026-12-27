@@ -11,6 +11,7 @@ from .. import performance
 from ..i18n import t
 from ..model import MIDI_MAX, MIDI_MIN, Note, Project, Track, lyric_is_background
 from . import theme
+from .browser import accept_library_drag, mime_ids
 from .keyboard import note_name
 
 BLACK_PCS = {1, 3, 6, 8, 10}
@@ -53,9 +54,11 @@ class PianoRoll(QWidget):
     playheadRequested = Signal(float)
     previewRequested = Signal(int, int)  # pitch, velocity
     lyricsRequested = Signal()
+    libraryDropRequested = Signal(str, float)  # 素材 id, 拍
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self.setAcceptDrops(True)
         self.project: Project | None = None
         self.track: Track | None = None
         self._project_ref: Project | None = None
@@ -250,6 +253,26 @@ class PianoRoll(QWidget):
     # ------------------------------------------------------------------ 坐标换算
     def _x_to_beat(self, x: float) -> float:
         return (x - KEYBOARD_W + self._scroll_x) / self.px_per_beat
+
+    # ------------------------------------------------------------------ 素材库拖入（v1.0 FR-X2）
+    def dragEnterEvent(self, event) -> None:
+        if accept_library_drag(event):
+            return
+        super().dragEnterEvent(event)
+
+    def dragMoveEvent(self, event) -> None:
+        if accept_library_drag(event):
+            return
+        super().dragMoveEvent(event)
+
+    def dropEvent(self, event) -> None:
+        ids = mime_ids(event.mimeData())
+        if not ids:
+            super().dropEvent(event)
+            return
+        beat = max(0.0, float(self._x_to_beat(float(event.position().x()))))
+        event.acceptProposedAction()
+        self.libraryDropRequested.emit(ids[0], beat)
 
     def _beat_to_x(self, beat: float) -> float:
         return KEYBOARD_W + beat * self.px_per_beat - self._scroll_x

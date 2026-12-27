@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
     QMenu,
     QPushButton,
     QScrollBar,
+    QSizePolicy,
     QSpinBox,
     QTableWidget,
     QVBoxLayout,
@@ -52,6 +53,8 @@ from ..model import (
     visible_clips,
 )
 from . import theme
+from .widgets import ComboBox
+from .browser import accept_library_drag, mime_ids
 
 BAR_ZOOM_LEVELS: list[int] = [28, 40, 56, 76, 104, 140, 190, 260]
 DEFAULT_BAR_ZOOM = 56
@@ -130,6 +133,7 @@ class ArrangementCanvas(QWidget):
     markersRequested = Signal()
     tempoRequested = Signal()
     zoomRequested = Signal(int)
+    libraryDropRequested = Signal(str, int, float)  # 素材 id, 轨道序号（-1 = 无）, 拍
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -152,8 +156,29 @@ class ArrangementCanvas(QWidget):
         self._syncing_scroll = False
         self._hover: QPointF | None = None
         self._audio_wave_cache: dict = {}
+        self.setAcceptDrops(True)
 
-    # ============================================================ 数据与几何
+    # ============================================================ 素材库拖入（v1.0 FR-X2）
+    def dragEnterEvent(self, event) -> None:
+        if accept_library_drag(event):
+            return
+        super().dragEnterEvent(event)
+
+    def dragMoveEvent(self, event) -> None:
+        if accept_library_drag(event):
+            return
+        super().dragMoveEvent(event)
+
+    def dropEvent(self, event) -> None:
+        ids = mime_ids(event.mimeData())
+        if not ids:
+            super().dropEvent(event)
+            return
+        pos = event.position()
+        beat = max(0.0, float(self.x_to_beat(float(pos.x()))))
+        track_index = int(self.bar_at_y(float(pos.y())))
+        event.acceptProposedAction()
+        self.libraryDropRequested.emit(ids[0], track_index, beat)
     def set_scrollbars(self, h: QScrollBar, v: QScrollBar) -> None:
         self._hscroll = h
         self._vscroll = v
@@ -1270,6 +1295,7 @@ class ArrangementView(QWidget):
         h.addSpacing(8)
         self.hint = QLabel(t("双击片段跳转编辑 · 拖动片段移动（按住 Option 复制）· 拖动边缘裁剪 · 拖动小节刻度选择范围"))
         self.hint.setObjectName("arrangeHint")
+        self.hint.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         h.addWidget(self.hint, 1)
         self.btn_add_section = QPushButton(t("添加段落…"))
         self.btn_add_section.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -1372,7 +1398,7 @@ class SectionDialog(QDialog):
         self.bar_spin = QSpinBox()
         self.bar_spin.setRange(1, max(1, project.bars))
         self.bar_spin.setValue(int(max(0, min(bar, project.bars - 1))) + 1)
-        self.kind_combo = QComboBox()
+        self.kind_combo = ComboBox()
         for key, label in SECTION_KINDS:
             self.kind_combo.addItem(t(label), key)
         self.name_edit = QLineEdit()
@@ -1516,7 +1542,7 @@ class TempoMapDialog(QDialog):
         bar_spin.setValue(int(max(0, min(bar0, p.bars - 1))) + 1)
         bar_spin.setEnabled(not fixed)
         bar_spin.setToolTip(t("拍号变化从该小节开始生效"))
-        combo = QComboBox()
+        combo = ComboBox()
         for num, den in TIME_SIGNATURES:
             combo.addItem(f"{num}/{den}", (num, den))
         sig_pair = [int(sig[0]), int(sig[1])]

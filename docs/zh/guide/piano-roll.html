@@ -38,22 +38,25 @@
       <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
       <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
       <a href="recording.html">录音与量化</a>
+      <a href="audio.html">音频轨与录音</a>
       <a href="lyrics.html">人声与歌词编排</a>
+      <a href="performance.html">表情、节奏工具与和弦</a>
+      <a href="arrange.html">编排、片段、标记与速度映射</a>
       <p class="group">声音与输出</p>
       <a href="transport.html">播放、循环与节拍器</a>
       <a href="instruments.html">音色、效果与扩展</a>
       <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
       <a href="automation.html">自动化曲线</a>
       <a href="midi.html">MIDI 导入、导出与外接键盘</a>
-      <a href="export.html">导出 WAV</a>
+      <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">文档首页</a> / 钢琴卷帘（旋律轨）</p>
+<p class="crumb"><a href="../index.html">文档首页</a> / 钢琴卷帘（旋律轨）</p>
     <h1>钢琴卷帘（旋律轨）</h1>
-    <p class="lead">钢琴卷帘（Piano Roll）是编辑旋律轨的地方：纵轴是音高，横轴是时间。你可以在网格上用鼠标创建、拖动、拉长音符，用力度条控制每个音的轻重，用剪贴板复制 / 粘贴乐句，并把歌词直接写在音符上。本章按操作流程逐一说明。</p>
+    <p class="lead">钢琴卷帘（Piano Roll）是编辑旋律轨的地方：纵轴是音高，横轴是时间。你可以在网格上用鼠标创建、拖动、拉长音符，用力度条控制每个音的轻重，在两条可选的控制器车道中绘制弯音与调制曲线，用剪贴板复制 / 粘贴乐句，并把歌词直接写在音符上。本章按操作流程逐一说明。</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -63,8 +66,9 @@
     <h2 id="open">1. 打开钢琴卷帘</h2>
     <ol class="steps">
       <li>在左侧轨道列表中点击一条<strong>旋律轨</strong>（带「Melody」类型标签，如示例工程中的「Piano Lead」）。</li>
-      <li>右侧编辑区会自动切换为钢琴卷帘：左边是竖排钢琴键盘，顶部是小节标尺，中间是音符网格，底部是力度条。</li>
+      <li>右侧编辑区会自动切换为钢琴卷帘：左边是竖排钢琴键盘，顶部是小节标尺，中间是音符网格，底部是力度条（开启时力度条下方还有可选的弯音车道与调制车道）。</li>
       <li>如果轨道还没有音符，网格中央会显示引导提示：「点击或拖动空白处添加音符（Click or drag on empty space to add a note）」。</li>
+      <li>想把这些音符作为整首歌曲的一部分查看——显示在片段上，并排显示段落标记与速度映射——请用工具栏的「编排（Arrange）」按钮或「编排 → 编排（Arrange → Arrange）」切换到编排视图（见 <a href="arrange.html">编排、片段、标记与速度映射</a>）。</li>
     </ol>
 
     <h2 id="header">2. 编辑器标题栏与网格</h2>
@@ -87,8 +91,13 @@
           <tr><td>左侧钢琴键盘</td><td>C5、C4…</td><td>显示音高；点击任意琴键可试听该音高（力度 100）。</td></tr>
           <tr><td>音符网格</td><td>—</td><td>横向为时间（每小节、每拍、1/16 有不同粗细的竖线），纵向为音高（黑键行带深色底）。</td></tr>
           <tr><td>力度条</td><td>Velocity lane</td><td>位于网格底部，每根竖条对应一个音符的力度，可直接拖动调整。可通过「视图 → 显示力度条」开关。</td></tr>
+          <tr><td>弯音车道</td><td>Pitch Bend</td><td>力度条下方的可选控制器车道：绘制 ±2 半音的弯音曲线（选中音符时该曲线属于该音符；否则为整条轨道的曲线）。通过「视图 → 显示弯音车道（View → Show Pitch Bend Lane）」开关。见 <a href="performance.html#lanes">控制车道</a>。</td></tr>
+          <tr><td>调制车道</td><td>Modulation</td><td>弯音车道下方的可选控制器车道：绘制整条轨道的调制曲线（MIDI CC1，0–127）。通过「视图 → 显示调制车道（View → Show Modulation Lane）」开关。</td></tr>
         </tbody>
       </table>
+    </div>
+    <div class="note">
+      <span class="tag">说明</span>当轨道<strong>开启音阶锁定（Scale Lock）</strong>时（右侧检查器面板中），钢琴卷帘中不属于所选音阶的行会被着色，让音阶内音符更醒目。这只是视觉提示——你仍然可以创建任何音符。见 <a href="performance.html#scale">音阶锁定</a>。
     </div>
 
     <h2 id="create">3. 创建音符</h2>
@@ -205,6 +214,10 @@
       </table>
     </div>
 
+    <div class="note">
+      <span class="tag">说明</span>要复制或移动<strong>整小节</strong>——包括片段与音频片段——请改用「编排」菜单：复制所选小节（<kbd>⇧⌘C</kbd>）、粘贴小节（<kbd>⇧⌘V</kbd>）、插入空白小节、删除所选小节与将所选小节移到播放头。见 <a href="arrange.html#structure">小节范围选择与结构操作</a>。
+    </div>
+
     <h3>8.1 粘贴到播放头的步骤</h3>
     <ol class="steps">
       <li>选中要复制的音符，按 <kbd>⌘C</kbd>。</li>
@@ -254,6 +267,9 @@
       </table>
     </div>
 
+    <h3>9.3 片段与编排视图</h3>
+    <p>在编排视图中，本轨道的音符以片段的形式显示在轨道行上；你可以在那里移动、复制、循环和裁剪它们，并双击片段直接跳回钢琴卷帘的片段起始小节。音符与片段是同一份数据的两种视图，因此这里画的内容会立即反映到那里。片段、段落标记与速度映射的详细信息见 <a href="arrange.html">编排、片段、标记与速度映射</a>。若想直接对音符做更快的节奏修正与和弦写作，见 <a href="performance.html#rhythm">节奏与量化工具</a>（轨道 → 节奏与量化工具…）与<a href="performance.html#chords">和弦编辑器</a>。</p>
+
     <h2 id="lyrics">10. 在音符上显示歌词</h2>
     <p>给旋律轨填写歌词后，每个音符内部会直接显示对应的音节，方便一边看歌词一边改旋律。</p>
     <ul class="checks">
@@ -285,15 +301,17 @@
           <tr><td>按 Delete 没反应？</td><td>请确认焦点在钢琴卷帘内（先在网格上单击一下）并已选中音符；也可以右键音符选择「删除音符」。</td></tr>
           <tr><td>为什么键盘上的字母键没有输入音符？</td><td>字母键用于弹奏虚拟钢琴，按住 ⌘ / Control / Option 时不会触发弹奏；详见 <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>。</td></tr>
           <tr><td>看不到力度条？</td><td>在菜单 视图 → 显示力度条 中勾选；开关状态会被记住，下次启动保持。</td></tr>
+          <tr><td>如何在音符下方添加弯音或调制？</td><td>开启「视图 → 显示弯音车道（View → Show Pitch Bend Lane）」和 / 或「视图 → 显示调制车道（View → Show Modulation Lane）」；车道会出现在力度条下方，和力度条一样通过单击拖动来绘制。见 <a href="performance.html#lanes">控制车道</a>。</td></tr>
+          <tr><td>为什么有些音高行比其他行更深？</td><td>要么是黑键行，要么是该轨道开启了音阶锁定且该音高不在所选音阶内（检查器面板 → 音阶锁定（Scale Lock））。不会阻止任何操作；见 <a href="performance.html#scale">音阶锁定</a>。</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="tracks.html"><span class="lbl">← 上一章</span><span class="ttl">轨道管理</span></a>
       <a class="next" href="drum-machine.html"><span class="lbl">下一章 →</span><span class="ttl">步进鼓机（鼓组轨）</span></a>
     </nav>
-    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

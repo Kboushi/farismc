@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audiospuren &amp; Aufnahme · FarisMC Benutzerhandbuch</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Navigation umschalten">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Benutzerhandbuch</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Startseite</a>
+    <details class="lang-menu">
+      <summary lang="de">Deutsch</summary>
+      <div class="lang-list">
+        <a href="../../guide/audio.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/audio.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/audio.html" hreflang="ar" lang="ar">العربية</a>
+        <a class="on" href="audio.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/audio.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/audio.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Erste Schritte</p>
+      <a href="overview.html">Oberfläche &amp; Schnellstart</a>
+      <a href="projects.html">Projektverwaltung</a>
+      <p class="group">Bearbeiten &amp; Erstellen</p>
+      <a href="tracks.html">Spurverwaltung</a>
+      <a href="piano-roll.html">Klavierrollen-Editor (Melodiespuren)</a>
+      <a href="drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
+      <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
+      <a href="recording.html">Aufnahme &amp; Quantisierung</a>
+      <a class="active" href="audio.html">Audiospuren &amp; Aufnahme</a>
+      <a href="lyrics.html">Gesang &amp; Songtext</a>
+      <a href="performance.html">Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</a>
+      <a href="arrange.html">Arrangement, Clips, Markierungen &amp; Tempo Map</a>
+      <p class="group">Klang &amp; Ausgabe</p>
+      <a href="transport.html">Wiedergabe, Loop &amp; Metronom</a>
+      <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
+      <a href="mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
+      <a href="automation.html">Automationskurven</a>
+      <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
+      <a href="export.html">Audioexport, Stems &amp; Mastering</a>
+      <p class="group">Einstellungen &amp; Referenz</p>
+      <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Dokumentation</a> / Audiospuren &amp; Aufnahme</p>
+    <h1>Audiospuren &amp; Aufnahme</h1>
+    <p class="lead">Neben den eingebauten Instrumenten von Melodie- und Drum-Spuren kann FarisMC echtes Audio abspielen: <strong>Audiospuren</strong> enthalten Wellenform-Clips, die Sie vom Mikrofon aufnehmen oder aus WAV / AIFF importieren (FLAC / MP3 werden mit dem mitgelieferten <code>pedalboard</code> dekodiert). Audioclips lassen sich verschieben, kürzen, teilen, ein-/ausblenden, in der Lautstärke anpassen, in der Tonhöhe verändern (±12 Halbtöne) und mit WSOLA zeitdehnen – entweder unabhängig oder automatisch an das Projekt-BPM angepasst. Dieses Kapitel erklärt, wie Sie eine Audiospur hinzufügen, Audio importieren und aufnehmen, Clips auf der Timeline anordnen, Clipeigenschaften bearbeiten und Audiodateien mit dem Projekt portabel halten.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Die Screenshots in diesem Kapitel zeigen die englische Oberfläche; die Bezeichnungen im Text entsprechen den Screenshots. Klicken Sie auf ein Bild, um es zu vergrößern.</span>
+    </div>
+
+    <h2 id="what">1. Was ist eine Audiospur?</h2>
+    <p>Eine Audiospur ist ein dritter Spurentyp neben Melodie- und Drum-Spuren. Sie verwendet kein Instrument und keine Noten; sie spielt <strong>Audioclips</strong> ab, die auf Audiodateien auf der Festplatte verweisen. Wählen Sie eine Audiospur aus, wird der Bearbeitungsbereich zur Audiospur-Timeline; virtuelles Klavier, Step-Sequenzer und Gesangstext-Panel werden ausgeblendet, da sie für Audio nicht gelten.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bereich</th><th>Englische Oberfläche</th><th>Erklärung</th></tr></thead>
+        <tbody>
+          <tr><td>Typ-Etikett der Spurenkarte</td><td>Audio</td><td>Wird rechts im Spurenkopf angezeigt. Das Klang-Auswahlfeld zeigt „Audio“ und ist gesperrt (Audiospuren haben kein Instrument).</td></tr>
+          <tr><td>Standardlautstärke</td><td>80%</td><td>Neue Audiospuren starten mit 80 % Lautstärke und mittigem Panorama; Stumm/Solo, Panorama, Effekt, Sends, Bus-Routing, EQ, Kompressor und Automation funktionieren genau wie bei anderen Spuren.</td></tr>
+          <tr><td>Editor-Titel</td><td>Audio track · Audio 1   Double-click a clip to edit properties, drag to move, drag edges to trim, right-click to split / delete</td><td>Der Arrangement-Titel über der Audiospur-Timeline, gefolgt von einer einzeiligen Erinnerung an die Mausgesten.</td></tr>
+          <tr><td>Spurenlimit</td><td>At most 16 tracks</td><td>Audiospuren zählen zum selben Limit von 16 Spuren pro Projekt wie Melodie- und Drum-Spuren.</td></tr>
+          <tr><td>Wiedergabe und Export</td><td>—</td><td>Audioclips werden durch Lautstärke, Panorama, EQ, Kompressor, Effekt, Sends und Automation der Spur gerendert und erscheinen im WAV-/MP3-Export, in den Stems und in der Analyse vor dem Export.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="add">2. Audiospur hinzufügen</h2>
+    <ul class="checks">
+      <li><strong>Spur-Menü</strong>: <strong>Tracks → Add Audio Track</strong>. Eine neue Spur namens „Audio 1“, „Audio 2“… wird angehängt und ausgewählt.</li>
+      <li><strong>Spuren-Panel</strong>: Klicken Sie unten in der Spurenliste auf <strong>+ Add Track</strong> und wählen Sie <strong>Audio track (record / import audio)</strong> (Sie können dieses Menü auch über den Bereich Tracks → Add Melody Track öffnen; der Tooltip der Schaltfläche lautet „Add a melody, drum or audio track (up to 16)“).</li>
+      <li><strong>Automatisch</strong>: <strong>File → Import Audio…</strong> und <strong>Tracks → Record Audio…</strong> legen eine Audiospur für Sie an, wenn die aktuell ausgewählte Spur keine Audiospur ist. Hat das Projekt bereits 16 Spuren, meldet die Statusleiste „At most 16 tracks are allowed; cannot create a new audio track“ (Höchstens 16 Spuren erlaubt; es kann keine neue Audiospur angelegt werden).</li>
+    </ul>
+    <div class="tip">
+      <span class="tag">Tipp</span>Hat Ihr Projekt bereits eine Audiospur, wählen Sie sie vor dem Importieren oder Aufnehmen zuerst aus – dann wird der Clip an der Abspielposition in diese Spur eingefügt, statt eine neue Spur anzulegen.
+    </div>
+
+    <h2 id="import">3. Audio importieren</h2>
+    <ol class="steps">
+      <li>Bewegen Sie den Abspielkopf an die Stelle, an der der Clip beginnen soll (der Clip wird immer an der Abspielposition platziert; er wird so begrenzt, dass mindestens 1/4 Schlag im Lied bleibt).</li>
+      <li>Wählen Sie <strong>File → Import Audio…</strong> (Tooltip: „Import WAV / AIFF / FLAC / MP3 into an audio track (creates one automatically if the current track is not an audio track)“ (WAV / AIFF / FLAC / MP3 in eine Audiospur importieren; legt automatisch eine an, wenn die aktuelle Spur keine Audiospur ist)).</li>
+      <li>Wählen Sie eine Audiodatei. WAV und AIFF / AIF werden eingebaut unterstützt; FLAC und MP3 werden mit dem mitgelieferten <code>pedalboard</code> dekodiert – ohne zusätzliche Installation.</li>
+      <li>FarisMC legt einen Audioclip auf der Audiospur an: Der Clipname ist der Dateiname ohne Endung (höchstens 60 Zeichen), und seine Länge ist die Dateidauer, umgerechnet in Schläge beim aktuellen Tempo (z. B. 6 Sekunden bei 88 BPM ≈ 8,8 Schläge). Reicht der Clip über den letzten Takt hinaus, wächst das Projekt automatisch (bis zu 64 Takte).</li>
+      <li>Der Clip wird ausgewählt, und die Statusleiste meldet „Imported audio “<em>name</em>” (<em>N</em> beats, undoable)“ (Audio „…“ importiert; widerrufbar) – mit <kbd>⌘Z</kbd> machen Sie einen Import rückgängig.</li>
+    </ol>
+    <div class="warn">
+      <span class="tag">Achtung</span>Klappt der Import nicht, erscheint ein Dialog mit dem Titel „Audio import failed“ (Audioimport fehlgeschlagen) und einer dieser Meldungen:
+      <ul>
+        <li>„Audio file not found: <em>path</em>“ (Audiodatei nicht gefunden) – die gewählte Datei existiert nicht mehr.</li>
+        <li>„Unsupported audio format: <em>ext</em> (supported: WAV / AIFF / FLAC / MP3)“ (Nicht unterstütztes Audioformat) – wählen Sie eines der unterstützten Formate.</li>
+        <li>„Cannot read audio file: <em>error</em>“ (Audiodatei kann nicht gelesen werden) – die Datei ist beschädigt oder kann nicht dekodiert werden (FLAC / MP3 nutzen den mitgelieferten <code>pedalboard</code>-Decoder).</li>
+      </ul>
+    </div>
+
+    <h2 id="record">4. Audio aufnehmen</h2>
+    <p>Wählen Sie <strong>Tracks → Record Audio…</strong>, um das Panel „Record Audio“ zu öffnen. Die Aufnahme pausiert die Wiedergabe, falls der Transport gerade läuft. Sie können das Mikrofon direkt ins Projekt aufnehmen und dabei den Rest des Lieds als Referenz hören.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bedienelement (englische Oberfläche)</th><th>Erklärung</th></tr></thead>
+        <tbody>
+          <tr><td>Input device:</td><td>Listet die verfügbaren Audio-Eingabegeräte auf; der erste Eintrag ist „(System Default)“. Gibt es kein Gerät, zeigt das Feld „No audio input device detected“ (Kein Audio-Eingabegerät gefunden), und eine Aufnahme ist nicht möglich.</td></tr>
+          <tr><td>Channels:</td><td>„Mono (1 channel)“ oder „Stereo (2 channels)“.</td></tr>
+          <tr><td>Sample rate:</td><td>44100 Hz oder 48000 Hz. Aufnahmen werden immer als 24-Bit-WAV gespeichert.</td></tr>
+          <tr><td>Monitoring:</td><td>„Input monitoring: send input straight to output while recording“ – den Eingang während der Aufnahme direkt hören. Tooltip: „Monitoring has latency; wear headphones to avoid the microphone picking up the speakers and causing feedback“ (Monitoring hat Latenz; tragen Sie Kopfhörer, damit das Mikrofon nicht die Lautsprecher aufnimmt und Rückkopplungen entstehen).</td></tr>
+          <tr><td>Reference playback:</td><td>„Play the project as a reference while recording (from the playhead)“ – spielt das Projekt ab der Abspielposition als Referenz ab, damit Sie mitspielen können (verfügbar, wenn das Projekt Spuren hat).</td></tr>
+          <tr><td>Pegelanzeige und Status</td><td>Ein Live-Pegelbalken des Eingangs; der Status zeigt „Not recorded“ (Nicht aufgenommen), „Recording… <em>0.0</em> s“ (Aufnahme … s) und nach dem Stoppen „Recorded <em>dur</em> s (<em>sr</em> Hz · Mono/Stereo)“.</td></tr>
+          <tr><td>Schaltflächen</td><td>„Start Recording“ / „Stop Recording“, dann „Use Recording“ (übernehmen) oder „Cancel“ (Aufnahme verwerfen).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol class="steps">
+      <li>Wählen Sie die Audiospur aus, in die Sie aufnehmen möchten (oder eine beliebige andere Spur – die Aufnahme legt dann automatisch eine neue Audiospur namens „Audio <em>N</em>“ an).</li>
+      <li>Öffnen Sie <strong>Tracks → Record Audio…</strong>, wählen Sie Eingabegerät, Kanäle und Abtastrate und haken Sie bei Bedarf Monitoring (mit Kopfhörern) oder Reference playback an.</li>
+      <li>Klicken Sie auf <strong>Start Recording</strong>. Beim ersten Mal fragt macOS nach der Mikrofonberechtigung – klicken Sie auf „Allow“ (Erlauben). Haben Sie sie früher verweigert, öffnen Sie Systemeinstellungen → Datenschutz &amp; Sicherheit → Mikrofon, aktivieren Sie dort FarisMC und nehmen Sie erneut auf.</li>
+      <li>Spielen oder singen Sie; stoppen Sie mit <strong>Stop Recording</strong>. Sie können sich die Aufnahme mit der Referenzwiedergabe anhören und vor dem Übernehmen erneut aufnehmen.</li>
+      <li>Klicken Sie auf <strong>Use Recording</strong>. Die Aufnahme wird als 24-Bit-WAV gespeichert, an der Abspielposition als Audioclip auf der Audiospur hinzugefügt (das Projekt wächst bei Bedarf automatisch) und erhält einen eindeutigen Namen wie „Recording 1“. Statusleiste: „Added recording “<em>name</em>” to the audio track (<em>dur</em> s, undoable)“ (Aufnahme „…“ zur Audiospur hinzugefügt; widerrufbar).</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Hinweis</span>Aufgenommene Dateien werden im Ordner <code>audio/</code> neben der Projektdatei als <code>recording-YYYYMMDD-HHMMSS.wav</code> abgelegt (existiert der Name bereits, wird ein numerisches Suffix angehängt). Ist das Projekt noch nicht gespeichert, landen Aufnahmen in <code>~/Library/Application Support/FarisMC/recordings/</code>; verwenden Sie später <strong>File → Collect Files and Save As…</strong> (Abschnitt 8), um sie mit dem Projekt zu bündeln.
+    </div>
+    <div class="warn">
+      <span class="tag">Achtung</span>Aufnahmefehler erscheinen in einem Dialog mit dem Titel „Cannot record“ (Aufnahme nicht möglich):
+      <ul>
+        <li>„No audio input device is available in this environment; cannot record“ (Kein Audio-Eingabegerät verfügbar; Aufnahme nicht möglich) – schließen Sie ein Mikrofon oder Audio-Interface an und öffnen Sie das Panel erneut.</li>
+        <li>„Recording failed: <em>error</em>“ (Aufnahme fehlgeschlagen) – der Eingangs-Stream konnte nicht gestartet werden; prüfen Sie das Gerät und die gewählte Abtastrate.</li>
+        <li>„No audio data was recorded“ (Keine Audiodaten aufgenommen) – es wurde nichts erfasst; nehmen Sie mindestens einen Moment lang auf, bevor Sie Stop Recording klicken.</li>
+      </ul>
+      Kann die WAV-Datei nicht geschrieben werden, zeigt ein Fenster mit dem Titel „Failed to Save Recording“ die Meldung „Cannot save recording file: <em>error</em>“ (Aufnahmedatei kann nicht gespeichert werden).
+    </div>
+
+    <h2 id="arrange">5. Audioclips auf der Timeline anordnen</h2>
+    <p>Auf einer Audiospur zeigt der Editor eine Spur mit einer Wellenformvorschau für jeden Clip. Die folgenden Gesten wirken direkt auf der Timeline:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Aktion</th><th>So geht es</th><th>Ergebnis / Statusleiste</th></tr></thead>
+        <tbody>
+          <tr><td>Auswählen</td><td>Einen Clip anklicken.</td><td>„Audio clip “<em>name</em>”: starts at bar <em>N</em> · length <em>B</em> beats“.</td></tr>
+          <tr><td>Verschieben</td><td>Den Clipinhalt nach links / rechts ziehen.</td><td>Der Anfang rastet im Lied in 1/4-Schlag-Schritten ein; „Audio clip moved to bar <em>N</em> (undoable)“.</td></tr>
+          <tr><td>Ende kürzen / verlängern</td><td>Den rechten Rand ziehen.</td><td>Das Ende reicht nur so weit, wie das verbleibende Quellaudio es erlaubt; „Audio clip trimmed to end of bar <em>N</em> (undoable)“.</td></tr>
+          <tr><td>Anfang kürzen / verlängern</td><td>Den linken Rand ziehen.</td><td>Der Anfang verschiebt sich, und der <strong>Start offset</strong> wird angepasst, damit das Audio nicht springt; „Audio clip start trimmed to bar <em>N</em> (undoable)“.</td></tr>
+          <tr><td>Kopieren</td><td>Rechtsklick → <strong>Duplicate clip</strong>.</td><td>Option-Ziehen dupliziert Audioclips nicht. Die Kopie wird direkt hinter dem Clip platziert: „Audio clip copied to bar <em>N</em> (undoable)“; ist kein Platz, „No space after the clip to place a copy“.</td></tr>
+          <tr><td>Löschen</td><td>Auswählen und <kbd>Delete</kbd> / <kbd>Backspace</kbd> drücken oder Rechtsklick → <strong>Delete clip</strong>.</td><td>„Audio clip deleted (undoable)“; die Audiodatei selbst wird nicht von der Festplatte gelöscht.</td></tr>
+          <tr><td>Auswahl aufheben</td><td><kbd>Esc</kbd> drücken.</td><td>—</td></tr>
+          <tr><td>Eigenschaften bearbeiten</td><td>Doppelklick auf den Clip oder Rechtsklick → <strong>Open properties…</strong>.</td><td>Öffnet den Dialog „Audio clip — <em>name</em>“ (Abschnitt 6).</td></tr>
+          <tr><td>Teilen</td><td>Rechtsklick an der Teilposition → <strong>Split at click</strong>.</td><td>Lässt mindestens 1/4 Schlag auf jeder Seite (andernfalls ist der Eintrag deaktiviert, und die Statusleiste meldet „Cannot split here: keep at least 1/4 beat from the clip edges“). Der rechte Teil setzt aus derselben Quelle mit vorgeschobenem Offset fort, behält das Ausblenden und startet ohne Einblenden. „Audio clip split here (undoable)“.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Clips dürfen sich überlappen oder berühren; alle Clips der Spur werden zusammen gemischt. Ein stummgeschalteter Clip zeigt das Etikett „Muted“ (Stumm) auf dem Clip und wird bei Wiedergabe, Export und Analyse übersprungen.</p>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-audio-clip.png" alt="Dialog mit Eigenschaften eines Audioclips: Clipname, Startposition, Länge, Start-Offset, Gain, Fades, Tonhöhe, Time Stretch, Follow project BPM, Stumm-Kontrollkästchen und eine Infozeile">
+      <figcaption><b>Abbildung 8-1</b>　Der Dialog „Audio clip — Piano Intro“: Clipname, Start / Länge in Schlägen, Start-Offset in Quell-Sekunden, Gain in dB, Ein-/Ausblenden in Schlägen, Tonhöhe in Halbtönen, Time Stretch, „Follow project BPM“ und das Stumm-Kontrollkästchen; die Infozeile meldet „Effective stretch ×1.00 · clip plays 5.45 s · uses 5.45 s of source audio (6.00 s total)“ und „Gain -3.0 dB · pitch +2.0 semitones“</figcaption>
+    </figure>
+
+    <h2 id="props">6. Dialog für Clipeigenschaften</h2>
+    <p>Ein Doppelklick auf einen Clip (oder Rechtsklick → <strong>Open properties…</strong>) öffnet „Audio clip — <em>name</em>“. Jede Änderung wird beim Klick auf <strong>OK</strong> auf den Clip angewendet; die Statusleiste zeigt dann „Audio clip properties updated (undoable)“ (Clipeigenschaften aktualisiert, widerrufbar). <strong>Cancel</strong> verwirft die Änderungen.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Feld (englische Oberfläche)</th><th>Bereich / Standard</th><th>Erklärung</th></tr></thead>
+        <tbody>
+          <tr><td>Clip name:</td><td>bis 60 Zeichen</td><td>Die Beschriftung, die auf dem Clip in der Timeline und in der Arrangement-Ansicht gezeichnet wird.</td></tr>
+          <tr><td>Start position:</td><td>Schläge</td><td>Wo der Clip auf der Timeline beginnt (in Schlägen, auf 1/4 Schlag gerastet).</td></tr>
+          <tr><td>Length:</td><td>Schläge</td><td>Wie lange der Clip dauert; begrenzt durch das verbleibende Quellaudio nach dem Start-Offset und durch die Liedlänge.</td></tr>
+          <tr><td>Start offset (source audio):</td><td>Sekunden</td><td>Wie weit hinten im Original-Audiofile der Clip beginnt – so überspringen Sie das stille Intro einer Aufnahme, ohne die Datei zu bearbeiten.</td></tr>
+          <tr><td>Gain:</td><td>dB, −36 bis +24</td><td>Clip-Gain, das zusätzlich zur Spurlautstärke angewendet wird.</td></tr>
+          <tr><td>Fades: Fade in / Fade out</td><td>Schläge, 0 bis Cliplänge</td><td>Lineares Einblenden am Clipanfang und Ausblenden am Clipende, vermeidet Knackser und abrupte Abschnitte nach Kürzungen.</td></tr>
+          <tr><td>Pitch:</td><td>±12 Halbtöne</td><td>Transponiert den Clip, ohne seine Länge zu ändern (die Tonhöhenverschiebung wird durch Zeitdehnung ausgeglichen).</td></tr>
+          <tr><td>Time stretch:</td><td>×0.5 bis ×2.0</td><td>Verlangsamt (kleinerer Faktor, länger) oder beschleunigt (größerer Faktor, kürzer) das Quellaudio, ohne die Tonhöhe zu ändern (WSOLA).</td></tr>
+          <tr><td>Follow project BPM (source tempo: <em>N</em> BPM)</td><td>Quelltempo 20–400 BPM</td><td>Ist es angehakt, folgt der Clip dem Projekttempo: Die effektive Dehnung wird <em>Time stretch × Quelltempo ÷ Projekt-BPM</em> (begrenzt auf ×0.25–×4.0), sodass ein in einem anderen Tempo aufgenommener Loop im Takt bleibt.</td></tr>
+          <tr><td>Mute this clip (excluded from playback and export)</td><td>aus / an</td><td>Schaltet nur diesen Clip stumm; die Spur und ihre anderen Clips spielen weiter.</td></tr>
+          <tr><td>Infozeile</td><td>—</td><td>Beispiel: „Effective stretch ×1.00 · clip plays 5.45 s · uses 5.45 s of source audio (6.00 s total)“ und „Gain -3.0 dB · pitch +2.0 semitones“; sind Pitch, Stretch oder Follow BPM im Einsatz, ergänzt sie „Pitch and time stretch (WSOLA) are applied during rendering; long clips may take a few seconds.“</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="stretch">7. Tonhöhe, Time Stretch &amp; Follow BPM</h2>
+    <ul class="checks">
+      <li><strong>Tonhöhe und Tempo sind unabhängig.</strong> Pitch verschiebt den Clip um Halbtöne (±12), während der Clip seine Länge behält; Time Stretch ändert die Wiedergabegeschwindigkeit (und damit die Menge des verwendeten Quellaudios), während die Tonhöhe erhalten bleibt.</li>
+      <li><strong>Die Cliplänge gewinnt.</strong> Die Timeline spielt den Clip stets für seine <em>Length</em>; Dehnen ändert nur, wie viel der Quelldatei innerhalb dieser Länge verwendet wird. Wird der Clip länger als die gedehnte Quelle, bleibt die restliche Zeit still.</li>
+      <li><strong>Follow BPM</strong> ist der einfachste Weg, Loops passend zu machen: Haken Sie „Follow project BPM“ an und geben Sie das ursprüngliche Tempo des Loops ein; spätere Tempowechsel in der Tempo-Map dehnen den Clip entsprechend (innerhalb des Limits ×0.25–×4.0).</li>
+      <li><strong>Rechenaufwand</strong>: Tonhöhenverschiebung und WSOLA-Dehnung werden beim Rendern berechnet; das Ergebnis wird pro Datei zwischengespeichert, sodass Wiedergabe, Export und Analyse es wiederverwenden. Sehr lange Clips können beim ersten Mal ein paar Sekunden brauchen.</li>
+    </ul>
+
+    <h2 id="files">8. Audiodateien und Projektportabilität</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Thema</th><th>Verhalten</th></tr></thead>
+        <tbody>
+          <tr><td>Wo Audio gespeichert wird</td><td>Audioclips verweisen auf die Audiodatei; sie betten sie nicht in die <code>.fmc</code>-Projektdatei ein. Ein Pfad innerhalb des Projektordners wird relativ zur <code>.fmc</code>-Datei gespeichert (z. B. <code>audio/piano-intro.wav</code>), andere Pfade werden als absolute Pfade gespeichert.</td></tr>
+          <tr><td>Speichern und Autosave</td><td>Normales Speichern und Autosave schreiben nur die Projektdatei und kopieren nie Audio. Neue Aufnahmen werden automatisch in den Ordner <code>audio/</code> des Projekts geschrieben.</td></tr>
+          <tr><td>Projekt verschieben</td><td>Verschieben Sie die <code>.fmc</code>-Datei zusammen mit ihrem Ordner <code>audio/</code> (und dem Ordner <code>samples/</code>, wenn Sie das Sampler-Instrument verwenden), damit relative Pfade gültig bleiben.</td></tr>
+          <tr><td>Fehlende Dateien beim Öffnen</td><td>Wird beim Öffnen eines Projekts eine Audiodatei nicht gefunden, fragt ein Dialog mit dem Titel „Audio File Not Found“: „Audio file not found: <em>path</em> — Locate this file now?“ (Audiodatei nicht gefunden – diese Datei jetzt suchen?) mit <strong>Locate…</strong> (Datei im Dialog „Locate Audio File“ wählen; die Statusleiste meldet dann „Relocated <em>N</em> audio clips“) oder <strong>Skip</strong>. Übersprungene Clips bleiben auf der Timeline und werden mit „Audio file missing“ (Audiodatei fehlt) gezeichnet; sie bleiben still, bis Sie sie neu verorten.</td></tr>
+          <tr><td>Alles bündeln</td><td><strong>File → Collect Files and Save As…</strong> fragt nach einem Zielordner, kopiert jede referenzierte Audiodatei in <code>audio/</code> (und Sampler-Samples in <code>samples/</code>) darin, schreibt die Pfade als relative Pfade um und speichert <code>&lt;Projekttitel&gt;.fmc</code> dort. Statusleiste: „Collected <em>N</em> audio files and saved as <em>name</em>“. Bei Fehlern: „Collect Files Failed“ / „Cannot collect files: <em>error</em>“ oder „Audio file not found: <em>path</em>“.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="faq">9. Häufige Fragen</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Frage / Symptom</th><th>Antwort</th></tr></thead>
+        <tbody>
+          <tr><td>Ich höre den Audioclip nicht.</td><td>Prüfen Sie Spurlautstärke und Master-Lautstärke, ob die Spur oder der Clip stummgeschaltet ist (M / „Mute this clip“), ob eine andere Spur solo geschaltet ist und ob der Clip „Audio file missing“ anzeigt.</td></tr>
+          <tr><td>Warum ist das virtuelle Klavier verschwunden?</td><td>Es ist eine Audiospur ausgewählt. Audiospuren haben kein Instrument – wählen Sie eine Melodiespur, um Klavierrolle, virtuelles Klavier und Gesangstext-Panel zurückzubekommen.</td></tr>
+          <tr><td>Import einer MP3- oder FLAC-Datei schlägt fehl.</td><td>Die Datei ist möglicherweise beschädigt oder nutzt einen nicht unterstützten Codec; FLAC / MP3 werden mit dem mitgelieferten <code>pedalboard</code> dekodiert. Wandeln Sie die Datei testweise in WAV oder AIFF um.</td></tr>
+          <tr><td>Kann ich einen Audioclip mit Option-Ziehen kopieren?</td><td>Nein – das Duplizieren mit Option-Ziehen gibt es nur für Melodie- und Drum-Clips. Verwenden Sie Rechtsklick → <strong>Duplicate clip</strong>; die Kopie wird direkt hinter dem Clip platziert.</td></tr>
+          <tr><td>Wo werden meine Aufnahmen gespeichert?</td><td>Im Ordner <code>audio/</code> neben dem Projekt als <code>recording-YYYYMMDD-HHMMSS.wav</code>; bei ungespeicherten Projekten in <code>~/Library/Application Support/FarisMC/recordings/</code>. Verwenden Sie <strong>Collect Files and Save As…</strong>, um sie zu bündeln.</td></tr>
+          <tr><td>Der Clip hat nach einer Tempoänderung seine Länge geändert.</td><td>Nur Clips mit angehaktem „Follow project BPM“ folgen dem Tempo (ihre effektive Dehnung ändert sich, sodass dieselbe musikalische Länge mehr oder weniger Quellaudio nutzt). Haken Sie es ab, um den Clip fest zu halten.</td></tr>
+          <tr><td>Enthalten Stems auch Audiospuren?</td><td>Ja – jede hörbare Spur, einschließlich Audiospuren, erhält ihre eigene Stem-WAV; siehe <a href="export.html">Audioexport, Stems &amp; Mastering</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<nav class="pager">
+      <a class="prev" href="recording.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Aufnahme &amp; Quantisierung</span></a>
+      <a class="next" href="lyrics.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Gesang &amp; Songtext</span></a>
+    </nav>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.2.3 · Screenshots in englischer Oberfläche</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

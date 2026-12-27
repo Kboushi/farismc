@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
       <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
       <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="audio.html">Audio Tracks &amp; Recording</a>
       <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <a href="performance.html">Expression, Rhythm Tools &amp; Chords</a>
+      <a href="arrange.html">Arrangement, Clips, Markers &amp; Tempo Map</a>
       <p class="group">Sound &amp; Output</p>
       <a href="transport.html">Playback, Loop &amp; Metronome</a>
       <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
       <a class="active" href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
       <a href="automation.html">Automation Curves</a>
       <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
-      <a href="export.html">Export WAV</a>
+      <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Docs Home</a> / Mixer: EQ, Compression, Buses &amp; Sends</p>
+<p class="crumb"><a href="../index.html">Docs Home</a> / Mixer: EQ, Compression, Buses &amp; Sends</p>
     <h1>Mixer: EQ, Compression, Buses &amp; Sends</h1>
-    <p class="lead">The Mixer expands each track into a <strong>Channel Strip</strong>: here you switch the three-band EQ and compressor on or off, adjust pan and the fader, choose the built-in effect and its mix, and send audio to the reverb / delay return tracks; you can also group several tracks into a <strong>Bus</strong> for shared control. The <strong>Master</strong> strip fixed at the far right handles the overall volume and the limiter.</p>
+    <p class="lead">The Mixer expands each track into a <strong>Channel Strip</strong>: here you switch the three-band EQ and compressor on or off, adjust pan and the fader, choose the built-in effect and its mix, and send audio to the reverb / delay return tracks; you can also group several tracks into a <strong>Bus</strong> for shared control. The <strong>Master</strong> strip fixed at the far right handles the overall volume, the limiter and the <strong>Mastering</strong> chain (Master EQ, bus compressor, loudness target and brickwall limiter). Audio tracks appear in the Mixer just like melody and drum tracks, as ordinary channel strips.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -69,20 +72,20 @@
 
     <figure class="shot w-820">
       <img src="../images/mixer-view.png" alt="Mixer view: the Mixer button on the toolbar is selected, and the editor shows channel strips for 7 tracks, Bus 1, two return tracks and the fixed Master strip on the right">
-      <figcaption><b>Figure 11-1</b>　Mixer view (Mixer · 7 tracks): the hint bar and the “+ Bus” button at the top; the horizontally scrollable strip area on the left shows each track in order (1 Piano Lead … 7 Rap · Male Vocal), then Bus 1, and the return strips Return · Reverb and Return · Delay; the Master strip is always fixed at the far right. The currently selected Vocal strip has a blue border, and the status bar shows the result of the previous action</figcaption>
+      <figcaption><b>Figure 14-1</b>　Mixer view (Mixer · 7 tracks): the hint bar and the “+ Bus” button at the top; the horizontally scrollable strip area on the left shows each track in order (1 Piano Lead … 7 Rap · Male Vocal), then Bus 1, and the return strips Return · Reverb and Return · Delay; the Master strip is always fixed at the far right. The currently selected Vocal strip has a blue border, and the status bar shows the result of the previous action</figcaption>
     </figure>
 
     <p>The Mixer consists of four areas:</p>
     <ul class="checks">
       <li><strong>Top hint bar</strong>: on the left it reads “Click a strip to select its track · Double-click to edit EQ and compressor”, and on the right is the “+ Bus” button (see section 6).</li>
-      <li><strong>Channel strip area</strong>: channel strips are laid out in track-list order, followed by the bus strips (Bus 1, Bus 2…) and the two fixed return tracks (Return · Reverb, Return · Delay). If there are many strips, scroll horizontally with the mouse wheel or the scrollbar at the bottom.</li>
+      <li><strong>Channel strip area</strong>: channel strips are laid out in track-list order — melody, drum and <a href="audio.html">audio</a> tracks alike, followed by the bus strips (Bus 1, Bus 2…) and the two fixed return tracks (Return · Reverb, Return · Delay). If there are many strips, scroll horizontally with the mouse wheel or the scrollbar at the bottom.</li>
       <li><strong>Master strip</strong>: fixed at the far right of the Mixer, it does not scroll with the strip area and is always visible (see section 7).</li>
       <li><strong>Track list on the left and lyrics / keyboard at the bottom</strong>: these remain visible alongside the Mixer view. Clicking any channel strip selects the corresponding track, and the track card on the left highlights in sync.</li>
     </ul>
 
     <figure class="shot w-140 center">
       <img src="../images/mixer-strip.png" alt="Vocal track channel strip: EQ and COMP switched on, Effect None, bus routing Master, reverb send -8.0 dB Post, delay send -12.0 dB Pre">
-      <figcaption><b>Figure 11-2</b>　Channel strip for the Vocal track: the reset button is at the top left, EQ and COMP are both on, the Effect is None and bus routing is Master; the two send knobs below are reverb (−8.0 dB, Post) and delay (−12.0 dB, Pre)</figcaption>
+      <figcaption><b>Figure 14-2</b>　Channel strip for the Vocal track: the reset button is at the top left, EQ and COMP are both on, the Effect is None and bus routing is Master; the two send knobs below are reverb (−8.0 dB, Post) and delay (−12.0 dB, Pre)</figcaption>
     </figure>
 
     <p>From top to bottom, a track's channel strip contains the following controls:</p>
@@ -92,7 +95,7 @@
         <tbody>
           <tr><td>Top-left ↺ button (Reset)</td><td>Reset all mix settings for this track</td><td>Resets this track's volume, pan, mute / solo, effect, sends, EQ, compressor and automation to their defaults in one click; undoable. See section 9.</td></tr>
           <tr><td>Number + track name</td><td>—</td><td>For example “2 Vocal”. When selected, the whole strip gets a blue border.</td></tr>
-          <tr><td>Instrument label</td><td>Vocal / Electric Piano / Drums…</td><td>Read-only display of the current instrument; drum tracks show “Drums”.</td></tr>
+          <tr><td>Instrument label</td><td>Vocal / Electric Piano / Drums…</td><td>Read-only display of the current instrument; drum tracks show “Drums”, and audio tracks show “audio”.</td></tr>
           <tr><td><code>EQ</code> switch</td><td>Three-band EQ: low shelf / mid peak / high shelf (toggle)</td><td>Click to switch this track's EQ on or off directly (blue = on), without opening a dialog.</td></tr>
           <tr><td><code>COMP</code> switch</td><td>Compressor toggle (threshold / ratio / attack / release)</td><td>Click to switch this track's compressor on or off directly.</td></tr>
           <tr><td><code>M</code> / <code>S</code></td><td>Mute / Solo: hear only soloed tracks</td><td>Synced with the M / S buttons on the track card on the left.</td></tr>
@@ -143,7 +146,7 @@
 
     <figure class="shot w-440 center">
       <img src="../images/dialog-channel.png" alt="Channel dialog: the Equalizer (EQ) and Compressor parameter groups, preset dropdowns, sidechain source and sidechain high-pass filter, and Reset / OK / Cancel buttons at the bottom">
-      <figcaption><b>Figure 11-3</b>　The “Channel — Vocal” dialog: the upper half is the equalizer (enabled: low shelf +2.0 dB @ 120 Hz, mid −1.5 dB @ 1200 Hz Q 1.20, high shelf +2.0 dB @ 8000 Hz); the lower half is the compressor (enabled: threshold −18.0 dB, ratio 3.0 : 1, attack 15 ms, release 120 ms, makeup 2.0 dB, sidechain source Drums · Rap Beat, sidechain HPF 120 Hz)</figcaption>
+      <figcaption><b>Figure 14-3</b>　The “Channel — Vocal” dialog: the upper half is the equalizer (enabled: low shelf +2.0 dB @ 120 Hz, mid −1.5 dB @ 1200 Hz Q 1.20, high shelf +2.0 dB @ 8000 Hz); the lower half is the compressor (enabled: threshold −18.0 dB, ratio 3.0 : 1, attack 15 ms, release 120 ms, makeup 2.0 dB, sidechain source Drums · Rap Beat, sidechain HPF 120 Hz)</figcaption>
     </figure>
 
     <h3>3.1 Equalizer (EQ) Parameters at a Glance</h3>
@@ -232,7 +235,7 @@
     <ul class="checks">
       <li><strong>Sidechain source</strong>: defaults to “None (self)” — the track's own signal drives the compressor. If you choose another track from the dropdown (e.g. <code>Drums · Rap Beat</code>), that track's signal drives the compressor instead. Tooltip: “Sidechain compression: the selected track drives the compressor; its signal is not added to the output”.</li>
       <li><strong>Sidechain HPF</strong>: 0 means off; a value entered between 1 and 79 is saved as 80 Hz, and the effective range is 80–300 Hz. When enabled, only the detector signal is high-pass filtered, reducing the influence of low frequencies such as the kick drum on detection without changing this track's output tone. Tooltip: “Sidechain high-pass filter: 0 = off, 80–300 Hz when on; affects detection only, not the output”.</li>
-      <li>A typical sidechain use is <strong>“letting the vocals duck under the drums”</strong>: every drum hit briefly pushes the vocal down, so the drums sound clearer and the whole mix feels tighter. The Vocal compressor in Figure 11-3 uses exactly this setup: sidechain source Drums · Rap Beat, sidechain HPF 120 Hz.</li>
+      <li>A typical sidechain use is <strong>“letting the vocals duck under the drums”</strong>: every drum hit briefly pushes the vocal down, so the drums sound clearer and the whole mix feels tighter. The Vocal compressor in Figure 14-3 uses exactly this setup: sidechain source Drums · Rap Beat, sidechain HPF 120 Hz.</li>
       <li>The Channel dialog for a <strong>bus</strong> has <strong>no</strong> sidechain settings (sidechain exists only on tracks).</li>
     </ul>
 
@@ -267,7 +270,7 @@
     <p>There are always two return tracks, shown at the end of the strip area (after the buses and before the Master): <code>Return · Reverb</code> and <code>Return · Delay</code>.</p>
     <figure class="shot w-140 center">
       <img src="../images/mixer-return.png" alt="Return · Reverb strip: title, Return label, fader, level meter and -1.9 dB readout">
-      <figcaption><b>Figure 11-4</b>　Return · Reverb return track: only a level fader, a level meter and a dB readout, defaulting to 80% (−1.9 dB); the reverb sends from all tracks are summed here and controlled together</figcaption>
+      <figcaption><b>Figure 14-4</b>　Return · Reverb return track: only a level fader, a level meter and a dB readout, defaulting to 80% (−1.9 dB); the reverb sends from all tracks are summed here and controlled together</figcaption>
     </figure>
     <ul class="checks">
       <li>The return track sums the signals sent from all tracks, processes them through its own reverb or delay, <strong>outputs only the wet signal</strong>, multiplies it by the return level (fader 0–100%, default 80% = −1.9 dB), and feeds the result straight into the Master. Tooltip: “Return level: outputs only the wet signal of sends through reverb / delay”.</li>
@@ -292,8 +295,8 @@
     <ol class="steps">
       <li>Find the Vocal channel strip in the Mixer.</li>
       <li>Drag the first send row (reverb) knob to about 40%; the readout shows <code>-8.0 dB</code>. Keep the button on its right at <strong>Post</strong>, so the send follows the fader.</li>
-      <li>Play back and listen; if the reverb is too wet or too dry, drag the fader on the <code>Return · Reverb</code> return track to adjust the total reverb amount (Figure 11-4).</li>
-      <li>If you want the reverb tail to stay when the Vocal fader is pulled down, click the button on the right of that send row to switch it to <strong>Pre</strong> (the button text changes to “Pre” and highlights blue). The Vocal delay send in Figure 11-2 is set to Pre.</li>
+      <li>Play back and listen; if the reverb is too wet or too dry, drag the fader on the <code>Return · Reverb</code> return track to adjust the total reverb amount (Figure 14-4).</li>
+      <li>If you want the reverb tail to stay when the Vocal fader is pulled down, click the button on the right of that send row to switch it to <strong>Pre</strong> (the button text changes to “Pre” and highlights blue). The Vocal delay send in Figure 14-2 is set to Pre.</li>
       <li>To turn a send off completely, drag its knob all the way to the left (<code>-∞ dB</code>).</li>
     </ol>
 
@@ -309,13 +312,13 @@
 
     <figure class="shot w-140 center">
       <img src="../images/mixer-bus.png" alt="Bus 1 bus strip: name, delete button X, Bus label, EQ/COMP switches, pencil button, pan, fader and level meter, dB readout and Effect dropdown">
-      <figcaption><b>Figure 11-5</b>　The Bus 1 bus strip: the <code>×</code> at the top right is the delete button; compared with a track strip, it has no send knobs, no bus routing dropdown and no Effect mix slider, while the remaining controls (EQ / COMP, pencil, pan, fader, level meter, Effect) are the same as on a track strip</figcaption>
+      <figcaption><b>Figure 14-5</b>　The Bus 1 bus strip: the <code>×</code> at the top right is the delete button; compared with a track strip, it has no send knobs, no bus routing dropdown and no Effect mix slider, while the remaining controls (EQ / COMP, pencil, pan, fader, level meter, Effect) are the same as on a track strip</figcaption>
     </figure>
 
     <h3>6.2 Routing Tracks to a Bus</h3>
     <ol class="steps">
       <li>On the channel strip of the track you want to group, find the <strong>Bus dropdown</strong> below the strip (it shows <code>Master</code> by default; tooltip “Route to bus (Bus): Master or a bus”).</li>
-      <li>Open the dropdown and choose a bus name such as <code>Bus 1</code>. In Figure 11-1, the dropdowns for Piano Lead and Piano · Arpeggio both show <code>Bus 1</code>.</li>
+      <li>Open the dropdown and choose a bus name such as <code>Bus 1</code>. In Figure 14-1, the dropdowns for Piano Lead and Piano · Arpeggio both show <code>Bus 1</code>.</li>
       <li>Repeat the steps above for any other tracks you want on the same bus; to take a track off the bus, set the dropdown back to <code>Master</code>.</li>
     </ol>
     <p>Once a track is routed to a bus, its sound travels as follows:</p>
@@ -323,7 +326,7 @@
       <li>Track's own processing: synthesis → EQ → compressor (including sidechain) → volume / pan → track built-in effect (Effect mix). The track's own fader, pan, EQ, compressor and effect <strong>still apply</strong>, and the result no longer goes directly to the Master.</li>
       <li>The send branch is unaffected by the bus: Pre / Post sends still go directly to the reverb / delay return tracks.</li>
       <li>Into the bus: the outputs of all routed tracks are summed and pass in order through <strong>bus EQ (left and right channels processed separately) → bus compressor (linked stereo) → bus volume / pan → bus effect (Delay / Reverb, applied to the whole at default wetness)</strong>.</li>
-      <li>The bus output is summed into the Master and then goes through the limiter and master volume (section 7). Buses cannot be nested inside one another (bus strips have no bus routing dropdown).</li>
+      <li>The bus output is summed into the Master and then goes through the master section: limiter or mastering chain and master volume (section 7). Buses cannot be nested inside one another (bus strips have no bus routing dropdown).</li>
     </ol>
 
     <h3>6.3 Bus EQ and Compression</h3>
@@ -352,28 +355,40 @@
       <li>To adjust one of them individually, go back to its own channel strip; click the <code>×</code> at the top right of Bus 1 to dissolve the group at any time.</li>
     </ol>
 
-    <h2 id="master">7. Master Output and Limiter</h2>
-    <p>The Master strip is fixed at the far right of the Mixer and is the last stop where all sound comes together: the master volume fader sets the overall loudness, and the limiter prevents clipping.</p>
+    <h2 id="master">7. Master Output: Master Volume, Limiter and Mastering</h2>
+    <p>The Master strip is fixed at the far right of the Mixer and is the last stop where all sound comes together: the master volume fader sets the overall loudness, the limiter prevents clipping, and the optional Mastering chain polishes the finished mix.</p>
     <figure class="shot w-140 center">
       <img src="../images/mixer-master.png" alt="Master strip: Master title, Limit button (on), fader, level meter and -1.9 dB readout">
-      <figcaption><b>Figure 11-6</b>　The Master strip: the <code>Master</code> title at the top, the <code>Limit</code> limiter button below it (on by default, highlighted blue), then the master volume fader and the master level meter, with the dB readout at the bottom showing the current master volume (default 80% = −1.9 dB)</figcaption>
+      <figcaption><b>Figure 14-6</b>　The Master strip: the <code>Master</code> title at the top, the <code>Limit</code> limiter button below it (on by default, highlighted blue), then the master volume fader and the master level meter, with the dB readout at the bottom showing the current master volume (default 80% = −1.9 dB)</figcaption>
     </figure>
 
     <h3>7.1 Master Volume Fader</h3>
     <ul class="checks">
       <li>Drag the fader on the Master strip; its range is 0–100% (tooltip “Master fader 0–100% (synced with the toolbar master volume)”), default 80%.</li>
       <li>It is <strong>two-way synced</strong> with the <strong>Master</strong> volume slider on the right of the toolbar: drag either one and the other follows immediately, with no extra message in the status bar.</li>
-      <li>The master volume is applied <strong>after</strong> the limiter: final output = limited mix × master volume. It is saved with the project and applies to both playback and WAV export.</li>
+      <li>With default Mastering settings the master volume is applied <strong>after</strong> the limiter: final output = limited mix × master volume. When the Mastering chain is in use, the fader is part of that chain (see 7.3). It is saved with the project and applies to both playback and export.</li>
       <li>If you have drawn an automation curve for <a href="automation.html#master-volume">Master volume (project)</a>, playback and export follow the curve, and the fader and toolbar slider no longer change the actual output (see the Automation Curves chapter).</li>
     </ul>
 
     <h3>7.2 Limiter (Limit)</h3>
     <ul class="checks">
       <li>The <strong>Limit</strong> button is on by default (highlighted blue). Tooltip: “Master limiter: smoothly compresses peaks above -1.9 dBFS so output stays below 0 dBFS”.</li>
-      <li>When on, peaks above roughly −1.9 dBFS (0.8 linear amplitude) are smoothly reduced, guaranteeing that the output never exceeds 0 dBFS and never produces harsh clipping distortion.</li>
+      <li><strong>With default Mastering settings</strong> (nothing changed in the Mastering dialog): the button switches the built-in soft limiter. When on, peaks above roughly −1.9 dBFS (0.8 linear amplitude) are smoothly reduced, guaranteeing that the output never exceeds 0 dBFS and never produces harsh clipping distortion.</li>
+      <li><strong>When Mastering is in use</strong> (any Mastering setting differs from its default, see 7.3): the master section runs the Mastering chain, and the same button switches the <strong>brickwall limiter</strong> at the end of that chain. Its ceiling and release then come from the Mastering dialog (default Ceiling −1.0 dBFS, Release 80 ms), and the soft limiter is no longer used.</li>
+      <li>The button and the Mastering dialog's checkbox <strong>Enable brickwall limiting (export true peak ≤ 0 dBTP)</strong> are the same switch: toggling <code>Limit</code> on the Master strip and clicking OK in the Mastering dialog always keep each other in sync.</li>
       <li>Click the button to toggle it on / off: the status bar reads “Master limiter: on” or “Master limiter: off”. The switch is saved with the project and is also recorded in the undo stack.</li>
-      <li>The limiter applies equally to playback and WAV export. If you turn it off while the master volume fader is high, several tracks summing together can push peaks above 0 dBFS, which will be hard-clipped on export and sound harsh — unless you genuinely need the raw dynamics, it is best to leave it on.</li>
-      <li>The limiter sits after the fade in / fade out and before the master volume; it is the last processing stage in the signal chain.</li>
+      <li>The limiter applies equally to playback and export. If you turn it off while the master volume fader is high, several tracks summing together can push peaks above 0 dBFS and sound harsh — unless you genuinely need the raw dynamics, it is best to leave it on.</li>
+      <li>In the default mode the soft limiter sits after the fade in / fade out and before the master volume; in Mastering mode the brickwall limiter is the last stage of the mastering chain.</li>
+    </ul>
+
+    <h3>7.3 Mastering Chain</h3>
+    <p><strong>File → Mastering…</strong> opens the “Mastering” dialog with Master EQ, Bus Compressor, Brickwall Limiter and Loudness target (auto gain); every control is described in <a href="export.html#mastering">Export Audio, Stems &amp; Mastering · Mastering</a>. The settings belong to the master section and apply to playback and to every export.</p>
+    <ul class="checks">
+      <li><strong>When it is used</strong>: as long as every Mastering control is still at its default (Master EQ and Bus Compressor off, Ceiling −1.0 dBFS, Release 80 ms, loudness target Off), the master section stays in the simple mode of 7.1 / 7.2 with the soft limiter. As soon as you change anything and click <strong>OK</strong>, the status bar shows “Mastering settings updated (undoable)” and the full chain below is used.</li>
+      <li><strong>Chain order</strong>: <strong>Master EQ</strong> (when Enable master EQ is ticked and at least one gain is not 0) → <strong>Bus Compressor</strong> (when Enable bus compressor is ticked with a ratio above 1.0 : 1) → <strong>master volume</strong> (or the Master volume automation curve) → <strong>loudness target auto gain</strong> (when a target such as −14 LUFS is chosen) → <strong>brickwall limiter</strong> (when <code>Limit</code> on the Master strip is on). For an export the fader sits inside the chain as shown; during playback the same chain runs with the fader applied right after it.</li>
+      <li><strong>Loudness target</strong>: FarisMC measures the integrated loudness (LUFS) of the mix and turns the whole mix up or down so it reaches the target (off by default; −14 LUFS streaming, −16 LUFS podcast / Apple Music, −23 LUFS broadcast, or Custom…). The brickwall limiter after it then keeps the peaks below the ceiling.</li>
+      <li><strong>Returning to the simple mode</strong>: open File → Mastering…, click <strong>Reset</strong> (tooltip “Reset master EQ, bus compressor, limiter and loudness target”), then OK. Every default is restored (Reset also re-ticks Enable brickwall limiting) and the master section uses the soft limiter again.</li>
+      <li>The chain is saved inside the <code>.fmc</code> project; undo with <kbd>⌘Z</kbd>. The Master level meter always shows the final output after the master section.</li>
     </ul>
 
     <h2 id="meters">8. Level Meters</h2>
@@ -382,8 +397,8 @@
       <li><strong>Thin horizontal line = peak</strong>: green normally, yellow as it nears full scale (≥ 70%), red at clipping (≥ 98%).</li>
       <li><strong>Filled bar = RMS (average loudness)</strong>: green normally, amber when the loudness is very high (≥ 70%).</li>
       <li><strong>Light at the top = clip indicator (Clip)</strong>: as soon as a peak of ≥ 98% occurs, the light turns bright red and <strong>stays on for 3 seconds</strong>, making brief overloads easy to spot.</li>
-      <li>Level meters are display only and do not affect the audio. What each meter shows: track strip = output after the track volume, pan and built-in effect; bus strip = output after bus processing; return track = wet signal × return level; Master = final output after the limiter and master volume.</li>
-      <li>When you see a red light, lower the fader of the channel concerned, lower the master volume, or check that <code>Limit</code> on the Master is on.</li>
+      <li>Level meters are display only and do not affect the audio. What each meter shows: track strip = output after the track volume, pan and built-in effect; bus strip = output after bus processing; return track = wet signal × return level; Master = final output of the master section (limiter or mastering chain, then master volume).</li>
+      <li>When you see a red light, lower the fader of the channel concerned, lower the master volume, or check that <code>Limit</code> on the Master is on (in Mastering mode this is the brickwall limiter).</li>
     </ul>
 
     <h2 id="reset">9. Resetting a Track's Mix Settings</h2>
@@ -406,20 +421,20 @@
       <li><strong>Post-fader branch</strong>: Post sends are taken here and sent to the return tracks; if the track has a bus routing, the main signal goes to that bus, otherwise straight to the Master.</li>
       <li><strong>Bus (if any)</strong>: summed outputs → bus EQ → bus compressor (linked stereo) → bus volume / pan → bus effect → Master.</li>
       <li><strong>Return tracks</strong>: the reverb / delay returns multiply only their wet signal by the return level and send it to the Master (bypassing the buses).</li>
-      <li><strong>Master</strong>: metronome (added during playback only, not included in export) → fade in / fade out → limiter (when on) → master volume → audio device playback or WAV export.</li>
+      <li><strong>Master section</strong>: metronome (added during playback only, not included in export) → fade in / fade out → master section. With default Mastering settings: soft limiter (when <code>Limit</code> is on) → master volume (or the Master volume automation curve). With Mastering in use: Master EQ → Bus Compressor → master volume / automation → loudness target auto gain → brickwall limiter (when <code>Limit</code> is on) → audio device playback or export (WAV, MP3, stems).</li>
     </ol>
     <div class="tip">
       <span class="tag">Tip</span>On melody tracks, the <b>volume, pan, three-band EQ gains, compressor threshold and effect mix</b>, as well as the <b>master volume (project)</b>, can all be drawn as <a href="automation.html">automation curves</a> that change over time; any parameter with a curve follows the curve (holding the endpoint value beyond the first and last points), and is stored independently of the static fader / slider values.
     </div>
 
     <h2 id="example">11. Full Example: A Quick Mix of the Demo Project</h2>
-    <p>Taking the “Lemon Flavor (Original)” demo project (7 tracks) as an example, here is how to reach the state in Figure 11-1 in 5 steps:</p>
+    <p>Taking the “Lemon Flavor (Original)” demo project (7 tracks) as an example, here is how to reach the state in Figure 14-1 in 5 steps:</p>
     <ol class="steps">
       <li><strong>Open the Mixer</strong>: click the Mixer button on the toolbar; the editor shows “Mixer · 7 tracks”.</li>
       <li><strong>Process the lead vocal</strong>: double-click the Vocal strip → tick Enable EQ and set low shelf +2.0 dB @ 120 Hz, mid −1.5 dB @ 1200 Hz Q 1.20, high shelf +2.0 dB @ 8000 Hz; tick Enable compressor and set threshold −18.0 dB, ratio 3.0 : 1, attack 15 ms, release 120 ms, makeup +2.0 dB, choose <code>Drums · Rap Beat</code> as Sidechain source and set Sidechain HPF to 120 Hz → OK. The EQ and COMP switches on the strip light up together.</li>
       <li><strong>Give the vocal some space</strong>: drag the reverb send knob to about 40% (<code>-8.0 dB</code>) and keep it at Post; drag the delay send knob to about 25% (<code>-12.0 dB</code>) and click it to Pre.</li>
       <li><strong>Group the two piano tracks</strong>: click “+ Bus” to create Bus 1; change the Bus dropdown for Piano Lead and Piano · Arpeggio to <code>Bus 1</code>, and double-click Bus 1 to adjust its EQ / compressor as needed.</li>
-      <li><strong>Check the Master</strong>: make sure <code>Limit</code> on the Master is on and the master volume is around 80% (−1.9 dB); press <kbd>Space</kbd> to play, watch the channel meters and the Master clip light, and fine-tune the faders if needed. Finally press <kbd>⌘S</kbd> to save the project — all mix settings are saved with it.</li>
+      <li><strong>Check the Master</strong>: make sure <code>Limit</code> on the Master is on and the master volume is around 80% (−1.9 dB); press <kbd>Space</kbd> to play, watch the channel meters and the Master clip light, and fine-tune the faders if needed. If you want a louder, tighter finished track, open <strong>File → Mastering…</strong> afterwards (bus compressor, a loudness target such as −14 LUFS and the brickwall limiter; see <a href="export.html#mastering">Export · Mastering</a>). Finally press <kbd>⌘S</kbd> to save the project — all mix settings are saved with it.</li>
     </ol>
 
     <h2 id="faq">12. FAQ</h2>
@@ -438,17 +453,20 @@
           <tr><td>I can't find the send / bus routing controls on a track</td><td>That is a bus strip or a return strip: bus strips have no sends and no bus routing, and return strips only have a fader and a level meter.</td></tr>
           <tr><td>Clicking “+ Bus” doesn't add a bus</td><td>A project can have at most 8 buses; the status bar shows “At most 8 buses allowed”. Delete an unused bus first, then add again.</td></tr>
           <tr><td>Dragging the toolbar Master slider or the Mixer master fader doesn't change the sound</td><td>When a “Master volume (project)” automation curve exists in the project, the curve wins; go to the Automation Curves view and delete all points of that curve to restore fader control (see <a href="automation.html#master-volume">Master volume (project) automation</a>).</td></tr>
-          <tr><td>The red clip light at the top of the master meter is on</td><td>It means a peak of ≥ 98% has just occurred (held for 3 seconds). Lower the master volume or the fader of the overloaded channel, and keep <code>Limit</code> on; the clip indicator is only a warning and does not affect the audio.</td></tr>
+          <tr><td>The red clip light at the top of the master meter is on</td><td>It means a peak of ≥ 98% has just occurred (held for 3 seconds). Lower the master volume or the fader of the overloaded channel, and keep <code>Limit</code> on; with Mastering in use, also check the Ceiling in File → Mastering… (default −1.0 dBFS). The clip indicator is only a warning and does not affect the audio.</td></tr>
+          <tr><td><code>Limit</code> no longer limits peaks at about −1.9 dBFS</td><td>The project's Mastering settings are no longer at their defaults, so the master section runs the Mastering chain: <code>Limit</code> now switches the brickwall limiter at the end of the chain, and its ceiling / release come from the Mastering dialog (default −1.0 dBFS / 80 ms). To return to the built-in soft limiter, open File → Mastering…, click <strong>Reset</strong>, then OK (see section 7.3).</td></tr>
+          <tr><td>My mix is much quieter than commercial tracks — how do I set the loudness?</td><td>Open <strong>File → Mastering…</strong> and choose a Target loudness such as −14 LUFS (streaming) or −16 LUFS (podcast / Apple Music), keep Enable brickwall limiting on, then OK. The Export Audio dialog's analysis shows the current loudness and how far it is from the target (see <a href="export.html#mastering">Mastering</a> and <a href="export.html#analysis">Pre-export analysis</a>).</td></tr>
+          <tr><td>What is the difference between the master volume fader and the loudness target?</td><td>The master volume fader is a manual level (0–100%, default 80%) that you drag yourself; it is saved with the mix. The loudness target is automatic gain inside the Mastering chain: it measures the mix's integrated loudness and turns the whole mix up or down to reach the target, after which the brickwall limiter catches the peaks. A Master volume automation curve, if present, replaces the fader value.</td></tr>
           <tr><td>I clicked the reset button by mistake and lost all my settings</td><td>A reset is recorded in the undo stack: press <kbd>⌘Z</kbd> to restore all mix settings from before the reset.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="instruments.html"><span class="lbl">← Previous</span><span class="ttl">Instruments, Effects &amp; Extensions</span></a>
       <a class="next" href="automation.html"><span class="lbl">Next →</span><span class="ttl">Automation Curves</span></a>
     </nav>
-    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.3 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
       <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
       <a class="active" href="recording.html">Recording &amp; Quantize</a>
+      <a href="audio.html">Audio Tracks &amp; Recording</a>
       <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <a href="performance.html">Expression, Rhythm Tools &amp; Chords</a>
+      <a href="arrange.html">Arrangement, Clips, Markers &amp; Tempo Map</a>
       <p class="group">Sound &amp; Output</p>
       <a href="transport.html">Playback, Loop &amp; Metronome</a>
       <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
       <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
       <a href="automation.html">Automation Curves</a>
       <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
-      <a href="export.html">Export WAV</a>
+      <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Docs Home</a> / Recording &amp; Quantize</p>
+<p class="crumb"><a href="../index.html">Docs Home</a> / Recording &amp; Quantize</p>
     <h1>Recording &amp; Quantize</h1>
-    <p class="lead">Recording in FarisMC does not capture microphone audio; instead, it <strong>records the notes you play into the melody track in real time</strong> on the virtual piano (computer keyboard or mouse) or an external MIDI keyboard: after you press <kbd>R</kbd> the song starts playing, and when you stop, the notes you just played appear in the piano roll at their correct times. Turning on “Quantize 1/16” automatically snaps notes to the grid, so even slightly imprecise playing still lands on the right beats.</p>
+    <p class="lead">Note recording in FarisMC <strong>records the notes you play into the melody track in real time</strong> on the virtual piano (computer keyboard or mouse) or an external MIDI keyboard: after you press <kbd>R</kbd> the song starts playing, and when you stop, the notes you just played appear in the piano roll at their correct times. Turning on “Quantize 1/16” automatically snaps notes to the grid, so even slightly imprecise playing still lands on the right beats. (Recording a microphone or line-in instrument as real <em>audio</em> is a separate feature: see <a href="audio.html#record">Recording Audio</a> in <a href="audio.html">Audio Tracks &amp; Recording</a>.)</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -65,7 +68,7 @@
 
     <figure class="shot">
       <img src="../images/toolbar.png" alt="Main toolbar">
-      <figcaption><b>Figure 7-1</b>　Main toolbar (icon mode): Play ▶, Stop ■, Record ● (red dot), Loop, BPM, time signature, Metronome, Quantize 1/16 (magnet icon, highlighted when on), Mixer, Automation, Position, Master, Export, Settings</figcaption>
+      <figcaption><b>Figure 7-1</b>　Main toolbar (icon mode): Play ▶, Stop ■, Record ● (red dot), Loop, BPM, time signature, Metronome, Quantize 1/16 (magnet icon, highlighted when on), Mixer, Automation, Arrange, Position, Master, Export Audio, Settings</figcaption>
     </figure>
 
     <figure class="shot w-300">
@@ -84,7 +87,7 @@
         </tbody>
       </table>
     </div>
-    <p>The button tooltips read: “Record: Play and record into the current melody track with the virtual keyboard (R)” and “Record quantize: Snap recorded notes to the 1/16-note grid when on”.</p>
+    <p>The button tooltips read: “Record: play and input notes into the current melody track with the virtual keyboard (R)” and “Record quantize: snap recorded notes to the 1/16-note grid when on”.</p>
 
     <h2 id="quantize">2. Choosing Whether to Quantize</h2>
     <ol class="steps">
@@ -135,7 +138,7 @@
         <tbody>
           <tr><td>Computer keyboard</td><td>Play with A W S E D F T G Y H U J K; Z / X change the octave</td><td>100</td></tr>
           <tr><td>Mouse</td><td>Hold / slide on the virtual piano keys</td><td>100</td></tr>
-          <tr><td><span id="ext"></span>External MIDI keyboard</td><td>First enable external MIDI input in the MIDI menu (see <a href="midi.html#ext">External MIDI Keyboard</a>)</td><td>The actual velocity sent by the device (1–127); the recording workflow is the same as for the computer keyboard and mouse</td></tr>
+          <tr><td><span id="ext"></span>External MIDI keyboard</td><td>First enable external MIDI input in the MIDI menu (see <a href="midi.html#ext">External MIDI Keyboard</a>)</td><td>The actual velocity sent by the device (1–127); the recording workflow is the same as for the computer keyboard and mouse. If you move the pitch bend wheel or modulation wheel while recording, the movements are recorded into the track's Pitch Bend / Modulation lanes (see <a href="performance.html#record-expr">Recording Expression</a>)</td></tr>
         </tbody>
       </table>
     </div>
@@ -191,17 +194,18 @@
           <tr><td>The recorded notes are tidier than what I played / their positions shifted</td><td>Quantize 1/16 was on, so the notes were snapped to the grid. Turn off the magnet icon and record again to keep the original timing.</td></tr>
           <tr><td>The notes I played were not recorded</td><td>Check: did you start playing only after pressing R; are you playing beyond the length of the song (increase the total number of bars); did you select an external MIDI keyboard without enabling it in the MIDI menu; is the focus inside the FarisMC window.</td></tr>
           <tr><td>I recorded something wrong and want to start over</td><td>Press <kbd>⌘Z</kbd> once to undo the whole take; or press R again and record once more (the new notes are appended to the same track, and you can delete the old ones as needed).</td></tr>
-          <tr><td>Can I record drum tracks?</td><td>Not for now. Program drum rhythms in the step sequencer; the drum pads are for auditioning only.</td></tr>
+          <tr><td>Can I record drum tracks?</td><td>Note recording targets melody tracks only. Program drum rhythms in the step sequencer (the drum pads are for auditioning only); if you want to record real drums, record them as audio onto an audio track with Tracks → Record Audio… (see <a href="audio.html#record">Recording Audio</a>).</td></tr>
+          <tr><td>How do I record a microphone or a real instrument?</td><td>Pressing R only records notes. For audio, choose <strong>Tracks → Record Audio…</strong>: in the “Record Audio” dialog pick the input device, channels and sample rate, click “Start Recording”, and when you are done click “Stop Recording” and then “Use Recording”. The result is an audio clip on an audio track. Full steps are in <a href="audio.html#record">Recording Audio</a>.</td></tr>
           <tr><td>Why does the sound during recording differ from playback?</td><td>What you hear while playing is the virtual piano's preview sound (the track instrument itself, without volume / pan / effects / EQ / compression). Play back after recording ends to hear the mixed result.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="keyboard.html"><span class="lbl">← Previous</span><span class="ttl">Virtual Piano, Drum Pads &amp; Computer Keyboard</span></a>
-      <a class="next" href="lyrics.html"><span class="lbl">Next →</span><span class="ttl">Vocals &amp; Lyrics</span></a>
+      <a class="next" href="audio.html"><span class="lbl">Next →</span><span class="ttl">Audio Tracks &amp; Recording</span></a>
     </nav>
-    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.3 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

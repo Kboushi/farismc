@@ -38,22 +38,25 @@
       <a href="drum-machine.html">مُسلسِل الخطوات (مسارات الطبول)</a>
       <a href="keyboard.html">البيانو الافتراضي ولوحات الطبول ولوحة مفاتيح الحاسوب</a>
       <a href="recording.html">التسجيل والتكميم</a>
+      <a href="audio.html">مسارات الصوت والتسجيل</a>
       <a href="lyrics.html">الغناء والكلمات</a>
+      <a href="performance.html">التعبير وأدوات الإيقاع والكوردات</a>
+      <a href="arrange.html">التوزيع والمقاطع والعلامات وخريطة السرعة</a>
       <p class="group">الصوت والإخراج</p>
       <a href="transport.html">التشغيل والتكرار وبندول الإيقاع</a>
       <a class="active" href="instruments.html">الأصوات والمؤثرات والإضافات</a>
       <a href="mixer.html">المازج: إيكولايزر، ضغط، ناقلات (Bus) وإرسالات</a>
       <a href="automation.html">منحنيات الأتمتة</a>
       <a href="midi.html">استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</a>
-      <a href="export.html">تصدير WAV</a>
+      <a href="export.html">تصدير الصوت والمقاطع والماستر</a>
       <p class="group">الإعدادات والمراجع</p>
       <a href="appearance.html">المظهر واللغة والاختصارات</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">التوثيق</a> / الأصوات والمؤثرات والإضافات</p>
+<p class="crumb"><a href="../index.html">التوثيق</a> / الأصوات والمؤثرات والإضافات</p>
     <h1>الأصوات والمؤثرات والإضافات</h1>
-    <p class="lead">لكل مسار لحني <strong>صوته (Instrument)</strong> و<strong>مؤثره المدمج (Effect)</strong> الخاص به: اختر من بين 34 صوتًا مدمجًا (بيانو كهربائي، وآلات أوركسترالية، وأصوات تركيبية، وصوتين غنائيين)، ثم أضف تأخيرًا (Delay) أو صدى (Reverb) حسب الحاجة. وإلى جانب ذلك، يمكنك وضع حزم إضافات خارجية في مجلد المستخدم لإضافة أصوات مثل «الغناء بصوت بشري حقيقي» و«الصوت العصبي» إلى القائمة المنسدلة.</p>
+    <p class="lead">لكل مسار لحني <strong>صوته (Instrument)</strong> و<strong>مؤثره المدمج (Effect)</strong> الخاص به: اختر من بين 61 صوتًا مدمجًا موزّعة على فئات قابلة للطيّ (لوحة مفاتيح، ومُركِّب، وآلات وترية، وآلات نفخ خشبية، وآلات نحاسية، وآلات إيقاعية، وآلات عالمية، وغناء) أو <strong>السامبلر (Sampler)</strong>، ثم أضف تأخيرًا (Delay) أو صدى (Reverb) حسب الحاجة واضبط الصوت بدقة في <strong>لوحة المفتش (Inspector)</strong> (معاملات المُولِّد، والأربيجياتور، وقفل السلّم، والسامبلر). وإلى جانب ذلك، يمكنك وضع حزم إضافات خارجية في مجلد المستخدم لإضافة أصوات مثل «الغناء بصوت بشري حقيقي» و«الصوت العصبي» إلى القائمة المنسدلة.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -61,25 +64,25 @@
     </div>
 
     <h2 id="where">1. أين تُضبط الأصوات والمؤثرات</h2>
-    <p>بعد تحديد مسار، تحتوي بطاقة كل مسار في لوحة «Tracks» (المسارات) على اليسار مباشرةً على قائمتين منسدلتين للصوت والمؤثر؛ كما توجد القائمتان نفساهما في شريط القناة في المازج (انظر <a href="mixer.html">المازج</a>)، ويبقى التعديل في المكانين متزامنًا.</p>
+    <p>بعد تحديد مسار، تحتوي بطاقة كل مسار في لوحة «Tracks» (المسارات) على اليسار مباشرةً على قائمتين منسدلتين للصوت والمؤثر؛ كما توجد القائمتان نفساهما في شريط القناة في المازج (انظر <a href="mixer.html">المازج</a>)، ويبقى التعديل في المكانين متزامنًا. أما بالنسبة إلى المسار اللحني، فتضيف <strong>لوحة المفتش (Inspector)</strong> على الحافة اليمنى للنافذة عناصر تحكم أعمق: معاملات المُولِّد، والأربيجياتور، وقفل السلّم، والسامبلر (راجع القسم 6).</p>
 
     <figure class="shot w-360">
       <img src="../../images/track-panel.png" alt="قائمة المسارات وبطاقات المسارات">
-      <figcaption><b>الشكل 10-1</b>　قائمة المسارات على اليسار: تعرض بطاقة كل مسار لحني بالتتابع زرّي M / S، والقائمة المنسدلة للصوت (Instrument)، ومستوى الصوت (Volume)، والتوزيع الستيريو (Pan)، والقائمة المنسدلة للمؤثر (Effect)</figcaption>
+      <figcaption><b>الشكل 13-1</b>　قائمة المسارات على اليسار: تعرض بطاقة كل مسار لحني بالتتابع زرّي M / S، والقائمة المنسدلة للصوت (Instrument)، ومستوى الصوت (Volume)، والتوزيع الستيريو (Pan)، والقائمة المنسدلة للمؤثر (Effect)</figcaption>
     </figure>
 
     <div class="table-wrap">
       <table>
         <thead><tr><th>عنصر التحكم</th><th>الواجهة الإنجليزية</th><th>التلميح المنبثق</th><th>الشرح</th></tr></thead>
         <tbody>
-          <tr><td>الصوت (Instrument)</td><td>Electric Piano، Vocal…</td><td>Instrument</td><td>متاح للمسارات اللحنية فقط، ويضم 34 صوتًا مدمجًا (إضافةً إلى أصوات الإضافات المثبَّتة).</td></tr>
+          <tr><td>الصوت (Instrument)</td><td>Electric Piano، Vocal…</td><td>Instrument</td><td>متاح للمسارات اللحنية فقط، ويضم 61 صوتًا مدمجًا موزّعة على فئات قابلة للطيّ إضافةً إلى السامبلر (وأصوات الإضافات المثبَّتة).</td></tr>
           <tr><td>مستوى الصوت (Volume)</td><td>Volume</td><td>Track volume 0–100%</td><td>مستوى صوت المسار من 0 إلى 100%.</td></tr>
           <tr><td>التوزيع الستيريو (Pan)</td><td>Pan</td><td>Pan: Left -100 to Center 0 to Right +100</td><td>يسار -100 إلى وسط 0 إلى يمين +100.</td></tr>
           <tr><td>المؤثر (Effect)</td><td>None / Delay / Reverb</td><td>Track effect: None / Delay / Reverb</td><td>المؤثر المدمج للمسار: بلا / تأخير / صدى.</td></tr>
         </tbody>
       </table>
     </div>
-    <p>صوت مسار الطبول ثابت على «Drums» (الطبول)، والقائمة المنسدلة للصوت رمادية وغير قابلة للتغيير؛ أما مستوى الصوت والتوزيع الستيريو والمؤثر فتبقى قابلة للضبط.</p>
+    <p>صوت مسار الطبول ثابت على «Drums» (الطبول)، وتعرض مسارات الصوت «Audio»؛ والقائمة المنسدلة للصوت لديهما رمادية وغير قابلة للتغيير (ويبقى مستوى الصوت والتوزيع الستيريو والمؤثر قابلة للضبط على مسارات الطبول، ومستوى الصوت والتوزيع الستيريو على مسارات الصوت).</p>
 
     <h2 id="change">2. تغيير الصوت</h2>
     <ol class="steps">
@@ -91,7 +94,7 @@
 
     <figure class="shot w-300">
       <img src="../../images/instrument-list.png" alt="القائمة المنسدلة للأصوات">
-      <figcaption><b>الشكل 10-2</b>　القائمة المنسدلة للأصوات (مرّر لأسفل لرؤية جميع الأصوات المدمجة الـ 34؛ وتظهر في الصورة بالتتابع من Electric Piano إلى Harp)</figcaption>
+      <figcaption><b>الشكل 13-2</b>　لوحة اختيار الصوت (موزّعة على فئات قابلة للطيّ؛ اضغط على عنوان الفئة لفتحها — 61 صوتًا مدمجًا إجمالًا، ثم أصوات الإضافات والسامبلر)</figcaption>
     </figure>
 
     <ul class="checks">
@@ -100,49 +103,77 @@
       <li>الأصوات الغنائية (Vocal وMale Vocal وأصوات الغناء من الإضافات المثبَّتة) تغني حسب مقاطع الكلمات، انظر <a href="lyrics.html">الغناء والكلمات</a>.</li>
     </ul>
 
-    <h2 id="builtin">3. الأصوات اللحنية المدمجة الـ 34</h2>
-    <p>ترتيب القائمة المنسدلة يطابق الجدول التالي (من الأعلى إلى الأسفل). الأسماء الإنجليزية هي نفسها المعروضة في الواجهة الإنجليزية، ويمكن مطابقتها مباشرةً مع اللقطات:</p>
+    <h2 id="builtin">3. الأصوات اللحنية المدمجة الـ 61 (فئات قابلة للطيّ)</h2>
+    <p>تجمع اللوحة الأصوات في فئات قابلة للطيّ (تُفتح فئة الصوت الحالي تلقائيًا). وداخل كل فئة يطابق الترتيب الجدول التالي. الأسماء الإنجليزية هي نفسها المعروضة في الواجهة الإنجليزية، ويمكن مطابقتها مباشرةً مع اللقطات:</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>المجموعة</th><th>الاسم العربي</th><th>الواجهة الإنجليزية (English)</th></tr></thead>
         <tbody>
-          <tr><td rowspan="10">أساسية وتركيبية</td><td>بيانو كهربائي</td><td>Electric Piano</td></tr>
-          <tr><td>قائد تركيبي</td><td>Synth Lead</td></tr>
-          <tr><td>باص</td><td>Bass</td></tr>
-          <tr><td>باد خلفي (Pad)</td><td>Warm Pad</td></tr>
+          <tr><td rowspan="8">لوحة مفاتيح</td><td>بيانو كهربائي</td><td>Electric Piano</td></tr>
+          <tr><td>بيانو صوتي</td><td>Acoustic Piano</td></tr>
+          <tr><td>هاربسيكورد</td><td>Harpsichord</td></tr>
+          <tr><td>كلافينيت</td><td>Clavinet</td></tr>
+          <tr><td>أرغن</td><td>Organ</td></tr>
+          <tr><td>أرغن أنابيب</td><td>Pipe Organ</td></tr>
+          <tr><td>أكورديون</td><td>Accordion</td></tr>
+          <tr><td>سليستا</td><td>Celesta</td></tr>
+          <tr><td rowspan="11">مُركِّب</td><td>قائد تركيبي</td><td>Synth Lead</td></tr>
+          <tr><td>سوبر ساو</td><td>Supersaw</td></tr>
+          <tr><td>قائد مشوَّه</td><td>Distortion Lead</td></tr>
+          <tr><td>نحاس تركيبي</td><td>Synth Brass</td></tr>
+          <tr><td>أرب تركيبي</td><td>Synth Arp</td></tr>
           <tr><td>نقر (Pluck)</td><td>Pluck</td></tr>
           <tr><td>جرس (Bell)</td><td>Bell</td></tr>
-          <tr><td>أرغن</td><td>Organ</td></tr>
-          <tr><td>قائد مشوَّه</td><td>Distortion Lead</td></tr>
-          <tr><td>غناء (Vocal)</td><td>Vocal</td></tr>
-          <tr><td>غناء رجالي (Male Vocal)</td><td>Male Vocal</td></tr>
-          <tr><td rowspan="7">أوركسترالية · آلات وترية</td><td>كمان</td><td>Violin</td></tr>
+          <tr><td>باد خلفي (Pad)</td><td>Warm Pad</td></tr>
+          <tr><td>باد جوقة</td><td>Choir Pad</td></tr>
+          <tr><td>باص</td><td>Bass</td></tr>
+          <tr><td>باص 808</td><td>808 Bass</td></tr>
+          <tr><td rowspan="9">آلات وترية</td><td>كمان</td><td>Violin</td></tr>
           <tr><td>فيولا</td><td>Viola</td></tr>
           <tr><td>تشيلو</td><td>Cello</td></tr>
           <tr><td>باص مزدوج (Double Bass)</td><td>Double Bass</td></tr>
+          <tr><td>كمان شعبي</td><td>Fiddle</td></tr>
+          <tr><td>أوتار مرتجفة</td><td>Tremolo Strings</td></tr>
           <tr><td>فرقة وترية</td><td>String Ensemble</td></tr>
           <tr><td>أوتار مقروصة (Pizzicato)</td><td>Pizzicato Strings</td></tr>
           <tr><td>قيثارة (Harp)</td><td>Harp</td></tr>
-          <tr><td rowspan="6">أوركسترالية · آلات نفخ خشبية</td><td>فلوت</td><td>Flute</td></tr>
+          <tr><td rowspan="10">آلات نفخ خشبية</td><td>فلوت</td><td>Flute</td></tr>
           <tr><td>بيكولو</td><td>Piccolo</td></tr>
+          <tr><td>ريكوردر</td><td>Recorder</td></tr>
+          <tr><td>أوكارينا</td><td>Ocarina</td></tr>
+          <tr><td>فلوت بان</td><td>Pan Flute</td></tr>
           <tr><td>أوبوا</td><td>Oboe</td></tr>
+          <tr><td>بوق إنجليزي</td><td>English Horn</td></tr>
           <tr><td>كلارينيت</td><td>Clarinet</td></tr>
           <tr><td>باسون</td><td>Bassoon</td></tr>
           <tr><td>ساكسفون</td><td>Saxophone</td></tr>
-          <tr><td rowspan="4">أوركسترالية · آلات نفخ نحاسية</td><td>بوق (Trumpet)</td><td>Trumpet</td></tr>
+          <tr><td rowspan="6">آلات نحاسية</td><td>بوق (Trumpet)</td><td>Trumpet</td></tr>
+          <tr><td>فلوجلهورن</td><td>Flugelhorn</td></tr>
           <tr><td>بوق فرنسي</td><td>French Horn</td></tr>
           <tr><td>ترومبون</td><td>Trombone</td></tr>
           <tr><td>توبا</td><td>Tuba</td></tr>
-          <tr><td rowspan="2">لوحات المفاتيح</td><td>بيانو صوتي</td><td>Acoustic Piano</td></tr>
-          <tr><td>هاربسيكورد</td><td>Harpsichord</td></tr>
-          <tr><td rowspan="5">إيقاع ذو نغمة</td><td>تيمباني</td><td>Timpani</td></tr>
+          <tr><td>فرقة نحاسية</td><td>Brass Section</td></tr>
+          <tr><td rowspan="9">آلات إيقاعية</td><td>تيمباني</td><td>Timpani</td></tr>
           <tr><td>ماريمبا</td><td>Marimba</td></tr>
           <tr><td>زيلوفون</td><td>Xylophone</td></tr>
           <tr><td>غلوكِنشبيل</td><td>Glockenspiel</td></tr>
+          <tr><td>فيبرافون</td><td>Vibraphone</td></tr>
           <tr><td>أجراس أنبوبية</td><td>Tubular Bells</td></tr>
+          <tr><td>طبلة فولاذية</td><td>Steel Drum</td></tr>
+          <tr><td>صندوق موسيقي</td><td>Music Box</td></tr>
+          <tr><td>كاليمبا</td><td>Kalimba</td></tr>
+          <tr><td rowspan="6">آلات عالمية</td><td>قوژنغ</td><td>Guzheng</td></tr>
+          <tr><td>إرهو</td><td>Erhu</td></tr>
+          <tr><td>بيبا</td><td>Pipa</td></tr>
+          <tr><td>ديزي</td><td>Dizi</td></tr>
+          <tr><td>سيتار</td><td>Sitar</td></tr>
+          <tr><td>دودوك</td><td>Duduk</td></tr>
+          <tr><td rowspan="2">غناء</td><td>غناء (Vocal)</td><td>Vocal</td></tr>
+          <tr><td>غناء رجالي (Male Vocal)</td><td>Male Vocal</td></tr>
         </tbody>
       </table>
     </div>
+    <p>مباشرةً بعد الأصوات المدمجة الـ 61، تنتهي اللوحة بـ <strong>السامبلر (Sampler)</strong> ضمن فئة «أخرى» — الخيار الثاني والستون — الذي يعزف عيّنة WAV / AIFF خاصة بك كآلة ذات طبقات (راجع <a href="#sampler">السامبلر</a> أدناه).</p>
     <div class="tip">
       <span class="tag">حيلة</span>المسار اللحني الجديد يستخدم افتراضيًا «Electric Piano» (بيانو كهربائي)، وأول مسار لحني في المشروع الجديد اسمه «Piano» (بيانو). أما مسارات الطبول فتستخدم 24 صوتًا آخر للأدوات الإيقاعية، انظر <a href="drum-machine.html#lanes">24 أداة طبول</a>.
     </div>
@@ -176,13 +207,104 @@
       <li>تُضبط <strong>نسبة الجاف إلى الرطب</strong> للمؤثر من شريط التمرير «Effect mix» (مزيج المؤثر) في شريط القناة في المازج: 0 يعني صوتًا جافًا خالصًا، و100 هي النسبة الرطبة الافتراضية (الافتراضي 100). التفاصيل في <a href="mixer.html">المازج</a>.</li>
     </ol>
     <div class="note">
-      <span class="tag">ملاحظة</span>المؤثر المدمج للمسار يؤثر في المسار كله (يمر أولًا عبر مستوى الصوت والتوزيع الستيريو ثم يُضاف المؤثر)؛ وتُكتب نتيجة معالجة التأخير والصدى في ملف WAV المصدَّر، وتظهر أيضًا في التشغيل والاستماع. للتحكم الأدق (الإيكولايزر، والضغط، والإرسال إلى مسار الإرجاع) استخدم <a href="mixer.html">المازج</a>.
+      <span class="tag">ملاحظة</span>المؤثر المدمج للمسار يؤثر في المسار كله (يمر أولًا عبر مستوى الصوت والتوزيع الستيريو ثم يُضاف المؤثر)؛ وتُكتب نتيجة معالجة التأخير والصدى في ملفات الصوت المصدَّرة وstems، وتظهر أيضًا في التشغيل والاستماع. للتحكم الأدق (الإيكولايزر، والضغط، والإرسال إلى مسار الإرجاع) استخدم <a href="mixer.html">المازج</a>.
     </div>
 
-    <h2 id="ext">6. الإضافات الخارجية: التثبيت والإزالة والإضافات النموذجية</h2>
-    <p>تحتوي نواة FarisMC على آلية الإضافات العامة فقط؛ فإضافات الغناء / الأصوات الخارجية لا تُوزَّع مع حزمة التثبيت، بل توضع في مجلد المستخدم، وتُثبَّت حسب الحاجة، وتُزال بمجرد حذفها.</p>
+    <h2 id="inspector">6. لوحة المفتش: معاملات المُولِّد والأربيجياتور وقفل السلّم والسامبلر</h2>
+    <p>عند تحديد <strong>مسار لحني</strong>، تُرسَى لوحة <strong>Inspector (المفتش)</strong> على الحافة اليمنى للنافذة (وتختفي عند تحديد مسار طبول أو مسار صوت). ويعرض ترويسها العنوان «Inspector» والمسار المحدد وصوته، مثل «Piano Lead · Electric Piano». وتُمرَّر اللوحة عموديًا وتضم أربع مجموعات: <strong>Instrument Parameters (معاملات الصوت)</strong>، و<strong>Arpeggiator (الأربيجياتور)</strong>، و<strong>Scale Lock (قفل السلّم)</strong>، و<strong>Sampler (السامبلر)</strong>. وكل عنصر تحكم يخص المسار المحدد فقط، ويُطبَّق فورًا (بعد إعادة المعالجة في الخلفية)، ويُحفظ داخل مشروع <code>.fmc</code>، ويُنسخ عند تكرار المسار، ويمكن التراجع عنه بـ <kbd>⌘Z</kbd>.</p>
 
-    <h3>6.1 تثبيت إضافة</h3>
+    <figure class="shot w-300 center">
+      <img src="../../images/inspector-panel.png" alt="لوحة المفتش (Inspector)">
+      <figcaption><b>الشكل 13-3</b>　لوحة المفتش (Inspector): المسار «Piano Lead · Electric Piano»؛ معاملات الصوت (Attack 0.02 s، وDecay 0.40 s، وSustain 0.70، وRelease 0.35 s، وCutoff 6000 Hz، وResonance 1.2، وDetune 8 ct، وMix 0.80) مع زر Reset Synth Parameters؛ والأربيجياتور (Enable Arpeggiator محدَّد بعلامة صح، وMode Up / Down، وRate 1/16، وGate 0.75، وOctave Range 2)؛ وقفل السلّم (Enable Scale Lock محدَّد بعلامة صح، وRoot C، وScale Major)؛ والسامبلر (No sample loaded، وLoad Sample…، وRoot Note 60، وLowest Note 24) — مرّر للوصول إلى بقية مجموعة السامبلر</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المجموعة في لوحة المفتش</th><th>ما الذي تتحكم فيه</th><th>أين تُسمع النتيجة</th><th>التفاصيل</th></tr></thead>
+        <tbody>
+          <tr><td>معاملات الصوت (Instrument Parameters)</td><td>ثمانية عناصر تحكم كلية للغلاف الصوتي والجرس: Attack وDecay وSustain وRelease وCutoff وResonance وDetune وMix</td><td>التشغيل، والاستماع للمفاتيح / النوتات، والصوت المصدَّر وstems</td><td><a href="#synth-params">معاملات الصوت</a> أدناه</td></tr>
+          <tr><td>الأربيجياتور (Arpeggiator)</td><td>يحوّل الكوردات إلى أربيجيات متدفقة (Up / Down / Up / Down / Random / As Played)</td><td>التشغيل والصوت المصدَّر وstems؛ أما نوتاتك وتصدير MIDI فيحتفظان بالكوردات الأصلية</td><td><a href="performance.html#arp">الأربيجياتور</a></td></tr>
+          <tr><td>قفل السلّم (Scale Lock)</td><td>يُظلِّل صفوف بيانو رول الواقعة خارج السلّم المختار</td><td>دليل بصري في بيانو رول فقط — لا يمنع النوتات ولا يغيّرها أبدًا</td><td><a href="performance.html#scale">قفل السلّم</a></td></tr>
+          <tr><td>السامبلر (Sampler)</td><td>يحمّل عيّنة WAV / AIFF ويضبط طبقتها الأصلية ونطاق مفاتيحها وحلقتها</td><td>التشغيل والصوت المصدَّر وstems</td><td><a href="#sampler">السامبلر</a> أدناه</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="synth-params">6.1 معاملات الصوت (Attack وDecay وSustain وRelease وCutoff وResonance وDetune وMix)</h3>
+    <p>تشكّل الصناديق الرقمية الثمانية في مجموعة <strong>Instrument Parameters (معاملات الصوت)</strong> صوت آلة المسار — سواء كانت آلة مدمجة أو آلة إضافة أو السامبلر. ولكل صندوق سهمان للأعلى والأسفل؛ ويمكنك أيضاً كتابة قيمة والضغط على <kbd>Return</kbd>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>عنصر التحكم</th><th>المدى</th><th>الافتراضي</th><th>وظيفته</th></tr></thead>
+        <tbody>
+          <tr><td>Attack</td><td>0.00–2.00 s</td><td>0.00 s</td><td>مدة ظهور الصوت تدريجياً في بداية كل نوتة.</td></tr>
+          <tr><td>Decay</td><td>0.00–2.00 s</td><td>0.00 s</td><td>المدة اللازمة للهبوط من مستوى الذروة إلى مستوى Sustain.</td></tr>
+          <tr><td>Sustain</td><td>0.00–1.00</td><td>1.00</td><td>المستوى المُحتفَظ به أثناء استمرار صوت النوتة.</td></tr>
+          <tr><td>Release</td><td>0.00–3.00 s</td><td>0.00 s</td><td>مدة التلاشي بعد انتهاء النوتة (وإذا طالت عن مدة الإفلات الخاصة بالآلة يُمَدَّد الذيل).</td></tr>
+          <tr><td>Cutoff</td><td>200–20000 Hz</td><td>20000 Hz</td><td>تردد قطع المرشّح منخفض التمرير: القيم الأقل تجعل الصوت أغمق وأكثر نعومة.</td></tr>
+          <tr><td>Resonance</td><td>0.30–12.0</td><td>0.7</td><td>إبراز الترددات حول تردد القطع (القيم الأعلى تعطي قمة مرشّح أحدّ وأقرب إلى الصوت البشري).</td></tr>
+          <tr><td>Detune</td><td>0–50 ct</td><td>0 ct</td><td>يضيف نسخًا من الصوت مُزاحة قليلاً في الطبقة (بالسنت) لنبرة أكثر كثافة تشبه الكورس.</td></tr>
+          <tr><td>Mix</td><td>0.00–1.00</td><td>1.00</td><td>التوازن بين الصوت الأصلي (0.00) والإشارة المفلترة / المُزاحة (1.00).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>جميع القيم الافتراضية <strong>محايدة</strong>: فعندما يكون كل صندوق على قيمته الافتراضية يبدو الصوت مطابقًا تمامًا لما كان عليه من قبل (بلا ترشيح ولا إزاحة طبقة ولا غلاف إضافي).</li>
+      <li><strong>Reset Synth Parameters (إعادة ضبط معاملات المُولِّد)</strong> (الزر الواقع مباشرة أسفل الصناديق الثمانية) يعيد القيم الثماني كلها إلى افتراضياتها بنقرة واحدة.</li>
+      <li>تُخزَّن المعاملات لكل مسار في المشروع وتنتقل مع المسار (التكرار، والتراجع / الإعادة، والحفظ / إعادة الفتح).</li>
+    </ul>
+    <div class="tip">
+      <span class="tag">حيلة</span>وصفتان سريعتان: باد ناعم — Attack 0.40 s وRelease 0.80 s وDetune 8 ct؛ وقائد مُفلتر بطابع lo-fi — Cutoff 1500 Hz وResonance 3.0 وMix 0.90. وللمقارنة اضغط <kbd>⌘Z</kbd> للرجوع إلى الصوت السابق، أو انقر Reset Synth Parameters للعودة إلى الآلة دون أي تعديل.
+    </div>
+
+    <h3 id="arp-inspector">6.2 الأربيجياتور (Arpeggiator)</h3>
+    <p>تضم مجموعة <strong>Arpeggiator (الأربيجياتور)</strong> إعدادات أربيجياتور المسار: <em>Enable Arpeggiator</em>، و<em>Mode</em> (Up / Down / Up / Down / Random / As Played)، و<em>Rate</em> (1/8، 1/16، 1/32)، و<em>Gate</em> (0.05–1.00)، و<em>Octave Range</em> (1–4). وإذا حدَّدت <em>Enable Arpeggiator</em> أكّد شريط الحالة «Arpeggiator: on» (الأربيجياتور: تشغيل)؛ وعند إلغاء تحديده يعرض «Arpeggiator: off» (الأربيجياتور: إيقاف). ولا تتغير النوتات في بيانو رول — فالتشغيل وتصدير الصوت فقط هما اللذان يسمعان الناتج المُعرَّج. ولمعرفة كيف تُتعرَّف الكوردات وكيف يعزف كل نمط راجع <a href="performance.html#arp">الأربيجياتور</a> في فصل التعبير وأدوات الإيقاع والكوردات.</p>
+
+    <h3 id="scale-inspector">6.3 قفل السلّم (Scale Lock)</h3>
+    <p>تضم مجموعة <strong>Scale Lock (قفل السلّم)</strong> العناصر <em>Enable Scale Lock</em> و<em>Root</em> (من C إلى B) و<em>Scale</em> (Major وMinor وPentatonic وHarmonic Minor وDorian وMixolydian وBlues). وعند تفعيله يُظلِّل بيانو رول الصفوف الخارجة عن السلّم المختار؛ ويعرض شريط الحالة «Scale lock updated» (تم تحديث قفل السلّم) كلما غيّرت إعدادًا. راجع <a href="performance.html#scale">قفل السلّم</a> للتفاصيل.</p>
+
+    <h3 id="sampler">6.4 السامبلر (Sampler)</h3>
+    <p>يحوّل <strong>Sampler (السامبلر)</strong> المسار إلى آلة ذات طبقات مبنية من ملف عيّنة خاص بك (مثل نوتة بيانو مسجَّلة، أو ضربة طبول، أو نوتة تركيبية).</p>
+    <ol class="steps">
+      <li>حدِّد <strong>المسار اللحني</strong> الذي تريد استخدامه كسامبلر.</li>
+      <li>انقر <strong>Load Sample… (تحميل عيّنة…)</strong> في مجموعة السامبلر في لوحة المفتش، أو اختر <strong>Tracks → Load Sample… (المسارات ← تحميل عيّنة…)</strong> من شريط القوائم.</li>
+      <li>في نافذة الملفات («Load Sample»، والمرشّح «Sample files (*.wav *.aif *.aiff)») اختر ملف <strong>WAV</strong> أو <strong>AIFF</strong> وأكّد.</li>
+      <li>يحوّل FarisMC صوت المسار تلقائيًا إلى <strong>Sampler (السامبلر)</strong>؛ ويحل اسم ملف العيّنة محل «No sample loaded (لم تُحمَّل عيّنة)» (مرّر المؤشر فوقه لرؤية المسار الكامل)، ويعرض شريط الحالة أنه تم تحميل العيّنة «اسم الملف» والتبديل إلى آلة السامبلر.</li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>عنصر التحكم</th><th>المدى</th><th>الافتراضي</th><th>المعنى</th></tr></thead>
+        <tbody>
+          <tr><td>Root Note</td><td>0–127</td><td>60</td><td>النوتة التي تُعزف فيها العيّنة بسرعتها وطبقتها الأصلية. وتُحوَّل كل نوتة أخرى بالقياس إلى هذه النوتة.</td></tr>
+          <tr><td>Lowest Note</td><td>0–127</td><td>0</td><td>الحد الأدنى لنطاق المفاتيح القابلة للعزف: النوتات دونه صامتة.</td></tr>
+          <tr><td>Highest Note</td><td>0–127</td><td>127</td><td>الحد الأعلى لنطاق المفاتيح القابلة للعزف: النوتات فوقه صامتة.</td></tr>
+          <tr><td>Enable Loop</td><td>Off / On</td><td>Off</td><td>عند تفعيله وكان Loop End بعد Loop Start تتكرر المنطقة بين نقطتي الحلقة لإطالة النوتات الأطول من العيّنة.</td></tr>
+          <tr><td>Loop Start</td><td>0.000–600.000 s</td><td>0.000 s</td><td>بداية المنطقة المكرَّرة، بالثواني من بداية العيّنة.</td></tr>
+          <tr><td>Loop End</td><td>0.000–600.000 s</td><td>0.000 s</td><td>نهاية المنطقة المكرَّرة، بالثواني من بداية العيّنة.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li><strong>تغيير النطاق:</strong> قلّل Lowest / Highest Note لتستخدم فقط الجزء من العيّنة الذي يبدو جيدًا عند ذلك التحويل — مثلًا Root Note 60 مع Lowest Note 48 وHighest Note 72 يعطي آلة بنطاق أوكتافين.</li>
+      <li><strong>التكرار الحلقي:</strong> اضبط Loop Start وLoop End على جزء ثابت من العيّنة ثم حدِّد Enable Loop؛ فتحتفظ النوتات الطويلة (والكوردات) حينئذ إلى ما لا نهاية بدلًا من التوقف عند نهاية العيّنة.</li>
+      <li><strong>مكان حفظ الملف:</strong> يخزّن المشروع مسار العيّنة (نسبةً إلى مجلد المشروع إذا كان الملف بداخله)، لا بياناتها الصوتية. ونفّذ <strong>File → Collect Files and Save As… (الملف ← جمع الملفات والحفظ باسم…)</strong> لنسخ العيّنات إلى مجلد <code>samples/</code> في المشروع (راجع <a href="projects.html#collect">ملفات الصوت وجمع الملفات والحفظ باسم…</a>). وإذا نُقل الملف أو حُذف لاحقًا فستصمت نوتات السامبلر ببساطة حتى تحمّل العيّنة من جديد.</li>
+      <li><strong>الملفات المدعومة:</strong> WAV وAIFF فقط؛ ويُرفض أي شيء آخر بالرسالة أدناه. وتحميل العيّنة قابل للتراجع كأي تعديل آخر.</li>
+    </ul>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الرسالة (الواجهة الإنجليزية)</th><th>المعنى</th></tr></thead>
+        <tbody>
+          <tr><td>Failed to Load Sample — Sample file not found: path</td><td>لم يعد الملف المختار موجودًا في ذلك الموضع.</td></tr>
+          <tr><td>Failed to Load Sample — Unsupported sample format: ext (WAV / AIFF supported)</td><td>امتداد الملف ليس ‎.wav أو ‎.aif أو ‎.aiff.</td></tr>
+          <tr><td>Failed to Load Sample — Cannot read sample file: error / Sample is empty</td><td>الملف تالف، أو ليس ملف صوت حقيقيًا، أو لا يحتوي على صوت.</td></tr>
+          <tr><td>Select a melody track first</td><td>استُخدم Tracks → Load Sample… بينما كان مسار طبول أو مسار صوت محددًا (رسالة في شريط الحالة).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="ext">7. الإضافات الخارجية: التثبيت والإزالة والإضافات النموذجية</h2>
+    <p>تشحن نواة FarisMC آلية الإضافات العامة، وتضمّن حزمة تثبيت DMG إضافتَي System Voice وReal Voice (<code>macos_voice.py</code> و<code>sing_voice.py</code>) داخل التطبيق، لذا تعملان مباشرةً بعد التثبيت. ويمكن وضع إضافات إضافية في مجلد المستخدم؛ فالنسخ الموجودة هناك لها أولوية على المضمَّنة وتُزال بمجرد حذفها.</p>
+
+    <h3>7.1 تثبيت إضافة</h3>
     <ol class="steps">
       <li>انسخ ملف الإضافة (<code>*.py</code>) أو مجلد حزمة الإضافة (الذي يحتوي على <code>__init__.py</code>) إلى مجلد الإضافات:
         <pre><code>mkdir -p "$HOME/Library/Application Support/FarisMC/extensions"
@@ -191,23 +313,32 @@ cp extensions/macos_voice.py extensions/sing_voice.py extensions/neural_voice.py
         تُنفَّذ الأوامر أعلاه من جذر مستودع شيفرة FarisMC المصدرية؛ ويوفّر مجلد <code>extensions/</code> في المستودع ثلاث إضافات نموذجية، ويمكنك نسخ واحدة أو اثنتين منها فقط حسب الحاجة.
       </li>
       <li>أغلق FarisMC بالكامل ثم أعد تشغيله.</li>
-      <li>في <strong>نهاية</strong> القائمة المنسدلة لصوت المسار اللحني (بعد الأصوات المدمجة الـ 34) ستجد أصوات الإضافات الجديدة. تغني أصوات الإضافات مثل الأصوات الغنائية المدمجة حسب الكلمات، وتظهر في بطاقة الكلمات / مربع حوار الكلمات.</li>
+      <li>في فئة <strong>إضافات</strong> في لوحة أصوات المسار اللحني ستجد أصوات الإضافات الجديدة. تغني أصوات الإضافات مثل الأصوات الغنائية المدمجة حسب الكلمات، وتظهر في بطاقة الكلمات / مربع حوار الكلمات.</li>
     </ol>
     <div class="tip">
-      <span class="tag">حيلة</span>لاختبار إضافة من مجلد آخر مؤقتًا، يمكنك قبل التشغيل تعيين متغير البيئة <code>FARISMC_EXTENSIONS_DIR</code> ليشير إلى مجلد تنشئه بنفسك، دون الحاجة إلى تعديل مجلد المستخدم.
+      <span class="tag">حيلة</span>يمكنك أيضاً استيراد حزمة صوت غنائي مشتركة (<code>.zip</code> / <code>.fmcpkg</code>) عبر <strong>File → Import Extension Pack… (الملف ← استيراد حزمة صوت غنائي…)</strong>: فيُثبَّت <code>extensions/**</code> و<code>examples/**</code> و<code>runtime/&lt;name&gt;/**</code> الموجودة في الحزمة في مجلدات الإضافات / الأمثلة / أوقات التشغيل الخاصة بالمستخدم وتُحمَّل فوراً (دون إعادة تشغيل)؛ وتحل الإضافات وأوقات التشغيل التي تحمل الاسم نفسه محل النسخ الأقدم. ولإنشاء حزم للإضافات الثلاث استخدم <code>uv run python packaging/build_voice_pack.py</code> (<code>dist/FarisMC-voice-pack-neural-*.zip</code> و<code>dist/FarisMC-voice-pack-bundle-*.zip</code>)؛ أما <code>uv run python packaging/build_neural_runtime.py</code> فيبني <code>FarisMC-voice-pack-neural-runtime.zip</code> القائمة بذاتها.
+    </div>
+    <div class="tip">
+      <span class="tag">نصيحة</span>حزم الإضافات الحديثة تحتاج فقط إلى ملف <code>pack.json</code> تصريحي (الصيغة v2) مع ملفات صوت نموذجية أو مجلد بيئة تشغيل، دون كتابة Python. يوجد محركان مدمجان: <code>samples</code> (عينات WAV) و<code>onnx-tts</code> (بيئة Kokoro ONNX). استخدم <strong>File → إنشاء حزمة إضافات…</strong> لاختيار المحرك وإضافة ملفات WAV أو مجلد بيئة التشغيل ثم تصدير <code>.fmcpkg</code> / <code>.zip</code> قابل للمشاركة، ويُثبّته الآخرون عبر <strong>File → استيراد حزمة إضافات…</strong>. التفاصيل والقوالب في <code>extensions/README.md</code> و<code>packaging/templates/</code>.
+    </div>
+    <div class="tip">
+      <span class="tag">حيلة</span><strong>الأصوات الغنائية العصبية (Neural vocals)</strong> لا تحتاج إلى Python ولا إلى PyTorch: اختر <strong>File → Download Neural Voice Runtime… (الملف ← تنزيل وقت تشغيل الصوت العصبي…)</strong> فينزّل التطبيق حزمة «Neural Voice Pack (with runtime)» (نحو 121 ميغابايت) من GitHub ويثبّتها تلقائياً (مع تقدّم وإمكانية الإلغاء؛ وتظهر Neural Female وNeural Male وNeural Female + Choir في قائمة الأصوات فوراً، ومعها مشروع مثال الصوت الغنائي العصبي). وعلى الشبكة البطيئة يمكنك أيضاً تنزيل <code>FarisMC-voice-pack-neural-runtime.zip</code> نفسها يدوياً من صفحة الإصدارات واستيرادها عبر <strong>File → Import Extension Pack…</strong>؛ ويُستخرج وقت التشغيل إلى <code>~/Library/Application Support/FarisMC/runtimes/neural/</code>.
+    </div>
+    <div class="tip">
+      <span class="tag">حيلة</span>لاختبار إضافة من مجلد آخر مؤقتًا, يمكنك قبل التشغيل تعيين متغير البيئة <code>FARISMC_EXTENSIONS_DIR</code> ليشير إلى مجلد تنشئه بنفسك، دون الحاجة إلى تعديل مجلد المستخدم.
     </div>
     <div class="warn">
       <span class="tag">تنبيه</span>سيتم استيراد <strong>جميع</strong> ملفات <code>*.py</code> الموجودة في مجلد الإضافات تلقائيًا (باستثناء العناصر التي تبدأ بـ <code>.</code> أو <code>_</code>)، لذا لا تضع سكربتات اختبار أو ملفات مؤقتة في ذلك المجلد. فشل تحميل إضافة معينة يُسجَّل في السجل فقط، ولا يؤثر في الإضافات الأخرى ولا في البرنامج الرئيسي.
     </div>
 
-    <h3>6.2 إزالة إضافة</h3>
+    <h3>7.2 إزالة إضافة</h3>
     <ol class="steps">
       <li>احذف ملف <code>*.py</code> المقابل أو مجلد حزمة الإضافة من مجلد الإضافات.</li>
       <li>أعد تشغيل FarisMC. لن يظهر صوت تلك الإضافة في القائمة المنسدلة بعد الآن.</li>
       <li>عند فتح مشروع يستخدم صوت إضافة، ستعود المسارات المعنية تلقائيًا إلى «Electric Piano» (بيانو كهربائي) المدمج، وسيبقى المشروع قابلًا للفتح والتشغيل بشكل طبيعي.</li>
     </ol>
 
-    <h3>6.3 الإضافات النموذجية الثلاث</h3>
+    <h3>7.3 الإضافات النموذجية الثلاث</h3>
     <div class="table-wrap">
       <table>
         <thead><tr><th>الملف</th><th>الأصوات المضافة (الاسم العربي)</th><th>المبدأ</th><th>الاعتماديات والملاحظات</th></tr></thead>
@@ -227,41 +358,44 @@ cp extensions/macos_voice.py extensions/sing_voice.py extensions/neural_voice.py
           <tr>
             <td><code>neural_voice.py</code></td>
             <td>Vocal بصوت عصبي أنثوي، Vocal بصوت عصبي رجالي، Vocals عصبي أنثوي + كورال</td>
-            <td>يستخدم نموذج الكلام العصبي مفتوح المصدر Kokoro-82M لتركيب مقاطع طبيعية، ثم يمر بنفس مسار ضبط النغمة لكل نغمة عبر WORLD المستخدم أعلاه</td>
-            <td>يتطلب <code>kokoro</code> (مع PyTorch) و<code>pyworld</code> وغيرها، ويُثبَّت تلقائيًا عند التشغيل من المصدر (<code>uv run farismc</code>). عند أول استخدام يجب تنزيل النموذج (يستغرق التحميل نحو 5 ثوانٍ)، ثم نحو 0.2–0.3 ثانية لكل كلمة جديدة. حزمة تثبيت DMG لا تتضمن PyTorch، لذا تتخطاها هذه الإضافة تلقائيًا وتعود إلى الصوت الغنائي المدمج.</td>
+            <td>يستخدم نموذج الكلام العصبي مفتوح المصدر Kokoro-82M لتركيب كل عبارة غنائية متصلة ككلام طبيعي في تمريرة واحدة (بسرعة عبارة أبطأ)، ويحاذي حدود الكلمات عبر DTW للبادئات، ثم يطبّق إعادة ضبط الزمن عبر WORLD مع نغمة متصلة وفبراتو على العبارة كاملة؛ وعند الفشل يعود إلى الضبط لكل نغمة</td>
+            <td>في حزمة تثبيت DMG ثبّت وقت التشغيل الخفيف ONNX بنقرة واحدة عبر <strong>File → Download Neural Voice Runtime…</strong> (نحو 121 ميغابايت، دون الحاجة إلى Python أو PyTorch)، أو استورد ملف zip نفسه يدوياً؛ أما في نسخة المصدر المثبَّت عليها <code>kokoro</code> (PyTorch) فتستخدم النموذج داخل العملية بدلاً من ذلك (ويُثبَّته <code>uv run farismc</code> تلقائياً). ويستغرق مساعد وقت التشغيل نحو 3.5 ثوانٍ للبدء، ثم نحو 0.15–0.3 ثانية لكل كلمة جديدة. وإذا لم يتوفر أي منهما تتخطى الإضافة نفسها وتعود إلى الأصوات الغنائية المدمجة.</td>
           </tr>
         </tbody>
       </table>
     </div>
     <p>تُخزَّن نتائج المعالجة والكلام الأصلي للإضافات النموذجية مؤقتًا في مجلدات فرعية خاصة تحت <code>~/Library/Caches/FarisMC/</code> (يمكن تغييره عبر <code>FARISMC_VOICE_CACHE_DIR</code>)، وحذف ملفات التخزين المؤقت لا يؤثر في المشاريع. تُعالَج المسارات التي تستخدم أصوات الإضافات في خيط خلفي، وأثناء المعالجة يظهر على يمين شريط الحالة «معالجة الغناء في الخلفية: …»، ويمكنك متابعة التحرير.</p>
 
-    <h3>6.4 معالجة أصوات الإضافات وتصحيحها</h3>
+    <h3>7.4 معالجة أصوات الإضافات وتصحيحها</h3>
     <ul class="checks">
       <li>معالجة الإضافات أبطأ (مئات الملّي ثوانٍ لكل نغمة): عند تغيير الصوت أو فتح المشروع تعالج FarisMC في الخلفية، وأثناء ذلك يؤدي الضغط على مسافة للتشغيل إلى الانتظار حتى تكتمل المعالجة ثم البدء تلقائيًا، والتغيير المتتابع يعالج التغيير الأخير فقط.</li>
       <li>عند النقر على نوتة لها كلمات للاستماع إليها في بيانو رول، تُعالَج الأصوات الغنائية من الإضافات في الخلفية أيضًا، دون أن تتجمد الواجهة.</li>
       <li>لمطوري الإضافات (واجهة <code>Extension</code> / <code>ExtensionInstrument</code> البرمجية ومتطلبات المعاملات والقيم المرجعة) انظر <code>extensions/README.md</code> في المستودع.</li>
     </ul>
 
-    <h2 id="faq">7. الأسئلة الشائعة</h2>
+    <h2 id="faq">8. الأسئلة الشائعة</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>الظاهرة / المشكلة</th><th>السبب والمعالجة</th></tr></thead>
         <tbody>
-          <tr><td>صوت الإضافة لا يظهر في القائمة المنسدلة</td><td>تأكد من نسخ الملف إلى <code>~/Library/Application Support/FarisMC/extensions/</code> (أو المجلد الذي يحدده <code>FARISMC_EXTENSIONS_DIR</code>) وإعادة تشغيل FarisMC؛ وتأكد من أن ملف الإضافة ينتهي بـ <code>.py</code> ولا يبدأ بـ <code>_</code>. خطأ إضافة واحدة يُسجَّل في السجل فقط ولا تظهر له نافذة منبثقة.</td></tr>
-          <tr><td>اخترت الصوت العصبي لكن لا يوجد صوت</td><td>حزمة تثبيت DMG لا تتضمن PyTorch، لذا تتخطى إضافة الصوت العصبي تلقائيًا وتعود إلى الصوت الغنائي المدمج. استخدم <code>uv run farismc</code> للتشغيل من المصدر، أو استخدم إضافة أخرى مثل «Vocal بصوت أنثوي بشري حقيقي».</td></tr>
+          <tr><td>صوت الإضافة لا يظهر في القائمة المنسدلة</td><td>تضمّن حزمة تثبيت DMG إضافتَي System Voice وReal Voice تلقائياً. أما الإضافات الأخرى فتأكد من نسخ ملفها إلى <code>~/Library/Application Support/FarisMC/extensions/</code> (أو المجلد الذي يحدده <code>FARISMC_EXTENSIONS_DIR</code>) وإعادة تشغيل FarisMC؛ وتأكد من أن ملف الإضافة ينتهي بـ <code>.py</code> ولا يبدأ بـ <code>_</code>. خطأ إضافة واحدة يُسجَّل في السجل فقط ولا تظهر له نافذة منبثقة.</td></tr>
+          <tr><td>اخترت الأصوات الغنائية العصبية لكن لا أسمع صوتاً / الأصوات العصبية غائبة عن قائمة الأصوات</td><td>وقت التشغيل غير مثبَّت بعد: اختر <strong>File → Download Neural Voice Runtime…</strong> (نحو 121 ميغابايت، ويتطلب اتصالاً بالإنترنت). وإذا كان ذلك محجوباً، نزّل <code>FarisMC-voice-pack-neural-runtime.zip</code> يدوياً من صفحة إصدارات GitHub واستوردها عبر <strong>File → Import Extension Pack…</strong>. وعند التشغيل من المصدر يمكن لـ <code>uv run farismc</code> أيضاً استخدام نموذج PyTorch داخل العملية مباشرة؛ أو استخدم إضافة أخرى مثل «Real Female Vocal».</td></tr>
           <tr><td>فتحت مشروعًا قديمًا استخدم صوت إضافة فتحول إلى بيانو كهربائي</td><td>الإضافة المقابلة حُذفت أو فشل تحميلها، فتعود FarisMC تلقائيًا إلى البيانو الكهربائي المدمج. أعد ملف الإضافة إلى مكانه وأعد التشغيل لاستعادة الصوت (النوتات والكلمات ما زالت موجودة).</td></tr>
           <tr><td>بعد تغيير صوت المسار يتأخر الصوت قليلًا قبل أن يتغير</td><td>تغيير الصوت يعيد التركيب والمعالجة؛ وعند وجود أصوات إضافات أو مسارات غنائية تتم المعالجة في الخلفية، ويظهر على يمين شريط الحالة «معالجة الغناء في الخلفية: …»، وبعد اكتمال المعالجة يتحدث مخزن التشغيل تلقائيًا.</td></tr>
           <tr><td>اخترت Delay / Reverb للمؤثر لكن التغيير غير مسموع كثيرًا</td><td>قوة المؤثر تعتمد على شريط التمرير «Effect mix» في شريط القناة في المازج (الافتراضي 100)؛ كما لا يظهر المؤثر بوضوح إذا كان مستوى صوت المسار منخفضًا جدًا أو كانت النوتات قصيرة جدًا. ارفع Effect mix أو جرّب نوتة طويلة.</td></tr>
           <tr><td>هل يمكن تغيير صوت مسار الطبول؟</td><td>لا. يستخدم مسار الطبول دائمًا 24 صوت أداة طبول؛ والأصوات اللحنية تصلح للمسارات اللحنية فقط.</td></tr>
+          <tr><td>إلى أي مكان تنتمي Instrument Parameters / Arpeggiator / Scale Lock / Sampler؟</td><td>كلها في لوحة المفتش (Inspector) على الحافة اليمنى للنافذة، ولا تظهر إلا عند تحديد مسار لحني. وإذا لم تظهر فانقر على مسار لحني (شارة النوع «Melody») في قائمة المسارات — راجع <a href="#inspector">لوحة المفتش</a>.</td></tr>
+          <tr><td>حمّلت عيّنة لكن أحد المسارات صامت</td><td>تحقق من إعدادات السامبلر الثلاثة: النوتات الخارجة عن Lowest Note–Highest Note صامتة، وإذا نُقل ملف العيّنة يبقى المسار صامتاً حتى تنقر Load Sample… مرة أخرى. وتأكد أيضاً من أن Root Note يطابق الطبقة التي سُجّلت بها العيّنة.</td></tr>
+          <tr><td>هل يغيّر الأربيجياتور نوتاتي؟</td><td>لا. تبقى نوتاتك كما رُسمت في بيانو رول وفي تصدير MIDI؛ ولا يُسمع الأربيجيو إلا في التشغيل وفي الصوت المصدَّر / stems. ألغِ تحديد Enable Arpeggiator لتسمع الكورد كما هو مكتوب مرة أخرى.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="transport.html"><span class="lbl">→ الفصل السابق</span><span class="ttl">التشغيل والتكرار وبندول الإيقاع</span></a>
       <a class="next" href="mixer.html"><span class="lbl">الفصل التالي ←</span><span class="ttl">المازج: إيكولايزر، ضغط، ناقلات (Bus) وإرسالات</span></a>
     </nav>
-    <div class="site-foot">دليل FarisMC · ينطبق على FarisMC v0.6.0 · لقطات الشاشة بواجهة إنجليزية</div>
+<div class="site-foot">دليل FarisMC · ينطبق على FarisMC v1.2.3 · لقطات الشاشة بواجهة إنجليزية</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

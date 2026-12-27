@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
       <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
       <a href="recording.html">Aufnahme &amp; Quantisierung</a>
+      <a href="audio.html">Audiospuren &amp; Aufnahme</a>
       <a href="lyrics.html">Gesang &amp; Songtext</a>
+      <a href="performance.html">Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</a>
+      <a href="arrange.html">Arrangement, Clips, Markierungen &amp; Tempo Map</a>
       <p class="group">Klang &amp; Ausgabe</p>
       <a href="transport.html">Wiedergabe, Loop &amp; Metronom</a>
       <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
       <a href="mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
       <a class="active" href="automation.html">Automationskurven</a>
       <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
-      <a href="export.html">WAV-Export</a>
+      <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Dokumentation</a> / Automationskurven</p>
+<p class="crumb"><a href="../index.html">Dokumentation</a> / Automationskurven</p>
     <h1>Automationskurven</h1>
-    <p class="lead">Mit Automationskurven (Automation curve) ändern sich Parameter automatisch mit der Abspielzeit: Lautstärke ein- und ausblenden, Panorama nach links und rechts wandern, EQ-Verstärkung „sweepen“, Kompressor-Threshold verändern, Effekt-Mix überblenden sowie die Master-Lautstärke des ganzen Stücks ein- und ausblenden. Kurven speichern Knoten in „Beats“ und wirken bei der <strong>Wiedergabe</strong> und beim <strong>WAV-Export</strong> Punkt für Punkt.</p>
+    <p class="lead">Mit Automationskurven (Automation curve) ändern sich Parameter automatisch mit der Abspielzeit: Lautstärke ein- und ausblenden, Panorama nach links und rechts wandern, EQ-Verstärkung „sweepen“, Kompressor-Threshold verändern, Effekt-Mix überblenden sowie die Master-Lautstärke des ganzen Stücks ein- und ausblenden. Kurven speichern Knoten in „Beats“ und wirken bei der <strong>Wiedergabe</strong> und beim <strong>Audioexport</strong> (WAV, MP3 und Stems) Punkt für Punkt.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -70,13 +73,13 @@
 
     <figure class="shot w-820">
       <img src="../../images/automation-view.png" alt="Automationsansicht: Der Bearbeitungsbereich zeigt die Lautstärke-Automationskurve der Spur Vocal mit drei Knoten bei 35 %, 90 % und 50 %; der rote Abspielkopf steht bei Takt 4">
-      <figcaption><b>Abbildung 12-1</b>　Automationsansicht (Automation · Vocal): Rechts in der Titelleiste sind die Einrast- und Zoom-Schaltflächen grau und nicht verfügbar (sie gelten nur für Piano Roll / Step-Sequenzer); oben im Bearbeitungsbereich liegt die Auswahlleiste „Automation curve / Parameter / Interpolation / Snap“, darunter zeigt die Zeichenfläche die Lautstärke-(Volume-)Kurve der Spur Vocal; die rote senkrechte Linie ist die aktuelle Abspielkopf-Position (Takt 4); die Songtext-Karte unten und die virtuelle Klaviatur bleiben unverändert</figcaption>
+      <figcaption><b>Abbildung 15-1</b>　Automationsansicht (Automation · Vocal): Rechts in der Titelleiste sind die Einrast- und Zoom-Schaltflächen grau und nicht verfügbar (sie gelten nur für Piano Roll / Step-Sequenzer); oben im Bearbeitungsbereich liegt die Auswahlleiste „Automation curve / Parameter / Interpolation / Snap“, darunter zeigt die Zeichenfläche die Lautstärke-(Volume-)Kurve der Spur Vocal; die rote senkrechte Linie ist die aktuelle Abspielkopf-Position (Takt 4); die Songtext-Karte unten und die virtuelle Klaviatur bleiben unverändert</figcaption>
     </figure>
 
     <h2 id="ui">2. Aufbau der Oberfläche</h2>
     <figure class="shot w-720">
       <img src="../../images/automation-editor.png" alt="Automations-Editor: oben Automation curve / Parameter Volume / Interpolation Linear / Snap 1/16, senkrechte Achse 0 % bis 100 %, waagerechte Achse Takt 1 bis 25">
-      <figcaption><b>Abbildung 12-2</b>　Automations-Editor (vergrößert): Oben folgen die Beschriftung „Automation curve“, das Auswahlfeld Parameter (aktuell Volume), das Auswahlfeld Interpolation (aktuell Linear) und das Auswahlfeld Snap (aktuell 1/16); in der zweiten Zeile steht der Bedienhinweis; die senkrechte Achse links zeigt 5 Skalenwerte (0 %, 25 %, 50 %, 75 %, 100 %), unten liegt die waagerechte Achse mit den Taktnummern, die blaue Linie ist die Kurve, die Punkte sind Knoten, die rote senkrechte Linie ist der Abspielkopf (in der Abbildung bei Takt 4; die Kurve steigt linear von 35 % bei Takt 1 auf 90 % bei Takt 5, fällt dann auf 50 % bei Takt 9 und bleibt bis zum Ende dort)</figcaption>
+      <figcaption><b>Abbildung 15-2</b>　Automations-Editor (vergrößert): Oben folgen die Beschriftung „Automation curve“, das Auswahlfeld Parameter (aktuell Volume), das Auswahlfeld Interpolation (aktuell Linear) und das Auswahlfeld Snap (aktuell 1/16); in der zweiten Zeile steht der Bedienhinweis; die senkrechte Achse links zeigt 5 Skalenwerte (0 %, 25 %, 50 %, 75 %, 100 %), unten liegt die waagerechte Achse mit den Taktnummern, die blaue Linie ist die Kurve, die Punkte sind Knoten, die rote senkrechte Linie ist der Abspielkopf (in der Abbildung bei Takt 4; die Kurve steigt linear von 35 % bei Takt 1 auf 90 % bei Takt 5, fällt dann auf 50 % bei Takt 9 und bleibt bis zum Ende dort)</figcaption>
     </figure>
     <div class="table-wrap">
       <table>
@@ -180,7 +183,7 @@
     <p>Hat der gewählte Parameter noch keine Knoten, zeigt die Zeichenfläche nur eine <strong>graue waagerechte gestrichelte Linie</strong>: Der Parameter ist nicht automatisiert; Wiedergabe und Export verwenden die statischen Einstellungen (Werte vom Fader / Regler / aus dem Dialog).</p>
     <figure class="shot w-720">
       <img src="../../images/automation-empty.png" alt="Leere Kurve nach dem Umschalten von Parameter auf Pan: senkrechte Achse +1.00 bis -1.00, in der Mitte bei 0.00 verläuft eine graue waagerechte gestrichelte Linie">
-      <figcaption><b>Abbildung 12-3</b>　Leere Kurve, nachdem Parameter auf Pan (Panorama) umgeschaltet wurde: Die Achsenwerte lauten +1.00 / +0.50 / +0.00 / −0.50 / −1.00; die graue gestrichelte Linie bei <code>+0.00</code> ist der Standardwert von Pan; der rote Abspielkopf steht weiterhin bei Takt 4. Pan ist nicht automatisiert und nutzt weiterhin den Panorama-Regler im Kanalzug</figcaption>
+      <figcaption><b>Abbildung 15-3</b>　Leere Kurve, nachdem Parameter auf Pan (Panorama) umgeschaltet wurde: Die Achsenwerte lauten +1.00 / +0.50 / +0.00 / −0.50 / −1.00; die graue gestrichelte Linie bei <code>+0.00</code> ist der Standardwert von Pan; der rote Abspielkopf steht weiterhin bei Takt 4. Pan ist nicht automatisiert und nutzt weiterhin den Panorama-Regler im Kanalzug</figcaption>
     </figure>
     <ul class="checks">
       <li>Die gestrichelte Linie liegt auf dem <strong>Standardwert</strong> des Parameters (z. B. Volume 80 %, Pan 0.00, Effect mix 100 %) und zeigt „wo der Wert etwa läge, wenn er nicht automatisiert wäre“; sie entspricht nicht der aktuellen Fader-Position.</li>
@@ -192,9 +195,9 @@
     <ul class="checks">
       <li>Wählen Sie ganz unten im Parameter-Auswahlfeld <strong>Master volume (project)</strong>, um eine Master-Lautstärke-Kurve für das ganze Stück zu zeichnen (häufig zum Ausblenden am Ende).</li>
       <li>Sie wird im <strong>Projekt</strong> gespeichert, nicht in einer Spur: Egal welche Spur gerade gewählt ist, Sie sehen dieselbe Master-Lautstärke-Kurve; ein Spurwechsel ändert sie nicht.</li>
-      <li><strong>Sobald die Kurve existiert (mindestens ein Knoten), berechnen Wiedergabe und WAV-Export die Master-Lautstärke nach der Kurve und ersetzen damit die statischen Werte des Master-Reglers in der Symbolleiste und des Master-Faders im Mixer.</strong> Ziehen Sie dann am Master-Regler in der Symbolleiste oder am Master-Fader im Mixer, ändert sich zwar die Anzeige, die tatsächliche Lautstärke folgt aber nicht mehr.</li>
+      <li><strong>Sobald die Kurve existiert (mindestens ein Knoten), berechnen Wiedergabe und Export die Master-Lautstärke nach der Kurve und ersetzen damit die statischen Werte des Master-Reglers in der Symbolleiste und des Master-Faders im Mixer.</strong> Ziehen Sie dann am Master-Regler in der Symbolleiste oder am Master-Fader im Mixer, ändert sich zwar die Anzeige, die tatsächliche Lautstärke folgt aber nicht mehr.</li>
       <li>Um wieder mit dem Fader zu steuern: Löschen Sie in „Master volume (project)“ alle Knoten (Rechtsklick / Doppelklick / Delete); sobald die Kurve weg ist, gilt sofort wieder die statische Master-Lautstärke.</li>
-      <li>Die Master-Lautstärke-Kurve sitzt am Ende der Signalkette (nach dem Limiter): Sie skaliert nur den Gesamtausgang und ändert nicht das Ausmaß von Verzerrung / Clipping.</li>
+      <li>Die Master-Lautstärke-Kurve sitzt am Ende der Signalkette: Bei den Standardeinstellungen des Masterings wird sie nach dem Limiter angewendet und skaliert nur den Gesamtausgang; wird die <a href="export.html#mastering">Mastering-Kette</a> verwendet, wirkt sie vor der Auto-Verstärkung des Lautheitsziels und dem Brickwall-Limiter und beeinflusst damit auch, wie stark der Limiter arbeitet.</li>
     </ul>
     <div class="warn">
       <span class="tag">Achtung</span>Die Master-Lautstärke-Kurve und der Master-Regler in der Symbolleiste stehen in einem <b>Ersetzungsverhältnis</b>, sie werden nicht multipliziert. Haben Sie eine Master-Lautstärke-Kurve gezeichnet und den Master-Regler vor dem Export auf 0 gezogen, richtet sich die tatsächliche Lautstärke trotzdem nach der Kurve; umgekehrt prüfen Sie zuerst, ob eine Master-Lautstärke-Automationskurve existiert, wenn „der Master-Regler nicht reagiert“.
@@ -206,17 +209,17 @@
       <li><strong>Mit dem Projekt gespeichert</strong>: Die Automationskurven werden in die <code>.fmc</code>-Projektdatei geschrieben (Speichern mit <kbd>⌘S</kbd>). Nach dem erneuten Öffnen des Projekts sind Kurven, Interpolation und Knotenpositionen erhalten.</li>
       <li><strong>Spur kopieren</strong>: Beim Kopieren einer Spur (<a href="tracks.html#manage">Spurverwaltung · Kopieren, Verschieben und Löschen</a>) werden die Automationskurven der Spur mit auf die Kopie übertragen; „Master volume (project)“ wird nicht mit der Spur kopiert.</li>
       <li><strong>Mix-Parameter der Spur zurücksetzen</strong>: Ein Reset der Spur (↺ oben links im Kanalzug oder „Tracks → Reset Track Mix Settings“) <strong>löscht alle Automationskurven dieser Spur</strong> (die Master-Lautstärke-Kurve bleibt unberührt); der Reset ist widerrufbar. Siehe <a href="mixer.html#reset">Mixer · Mix-Parameter einer Spur zurücksetzen</a>.</li>
-      <li><strong>Wiedergabe und Export</strong>: Die Automation wirkt sowohl bei der Wiedergabe als auch beim WAV-Export; beim Export wird je nach Exportbereich (ganzes Stück oder Loop-Bereich) der passende Kurvenabschnitt verwendet.</li>
+      <li><strong>Wiedergabe und Export</strong>: Die Automation wirkt sowohl bei der Wiedergabe als auch beim Audioexport (WAV, MP3 und Stems); beim Export wird je nach Exportbereich (ganzes Stück, Loop-Bereich oder die in der Arrangement-Ansicht ausgewählten Takte) der passende Kurvenabschnitt verwendet.</li>
     </ul>
 
     <h2 id="example">10. Vollständiges Beispiel: Die Stimme erst leise, dann laut, dann wieder zurück</h2>
-    <p>Zeichnen Sie wie in Abbildung 12-1 / 12-2 gezeigt eine Lautstärke-Kurve für die Spur Vocal: von 35 % in Takt 1 ansteigend auf 90 % in Takt 5, dann abfallend auf 50 % in Takt 9 und bis zum Ende gehalten.</p>
+    <p>Zeichnen Sie wie in Abbildung 15-1 / 15-2 gezeigt eine Lautstärke-Kurve für die Spur Vocal: von 35 % in Takt 1 ansteigend auf 90 % in Takt 5, dann abfallend auf 50 % in Takt 9 und bis zum Ende gehalten.</p>
     <ol class="steps">
       <li>Wählen Sie die Spur <strong>Vocal</strong> und klicken Sie in der Symbolleiste auf die Automation-Schaltfläche; die Titelleiste zeigt „Automation · Vocal“.</li>
       <li>Prüfen Sie, dass <strong>Parameter</strong> = <code>Volume</code>, <strong>Interpolation</strong> = <code>Linear</code> und <strong>Snap</strong> = <code>1/16</code> ist.</li>
       <li>Klicken Sie nahe Takt 1, Beat 1, in einer Höhe von etwa 35 % in eine freie Stelle: Der erste Knoten wird angelegt; weicht die Position etwas ab, halten Sie den Knoten gedrückt und ziehen Sie ihn an die genaue Stelle.</li>
       <li>Klicken Sie bei Takt 5, Beat 1 (Achsenbeschriftung <code>5</code>) nahe der Oberseite bei 90 %: Der zweite Knoten entsteht.</li>
-      <li>Klicken Sie bei Takt 9, Beat 1 (Achsenbeschriftung <code>9</code>) auf Höhe von 50 %: Der dritte Knoten entsteht. Die Kurve verläuft nun: ansteigende Gerade → fallende Gerade → waagerechte Linie bis zum Ende (wie in Abbildung 12-2).</li>
+      <li>Klicken Sie bei Takt 9, Beat 1 (Achsenbeschriftung <code>9</code>) auf Höhe von 50 %: Der dritte Knoten entsteht. Die Kurve verläuft nun: ansteigende Gerade → fallende Gerade → waagerechte Linie bis zum Ende (wie in Abbildung 15-2).</li>
       <li>Mit <kbd>Leertaste</kbd> abspielen: Der rote Abspielkopf wandert entlang der Linie; in den ersten 4 Takten wird die Stimme allmählich lauter, in Takt 5–9 wieder leiser, danach bleibt sie bei 50 %. Beachten Sie: Der Lautstärke-Fader im Kanalzug hat jetzt keinen Einfluss mehr auf diese Spur (die Kurve ersetzt die statische Lautstärke).</li>
       <li>Möchten Sie „springt am Punkt“, stellen Sie <strong>Interpolation</strong> auf <code>Hold</code>; die Kurve wird treppenförmig. Zum Aufheben der Automation löschen Sie die drei Knoten nacheinander per Rechtsklick; die Lautstärke folgt wieder dem Fader.</li>
       <li>Mit <kbd>⌘S</kbd> speichern; beim Export mit <kbd>⌘E</kbd> werden dieselben Lautstärkeverläufe ins Audio geschrieben.</li>
@@ -237,6 +240,7 @@
           <tr><td>Kompressor-Threshold-Kurve gezeichnet, aber keine Änderung hörbar</td><td>Der Kompressor muss im Mix-Kanal zuerst mit „Enable compressor“ aktiviert sein und die Ratio größer als 1 : 1 haben; die Kurve ersetzt nur den Threshold, nicht die übrigen Kompressor-Parameter.</td></tr>
           <tr><td>Effect-mix-Kurve gezeichnet, ohne Wirkung</td><td>Bei der Spur muss Effect = Delay oder Reverb sein; bei Effect = None wird der Klang nicht bearbeitet.</td></tr>
           <tr><td>EQ-Verstärkungskurve gezeichnet, trotz ausgeschaltetem EQ-Schalter Änderung hörbar</td><td>So ist es gedacht: Existiert für eine EQ-Verstärkung eine Kurve, berechnet das Rendern die Verstärkung dieses Bands abschnittsweise nach der Kurve, unabhängig vom EQ-Schalter; Frequenz und Q bleiben die statischen Einstellungen im Mix-Kanal.</td></tr>
+          <tr><td>Wirkt die Master-Lautstärke-Kurve auch, wenn Mastering verwendet wird?</td><td>Ja. Hat das Projekt nicht-standardmäßige Mastering-Einstellungen, ersetzt die Kurve „Master volume (project)“ den statischen Fader innerhalb der Mastering-Kette, vor der Auto-Verstärkung des Lautheitsziels und dem Brickwall-Limiter (siehe <a href="export.html#mastering">Audioexport · Mastering</a>). Der statische Fader und der Regler in der Symbolleiste zeigen weiterhin einen Wert an, der die Ausgabe nicht mehr beeinflusst.</td></tr>
           <tr><td>Master-Regler in der Symbolleiste / Master-Fader im Mixer ohne Wirkung</td><td>Im Projekt existiert eine Kurve „Master volume (project)“, die die statische Master-Lautstärke ersetzt. Löschen Sie alle Knoten dieser Kurve (siehe Abschnitt 8).</td></tr>
           <tr><td>Nach einem Neustart ist Snap nicht mehr 1/16</td><td>Umgekehrt: Snap wird nicht gespeichert; bei jedem Start gilt 1/16; bestehende Knotenpositionen bleiben unverändert.</td></tr>
           <tr><td>Nach dem Verschieben eines Knotens zurück zur vorherigen Position</td><td>Mit <kbd>⌘Z</kbd> rückgängig machen (Züge innerhalb von 1,5 Sekunden zählen als ein Schritt); alternativ den Knoten einfach zurückziehen.</td></tr>
@@ -245,11 +249,11 @@
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="mixer.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Mixer: EQ, Kompression, Busse &amp; Sends</span></a>
       <a class="next" href="midi.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">MIDI-Import, -Export &amp; externes Keyboard</span></a>
     </nav>
-    <div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v0.6.0 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.2.3 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

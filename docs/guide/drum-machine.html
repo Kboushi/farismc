@@ -38,20 +38,23 @@
       <a class="active" href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
       <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
       <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="audio.html">Audio Tracks &amp; Recording</a>
       <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <a href="performance.html">Expression, Rhythm Tools &amp; Chords</a>
+      <a href="arrange.html">Arrangement, Clips, Markers &amp; Tempo Map</a>
       <p class="group">Sound &amp; Output</p>
       <a href="transport.html">Playback, Loop &amp; Metronome</a>
       <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
       <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
       <a href="automation.html">Automation Curves</a>
       <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
-      <a href="export.html">Export WAV</a>
+      <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Docs Home</a> / Step Sequencer (Drum Tracks)</p>
+<p class="crumb"><a href="../index.html">Docs Home</a> / Step Sequencer (Drum Tracks)</p>
     <h1>Step Sequencer (Drum Tracks)</h1>
     <p class="lead">The step sequencer is where you write the rhythm of drum tracks: the vertical axis shows 24 drum pieces, and the horizontal axis shows 16 sixteenth-note step cells per bar. Just click a cell to add or remove a hit, hold and drag to paint several hits in a row, and right-click to copy an entire bar's rhythm to other bars in one go.</p>
 
@@ -132,6 +135,14 @@
       <li>Choose <strong>Delete This Hit</strong>: only the hit in that cell is deleted.</li>
     </ol>
 
+        <h3>4.4 Marquee Selection and Batch Delete</h3>
+    <ol class="steps">
+      <li>Hold <kbd>Shift</kbd> and <strong>drag</strong> on empty space in the grid (or from an empty cell): a dashed rectangle appears and selects every hit it touches (selected hits get a dark highlighted outline).</li>
+      <li><kbd>Shift</kbd> + <strong>click</strong> an existing hit to add it to or remove it from the selection; a plain click on any cell clears the selection first, then adds or removes that hit as usual.</li>
+      <li>With hits selected, press <kbd>Delete</kbd> / <kbd>Backspace</kbd> to delete all selected hits at once (undoable as one step); you can also right-click any cell and choose <strong>Delete Selected (N)</strong>.</li>
+      <li>Press <kbd>Esc</kbd> to cancel an in-progress marquee and restore the previous selection; press it again to clear the current selection.</li>
+    </ol>
+
     <h2 id="copy-bar">5. Copy a Bar's Rhythm</h2>
     <p>The most common drum machine workflow: program one full bar in bar 1 first, then use the right-click menu to copy it to other bars and fill the whole song quickly.</p>
     <ol class="steps">
@@ -182,15 +193,18 @@
           <tr><td>How to copy</td><td>Right-click a bar → copy to other bars</td><td>Select notes, then ⌘C / ⌘V or ⌘D</td></tr>
           <tr><td>Timeline zoom</td><td>Not supported</td><td>Supported</td></tr>
           <tr><td>Lyrics</td><td>Not supported</td><td>Supported</td></tr>
+          <tr><td>Controller lanes</td><td>No</td><td>Optional Pitch Bend and Modulation lanes</td></tr>
         </tbody>
       </table>
     </div>
+    <p>The hits of a drum track also appear as clips in the Arrangement view, just like melody notes: you can move, copy, loop (for example, loop a one-bar groove across the whole song with Loop repeat…) and trim them there, and double-click a clip to jump back to the step sequencer at the clip's start bar. See <a href="arrange.html#clips">Clips on Melody &amp; Drum Tracks</a>.</p>
 
     <h2 id="faq">9. FAQ</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Question</th><th>Answer</th></tr></thead>
         <tbody>
+          <tr><td>How do I add new bars?</td><td>Option 1: click the toolbar gear or <strong>File → Settings…</strong> and increase <strong>Total bars</strong> (1–64). Option 2: switch to the <strong>Arrangement view</strong>, drag on the bar ruler at the top to select a range, then choose <strong>Arrange → Insert empty bars</strong> (inserts one bar before the range) or <strong>Double structure</strong> (duplicates the whole song after it). The sequencer grid grows automatically with the bar count.</td></tr>
           <tr><td>Why can't I see all 24 drum pieces?</td><td>Drum machine rows have a fixed height, so you need to drag the vertical scrollbar on the right (or scroll the mouse wheel) to see Crash, Ride, Tambourine, and the other rows after #13.</td></tr>
           <tr><td>Can I change a drum hit if it is too long or too short?</td><td>Step sequencer hits are fixed at 1/16 length and cannot be adjusted individually; if you need finer rhythmic control, use a melody track.</td></tr>
           <tr><td>Can I adjust the velocity of a drum hit?</td><td>Not in the drum machine; new hits all use velocity 110. After exporting MIDI, you can fine-tune them in other software.</td></tr>
@@ -200,11 +214,11 @@
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="piano-roll.html"><span class="lbl">← Previous</span><span class="ttl">Piano Roll (Melody Tracks)</span></a>
       <a class="next" href="keyboard.html"><span class="lbl">Next →</span><span class="ttl">Virtual Piano, Drum Pads &amp; Computer Keyboard</span></a>
     </nav>
-    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.3 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QMenu, QScrollBar, QStyle, QWidget
 from ..i18n import t
 from ..model import DRUM_LANES, Note, Project, Track
 from . import theme
+from .browser import accept_library_drag, mime_ids
 
 LABEL_W = 88
 RULER_H = 26
@@ -32,11 +33,14 @@ _LANE_COLORS = [
 
 class DrumGrid(QWidget):
     notesChanged = Signal()
+    selectionChanged = Signal()
     playheadRequested = Signal(float)
     previewRequested = Signal(int, int)  # pitch, velocity
+    libraryDropRequested = Signal(str, float)  # 素材 id, 拍
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self.setAcceptDrops(True)
         self.project: Project | None = None
         self.track: Track | None = None
         self._project_ref: Project | None = None
@@ -45,6 +49,7 @@ class DrumGrid(QWidget):
         self._playhead = 0.0
         self._drag: dict | None = None
         self._scrubbing = False
+        self._selected: set[Note] = set()
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setMouseTracking(True)
         self.setMinimumSize(220, 150)
@@ -57,12 +62,16 @@ class DrumGrid(QWidget):
 
     # ------------------------------------------------------------------ 基础
     def set_project(self, project: Project | None, track: Track | None) -> None:
+        old_track = self.track
         if project is not None and project is not self._project_ref:
             self._project_ref = project
             self._scroll_x = 0
             self._scroll_y = 0
         self.project = project
         self.track = track
+        if track is not old_track and self._selected:
+            self._selected = set()
+            self.selectionChanged.emit()
         self._drag = None
         self._scrubbing = False
         self.refresh_geometry()
@@ -130,6 +139,26 @@ class DrumGrid(QWidget):
     def _x_to_step(self, x: float) -> int:
         return int(math.floor((x - LABEL_W + self._scroll_x) / CELL_W))
 
+    # ------------------------------------------------------------------ 素材库拖入（v1.0 FR-X2）
+    def dragEnterEvent(self, event) -> None:
+        if accept_library_drag(event):
+            return
+        super().dragEnterEvent(event)
+
+    def dragMoveEvent(self, event) -> None:
+        if accept_library_drag(event):
+            return
+        super().dragMoveEvent(event)
+
+    def dropEvent(self, event) -> None:
+        ids = mime_ids(event.mimeData())
+        if not ids:
+            super().dropEvent(event)
+            return
+        step = max(0, int(self._x_to_step(float(event.position().x()))))
+        event.acceptProposedAction()
+        self.libraryDropRequested.emit(ids[0], float(step) * float(STEP_BEATS))
+
     def _lane_top(self, lane: int) -> float:
         return RULER_H + TOP_PAD + lane * CELL_H - self._scroll_y
 
@@ -161,6 +190,58 @@ class DrumGrid(QWidget):
             if note.pitch == pitch and abs(note.start - target) < 1e-6:
                 return note
         return None
+
+    def _cell_rect(self, lane: int, step: int) -> QRectF:
+        x = self._step_to_x(step)
+        top = self._lane_top(lane)
+        return QRectF(x + 2, top + 4, CELL_W - 4, CELL_H - 8)
+
+    def _note_cell(self, note: Note) -> tuple[int, int] | None:
+        for lane, (pitch, _name) in enumerate(DRUM_LANES):
+            if pitch != note.pitch:
+                continue
+            step = int(round(note.start / STEP_BEATS))
+            if abs(note.start - step * STEP_BEATS) > 1e-6:
+                return None
+            return lane, step
+        return None
+
+    # ------------------------------------------------------------------ 选中
+    @property
+    def selected_notes(self) -> list[Note]:
+        if self.track is None:
+            return []
+        return sorted(
+            (n for n in self._selected if n in self.track.notes),
+            key=lambda n: (n.start, n.pitch),
+        )
+
+    def _set_selection(self, notes, emit: bool = True) -> None:
+        new = {n for n in notes if self.track is not None and n in self.track.notes}
+        if new == self._selected:
+            return
+        self._selected = new
+        self.update()
+        if emit:
+            self.selectionChanged.emit()
+
+    def clear_selection(self) -> None:
+        self._set_selection(set())
+
+    def delete_selected(self) -> bool:
+        if not self._selected or self.track is None or self._drag is not None:
+            return False
+        removed = [n for n in self._selected if n in self.track.notes]
+        if not removed:
+            self._selected = set()
+            return False
+        removed_ids = {id(n) for n in removed}
+        self.track.notes = [n for n in self.track.notes if id(n) not in removed_ids]
+        self._selected = set()
+        self.update()
+        self.selectionChanged.emit()
+        self.notesChanged.emit()
+        return True
 
     # ------------------------------------------------------------------ 播放头
     def set_playhead(self, beat: float) -> None:
@@ -246,6 +327,10 @@ class DrumGrid(QWidget):
                     p.drawRoundedRect(rect, 5, 5)
                     p.setPen(QPen(QColor(255, 255, 255, 200), 1))
                     p.drawLine(rect.left() + 4, rect.center().y(), rect.right() - 4, rect.center().y())
+                    if note in self._selected:
+                        p.setBrush(Qt.BrushStyle.NoBrush)
+                        p.setPen(QPen(QColor(theme.NOTE_SELECTED_BORDER), 2))
+                        p.drawRoundedRect(rect.adjusted(1.0, 1.0, -1.0, -1.0), 5, 5)
                 else:
                     if in_bar:
                         p.setPen(QPen(QColor(theme.DRUM_CELL_OFF_BAR_BORDER), 1))
@@ -274,6 +359,16 @@ class DrumGrid(QWidget):
             p.setFont(sub_font)
             p.setPen(QColor(theme.EMPTY_HINT_SUB))
             p.drawText(QRectF(LABEL_W, cy - 10, vw, 20), Qt.AlignmentFlag.AlignCenter, t(EMPTY_HINT_SUB))
+        # 框选矩形
+        d = self._drag
+        if d is not None and d["mode"] == "marquee":
+            mx0, mx1 = sorted((d["x0"], d["x1"]))
+            my0, my1 = sorted((d["y0"], d["y1"]))
+            p.setPen(QPen(QColor(theme.MARQUEE_BORDER), 1, Qt.PenStyle.DashLine))
+            fill = QColor(theme.MARQUEE_FILL)
+            fill.setAlpha(40)
+            p.setBrush(fill)
+            p.drawRect(QRectF(mx0, my0, mx1 - mx0, my1 - my0))
         # 播放头（内容区）
         px = self._step_to_x(self._playhead / STEP_BEATS)
         if LABEL_W <= px <= LABEL_W + vw:
@@ -358,9 +453,36 @@ class DrumGrid(QWidget):
             if lane is not None:
                 self.previewRequested.emit(DRUM_LANES[lane][0], DEFAULT_VELOCITY)
             return
+        vw, vh = self._viewport()
+        in_content = LABEL_W <= x <= LABEL_W + vw and RULER_H <= y <= RULER_H + vh
+        shift = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
         cell = self._cell_at(x, y)
-        if cell is None:
+        if shift:
+            if cell is not None:
+                existing = self._note_for(*cell)
+                if existing is not None:
+                    if existing in self._selected:
+                        self._selected.discard(existing)
+                    else:
+                        self._selected.add(existing)
+                        self.previewRequested.emit(existing.pitch, existing.velocity)
+                    self.update()
+                    self.selectionChanged.emit()
+                    return
+            if in_content:
+                self._drag = {
+                    "mode": "marquee",
+                    "x0": x, "y0": y, "x1": x, "y1": y,
+                    "base": set(self._selected),
+                }
+                self.update()
             return
+        if cell is None:
+            if in_content and self._selected:
+                self.clear_selection()
+            return
+        if self._selected:
+            self.clear_selection()
         lane, step = cell
         pitch = DRUM_LANES[lane][0]
         existing = self._note_for(lane, step)
@@ -383,6 +505,24 @@ class DrumGrid(QWidget):
             return
         d = self._drag
         if d is None:
+            return
+        if d["mode"] == "marquee":
+            vw, vh = self._viewport()
+            x = max(float(LABEL_W), min(x, float(LABEL_W + vw)))
+            y = max(float(RULER_H), min(y, float(RULER_H + vh)))
+            d["x1"], d["y1"] = x, y
+            mx0, mx1 = sorted((d["x0"], x))
+            my0, my1 = sorted((d["y0"], y))
+            marquee = QRectF(mx0, my0, mx1 - mx0, my1 - my0)
+            new = set(d["base"])
+            for note in self.track.notes:
+                cell = self._note_cell(note)
+                if cell is not None and self._cell_rect(*cell).intersects(marquee):
+                    new.add(note)
+            if new != self._selected:
+                self._selected = new
+                self.selectionChanged.emit()
+            self.update()
             return
         cell = self._cell_at(x, y)
         if cell is None or cell in d["visited"]:
@@ -432,6 +572,11 @@ class DrumGrid(QWidget):
         bar = cell[1] // spb if spb > 0 else 0
         menu = QMenu(self)
         act_delete = None
+        act_delete_sel = None
+        selected = self.selected_notes
+        if selected:
+            act_delete_sel = menu.addAction(t("删除所选 ({count})", count=len(selected)))
+            menu.addSeparator()
         if note is not None:
             act_delete = menu.addAction(t("删除此击打"))
             menu.addSeparator()
@@ -449,8 +594,11 @@ class DrumGrid(QWidget):
         chosen = menu.exec(event.globalPos())
         if chosen is None:
             return
-        if act_delete is not None and chosen == act_delete and note in self.track.notes:
+        if act_delete_sel is not None and chosen == act_delete_sel:
+            self.delete_selected()
+        elif act_delete is not None and chosen == act_delete and note in self.track.notes:
             self.track.notes = [n for n in self.track.notes if n is not note]
+            self._selected.discard(note)
             self.update()
             self.notesChanged.emit()
         elif chosen in copy_actions:
@@ -486,6 +634,11 @@ class DrumGrid(QWidget):
         changed = bool(dst_notes) or bool(added)
         if changed:
             self.track.notes = [n for n in self.track.notes if id(n) not in dst_ids] + added
+            if self._selected:
+                alive = {n for n in self._selected if n in self.track.notes}
+                if alive != self._selected:
+                    self._selected = alive
+                    self.selectionChanged.emit()
             self.update()
             self.notesChanged.emit()
         return True
@@ -517,6 +670,9 @@ class DrumGrid(QWidget):
         self._drag = None
         if not d or self.track is None:
             return
+        if d.get("mode") == "marquee":
+            self._set_selection(d["base"])
+            return
         for note in d["added"]:
             if note in self.track.notes:
                 self.track.notes.remove(note)
@@ -527,8 +683,18 @@ class DrumGrid(QWidget):
 
     # ------------------------------------------------------------------ 键盘
     def keyPressEvent(self, event) -> None:
-        if event.key() == Qt.Key.Key_Escape and self._drag is not None:
-            self._cancel_drag()
-            event.accept()
-            return
+        key = event.key()
+        if key == Qt.Key.Key_Escape:
+            if self._drag is not None:
+                self._cancel_drag()
+                event.accept()
+                return
+            if self._selected:
+                self._set_selection(set())
+                event.accept()
+                return
+        if key in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace):
+            if self.delete_selected():
+                event.accept()
+                return
         super().keyPressEvent(event)

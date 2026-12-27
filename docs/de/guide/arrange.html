@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrangement, Clips, Markierungen &amp; Tempo Map · FarisMC Benutzerhandbuch</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Navigation umschalten">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Benutzerhandbuch</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Startseite</a>
+    <details class="lang-menu">
+      <summary lang="de">Deutsch</summary>
+      <div class="lang-list">
+        <a href="../../guide/arrange.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/arrange.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/arrange.html" hreflang="ar" lang="ar">العربية</a>
+        <a class="on" href="arrange.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/arrange.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/arrange.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Erste Schritte</p>
+      <a href="overview.html">Oberfläche &amp; Schnellstart</a>
+      <a href="projects.html">Projektverwaltung</a>
+      <p class="group">Bearbeiten &amp; Erstellen</p>
+      <a href="tracks.html">Spurverwaltung</a>
+      <a href="piano-roll.html">Klavierrollen-Editor (Melodiespuren)</a>
+      <a href="drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
+      <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
+      <a href="recording.html">Aufnahme &amp; Quantisierung</a>
+      <a href="audio.html">Audiospuren &amp; Aufnahme</a>
+      <a href="lyrics.html">Gesang &amp; Songtext</a>
+      <a href="performance.html">Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</a>
+      <a class="active" href="arrange.html">Arrangement, Clips, Markierungen &amp; Tempo Map</a>
+      <p class="group">Klang &amp; Ausgabe</p>
+      <a href="transport.html">Wiedergabe, Loop &amp; Metronom</a>
+      <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
+      <a href="mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
+      <a href="automation.html">Automationskurven</a>
+      <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
+      <a href="export.html">Audioexport, Stems &amp; Mastering</a>
+      <p class="group">Einstellungen &amp; Referenz</p>
+      <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Dokumentation</a> / Arrangement, Clips, Markierungen &amp; Tempo Map</p>
+    <h1>Arrangement, Clips, Markierungen &amp; Tempo Map</h1>
+    <p class="lead">Die <strong>Arrangement</strong>-Ansicht ist eine Vogelperspektive auf das gesamte Lied: jede Spur als Zeile, jeder Takt als Spalte. Von hier aus organisieren Sie Noten in <strong>Clips</strong>, verschieben, kopieren, kürzen und loopen sie, wählen einen <strong>Taktbereich</strong> aus, um ganze Abschnitte des Lieds zu kopieren, einzufügen, einzufügen, zu löschen, zu verschieben, zu verdoppeln oder zu halbieren, platzieren farbige <strong>Abschnittsmarkierungen</strong> (Strophe / Refrain / Bridge …) und springen oder loopen zwischen ihnen, und bearbeiten eine mehrpunktige <strong>Tempo- &amp; Taktart-Map</strong>.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Die Screenshots in diesem Kapitel zeigen die englische Oberfläche; die Bezeichnungen im Text entsprechen den Screenshots. Klicken Sie auf ein Bild, um es zu vergrößern.</span>
+    </div>
+
+    <h2 id="opening">1. Arrangement-Ansicht öffnen</h2>
+    <p>Die Arrangement-Ansicht ersetzt den Klavierrollen-Editor / das Drum-Raster in der Mitte des Fensters, während die Spurenliste links, die Gesangstext-Leiste und das virtuelle Klavier an ihrem Platz bleiben. Schalten Sie sie auf einem dieser Wege um:</p>
+    <ul class="checks">
+      <li>Klicken Sie in der Symbolleiste auf die Schaltfläche <strong>Arrange</strong> (Vier-Quadrat-Rastersymbol).</li>
+      <li>Wählen Sie <strong>Arrange → Arrange</strong> oder <strong>View → Arrange</strong> (der Menüpunkt ist ein Kontrollkästchen).</li>
+    </ul>
+    <p>Arrange, Mixer und Automation sind sich gegenseitig ausschließende Editor-Modi: Schalten Sie einen ein, werden die anderen ausgeschaltet. Die eigene Titelzeile der Arrangement-Ansicht lautet <strong>Arrangement · 7 tracks · 24 bars</strong>, und oben rechts im Editor stehen weiterhin <strong>Snap 1/16</strong> und die Schaltflächen zum Verkleinern / Vergrößern; <kbd>⌘=</kbd> / <kbd>⌘-</kbd> (View → Zoom In / Out Timeline) und <kbd>Ctrl</kbd>+Mausrad zoomen die Timeline horizontal, <kbd>Shift</kbd>+Mausrad scrollt seitlich, und das Mausrad scrollt die Spurenzeilen vertikal.</p>
+
+    <figure class="shot w-820 center">
+      <img src="../../images/arrangement-view.png" alt="Arrangement-Ansicht mit sieben Spuren, Clips, den Abschnittsmarkierungen Verse 1, Chorus und Bridge sowie den in der Linealleiste ausgewählten Takten 7 bis 10">
+      <figcaption><b>Abbildung 11-1</b>　Die Arrangement-Ansicht. Das Taktlineal oben trägt die Abschnittsmarkierungen (Verse 1, Chorus, Bridge); jede Spur ist eine Zeile mit ihren farbigen Clips und Notenvorschauen (Audiospuren zeigen stattdessen Wellenformen). Die Takte 7–10 sind im Lineal ausgewählt; die Kopfzeile trägt die Schaltflächen Add section…, Markers… und Tempo &amp; meter….</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Teil des Fensters</th><th>Was er zeigt / tut</th></tr></thead>
+        <tbody>
+          <tr><td>Eckzelle (oben links, über den Spurnamen)</td><td>Zeigt <strong>Bars · {count} tracks</strong> (oder <strong>No Tracks</strong>, wenn das Projekt leer ist).</td></tr>
+          <tr><td>Taktlineal (oberer Streifen)</td><td>Taktnummern von 1 bis zum Ende des Lieds, die farbigen Abschnittsmarkierungs-Fähnchen und die weiße Abspielkopf-Markierung. Klicken verschiebt den Abspielkopf zu diesem Takt; Ziehen wählt einen Taktbereich aus (siehe Abschnitt 3). Doppelklick auf eine leere Stelle fügt eine Abschnittsmarkierung hinzu; Doppelklick auf eine Markierung bearbeitet sie; Rechtsklick für Add section marker…, Edit section…, Markers… und Tempo &amp; meter map….</td></tr>
+          <tr><td>Spurnamen-Spalte (links)</td><td>Farbiger Punkt und Spurname für jede Zeile. Klicken Sie einen Namen oder irgendwo auf eine Zeile, um diese Spur zur aktuellen Spur zu machen (Spurenliste und Inspector folgen der Auswahl).</td></tr>
+          <tr><td>Spurenzeilen (Zeichenfläche)</td><td>Eine Zeile pro Spur in der Reihenfolge der Spurenliste. Melodie- und Drum-Spuren zeigen ihre Clips mit einer Miniaturvorschau der darin enthaltenen Noten; Audiospuren zeigen türkisfarbene Clipblöcke mit einer Wellenform. Ein Klick auf eine leere Stelle einer Zeile hebt die Clipauswahl auf und verschiebt den Abspielkopf zu diesem Takt.</td></tr>
+          <tr><td>Abspielkopf-Linie</td><td>Die senkrechte Linie läuft durch alle Zeilen an der aktuellen Wiedergabeposition, sodass Sie den Abspielkopf vor einer Struktur-Operation an einem Takt, Clip oder einer Markierung ausrichten können.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="clips">2. Clips auf Melodie- &amp; Drum-Spuren</h2>
+    <p>Ein <strong>Clip</strong> ist ein rechteckiger Block auf einer Spurenzeile, dem die Noten innerhalb seines Zeitbereichs gehören. Öffnen Sie ein älteres Projekt (oder eine Spur, die Sie nur im Klavierrollen-Editor bearbeitet haben), wird jeder zusammenhängende Taktblock mit Noten als <strong>impliziter Clip</strong> dargestellt – die Beschriftung lautet <strong>Clip 1</strong>, <strong>Clip 2</strong> usw. Beim ersten Klick, Ziehen oder Rechtsklick auf einen dieser Blöcke wandelt FarisMC die impliziten Clips der Spur in echte, gespeicherte Clips um (die Statusleiste meldet z. B. <em>Organized the notes of “Vocal” into 1 clip(s)</em> (Died Noten von „Vocal“ in 1 Clip(s) organisiert)). Ab dann werden die Clips im Projekt gespeichert und sind das, was abgespielt wird: Noten innerhalb von Clips werden gespielt (bei geloopten Clips wiederholt), dazu alle freien Noten, die außerhalb jedes Clips liegen. Noten und Clips bleiben im Klavierrollen-Editor / Step-Sequenzer wie bisher voll bearbeitbar – die beiden Ansichten zeigen dieselben Daten.</p>
+    <p>Jede Spur hat ihren eigenen Farbzyklus für Clips, damit benachbarte Spuren leicht zu unterscheiden sind. Unbenannte Clips heißen <strong>Clip 1</strong>, <strong>Clip 2</strong>…; ein geloopter Clip fügt seiner Beschriftung eine Wiederholungszahl wie <strong>×3</strong> hinzu und zeichnet schwache Trennlinien an jeder Wiederholung.</p>
+
+    <h3>Mausgesten auf einem Clip</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Geste</th><th>Ergebnis</th></tr></thead>
+        <tbody>
+          <tr><td>Clip anklicken</td><td>Wählt ihn aus (hervorgehobener Rahmen) und wählt seine Spur. Die Statusleiste zeigt etwa <em>Clip “Clip 1”: starts at bar 3 · length 8 beats</em>, bei einem geloopten Clip ergänzt um <em>· looped ×4 (every 2 beats)</em>.</td></tr>
+          <tr><td>Clipinhalt ziehen</td><td>Verschiebt den Clip und seine Noten horizontal. Melodie- und Drum-Clips rasten auf <strong>ganze Takte</strong> ein – Sie können einen Clip nicht zwischen Takten ablegen, und er stoppt am letzten Takt, an dem er noch ins Lied passt. Status: <em>Clip moved to bar {bar} (undoable)</em>.</td></tr>
+          <tr><td><kbd>Option</kbd>-Ziehen am Clipinhalt</td><td>Verschiebt eine <strong>Kopie</strong> an die Ablegestelle und lässt das Original stehen (<em>Clip copied to bar {bar} (undoable)</em>). Loopte der Quellclip, wird die Kopie für jede Wiederholung in einfache Noten ausgeschrieben. Bei Audioclips nicht verfügbar.</td></tr>
+          <tr><td>Rechten Rand ziehen (im Bereich weniger Pixel der Kante)</td><td>Kürzt das Clipende, gerastet auf Taktlinien und nie kürzer als ein Takt. Noten, die nach dem neuen Ende beginnen, werden entfernt; Noten, die das neue Ende überschreiten, werden verkürzt. Status: <em>Clip trimmed to the end of bar {bar} (undoable)</em>.</td></tr>
+          <tr><td>Linken Rand ziehen</td><td>Kürzt den Clipanfang, gerastet auf Taktlinien: Noten im abgeschnittenen Bereich werden entfernt, und der Starttakt des Clips wandert nach rechts. Status: <em>Clip start trimmed to bar {bar} (undoable)</em>. Ein geloopter Clip kann nicht links gekürzt werden – Ziehen am linken Rand verschiebt stattdessen den Clip; entfernen Sie zuerst den Loop, wenn Sie den Anfang kürzen möchten.</td></tr>
+          <tr><td>Clip doppelklicken</td><td>Verlässt den Arrangement-Modus, wählt die Spur aus, springt zur <strong>Edit-Ansicht</strong> (Klavierrollen-Editor oder Step-Sequenzer) und setzt den Abspielkopf auf den Starttakt des Clips. Status: <em>Jumped to bar {bar} to edit “{track name}”</em>.</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Löscht den ausgewählten Clip <strong>zusammen mit den darin enthaltenen Noten</strong> (<em>Deleted clip and {count} note(s) (undoable)</em>).</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Hebt die Clipauswahl und jede Taktbereichsauswahl auf.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Clip-Kontextmenü (Rechtsklick auf einen Melodie-/Drum-Clip)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Menüpunkt</th><th>Was er tut</th></tr></thead>
+        <tbody>
+          <tr><td>Rename…</td><td>Fragt <strong>Rename clip</strong> / <strong>Clip name (leave blank for default)</strong>. Namen sind auf 40 Zeichen begrenzt; leeren Sie das Feld, um auf das Standard-<em>Clip {n}</em> zurückzufallen. Der Name erscheint auch in der Kopfzeile des Klavierrollen-Editors und, wo zutreffend, in MIDI-Export-Markierungen.</td></tr>
+          <tr><td>Change color</td><td>Schaltet den Clip durch die Standardfarbe seiner Spur und dann durch die Clip-Palette mit 8 Farben und springt am Ende zurück zur Standardfarbe. Status: <em>Clip color updated</em>.</td></tr>
+          <tr><td>Loop repeat…</td><td>Fragt <strong>Loop repeat</strong> / <strong>Loop length (beats): clip content repeats at this length across the whole clip</strong> (0.25 bis zur eigenen Länge des Clips, zwei Nachkommastellen; Standard ist ein Takt). Die <strong>ersten N Schläge</strong> des Clips werden dann hintereinander bis zum Clipende wiederholt. Beispiel: Ein Clip mit 8 Schlägen und Loop-Länge 2 spielt seine ersten zwei Schläge viermal. Status: <em>Clip loop repeat: once every 2 beats (undoable)</em>.</td></tr>
+          <tr><td>Remove loop</td><td>Nur aktiv, wenn der Clip loopt: Macht ihn wieder zu einem einfachen Clip, der seine eigenen Noten einmal spielt (<em>Clip loop removed (undoable)</em>).</td></tr>
+          <tr><td>Duplicate clip</td><td>Platziert eine Kopie direkt hinter dem Clip (an der nächsten Taktgrenze). Ist vor dem Liedende kein Platz, meldet die Statusleiste <em>No space after the clip to place a copy</em>. Ein geloopter Clip wird mit in einfache Noten ausgeschriebenen Wiederholungen kopiert.</td></tr>
+          <tr><td>Delete clip</td><td>Wie <kbd>Delete</kbd>: entfernt den Clip und seine Noten.</td></tr>
+          <tr><td>Jump to edit view</td><td>Wie ein Doppelklick auf den Clip: öffnet Klavierrollen-Editor / Step-Sequenzer am Starttakt des Clips.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip">
+      <span class="tag">Tipp</span>Einen Clip zu loopen ist der schnellste Weg, ein ein-taktiges Drum-Groove oder einen zwei-schlägigen Hook über einen längeren Block zu wiederholen: Zeichnen Sie die Noten einmal, ziehen Sie den Clip auf die gewünschte Länge (oder lassen Sie ihn), klicken Sie dann mit rechts → Loop repeat… und geben Sie die Musterlänge ein. Änderungen an den Noten im ersten Durchlauf wirken auf jede Wiederholung; verwenden Sie Duplicate clip (oder <kbd>Option</kbd>-Ziehen), wenn Sie stattdessen eine unabhängige Kopie möchten.
+    </div>
+
+    <h3>Audioclips in der Arrangement-Ansicht</h3>
+    <p>Audiospuren zeigen ihre Clips als türkisfarbene Blöcke mit einer Wellenform (stummgeschaltete Clips oder Clips mit fehlender Datei sind grau und mit <strong>Audio file missing</strong> beschriftet); diese Ansicht übernimmt nur ihre Platzierung und Kürzung. Details zu Aufnahme, Teilen, Fades, Dehnung und Clipeigenschaften finden Sie unter <a href="audio.html">Audiospuren &amp; Aufnahme</a>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Geste / Menüpunkt (Audioclip)</th><th>Ergebnis</th></tr></thead>
+        <tbody>
+          <tr><td>Clipinhalt ziehen</td><td>Verschiebt den Clip, gerastet auf <strong>¼-Schlag</strong>-Schritte (nicht auf ganze Takte) und auf die Liedlänge begrenzt. Status: <em>Audio clip moved to bar {bar} (undoable)</em>. <kbd>Option</kbd>-Ziehen kopiert Audioclips nicht – verwenden Sie Duplicate clip.</td></tr>
+          <tr><td>Rechten Rand ziehen</td><td>Kürzt das Ende in ¼-Schlag-Schritten, nie kürzer als ¼ Schlag und nie über das Ende des Quellaudios hinaus (<em>Audio clip trimmed to end of bar {bar} (undoable)</em>).</td></tr>
+          <tr><td>Linken Rand ziehen</td><td>Kürzt den Anfang in ¼-Schlag-Schritten; weiter links als der Anfang des Quellaudios lässt sich nicht ziehen (<em>Audio clip start trimmed to bar {bar} (undoable)</em>).</td></tr>
+          <tr><td>Doppelklick</td><td>Öffnet den Dialog für die Audioclip-Eigenschaften (wie Rechtsklick → Open properties…).</td></tr>
+          <tr><td>Split at click</td><td>Aktiv, wenn Sie mindestens ¼ Schlag von beiden Cliptändern entfernt mit rechts klicken: teilt den Clip an dieser Stelle (auf ¼ Schlag gerastet) in zwei Clips.</td></tr>
+          <tr><td>Duplicate clip / Delete clip</td><td>Kopiert den Clip direkt hinter sich (<em>Audio clip copied to bar {bar} (undoable)</em>) oder entfernt ihn (<em>Audio clip deleted (undoable)</em>). Die Audiodatei selbst wird nie gelöscht. <kbd>Delete</kbd> / <kbd>Backspace</kbd> löschen ebenfalls den ausgewählten Audioclip.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="structure">3. Taktbereich-Auswahl &amp; Struktur-Operationen</h2>
+    <p>Viele Arrangement-Operationen wirken auf einen <strong>Taktbereich</strong>, der im Lineal ausgewählt ist. Drücken Sie auf eine Taktnummer im oberen Lineal und ziehen Sie nach links oder rechts: Die Takte werden schraffiert, der Abspielkopf springt zum ersten Takt des Bereichs, und die Statusleiste meldet <em>Selected bars 3–6 (4 bars)</em> (Takte 3–6 ausgewählt (4 Takte)). <kbd>Esc</kbd> oder ein einfacher Klick ins Lineal hebt den Bereich auf. Clip-Operationen und Taktbereich-Operationen sind unabhängig.</p>
+    <p>Die Struktur-Befehle liegen im Menü <strong>Arrange</strong>:</p>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/menu-arrange.png" alt="Menü Arrange: Arrange, Add section marker, Markers, Tempo &amp; meter map, Copy selected bars ⇧⌘C, Paste bars ⇧⌘V, Insert empty bars, Delete selected bars, Move selected bars to playhead, Double structure, Halve structure">
+      <figcaption><b>Abbildung 11-2</b>　Das Menü Arrange. Die ersten drei Befehle öffnen Abschnittsmarkierungs- und Tempo-Werkzeuge; die übrigen wirken auf den im Lineal ausgewählten Taktbereich.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Befehl</th><th>Was er tut</th><th>Status- / Ablehnungsmeldung</th></tr></thead>
+        <tbody>
+          <tr><td>Copy selected bars <kbd>⇧⌘C</kbd></td><td>Kopiert die ausgewählten Takte von <strong>allen Spuren verknüpft</strong> in eine Struktur-Zwischenablage: Noten, Clips (Namen, Farben und Loops; ein von der Bereichsgrenze angeschnittener Clip wird gekürzt und sein Loop entfällt), Audioclips mit ihren Kürzungen und Fades, Spurautomation und Master-Automation, Abschnittsmarkierungen, Tempo-Knoten und Taktart-Knoten. Sie ist eine separate interne Zwischenablage – Ihre System-Zwischenablage bleibt unberührt.</td><td><em>Copied bars 3–6 (4 bars, all tracks)</em></td></tr>
+          <tr><td>Paste bars <kbd>⇧⌘V</kbd></td><td>Fügt die kopierten Takte als neue Takte ein und verschiebt alles ab dem Zieltakt nach hinten. Ist ein Taktbereich ausgewählt, wird die Kopie direkt danach eingefügt; andernfalls wird sie am Takt des Abspielkopfs eingefügt. Die Zwischenablage bleibt verfügbar, sodass Sie denselben Block mehrfach einfügen können.</td><td><em>Pasted 4 bar(s) at bar 7 (all tracks linked, undoable)</em>; Fehler: <em>Structure clipboard is empty: select the bars to copy in the arrangement view first</em> oder <em>Cannot paste: exceeds the maximum bars or the tempo / meter node limit</em></td></tr>
+          <tr><td>Insert empty bars</td><td>Fügt einen leeren Takt vor der Auswahl ein (alles an oder nach diesem Takt wandert einen Takt nach hinten) – praktisch, um vor einem Refrain etwas Luft zu schaffen.</td><td><em>Inserted 1 empty bar before bar 3 (all tracks linked, undoable)</em>; Fehler bei 64 Takten: <em>Cannot insert: exceeds maximum bars (64)</em></td></tr>
+          <tr><td>Delete selected bars</td><td>Entfernt die ausgewählten Takte und zieht den folgenden Inhalt nach vorn.</td><td><em>Deleted bars 3–6 (all tracks linked, undoable)</em>; Fehler: <em>Cannot delete: at least 1 bars must remain</em></td></tr>
+          <tr><td>Move selected bars to playhead</td><td>Schneidet den ausgewählten Block (alle Spuren) aus und fügt ihn so wieder ein, dass er am Takt unter dem Abspielkopf beginnt. Klicken Sie zuerst auf den Zieltakt im Lineal oder in einer leeren Zeile, um den Abspielkopf dorthin zu bewegen. Der Abspielkopf darf nicht innerhalb des ausgewählten Bereichs liegen.</td><td><em>Moved bars 3–6 to bar 12 (all tracks linked, undoable)</em>; Fehler: <em>Target is inside the selection: move the playhead to the target bar first</em> / <em>Cannot move the selected bars</em></td></tr>
+          <tr><td>Double structure</td><td>Verdoppelt das ganze Lied hinter sich: 24 Takte werden 48 Takte mit identischem Inhalt (die zweite Hälfte übernimmt das Original unverändert, also werden auch Tempo- und Abschnittswechsel wiederholt).</td><td><em>Structure doubled: 24 → 48 bars (undoable)</em>; Fehler: <em>Cannot double structure: exceeds maximum bars (64)</em></td></tr>
+          <tr><td>Halve structure</td><td>Kürzt das Lied auf seine erste Hälfte – bei ungerader Taktzahl bleibt der zusätzliche Takt erhalten (25 → 13 Takte). Noten, Clips, Audioclips, Automation und Markierungen hinter dem Schnitt werden mit den Takten verworfen.</td><td><em>Structure shortened: 24 → 12 bars (undoable)</em>; Fehler: <em>Bar count is already at the minimum; cannot shorten</em></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Alle Struktur-Befehle benötigen einen Taktbereich; ohne einen meldet die Statusleiste <em>First drag on the bar ruler at the top of the arrangement view to select a bar range</em> (Ziehen Sie zuerst im Taktlineal oben in der Arrangement-Ansicht, um einen Taktbereich auszuwählen). Jeder Befehl ist ein einziger Undo-Schritt (<kbd>⌘Z</kbd> stellt das ganze Lied wieder her), gilt für alle Spuren gleichzeitig, kürzt Noten/Clips, die über das neue Liedende hinausragen, und begrenzt den Loop-Bereich. Die Taktbereichsauswahl wird nach Paste, Insert, Delete, Move, Double und Halve aufgehoben (Copy behält sie). Die Liedlänge kann zwischen 1 und 64 Takten liegen.</p>
+
+    <h2 id="sections">4. Abschnittsmarkierungen</h2>
+    <p>Abschnittsmarkierungen beschriften die Struktur des Lieds (Strophe, Refrain, Bridge, …) im Lineal als farbige Fähnchen und werden zum Springen, Loopen und als MIDI-Markierungen verwendet. Es gibt sechs Abschnittstypen, jeder mit eigener Farbe: <strong>Verse</strong>, <strong>Chorus</strong>, <strong>Bridge</strong>, <strong>Interlude</strong>, <strong>Outro</strong> und <strong>Custom</strong>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>So fügen Sie eine Markierung hinzu</th><th>Starttakt</th></tr></thead>
+        <tbody>
+          <tr><td>Arrange → Add section marker… (oder die Kopfzeilen-Schaltfläche <strong>Add section…</strong>)</td><td>Der Takt unter dem Abspielkopf.</td></tr>
+          <tr><td>Doppelklick auf eine leere Stelle im Taktlineal</td><td>Der doppelt angeklickte Takt.</td></tr>
+          <tr><td>Doppelklick auf eine leere Stelle in einer Spurenzeile</td><td>Der doppelt angeklickte Takt.</td></tr>
+          <tr><td>Rechtsklick ins Lineal → Add section marker…</td><td>Der mit rechts angeklickte Takt.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-section.png" alt="Dialog Add section marker mit Start bar, Section type auf Chorus und dem Namensfeld mit Platzhalter Leave blank to use the section type name">
+      <figcaption><b>Abbildung 11-3</b>　Der Dialog für Abschnittsmarkierungen. Bleibt Name leer, wird der eigene Name des Abschnittstyps verwendet (hier „Chorus“).</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Feld</th><th>Bedeutung</th></tr></thead>
+        <tbody>
+          <tr><td>Start bar</td><td>Der Takt, an dem der Abschnitt beginnt (1 bis zur aktuellen Liedlänge).</td></tr>
+          <tr><td>Section type</td><td>Verse, Chorus, Bridge, Interlude, Outro oder Custom. Legt die Farbe des Fähnchens und den Standardnamen fest.</td></tr>
+          <tr><td>Name</td><td>Optionale Beschriftung bis 40 Zeichen; der Platzhalter lautet <strong>Leave blank to use the section type name</strong> (Leer lassen, um den Namen des Abschnittstyps zu verwenden). Bleibt es leer, zeigt die Markierung den Typnamen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Hat der gewählte Takt bereits eine Abschnittsmarkierung, ersetzen die neuen Werte sie, statt eine zweite Markierung auf demselben Takt anzulegen.</li>
+      <li>Nach dem Bestätigen erscheint die Markierung im Lineal, und die Statusleiste zeigt <em>Section “Chorus” added (bar 7)</em> (Abschnitt „Chorus“ hinzugefügt (Takt 7)).</li>
+      <li>Ein Klick auf ein Markierungs-Fähnchen verschiebt den Abspielkopf an den Anfang dieses Abschnitts. Doppelklick (oder Rechtsklick ins Lineal → Edit section…) öffnet denselben Dialog mit dem Titel <strong>Edit section marker</strong>, um Takt, Typ oder Namen zu ändern – Änderungen sind widerrufbar (<em>Section updated (undoable)</em>).</li>
+      <li>Markierungen lassen sich in dieser Version nicht im Lineal ziehen; zum Verschieben bearbeiten Sie ihren Start bar oder verwenden Move Up / Move Down im Markers-Fenster (ein Takt pro Klick; steht auf dem Zieltakt bereits eine Markierung, werden die beiden getauscht).</li>
+      <li>Ein Abschnitt umfasst seinen eigenen Takt bis zum nächsten Abschnitt (oder Liedende) – genau diese Spanne loopt <strong>Set as loop range</strong>.</li>
+      <li>Markierungen werden in der Projektdatei gespeichert und wandern mit <strong>Copy selected bars / Paste bars</strong> mit. Der einfache MIDI-Export schreibt sie nicht, außer Sie verwenden <strong>Export MIDI with markers…</strong> (siehe <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>).</li>
+    </ul>
+
+    <h2 id="markers">5. Das Markers-Fenster</h2>
+    <p>Öffnen Sie es über <strong>Arrange → Markers…</strong>, die Kopfzeilen-Schaltfläche <strong>Markers…</strong> oder Rechtsklick ins Lineal → Markers…. Es listet alle Abschnittsmarkierungen des Lieds nach Takt sortiert auf, sodass Sie sie springen, umbenennen, umsortieren, loopen, löschen oder exportieren können, ohne das Lineal abzusuchen.</p>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-markers.png" alt="Markers-Fenster mit den Einträgen Bar 1 · Verse 1 · Verse, Bar 7 · Chorus · Chorus, Bar 8 · Bridge · Bridge sowie den Schaltflächen Jump, Rename, Move Up, Move Down, Set as loop range, Delete, Add, Export MIDI with markers und Close">
+      <figcaption><b>Abbildung 11-4</b>　Das Markers-Fenster. Jede Zeile lautet <em>Bar {bar} · {name} · {type}</em>; die Schaltflächen darunter wirken auf die ausgewählte Zeile.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Schaltfläche</th><th>Aktion</th><th>Statusmeldung</th></tr></thead>
+        <tbody>
+          <tr><td>Jump (oder Doppelklick auf eine Zeile)</td><td>Verschiebt den Abspielkopf zum Takt des Abschnitts.</td><td><em>Jumped to section “Chorus” (bar 7)</em></td></tr>
+          <tr><td>Rename…</td><td>Fragt <strong>Rename section</strong> / <strong>Name</strong>. Leeren des Namens lässt die Markierung wieder ihren Typnamen zeigen.</td><td><em>Section renamed (undoable)</em></td></tr>
+          <tr><td>Move Up / Move Down</td><td>Verschiebt die Markierung einen Takt früher / später. Sitzt auf dem Zieltakt bereits eine andere Markierung, tauschen die beiden die Plätze, damit die Reihenfolge in der Liste stimmig bleibt.</td><td><em>Section moved to bar {bar} (undoable)</em></td></tr>
+          <tr><td>Set as loop range</td><td>Setzt den Loop-Bereich auf die Spanne dieses Abschnitts (von seinem Takt bis zum Takt des nächsten Abschnitts oder Liedende) und schaltet die Loop-Wiedergabe ein.</td><td><em>Loop range set to section “Chorus”: bars 7–12</em></td></tr>
+          <tr><td>Delete</td><td>Entfernt die Markierung (die Musik selbst bleibt unberührt).</td><td><em>Section deleted (undoable)</em></td></tr>
+          <tr><td>Add…</td><td>Öffnet den Dialog Add section marker am Takt des aktuellen Abspielkopfs.</td><td>—</td></tr>
+          <tr><td>Export MIDI with markers…</td><td>Öffnet den MIDI-Exportdialog und schreibt die Abschnittsmarkierungen als MIDI-Marker-Events neben den Noten.</td><td>Siehe <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a></td></tr>
+          <tr><td>Close</td><td>Schließt das Fenster; Änderungen sind bereits angewendet und widerrufbar.</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Jump, Rename, Move Up/Down, Set as loop range und Delete sind deaktiviert, wenn keine Zeile ausgewählt ist. Die Liste aktualisiert sich nach jeder Änderung sofort, und alle Bearbeitungen aus diesem Fenster lassen sich mit <kbd>⌘Z</kbd> rückgängig machen.</p>
+
+    <h2 id="tempo">6. Tempo- &amp; Taktart-Map</h2>
+    <p>Standardmäßig hat ein Lied ein Tempo und eine Taktart. Die Tempo- &amp; Taktart-Map erlaubt bis zu <strong>8 Tempowechsel</strong> (40–240 BPM) und bis zu <strong>8 Taktartwechsel</strong> an beliebigen Takten – zum Beispiel ein langsames Intro, das beim Refrain schneller wird, oder ein 3/4-Takt vor der Bridge. Öffnen Sie den Dialog über <strong>Arrange → Tempo &amp; meter map…</strong>, die Kopfzeilen-Schaltfläche <strong>Tempo &amp; meter…</strong> oder Rechtsklick ins Taktlineal → Tempo &amp; meter map….</p>
+
+    <figure class="shot w-720 center">
+      <img src="../../images/dialog-tempo-map.png" alt="Dialog Tempo &amp; time-signature map mit einer Tempo-Tabelle (Start bar, BPM), einer Taktart-Tabelle (Start bar, Time Signature), Schaltflächen zum Hinzufügen/Entfernen von Knoten, einem Hinweistext und OK / Cancel">
+      <figcaption><b>Abbildung 11-5</b>　Der Dialog Tempo- &amp; Taktart-Map. Tempo-Knoten stehen oben, Taktart-Knoten darunter; der erste Knoten jeder Tabelle ist bei Takt 1 festgelegt.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Teil des Dialogs</th><th>Details</th></tr></thead>
+        <tbody>
+          <tr><td>Tempo-Map (40–240 BPM, bis 8 Knoten)</td><td>Tabelle mit den Spalten <strong>Start bar</strong> und <strong>BPM</strong>. Die erste Zeile ist bei Takt 1 festgelegt und bestimmt das Grundtempo (derselbe Wert wie das BPM-Feld der Symbolleiste). <strong>Add tempo node</strong> legt eine neue Zeile an: standardmäßig ein Takt nach dem letzten Knoten, mit dessen BPM – bearbeiten Sie dann Starttakt und BPM. <strong>Remove tempo node</strong> löscht die markierte Zeile; die Takt-1-Zeile kann nicht entfernt werden.</td></tr>
+          <tr><td>Taktart-Map (nach Takt, bis 8 Wechselknoten)</td><td>Tabelle mit den Spalten <strong>Start bar</strong> und <strong>Time Signature</strong>. Verfügbar sind 4/4, 3/4, 2/4, 5/4 und 6/4. Die Takt-1-Zeile ist auf die Grundtaktart des Projekts festgelegt; <strong>Add meter node</strong> / <strong>Remove meter node</strong> funktionieren wie die Tempo-Schaltflächen.</td></tr>
+          <tr><td>Hinweiszeile</td><td><em>Time conversion is piecewise-integrated from beats to seconds; all tracks, WAV export and MIDI export use this tempo and meter map.</em> (Die Zeitumrechnung wird stückweise von Schlägen in Sekunden integriert; alle Spuren, der WAV-Export und der MIDI-Export verwenden diese Tempo- und Taktart-Map.)</td></tr>
+          <tr><td>OK / Cancel</td><td>OK wendet die Map auf das Lied an und schließt den Dialog; Cancel verwirft die Bearbeitungen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Nach dem Anwenden aktualisieren sich alle Editoren und die Taktpositions-Anzeige, und die Statusleiste bestätigt <em>Tempo &amp; meter map updated: 88 → 110 BPM (undoable)</em> (Tempo- &amp; Taktart-Map aktualisiert, widerrufbar) (bei einem einzigen Tempo nur der eine Wert). Die gesamte Map-Aktualisierung ist ein Undo-Schritt. So wirkt die Map auf den Rest der App:</p>
+    <ul class="checks">
+      <li><strong>Wiedergabe und Abspielkopf</strong> folgen den Tempowechseln Schlag für Schlag: Derselbe Takt dauert in einem 60-BPM-Abschnitt länger als in einem 120-BPM-Abschnitt.</li>
+      <li><strong>Zeitbasierte Umrechnungen</strong> – Sekundenanzeige, Loop-Timing, Audiolänge beim Export, MIDI-Export-Timing, Längen und Dehnung von Audioclips – werden stückweise über die Tempo-Knoten von Schlägen in Sekunden integriert; ein Tempowechsel ändert also, wie lange die Takte danach dauern.</li>
+      <li><strong>Taktartwechsel</strong> ändern ab diesem Takt, wie viele Schläge jeder Takt enthält; Lineal, Taktnummerierung und Taktlängen-Rechnung in jedem Editor folgen der Map.</li>
+      <li>Das <strong>BPM</strong>-Feld der Symbolleiste bearbeitet den Tempo-Knoten bei Takt 1; das Taktart-Feld der Symbolleiste bearbeitet die effektive Taktart am Liedanfang. Beide behalten ihr bisheriges Verhalten für Lieder ohne zusätzliche Knoten.</li>
+      <li>Projekte mit einem einzigen Tempo verhalten sich genau wie zuvor – die Map ist dann einfach ein Knoten bei Takt 1. Landen beim Anwenden zwei Knoten im Dialog auf demselben Starttakt, gewinnt der letzte; Starttakte über das Liedende hinaus werden auf das Lied begrenzt.</li>
+      <li>Akkordmarkierungen, Clips, Abschnitte und die Tempo-/Taktart-Maps werden alle in der Projektdatei gespeichert; Tempo- und Taktartwechsel werden auch vom MIDI-Export und Audioexport berücksichtigt (siehe <a href="export.html">Audioexport, Stems &amp; Mastering</a>).</li>
+    </ul>
+
+    <div class="tip">
+      <span class="tag">Tipp</span>So bauen Sie schnell ein klassisches Arrangement auf: Fügen Sie eine <strong>Verse</strong> bei Takt 1, einen <strong>Chorus</strong> dort hinzu, wo der Hook beginnt, und eine <strong>Bridge</strong> vor dem letzten Refrain. Klicken Sie dann im Markers-Fenster auf Chorus und drücken Sie <strong>Set as loop range</strong>, um es anzuhören, verwenden Sie <strong>Copy selected bars</strong> / <strong>Paste bars</strong>, um den Refrain später zu wiederholen, und <strong>Double structure</strong>, wenn Sie aus einer 8-Takt-Idee ein 16-Takt-Lied zum Weiterbearbeiten machen möchten. Jeder Schritt ist widerrufbar.
+    </div>
+
+    <h2 id="faq">7. Häufige Fragen</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Frage / Symptom</th><th>Antwort</th></tr></thead>
+        <tbody>
+          <tr><td>Warum springt ein Clip beim Ziehen von Takt zu Takt, statt flüssig zu gleiten?</td><td>Melodie- und Drum-Clips sind taktbasiert: Sie rasten auf ganze Takte ein, damit Clips am Raster ausgerichtet bleiben. Nur Audioclips bewegen sich frei in ¼-Schlag-Schritten.</td></tr>
+          <tr><td>Option-Ziehen eines Audioclips erzeugt keine Kopie.</td><td>Audioclips werden in der Arrangement-Ansicht nicht per Option-Ziehen dupliziert. Rechtsklick → Duplicate clip platziert eine Kopie direkt hinter dem Clip (oder verwenden Sie Kopieren/Einfügen in den Eigenschaften des Audioclips).</td></tr>
+          <tr><td>Ich habe den linken Rand eines Clips gekürzt, aber er hat sich nur verschoben.</td><td>Der Clip loopt, daher ist sein linker Rand ein Verschiebe-Griff. Verwenden Sie zuerst Remove loop, kürzen Sie den Anfang und stellen Sie den Loop dann mit Loop repeat… wieder her.</td></tr>
+          <tr><td>Das Löschen eines Clips hat meine Noten entfernt!</td><td>Ein Clip besitzt die Noten in seinem Bereich. <kbd>Delete</kbd> und Delete clip entfernen den Clip samt seinen Noten; drücken Sie <kbd>⌘Z</kbd> zum Rückgängigmachen und verwenden Sie <strong>Clip loop</strong> / <strong>Duplicate clip</strong>, wenn Sie das Muster behalten möchten.</td></tr>
+          <tr><td>„First drag on the bar ruler at the top of the arrangement view to select a bar range“ erscheint.</td><td>Copy / Paste / Insert / Delete / Move / Double / Halve benötigen eine Taktbereichsauswahl. Ziehen Sie zuerst über die Taktnummern im oberen Lineal; die ausgewählten Takte werden schraffiert, und die Statusleiste zeigt ihren Bereich.</td></tr>
+          <tr><td>„Cannot paste: exceeds the maximum bars or the tempo / meter node limit“ erscheint.</td><td>Das Einfügen der kopierten Takte würde das Lied länger als 64 Takte machen oder die Anzahl der Tempo-Knoten / Taktartwechsel über das Limit von 8 treiben. Löschen Sie zuerst einige Takte oder kürzen Sie den kopierten Bereich.</td></tr>
+          <tr><td>„Target is inside the selection: move the playhead to the target bar first“ erscheint.</td><td>Move selected bars to playhead braucht ein Ziel außerhalb des ausgewählten Bereichs. Klicken Sie außerhalb der Auswahl auf einen Takt im Lineal (oder eine leere Stelle einer Zeile) und führen Sie den Befehl dann erneut aus.</td></tr>
+          <tr><td>Was genau kopiert Copy selected bars?</td><td>Alle Spuren verknüpft: Noten und Clips, Audioclips (mit ihren Kürzungen/Fades/Teilungspunkten), Spur-Automation, Master-Automation, Abschnittsmarkierungen, Tempo-Knoten und Taktart-Knoten der ausgewählten Takte. Die System-Zwischenablage bleibt unberührt, und der Inhalt bleibt bis zum Schließen der App erhalten.</td></tr>
+          <tr><td>Warum hat Halve structure einen Takt mehr behalten als erwartet?</td><td>Das Lied wird nie kürzer als die aufgerundete erste Hälfte: Aus 25 Takten werden 13 (aufgerundet von 25 ÷ 2), damit der Takt, der die Mitte überspannt, erhalten bleibt. Verwenden Sie Delete selected bars, wenn Sie eine exakte Länge brauchen.</td></tr>
+          <tr><td>Kann ich eine Abschnittsmarkierung auf einen anderen Takt ziehen?</td><td>Nicht direkt im Lineal. Doppelklicken Sie die Markierung (oder Rechtsklick ins Lineal → Edit section…) und ändern Sie ihren Start bar, oder verwenden Sie Move Up / Move Down im Markers-Fenster, um sie einen Takt pro Klick zu verschieben.</td></tr>
+          <tr><td>Ich habe die Tempo-Map geändert – warum ändern sich meine Audioexport-Längen?</td><td>Audioexport und Clip-/Positions-Timing werden in Sekunden aus der Tempo-Map berechnet. Ein langsamerer Abschnitt lässt seine Takte länger dauern, sodass auch die exportierte WAV/MP3 länger ist. Stellen Sie das ursprüngliche Tempo mit dem BPM-Feld der Symbolleiste oder dem Map-Dialog wieder her (Rückgängig mit <kbd>⌘Z</kbd> funktioniert ebenfalls).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<nav class="pager">
+      <a class="prev" href="performance.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</span></a>
+      <a class="next" href="transport.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Wiedergabe, Loop &amp; Metronom</span></a>
+    </nav>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.2.3 · Screenshots in englischer Oberfläche</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

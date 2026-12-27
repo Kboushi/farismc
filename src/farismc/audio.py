@@ -87,6 +87,9 @@ class AudioEngine:
         self._master = 0.8
         self._voices: list[_Voice] = []
         self._next_id = 1
+        self._preview_buffer = np.zeros((0, 2), dtype=np.float32)
+        self._preview_pos = 0
+        self._preview_playing = False
         self.last_peak = 0.0
         self._stream = None
         self.available = False
@@ -148,6 +151,8 @@ class AudioEngine:
         self.available = False
         with self._lock:
             self._voices.clear()
+            self._preview_playing = False
+            self._preview_pos = 0
 
     # ------------------------------------------------------------------ 录音
     @property
@@ -364,6 +369,17 @@ class AudioEngine:
         if frames <= 0:
             return
         with self._lock:
+            if self._preview_playing:
+                total_p = len(self._preview_buffer)
+                if total_p == 0:
+                    self._preview_playing = False
+                else:
+                    p = self._preview_pos + int(frames)
+                    if p >= total_p:
+                        p = total_p
+                        self._preview_playing = False
+                    self._preview_pos = p
+        with self._lock:
             if not self._playing:
                 return
             total = len(self._buffer)
@@ -430,12 +446,60 @@ class AudioEngine:
             self._next_id += 1
             self._voices.append(_Voice(vid, buf))
 
+    # ------------------------------------------------------------------ 素材试听
+    @property
+    def preview_playing(self) -> bool:
+        return self._preview_playing
+
+    @property
+    def preview_position(self) -> int:
+        return self._preview_pos
+
+    def play_preview(self, buffer) -> bool:
+        """播放素材库试听缓冲（独立于工程播放缓冲，不打断工程播放）。"""
+        arr = np.asarray(buffer, dtype=np.float32)
+        if arr.ndim == 1:
+            arr = np.stack([arr, arr], axis=1)
+        if arr.ndim != 2 or arr.shape[1] != 2 or arr.shape[0] == 0:
+            return False
+        arr = np.nan_to_num(np.ascontiguousarray(arr, dtype=np.float32), nan=0.0, posinf=0.0, neginf=0.0)
+        with self._lock:
+            self._preview_buffer = arr
+            self._preview_pos = 0
+            self._preview_playing = True
+        return True
+
+    def stop_preview(self) -> None:
+        with self._lock:
+            self._preview_playing = False
+            self._preview_pos = 0
+
+    def _fill_preview(self, out: np.ndarray) -> None:
+        if not self._preview_playing:
+            return
+        total = len(self._preview_buffer)
+        if total == 0:
+            self._preview_playing = False
+            return
+        frames = len(out)
+        pos = self._preview_pos
+        filled = 0
+        while filled < frames and pos < total:
+            n = min(frames - filled, total - pos)
+            out[filled:filled + n] += self._preview_buffer[pos:pos + n]
+            pos += n
+            filled += n
+        self._preview_pos = pos
+        if pos >= total:
+            self._preview_playing = False
+
     # ------------------------------------------------------------------ 音频回调
     def _callback(self, outdata, frames, time_info, status) -> None:
         out = np.zeros((frames, 2), dtype=np.float32)
         with self._lock:
             if self._playing and len(self._buffer):
                 self._fill_playback(out)
+            self._fill_preview(out)
             self._mix_voices(out)
             out *= np.float32(self._master)
         self._mix_monitor(out)

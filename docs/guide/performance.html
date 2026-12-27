@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expression, Rhythm Tools &amp; Chords · FarisMC User Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Home</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="performance.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/performance.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/performance.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/performance.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/performance.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/performance.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="projects.html">Project Management</a>
+      <p class="group">Editing &amp; Creation</p>
+      <a href="tracks.html">Track Management</a>
+      <a href="piano-roll.html">Piano Roll (Melody Tracks)</a>
+      <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
+      <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
+      <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="audio.html">Audio Tracks &amp; Recording</a>
+      <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <a class="active" href="performance.html">Expression, Rhythm Tools &amp; Chords</a>
+      <a href="arrange.html">Arrangement, Clips, Markers &amp; Tempo Map</a>
+      <p class="group">Sound &amp; Output</p>
+      <a href="transport.html">Playback, Loop &amp; Metronome</a>
+      <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
+      <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
+      <a href="automation.html">Automation Curves</a>
+      <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
+      <a href="export.html">Export Audio, Stems &amp; Mastering</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Docs Home</a> / Expression, Rhythm Tools &amp; Chords</p>
+    <h1>Expression, Rhythm Tools &amp; Chords</h1>
+    <p class="lead">Notes alone do not make a performance. This chapter covers the tools that make a melody track feel played rather than typed: <strong>pitch bend and modulation controller lanes</strong> in the piano roll, the <strong>Rhythm &amp; Quantize Tools</strong> dialog (quantize, swing, groove templates and humanize), the <strong>Chord Editor</strong> for marking and laying down chords bar by bar, plus the <strong>Arpeggiator</strong> and <strong>Scale Lock</strong> sections of the Inspector. Everything here works on melody tracks and is saved with the project.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Screenshots in this chapter use the English UI; interface names in the text match the screenshots. Click any screenshot to enlarge.</span>
+    </div>
+
+    <h2 id="lanes">1. Controller Lanes: Pitch Bend &amp; Modulation</h2>
+    <p>Below the piano roll grid, FarisMC can show two optional controller lanes in addition to the velocity lane: a <strong>Pitch Bend</strong> lane and a <strong>Modulation</strong> lane. Both are hidden by default and are toggled from the View menu; the on / off state is remembered the next time you open the app.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Menu item (View menu)</th><th>Lane label</th><th>Range</th><th>What it edits</th></tr></thead>
+        <tbody>
+          <tr><td>Show Pitch Bend Lane</td><td>Pitch Bend</td><td>−2.00 to +2.00 semitones (centre line = no bend)</td><td>With a note selected: that note's own bend curve, drawn relative to the note's start and limited to the note's length. With no note selected: the track-wide bend curve.</td></tr>
+          <tr><td>Show Modulation Lane</td><td>Modulation</td><td>0 to 127 (CC1, centre line = 64)</td><td>The track-wide modulation curve (MIDI CC1).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The lanes are stacked below the velocity lane in the order <strong>Pitch Bend</strong> then <strong>Modulation</strong>. Each lane shows a dashed centre line and, when it contains points, a coloured curve with round control points.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Mouse gesture in a controller lane</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Left-click an empty spot</td><td>Adds a control point at the clicked height; the time snaps to the piano roll's snap grid (1/16 note = 0.25 beat).</td></tr>
+          <tr><td>Drag a control point</td><td>Moves it in both time (snapped) and value; the curve is redrawn live.</td></tr>
+          <tr><td>Drag up / down near the top or bottom</td><td>The value is clamped to the lane range (±2 semitones for pitch bend, 0–127 for modulation).</td></tr>
+          <tr><td>Right-click a control point → Delete Control Point</td><td>Removes that point from the curve.</td></tr>
+          <tr><td><kbd>⌘Z</kbd> / <kbd>⇧⌘Z</kbd></td><td>Undo / redo the last lane edit, like any note edit.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <span class="tag">Tip</span>To bend just one note (a guitar-style scoop or a bluesy lift on a held note), click the note so it is selected and then draw in the Pitch Bend lane — the lane switches to that note's own curve and only shows from the note's start to its end. Click an empty part of the piano roll to clear the selection and the lane returns to the track-wide curve. The Modulation lane is always track-wide.
+    </div>
+    <p>Controller curves are stored inside the project file with the track. Copying, cutting and pasting notes in the piano roll keeps each note's own bend and modulation points with it, and the curves are included when you undo or redo. Drum tracks and audio tracks have no controller lanes.</p>
+
+    <h2 id="expression">2. How Expression Sounds in Playback</h2>
+    <p>Controller curves are applied to each note's waveform at render time, for playback and for every kind of audio export. When a curve is empty nothing changes, so tracks without expression render exactly as before.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Curve</th><th>Effect on the sound</th></tr></thead>
+        <tbody>
+          <tr><td>Pitch bend (note curve first, otherwise track curve)</td><td>Shifts pitch smoothly between −2 and +2 semitones around the bent note, resampling the note's waveform so long bends do not change the note's length.</td></tr>
+          <tr><td>Modulation (CC1, note curve first, otherwise track curve)</td><td>Vibrato: at full modulation the pitch wobbles ±0.35 semitones at 5.5 Hz, plus a slight tremolo (up to 15% of the volume).</td></tr>
+          <tr><td>Channel aftertouch</td><td>A shallower vibrato (±0.18 semitones at 5.5 Hz at full pressure; cannot be drawn in the lanes, only recorded from an external MIDI keyboard, see section 3).</td></tr>
+          <tr><td>CC7 (Channel Volume) and CC11 (Expression)</td><td>Multiply the note's volume by the curve value ÷ 127 (127 = full level, 0 = silent).</td></tr>
+          <tr><td>CC74 (Timbre / Brightness)</td><td>Darkens the note by scaling the portion of the sound above 700 Hz; 127 leaves the note untouched.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">Note</span>These curves are FarisMC track data, not live knobs: they are rendered into the audio at playback and export time, and MIDI file export does not write them out (see <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>).
+    </div>
+
+    <h2 id="record-expr">3. Recording Expression from an External MIDI Keyboard</h2>
+    <p>If you have a MIDI keyboard with a pitch wheel, mod wheel or aftertouch, you can record expression together with the notes.</p>
+    <ol class="steps">
+      <li>Turn on <strong>MIDI Input → Enable External MIDI Input</strong> and make sure your device is detected (see <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>).</li>
+      <li>Select a melody track and press <kbd>R</kbd> to start recording as usual.</li>
+      <li>While recording, play notes and move the pitch wheel, the mod wheel (CC1), the channel aftertouch or any other controller.</li>
+      <li>Stop recording with <kbd>R</kbd> or <kbd>Space</kbd>. The notes are added to the track as usual, and the captured controller movements are merged into the track's curves:
+        <ul>
+          <li>Pitch wheel → Pitch Bend lane (track bend curve, ±2 semitones full scale);</li>
+          <li>Mod wheel (CC1) → Modulation lane (track mod curve, 0–127);</li>
+          <li>Channel aftertouch → the track's aftertouch curve;</li>
+          <li>Other controllers (for example CC7, CC11, CC74) → stored per controller number in the track's CC curves (up to 16 different controllers per track).</li>
+        </ul>
+      </li>
+      <li>The new points are merged with any curve points that already exist and sorted by time; the recording is committed as a single undo step, so one <kbd>⌘Z</kbd> removes both the notes and their expression from that take.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Tip</span>If you only moved the wheel and played no notes, the controller curves are still merged and the take is still undoable. Open the Pitch Bend or Modulation lane to see what was captured, and fine-tune it by dragging points.
+    </div>
+
+    <h2 id="rhythm">4. Rhythm &amp; Quantize Tools (Quantize, Swing, Groove, Humanize)</h2>
+    <p><strong>Tracks → Rhythm &amp; Quantize Tools…</strong> opens a dialog that shapes the timing and dynamics of the selected melody track in one pass. The dialog has five groups — Scope, Quantize, Swing, Humanize and Groove Template — and every group is applied only when its enable box is ticked.</p>
+
+    <figure class="shot w-520 center">
+      <img src="../images/dialog-rhythm-tools.png" alt="Rhythm &amp; Quantize Tools dialog">
+      <figcaption><b>Figure 10-1</b>　The Rhythm &amp; Quantize Tools dialog: Scope (Whole Track selected, Start Bar 1 / End Bar 24 disabled), Quantize (1/16, 100%), Swing (1/8, 60.0%, 100%), Humanize (0.020 beats, 10, 8%), Groove Template (8th Swing 60%, 100%) and the Apply / Cancel buttons</figcaption>
+    </figure>
+
+    <h3>Scope (which bars are affected)</h3>
+    <ul class="checks">
+      <li><strong>Whole Track</strong> — ticked by default; the whole melody track is processed and the Start Bar / End Bar spin boxes are disabled.</li>
+      <li>Untick it to process only a bar range: set <strong>Start Bar</strong> and <strong>End Bar</strong> (1-based, within the project's bar count).</li>
+      <li>If you had selected a bar range in the arrangement view before opening the dialog, Whole Track is off and Start Bar / End Bar are pre-filled with the selected range.</li>
+      <li>Notes that start inside the range are processed; notes outside it are untouched.</li>
+    </ul>
+
+    <h3>Quantize</h3>
+    <ul class="checks">
+      <li><strong>Enable Quantize</strong> — turns quantization on for this pass.</li>
+      <li><strong>Grid</strong> — 1/4, 1/8, 1/16 (default) or 1/32; the grid is a quarter, eighth, sixteenth or thirty-second note.</li>
+      <li><strong>Strength</strong> — 0–100% (default 100%). Each note's start moves toward the nearest grid line by this percentage: 100% snaps exactly to the grid, 50% moves it half way, 0% does nothing.</li>
+    </ul>
+
+    <h3>Swing</h3>
+    <ul class="checks">
+      <li><strong>Enable Swing</strong> — turns swing on.</li>
+      <li><strong>Grid</strong> — 1/8 (default) or 1/16: which note value forms the swing pairs.</li>
+      <li><strong>Swing Amount</strong> — 50.0–75.0% (default 60.0%). 50% is straight; the off-beat note of each pair is delayed to this position between the beat and the next pair, so 60% is a gentle swing and 66%+ is a shuffle.</li>
+      <li><strong>Strength</strong> — 0–100% (default 100%): how much of that delay is applied. Notes already on the beat are not moved.</li>
+    </ul>
+
+    <h3>Humanize</h3>
+    <ul class="checks">
+      <li><strong>Enable Humanize</strong> — turns humanization on.</li>
+      <li><strong>Timing Offset</strong> — 0–0.25 beats (default 0.020 beats): each note's start is shifted by a random amount within ±this value (it never goes below beat 0).</li>
+      <li><strong>Velocity Offset</strong> — 0–40 (default 10): each note's velocity is changed by a random integer within ±this value (kept between 1 and 127).</li>
+      <li><strong>Length Offset</strong> — 0–50% (default 8%): each note's length is scaled by a random factor within ±this percentage (minimum length 0.05 beat).</li>
+    </ul>
+
+    <h3>Groove Template</h3>
+    <ul class="checks">
+      <li><strong>Enable Groove</strong> — turns groove processing on.</li>
+      <li><strong>Template</strong> — a built-in feel, or a template you extracted yourself (default 8th Swing 60%):
+        <ul>
+          <li><strong>Straight 8th</strong> — even eighths (no offset).</li>
+          <li><strong>8th Swing 60%</strong> — off-beat eighth notes pushed back 20% of an eighth, slightly softer.</li>
+          <li><strong>8th Shuffle 66%</strong> — off-beat eighths pushed back to a triplet shuffle, softer.</li>
+          <li><strong>16th Shuffle</strong> — sixteenth notes in a shuffle pattern, softer on the off steps.</li>
+          <li><strong>Laid Back 16th</strong> — sixteenths progressively late with softer off steps.</li>
+          <li><strong>Push 16th</strong> — sixteenths early, slightly louder.</li>
+        </ul>
+      </li>
+      <li><strong>Strength</strong> — 0–100% (default 100%): scales both the timing and velocity offsets of the template.</li>
+      <li><strong>Extract Groove from Notes</strong> — analyses the notes of the current track within the chosen scope, averages each sixteenth's timing and velocity deviation and adds the result to the Template list as <strong>“Extracted: {track name}”</strong> (it is also selected and Enable Groove is ticked). The Timing Offset / Velocity Offset values of the extracted template are shown below the button. This way you can copy the feel of a groove track onto a melody track. The hint under the button reads “Use a built-in template or extract one from the current track”.</li>
+    </ul>
+
+    <h3>Applying the tools</h3>
+    <ol class="steps">
+      <li>Select the melody track in the track list (if a drum track, audio track or nothing is selected, the status bar shows “Select a melody track first” and no dialog opens).</li>
+      <li>Open <strong>Tracks → Rhythm &amp; Quantize Tools…</strong>, tick the tools you want, set the scope and parameters, and click <strong>Apply</strong> (or <strong>Cancel</strong> to discard).</li>
+      <li>The tools run in a fixed order: <strong>Quantize → Swing → Groove → Humanize</strong>. The whole pass is a single undo step.</li>
+      <li>The status bar confirms: “Rhythm tools: adjusted {count} notes (undoable)” or, if nothing changed, “Rhythm tools: no notes to adjust”.</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Note</span>Use Quantize first to tighten timing and Swing / Groove afterwards to add feel back; enabling Humanize together with Quantize gives a tight-but-human result, because Quantize straightens the notes and Humanize then adds small random offsets. Use one <kbd>⌘Z</kbd> to undo the whole pass and try different amounts.
+    </div>
+
+    <h2 id="arp">5. Arpeggiator</h2>
+    <p>Each melody track has its own arpeggiator, located in the <strong>Inspector</strong> panel (see <a href="instruments.html#inspector">Instruments, Effects &amp; Extensions</a>). It turns held chords into running arpeggios at playback and export time without changing the notes you drew.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Control</th><th>Values</th><th>Behaviour</th></tr></thead>
+        <tbody>
+          <tr><td>Enable Arpeggiator</td><td>Off / On</td><td>Off by default. When on, the status bar confirms “Arpeggiator: on” / “Arpeggiator: off”.</td></tr>
+          <tr><td>Mode</td><td>Up, Down, Up / Down, Random, As Played</td><td>Up (default) plays the chord from the lowest note up; Down from the highest down; Up / Down goes up then back down without repeating the top and bottom notes; Random picks notes at random; As Played keeps the order in which the chord tones appear in the track. When Octave Range is above 1, Up / Down / Random repeat the chord over each octave.</td></tr>
+          <tr><td>Rate</td><td>1/8, 1/16 (default), 1/32</td><td>The time between arpeggio steps: half a beat, a quarter beat or an eighth of a beat.</td></tr>
+          <tr><td>Gate</td><td>0.05–1.00 (default 0.80)</td><td>Length of each step as a fraction of the Rate: 1.00 makes the notes touch, lower values leave a gap between steps.</td></tr>
+          <tr><td>Octave Range</td><td>1–4 (default 1)</td><td>How many octaves the pattern spans; each extra octave adds the chord one octave higher.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>How chords are recognised: notes that start within 0.05 beat of each other form a group; a group with two or more different pitches is a chord, and any note lasting at least one Rate is expanded as well. Every expanded group plays one note per step for the duration of the original notes, with the average velocity of the chord. A single note with Octave Range 1 and a duration shorter than the Rate is left exactly as it is. The original notes stay in the piano roll and on the MIDI export; only playback, audio export and stems hear the arpeggiated result. Random mode uses a fixed seed per chord, so playback and every export sound identical. The arpeggiator settings are saved with the project and undoable like other edits.</p>
+    <div class="tip">
+      <span class="tag">Tip</span>Draw a long chord in the piano roll (all notes starting together and lasting a bar or more), enable the arpeggiator with Rate 1/16 and Gate 0.8, then try Up / Down with Octave Range 2 — you get a classic rolling piano arpeggio without writing a single extra note. If you want the arpeggio written out as real notes (for example to edit each step), turn the arpeggiator off and apply the pattern manually.
+    </div>
+
+    <h2 id="chords">6. Chord Editor</h2>
+    <p><strong>Tracks → Chord Editor…</strong> opens a dialog for working with harmony bar by bar: it previews any chord, can write that chord into the current bar as notes, and can mark bars with chord symbols that are saved with the project.</p>
+
+    <figure class="shot w-300 center">
+      <img src="../images/dialog-chord-editor.png" alt="Chord Editor dialog">
+      <figcaption><b>Figure 10-2</b>　The Chord Editor: Bar 8, Root Note C, Chord Type Dominant 7, symbol C7 with pitches C4 E4 G4 A#4, the current bar's marker G7, the chord progression 5: C · 6: Am7 · 7: Fmaj7 · 8: G7, the replace-notes checkbox and the four action buttons</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Element</th><th>English UI</th><th>Explanation</th></tr></thead>
+        <tbody>
+          <tr><td>Bar</td><td>Bar</td><td>1-based bar number, pre-filled with the bar at the playhead.</td></tr>
+          <tr><td>Root note</td><td>Root Note</td><td>C, C#, D, D#, E, F, F#, G, G#, A, A#, B.</td></tr>
+          <tr><td>Chord type</td><td>Chord Type</td><td>One of 17 chord types (table below); default Dominant 7.</td></tr>
+          <tr><td>Large symbol</td><td>e.g. C7</td><td>The chord name built from Root Note + Chord Type, updated as you change them.</td></tr>
+          <tr><td>Pitch preview</td><td>e.g. C4 E4 G4 A#4</td><td>The notes that will be written, in octave 4.</td></tr>
+          <tr><td>Current bar chord</td><td>Current bar chord: G7</td><td>The marker already stored for the chosen bar, or “No chord marked for this bar yet”.</td></tr>
+          <tr><td>Chord progression</td><td>Chord progression: 5: C  6: Am7  7: Fmaj7  8: G7</td><td>All chord markers in the project, in bar order (hidden when no bar is marked).</td></tr>
+          <tr><td>Replace option</td><td>Replace notes in the current bar when laying down a chord</td><td>Ticked by default. When laying down a chord, existing notes that start in that bar are removed first; untick to add the chord on top of them.</td></tr>
+          <tr><td>Lay Chord into Current Bar</td><td>Lay Chord into Current Bar</td><td>Writes the chord into the current bar of the selected melody track. Disabled when the current track is not a melody track.</td></tr>
+          <tr><td>Mark Current Bar</td><td>Mark Current Bar</td><td>Stores this chord symbol as the marker for the bar without touching any notes.</td></tr>
+          <tr><td>Clear Bar Marker</td><td>Clear Bar Marker</td><td>Removes the marker from the bar.</td></tr>
+          <tr><td>Close</td><td>Close</td><td>Closes the dialog; changes you already made are kept.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Chord types</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Chord Type</th><th>Symbol suffix</th><th>Example on C</th><th>Chord Type</th><th>Symbol suffix</th><th>Example on C</th></tr></thead>
+        <tbody>
+          <tr><td>Major</td><td>(none)</td><td>C</td><td>Major 7</td><td>maj7</td><td>Cmaj7</td></tr>
+          <tr><td>Minor</td><td>m</td><td>Cm</td><td>Minor 7</td><td>m7</td><td>Cm7</td></tr>
+          <tr><td>Diminished</td><td>dim</td><td>Cdim</td><td>Half-diminished 7</td><td>m7b5</td><td>Cm7b5</td></tr>
+          <tr><td>Augmented</td><td>aug</td><td>Caug</td><td>Diminished 7</td><td>dim7</td><td>Cdim7</td></tr>
+          <tr><td>Sus2</td><td>sus2</td><td>Csus2</td><td>Add 9</td><td>add9</td><td>Cadd9</td></tr>
+          <tr><td>Sus4</td><td>sus4</td><td>Csus4</td><td>Minor 9</td><td>m9</td><td>Cm9</td></tr>
+          <tr><td>Major 6</td><td>6</td><td>C6</td><td>Dominant 9</td><td>9</td><td>C9</td></tr>
+          <tr><td>Minor 6</td><td>m6</td><td>Cm6</td><td>7sus4</td><td>7sus4</td><td>C7sus4</td></tr>
+          <tr><td>Dominant 7</td><td>7</td><td>C7</td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Laying down a chord</h3>
+    <ol class="steps">
+      <li>Open a melody track, then choose <strong>Tracks → Chord Editor…</strong>.</li>
+      <li>Set the <strong>Bar</strong>, <strong>Root Note</strong> and <strong>Chord Type</strong>; check the large symbol and the pitch preview.</li>
+      <li>Leave “Replace notes in the current bar when laying down a chord” ticked to overwrite the bar's existing notes, or untick it to layer the chord over them.</li>
+      <li>Click <strong>Lay Chord into Current Bar</strong>. The chord is written with every note in <strong>octave 4</strong>, <strong>velocity 90</strong>, and each note lasting the <strong>whole bar</strong>. The status bar shows “Layed chord {symbol} into bar {bar} ({count} notes, undoable)”.</li>
+      <li>You can lay down several bars in a row without closing the dialog — a quick way to sketch a chord progression for a new song.</li>
+    </ol>
+
+    <h3>Marking chords</h3>
+    <ol class="steps">
+      <li>Set Bar, Root Note and Chord Type, then click <strong>Mark Current Bar</strong>. The status bar shows “Chord marker: bar {bar} {symbol}”, and the marker appears under “Current bar chord” and in the chord progression line.</li>
+      <li>To change a marker, pick the new chord and click Mark Current Bar again. To remove it, click <strong>Clear Bar Marker</strong> (“Cleared chord marker for bar {bar}”; if the bar has no marker you get “This bar has no chord marker yet”).</li>
+      <li>Markers are stored in the project file, undoable, and are purely informational — they do not create notes and are not written to exported MIDI files.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Tip</span>Markers are ideal for songwriting notes (“this bar is G7”) and as a reference when you later write bass lines or melodies. Lay down the chord only when you want actual notes: lay down a chord on a melody track, then use the Rhythm &amp; Quantize Tools to add swing or humanize, or the Arpeggiator to turn it into a rolling pattern.
+    </div>
+
+    <h2 id="scale">7. Scale Lock</h2>
+    <p>Each melody track also has a <strong>Scale Lock</strong> section in the Inspector (see <a href="instruments.html#inspector">Instruments, Effects &amp; Extensions</a>). It is a visual guide for writing in key rather than a restriction.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Control</th><th>Values</th><th>Behaviour</th></tr></thead>
+        <tbody>
+          <tr><td>Enable Scale Lock</td><td>Off / On</td><td>Off by default. Toggling it updates the piano roll immediately; the status bar shows “Scale lock updated”.</td></tr>
+          <tr><td>Root</td><td>C (default) to B</td><td>The tonic of the scale.</td></tr>
+          <tr><td>Scale</td><td>Major (default), Minor, Pentatonic, Harmonic Minor, Dorian, Mixolydian, Blues</td><td>The scale pattern applied on top of the root.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>When Scale Lock is on, rows of the piano roll that are outside the chosen scale are dimmed so the in-scale notes stand out. Nothing is blocked: you can still draw any note, existing notes are not moved or removed, and playback, export and MIDI export are unaffected. The setting is saved per track, is undoable, and only changes when you edit it.</p>
+    <div class="note">
+      <span class="tag">Note</span>Use Scale Lock together with the Chord Editor: mark your progression with chords from the same key, turn Scale Lock on for the melody track, and the piano roll will guide you to the notes that fit.
+    </div>
+
+    <h2 id="faq">8. FAQ</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question / Symptom</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>I don't see the Pitch Bend or Modulation lane.</td><td>Both lanes are hidden by default. Turn them on with View → Show Pitch Bend Lane / Show Modulation Lane; the choice is remembered for the next launch.</td></tr>
+          <tr><td>Why did the Pitch Bend lane shrink to one note?</td><td>A note is selected, so the lane edits that note's own bend curve (from the note's start to its end). Click an empty area of the piano roll to deselect and get the track-wide curve back.</td></tr>
+          <tr><td>I moved a controller point but can't delete it with Delete.</td><td>Right-click the point and choose Delete Control Point. Delete / Backspace in the piano roll removes selected notes only.</td></tr>
+          <tr><td>“Select a melody track first” appears when I open Rhythm &amp; Quantize Tools or Chord Editor's lay action.</td><td>The currently selected track is a drum or audio track (or there is none). Select a melody track in the track list.</td></tr>
+          <tr><td>Rhythm tools left my notes unchanged.</td><td>The status bar says “Rhythm tools: no notes to adjust”. Check that the chosen bar range actually contains notes, that at least one tool is ticked, and that Strength / Swing Amount / offsets are not zero (Swing Amount 50% means straight).</td></tr>
+          <tr><td>Where is the Extracted groove template saved?</td><td>It is added to the Template list of the open dialog for this session only, named “Extracted: {track name}”; to keep its effect on the track, click Apply in the same dialog. Built-in templates are always available.</td></tr>
+          <tr><td>Does the Arpeggiator change my notes?</td><td>No. It expands chords into arpeggios at playback and export time; the piano roll, the project file and MIDI export keep the original chords. Turn it off to get the original sustained chords back.</td></tr>
+          <tr><td>My arpeggio sounds random in playback but identical every time.</td><td>That is intentional: Random mode uses a fixed seed per chord, so playback, WAV export and stems always produce the same pattern.</td></tr>
+          <tr><td>Are chord markers exported to MIDI?</td><td>No. Markers are stored in the project for reference only; MIDI export writes notes (and, from the Markers window, arrangement markers), not chord symbols.</td></tr>
+          <tr><td>Does Scale Lock stop me from entering “wrong” notes?</td><td>No. It only dims out-of-scale rows as a guide; you can place any note and playback and export are unaffected.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<nav class="pager">
+      <a class="prev" href="lyrics.html"><span class="lbl">← Previous</span><span class="ttl">Vocals &amp; Lyrics</span></a>
+      <a class="next" href="arrange.html"><span class="lbl">Next →</span><span class="ttl">Arrangement, Clips, Markers &amp; Tempo Map</span></a>
+    </nav>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.3 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

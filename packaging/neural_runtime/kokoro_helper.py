@@ -4,7 +4,7 @@
 随「神经人声增强包」安装到 ~/Library/Application Support/FarisMC/runtimes/neural/，
 由 neural_voice 扩展通过子进程启动，协议为 stdin / stdout 上的 JSON 行：
 
-    请求：{"text": "hello", "voice": "af_heart", "lang": "en-us", "out": "/path/out.wav"}
+    请求：{"text": "hello", "voice": "af_heart", "lang": "en-us", "speed": 1.0, "out": "/path/out.wav"}
     响应：{"ok": true, "samples": 18432, "sr": 24000}
           {"ok": false, "error": "..."}
     退出：{"cmd": "quit"}（或关闭 stdin）
@@ -65,8 +65,13 @@ def _serve(kokoro, proto) -> int:
                 raise ValueError("empty text")
             voice = str(req.get("voice", "af_heart"))
             lang = str(req.get("lang", "en-us"))
+            try:
+                speed = float(req.get("speed", 1.0))
+            except (TypeError, ValueError):
+                speed = 1.0
+            speed = max(0.5, min(2.0, speed))
             out = Path(req["out"])
-            samples, sr = kokoro.create(text, voice=voice, speed=1.0, lang=lang)
+            samples, sr = kokoro.create(text, voice=voice, speed=speed, lang=lang)
             arr = np.asarray(samples, dtype=np.float32).reshape(-1)
             if arr.size == 0 or float(np.max(np.abs(arr))) < 1e-5:
                 raise ValueError("empty audio")

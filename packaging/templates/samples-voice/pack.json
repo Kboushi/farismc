@@ -1,0 +1,25 @@
+{
+  "format": 2,
+  "id": "my-sample-voice",
+  "name": "My Sample Voice",
+  "version": "1.0.0",
+  "description": "Recorded vowel samples (a/e/i/o/u) pitched by the built-in samples engine.",
+  "license": "",
+  "instruments": [
+    {
+      "key": "my-sample-voice-voice",
+      "label": "My Sample Voice",
+      "vocal": true,
+      "engine": "samples",
+      "samples": {
+        "a": "samples/a.wav",
+        "e": "samples/e.wav",
+        "i": "samples/i.wav",
+        "o": "samples/o.wav",
+        "u": "samples/u.wav"
+      },
+      "root_note": 60,
+      "loop": true
+    }
+  ]
+}

@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
       <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
       <a href="recording.html">Aufnahme &amp; Quantisierung</a>
+      <a href="audio.html">Audiospuren &amp; Aufnahme</a>
       <a href="lyrics.html">Gesang &amp; Songtext</a>
+      <a href="performance.html">Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</a>
+      <a href="arrange.html">Arrangement, Clips, Markierungen &amp; Tempo Map</a>
       <p class="group">Klang &amp; Ausgabe</p>
       <a href="transport.html">Wiedergabe, Loop &amp; Metronom</a>
       <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
       <a href="mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
       <a href="automation.html">Automationskurven</a>
       <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
-      <a href="export.html">WAV-Export</a>
+      <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Dokumentation</a> / Klavierrollen-Editor (Melodiespuren)</p>
+<p class="crumb"><a href="../index.html">Dokumentation</a> / Klavierrollen-Editor (Melodiespuren)</p>
     <h1>Klavierrollen-Editor (Melodiespuren)</h1>
-    <p class="lead">Der Klavierrollen-Editor (Piano Roll) ist der Arbeitsbereich für Melodiespuren: Die vertikale Achse zeigt die Tonhöhe, die horizontale die Zeit. Sie können Noten im Raster mit der Maus erstellen, verschieben und verlängern, mit der Velocity-Leiste die Anschlagstärke jeder Note steuern, Phrasen über die Zwischenablage kopieren bzw. einfügen und den Songtext direkt auf die Noten schreiben. Dieses Kapitel beschreibt die Arbeitsschritte der Reihe nach.</p>
+    <p class="lead">Der Klavierrollen-Editor (Piano Roll) ist der Arbeitsbereich für Melodiespuren: Die vertikale Achse zeigt die Tonhöhe, die horizontale die Zeit. Sie können Noten im Raster mit der Maus erstellen, verschieben und verlängern, mit der Velocity-Leiste die Anschlagstärke jeder Note steuern, in zwei optionalen Controller-Spuren Pitch-Bend- und Modulationskurven zeichnen, Phrasen über die Zwischenablage kopieren bzw. einfügen und den Songtext direkt auf die Noten schreiben. Dieses Kapitel beschreibt die Arbeitsschritte der Reihe nach.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -63,7 +66,8 @@
     <h2 id="open">1. Klavierrollen-Editor öffnen</h2>
     <ol class="steps">
       <li>Klicken Sie in der Spurenliste links auf eine <strong>Melodiespur</strong> (mit dem Typ-Etikett „Melody“, z. B. „Piano Lead“ im Beispielprojekt).</li>
-      <li>Der rechte Bearbeitungsbereich wechselt automatisch zum Klavierrollen-Editor: Links liegt die vertikale Klaviertastatur, oben das Takt-Lineal, in der Mitte das Notenraster, unten die Velocity-Leiste.</li>
+      <li>Der rechte Bearbeitungsbereich wechselt automatisch zum Klavierrollen-Editor: Links liegt die vertikale Klaviertastatur, oben das Takt-Lineal, in der Mitte das Notenraster, unten die Velocity-Leiste (darunter liegen die optionalen Pitch-Bend- und Modulationsspuren, wenn sie eingeschaltet sind).</li>
+      <li>Um dieselben Noten im Zusammenhang des ganzen Stücks zu sehen – als Clips, neben Abschnittsmarkierungen und Tempo-Map –, wechseln Sie mit der Schaltfläche „Arrange“ in der Symbolleiste oder über Arrange → Arrange in die Arrangement-Ansicht (siehe <a href="arrange.html">Arrangement, Clips, Markierungen &amp; Tempo Map</a>).</li>
       <li>Hat die Spur noch keine Noten, erscheint in der Mitte des Rasters der Hinweis „Click or drag on empty space to add a note“ (Klicken oder ziehen Sie auf eine leere Stelle, um eine Note hinzuzufügen).</li>
     </ol>
 
@@ -87,8 +91,13 @@
           <tr><td>Klaviatur links</td><td>C5, C4 …</td><td>Zeigt die Tonhöhen; klicken Sie auf eine beliebige Taste, um die Tonhöhe anzuhören (Anschlagstärke 100).</td></tr>
           <tr><td>Notenraster</td><td>—</td><td>Horizontal verläuft die Zeit (Takt-, Schlag- und 1/16-Linien mit unterschiedlicher Strichstärke), vertikal die Tonhöhe (Zeilen der schwarzen Tasten haben einen dunkleren Hintergrund).</td></tr>
           <tr><td>Velocity-Leiste</td><td>Velocity lane</td><td>Liegt am unteren Rand des Rasters; jeder senkrechte Balken entspricht der Anschlagstärke einer Note und lässt sich direkt per Ziehen ändern. Ein- und ausblendbar über „View → Show Velocity Lane“.</td></tr>
+          <tr><td>Pitch-Bend-Spur</td><td>Pitch Bend</td><td>Optionale Controller-Spur unterhalb der Velocity-Leiste: Zeichnen Sie eine Pitch-Bend-Kurve von ±2 Halbtönen (ist eine Note ausgewählt, gehört die Kurve zu dieser Note, sonst gilt sie für die ganze Spur). Ein-/ausblendbar über „View → Show Pitch Bend Lane“. Siehe <a href="performance.html#lanes">Controller-Spuren</a>.</td></tr>
+          <tr><td>Modulationsspur</td><td>Modulation</td><td>Optionale Controller-Spur unterhalb der Pitch-Bend-Spur: Zeichnen Sie die spurweite Modulationskurve (MIDI CC1, 0–127). Ein-/ausblendbar über „View → Show Modulation Lane“.</td></tr>
         </tbody>
       </table>
+    </div>
+    <div class="note">
+      <span class="tag">Hinweis</span>Ist <strong>Scale Lock</strong> für die Spur eingeschaltet (im Inspector-Panel rechts), werden die Zeilen des Klavierrollen-Editors, die außerhalb der gewählten Tonleiter liegen, schattiert, sodass die leitereigenen Noten hervortreten. Es ist nur eine visuelle Hilfe – Sie können weiterhin jede Note erstellen. Siehe <a href="performance.html#scale">Scale Lock</a>.
     </div>
 
     <h2 id="create">3. Noten erstellen</h2>
@@ -205,6 +214,10 @@
       </table>
     </div>
 
+    <div class="note">
+      <span class="tag">Hinweis</span>Um <strong>ganze Takte</strong> zu kopieren oder zu verschieben – einschließlich Clips und Audio-Clips –, verwenden Sie stattdessen das Menü Arrange: Copy selected bars (<kbd>⇧⌘C</kbd>), Paste bars (<kbd>⇧⌘V</kbd>), Insert empty bars, Delete selected bars und Move selected bars to playhead (ausgewählte Takte kopieren, Takte einfügen, leere Takte einfügen, ausgewählte Takte löschen, ausgewählte Takte an den Abspielkopf verschieben). Siehe <a href="arrange.html#structure">Taktbereich-Auswahl &amp; Struktur-Operationen</a>.
+    </div>
+
     <h3>8.1 Schritte: am Abspielkopf einfügen</h3>
     <ol class="steps">
       <li>Wählen Sie die zu kopierenden Noten aus und drücken Sie <kbd>⌘C</kbd>.</li>
@@ -254,6 +267,9 @@
       </table>
     </div>
 
+    <h3>9.3 Clips und die Arrangement-Ansicht</h3>
+    <p>In der Arrangement-Ansicht erscheinen die Noten dieser Spur als Clips auf der Spurenzeile; dort können Sie sie verschieben, kopieren, in Schleife wiederholen und kürzen, und ein Doppelklick auf einen Clip springt direkt zurück in den Klavierrollen-Editor am Anfangstakt des Clips. Noten und Clips sind zwei Ansichten derselben Daten: Alles, was Sie hier zeichnen, ist dort sofort sichtbar. Details zu Clips, Abschnittsmarkierungen und Tempo-Map finden Sie unter <a href="arrange.html">Arrangement, Clips, Markierungen &amp; Tempo Map</a>. Für schnellere Rhythmus-Korrekturen und das Schreiben von Akkorden direkt an den Noten siehe <a href="performance.html#rhythm">Rhythmus- &amp; Quantisierungswerkzeuge</a> (Tracks → Rhythm &amp; Quantize Tools…) und den <a href="performance.html#chords">Akkorde-Editor</a>.</p>
+
     <h2 id="lyrics">10. Songtext auf den Noten anzeigen</h2>
     <p>Wenn Sie für eine Melodiespur einen Songtext eingegeben haben, zeigt jede Note direkt die passende Silbe an – so sehen Sie den Songtext beim Bearbeiten der Melodie stets im Blick.</p>
     <ul class="checks">
@@ -285,15 +301,17 @@
           <tr><td>Delete reagiert nicht?</td><td>Vergewissern Sie sich, dass der Fokus im Klavierrollen-Editor liegt (klicken Sie zuerst einmal ins Raster) und Noten ausgewählt sind; alternativ per Rechtsklick auf eine Note „Delete Note“ wählen.</td></tr>
           <tr><td>Warum fügen die Buchstabentasten der Tastatur keine Noten ein?</td><td>Buchstabentasten spielen das virtuelle Klavier; bei gedrückter ⌘-, Control- oder Option-Taste wird kein Anschlag ausgelöst. Details unter <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>.</td></tr>
           <tr><td>Velocity-Leiste nicht sichtbar?</td><td>Aktivieren Sie im Menü View → Show Velocity Lane das Häkchen; der Zustand wird gespeichert und bleibt beim nächsten Start erhalten.</td></tr>
+          <tr><td>Wie füge ich Pitch Bend oder Modulation unter den Noten hinzu?</td><td>Schalten Sie View → Show Pitch Bend Lane und/oder View → Show Modulation Lane ein; die Spuren erscheinen unter der Velocity-Leiste und werden durch Klicken und Ziehen gezeichnet, wie die Velocity-Balken. Siehe <a href="performance.html#lanes">Controller-Spuren</a>.</td></tr>
+          <tr><td>Warum sind manche Tonhöhen-Zeilen dunkler als andere?</td><td>Entweder handelt es sich um eine Zeile der schwarzen Tasten, oder Scale Lock ist für die Spur eingeschaltet und diese Tonhöhe liegt außerhalb der gewählten Tonleiter (Inspector-Panel → Scale Lock). Es wird nichts blockiert; siehe <a href="performance.html#scale">Scale Lock</a>.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="tracks.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Spurverwaltung</span></a>
       <a class="next" href="drum-machine.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Step-Sequenzer (Drum-Spuren)</span></a>
     </nav>
-    <div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v0.6.0 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.2.3 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mixeur : EQ, compression, bus & envois · Guide FarisMC</title>
+<title>Mixeur : EQ, compression, bus &amp; envois · Guide FarisMC</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
       <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
       <a href="recording.html">Enregistrement &amp; quantification</a>
+      <a href="audio.html">Pistes audio &amp; enregistrement</a>
       <a href="lyrics.html">Voix &amp; paroles</a>
+      <a href="performance.html">Expression, outils rythmiques &amp; accords</a>
+      <a href="arrange.html">Arrangement, clips, marqueurs &amp; carte de tempo</a>
       <p class="group">Son &amp; sortie</p>
       <a href="transport.html">Lecture, boucle &amp; métronome</a>
       <a href="instruments.html">Instruments, effets &amp; extensions</a>
       <a class="active" href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
       <a href="automation.html">Courbes d'automatisation</a>
       <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
-      <a href="export.html">Export WAV</a>
+      <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Documentation</a> / Mixeur : EQ, compression, bus &amp; envois</p>
+<p class="crumb"><a href="../index.html">Documentation</a> / Mixeur : EQ, compression, bus &amp; envois</p>
     <h1>Mixeur : EQ, compression, bus &amp; envois</h1>
-    <p class="lead">Le mixeur (Mixer) déploie chaque piste en une <strong>bande de canal (Channel Strip)</strong> : vous y activez l'égaliseur trois bandes et le compresseur, réglez la panoramique et le fader, choisissez l'effet intégré et son dosage sec/humide, envoyez le son vers les pistes de retour réverbération / délai, et vous pouvez aussi regrouper plusieurs pistes dans un <strong>bus (Bus)</strong> pour les contrôler ensemble ; la bande <strong>sortie principale (Master)</strong>, fixée tout à droite, gère le volume général et le limiteur.</p>
+    <p class="lead">Le mixeur (Mixer) déploie chaque piste en une <strong>bande de canal (Channel Strip)</strong> : vous y activez l'égaliseur trois bandes et le compresseur, réglez la panoramique et le fader, choisissez l'effet intégré et son dosage sec/humide, envoyez le son vers les pistes de retour réverbération / délai, et vous pouvez aussi regrouper plusieurs pistes dans un <strong>bus (Bus)</strong> pour les contrôler ensemble ; la bande <strong>sortie principale (Master)</strong>, fixée tout à droite, gère le volume général, le limiteur et la chaîne de <strong>Mastering</strong> (EQ master, compresseur de bus, cible de loudness et limiteur brickwall). Les pistes audio apparaissent dans le mixeur comme les pistes mélodiques et de batterie, sous forme de bandes de canal ordinaires.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -69,20 +72,20 @@
 
     <figure class="shot w-820">
       <img src="../../images/mixer-view.png" alt="Vue Mixer : le bouton Mixer de la barre d'outils est sélectionné ; la zone d'édition affiche 7 bandes de canal de piste, Bus 1, deux pistes de retour et la bande Master fixe à droite">
-      <figcaption><b>Figure 11-1</b>　Vue Mixer (Mixer · 7 tracks) : bandeau d'information en haut et bouton « + Bus » ; la zone de bandes de canal défilable horizontalement à gauche contient dans l'ordre les pistes (1 Piano Lead … 7 Rap · Male Vocal), le bus Bus 1, puis les pistes de retour Return · Reverb et Return · Delay ; tout à droite, la bande Master (sortie principale) reste fixe. La bande de canal Vocal sélectionnée est entourée d'un cadre bleu ; la barre d'état affiche le résultat de l'action précédente</figcaption>
+      <figcaption><b>Figure 14-1</b>　Vue Mixer (Mixer · 7 tracks) : bandeau d'information en haut et bouton « + Bus » ; la zone de bandes de canal défilable horizontalement à gauche contient dans l'ordre les pistes (1 Piano Lead … 7 Rap · Male Vocal), le bus Bus 1, puis les pistes de retour Return · Reverb et Return · Delay ; tout à droite, la bande Master (sortie principale) reste fixe. La bande de canal Vocal sélectionnée est entourée d'un cadre bleu ; la barre d'état affiche le résultat de l'action précédente</figcaption>
     </figure>
 
     <p>Le mixeur se compose de quatre zones :</p>
     <ul class="checks">
       <li><strong>Bandeau d'information supérieur</strong> : à gauche, l'indication « Click a strip to select its track · Double-click to edit EQ and compressor » (cliquez sur une bande pour sélectionner sa piste · double-cliquez pour régler l'EQ et le compresseur) ; à droite, le bouton « + Bus » (voir section 6).</li>
-      <li><strong>Zone des bandes de canal</strong> : les bandes de toutes les pistes sont disposées dans l'ordre de la liste des pistes, suivies des bandes de bus (Bus 1, Bus 2…) et de deux pistes de retour fixes (Return · Reverb, Return · Delay). Quand il y en a beaucoup, faites défiler horizontalement avec la molette de la souris ou la barre de défilement en bas.</li>
+      <li><strong>Zone des bandes de canal</strong> : les bandes de toutes les pistes — mélodiques, batterie et <a href="audio.html">audio</a> — sont disposées dans l'ordre de la liste des pistes, suivies des bandes de bus (Bus 1, Bus 2…) et de deux pistes de retour fixes (Return · Reverb, Return · Delay). Quand il y en a beaucoup, faites défiler horizontalement avec la molette de la souris ou la barre de défilement en bas.</li>
       <li><strong>Bande de sortie principale (Master)</strong> : fixée tout à droite du mixeur, elle ne défile pas avec les bandes de canal et reste toujours visible (voir section 7).</li>
       <li><strong>Liste des pistes à gauche et paroles / clavier en bas</strong> : conservés en même temps que la vue Mixer. Cliquer sur une bande de canal sélectionne la piste correspondante, et la carte de la piste à gauche s'illumine en même temps.</li>
     </ul>
 
     <figure class="shot w-140 center">
       <img src="../../images/mixer-strip.png" alt="Bande de canal de la piste Vocal : EQ et COMP activés, effet None, routage bus Master, envoi réverbération -8.0 dB Post, envoi délai -12.0 dB Pre">
-      <figcaption><b>Figure 11-2</b>　Bande de canal de la piste Vocal : en haut à gauche, le bouton de réinitialisation ; EQ et COMP sont tous deux activés, l'effet (Effect) est sur None et le routage bus sur Master ; les deux potentiomètres d'envoi en dessous sont la réverbération (−8.0 dB, Post) et le délai (−12.0 dB, Pre)</figcaption>
+      <figcaption><b>Figure 14-2</b>　Bande de canal de la piste Vocal : en haut à gauche, le bouton de réinitialisation ; EQ et COMP sont tous deux activés, l'effet (Effect) est sur None et le routage bus sur Master ; les deux potentiomètres d'envoi en dessous sont la réverbération (−8.0 dB, Post) et le délai (−12.0 dB, Pre)</figcaption>
     </figure>
 
     <p>Une bande de canal de piste contient, de haut en bas, les contrôles suivants :</p>
@@ -92,7 +95,7 @@
         <tbody>
           <tr><td>Bouton ↺ en haut à gauche (Reset)</td><td>Réinitialiser tous les réglages de mixage de cette piste (Reset all mix settings for this track)</td><td>Rétablit en un clic les valeurs par défaut du volume, de la panoramique, du mute / solo, de l'effet, des envois, de l'égaliseur, du compresseur et de l'automatisation de cette piste ; annulable. Voir section 9.</td></tr>
           <tr><td>Numéro + nom de piste</td><td>—</td><td>Par exemple « 2 Vocal ». La bande sélectionnée est entourée d'un cadre bleu.</td></tr>
-          <tr><td>Étiquette de timbre</td><td>Vocal / Electric Piano / Drums…</td><td>Affiche le timbre actuel en lecture seule ; une piste batterie affiche « Drums » (batterie).</td></tr>
+          <tr><td>Étiquette de timbre</td><td>Vocal / Electric Piano / Drums…</td><td>Affiche le timbre actuel en lecture seule ; une piste batterie affiche « Drums » (batterie), et une piste audio affiche « audio ».</td></tr>
           <tr><td>Interrupteur <code>EQ</code></td><td>Égaliseur trois bandes : low shelf / mid peak / high shelf (interrupteur)<br>Three-band EQ: low shelf / mid peak / high shelf (toggle)</td><td>Cliquez pour activer / désactiver directement l'égaliseur de cette piste (bleu = activé), sans ouvrir de boîte de dialogue.</td></tr>
           <tr><td>Interrupteur <code>COMP</code></td><td>Interrupteur du compresseur (seuil / taux de compression / attaque / relâchement)<br>Compressor toggle (threshold / ratio / attack / release)</td><td>Cliquez pour activer / désactiver directement le compresseur de cette piste.</td></tr>
           <tr><td><code>M</code> / <code>S</code></td><td>Mute (muet) / Solo : n'entendre que les pistes en solo</td><td>Synchronisé avec les boutons M / S des cartes de piste à gauche.</td></tr>
@@ -143,7 +146,7 @@
 
     <figure class="shot w-440 center">
       <img src="../../images/dialog-channel.png" alt="Boîte de dialogue Channel : groupes de paramètres Equalizer (EQ) et Compressor, liste de préréglages, source de sidechain et passe-haut de sidechain, boutons Reset / OK / Cancel en bas">
-      <figcaption><b>Figure 11-3</b>　Boîte de dialogue « Channel — Vocal » : la partie supérieure est l'égaliseur (activé : low shelf +2.0 dB @ 120 Hz, médium −1.5 dB @ 1200 Hz Q 1.20, high shelf +2.0 dB @ 8000 Hz) ; la partie inférieure est le compresseur (activé : seuil −18.0 dB, taux 3.0 : 1, attaque 15 ms, relâchement 120 ms, compensation 2.0 dB, source de sidechain Drums · Rap Beat, passe-haut de sidechain 120 Hz)</figcaption>
+      <figcaption><b>Figure 14-3</b>　Boîte de dialogue « Channel — Vocal » : la partie supérieure est l'égaliseur (activé : low shelf +2.0 dB @ 120 Hz, médium −1.5 dB @ 1200 Hz Q 1.20, high shelf +2.0 dB @ 8000 Hz) ; la partie inférieure est le compresseur (activé : seuil −18.0 dB, taux 3.0 : 1, attaque 15 ms, relâchement 120 ms, compensation 2.0 dB, source de sidechain Drums · Rap Beat, passe-haut de sidechain 120 Hz)</figcaption>
     </figure>
 
     <h3>3.1 Aperçu des paramètres d'égalisation (Equalizer (EQ))</h3>
@@ -232,7 +235,7 @@
     <ul class="checks">
       <li><strong>Sidechain source</strong> : par défaut « None (self) » (aucune : la piste elle-même) — le compresseur est piloté par le signal de la piste elle-même. Si vous choisissez une autre piste dans la liste (par exemple <code>Drums · Rap Beat</code>), le compresseur est alors piloté par le signal de cette piste. Info-bulle : « Sidechain compression: the selected track drives the compressor; its signal is not added to the output » (compression sidechain : la piste sélectionnée pilote le compresseur, son signal n'est pas ajouté à la sortie).</li>
       <li><strong>Sidechain HPF</strong> : 0 désactive le filtre ; une valeur saisie entre 1 et 79 est automatiquement enregistrée à 80 Hz ; la plage valide est 80–300 Hz. Une fois activé, seul le « signal de détection » est filtré en passe-haut, ce qui limite l'influence des graves (grosse caisse, etc.) sur la détection, sans modifier le timbre de sortie de la piste. Info-bulle : « Sidechain high-pass filter: 0 = off, 80–300 Hz when on; affects detection only, not the output » (filtre passe-haut du sidechain : 0 = désactivé, 80–300 Hz une fois activé ; n'affecte que la détection, pas la sortie).</li>
-      <li>L'usage typique du sidechain est de <strong>« laisser la batterie faire de la place à la voix »</strong> : à chaque frappe de la batterie, la voix est légèrement réduite, la batterie plus claire et l'ensemble plus compact. Le compresseur de Vocal sur la figure 11-3 est justement configuré ainsi : source Drums · Rap Beat, passe-haut de sidechain à 120 Hz.</li>
+      <li>L'usage typique du sidechain est de <strong>« laisser la batterie faire de la place à la voix »</strong> : à chaque frappe de la batterie, la voix est légèrement réduite, la batterie plus claire et l'ensemble plus compact. Le compresseur de Vocal sur la figure 14-3 est justement configuré ainsi : source Drums · Rap Beat, passe-haut de sidechain à 120 Hz.</li>
       <li>La boîte de dialogue de mixage des bus <strong>ne comporte pas</strong> de réglage de sidechain (le sidechain n'existe que sur les pistes).</li>
     </ul>
 
@@ -267,7 +270,7 @@
     <p>Les pistes de retour sont au nombre de deux et toujours présentes ; elles sont affichées en fin de zone des bandes de canal (après les bus, avant la sortie principale) : <code>Return · Reverb</code> et <code>Return · Delay</code>.</p>
     <figure class="shot w-140 center">
       <img src="../../images/mixer-return.png" alt="Bande de canal du retour Return · Reverb : titre, étiquette Return, fader, vumètre et lecture -1.9 dB">
-      <figcaption><b>Figure 11-4</b>　Retour Return · Reverb : uniquement un fader de niveau, un vumètre et une lecture en dB, 80 % par défaut (−1.9 dB) ; les envois de réverbération de toutes les pistes sont additionnés ici puis contrôlés ensemble</figcaption>
+      <figcaption><b>Figure 14-4</b>　Retour Return · Reverb : uniquement un fader de niveau, un vumètre et une lecture en dB, 80 % par défaut (−1.9 dB) ; les envois de réverbération de toutes les pistes sont additionnés ici puis contrôlés ensemble</figcaption>
     </figure>
     <ul class="checks">
       <li>La piste de retour additionne les signaux envoyés par toutes les pistes, les traite avec sa propre réverbération ou son propre délai, <strong>ne sort que le signal humide</strong>, puis multiplie le tout par le niveau de retour (fader 0–100 %, 80 % par défaut soit −1.9 dB) et rejoint directement la sortie principale. Info-bulle : « Return level: outputs only the wet signal of sends through reverb / delay » (niveau du retour : ne sort que le signal humide des envois après réverbération / délai).</li>
@@ -292,8 +295,8 @@
     <ol class="steps">
       <li>Dans le mixeur, trouvez la bande de canal de Vocal.</li>
       <li>Poussez le potentiomètre de la première ligne d'envoi (réverbération) à environ 40 % : la lecture indique <code>-8.0 dB</code> ; laissez le bouton de droite sur <strong>Post</strong> (après le fader), c'est-à-dire qu'il suit le fader.</li>
-      <li>Écoutez en lecture ; si la réverbération est trop humide / trop sèche, faites glisser le fader de la piste de retour <code>Return · Reverb</code> pour ajuster globalement la quantité de réverbération (figure 11-4).</li>
-      <li>Si vous souhaitez que « la queue de réverbération reste même quand on baisse le fader de Vocal », passez le bouton à droite de cette ligne d'envoi sur <strong>Pre</strong> (avant le fader ; le bouton affiche alors Pre, surligné en bleu). Sur la figure 11-2, l'envoi de délai de Vocal est justement en Pre.</li>
+      <li>Écoutez en lecture ; si la réverbération est trop humide / trop sèche, faites glisser le fader de la piste de retour <code>Return · Reverb</code> pour ajuster globalement la quantité de réverbération (figure 14-4).</li>
+      <li>Si vous souhaitez que « la queue de réverbération reste même quand on baisse le fader de Vocal », passez le bouton à droite de cette ligne d'envoi sur <strong>Pre</strong> (avant le fader ; le bouton affiche alors Pre, surligné en bleu). Sur la figure 14-2, l'envoi de délai de Vocal est justement en Pre.</li>
       <li>Pour couper complètement un envoi, poussez le potentiomètre correspondant tout à gauche (<code>-∞ dB</code>).</li>
     </ol>
 
@@ -309,13 +312,13 @@
 
     <figure class="shot w-140 center">
       <img src="../../images/mixer-bus.png" alt="Bande de canal du bus Bus 1 : nom, bouton de suppression X, étiquette Bus, interrupteurs EQ/COMP, bouton crayon, panoramique, fader et vumètre, lecture en dB et liste Effect">
-      <figcaption><b>Figure 11-5</b>　Bande de canal du bus Bus 1 : le <code>×</code> en haut à droite est le bouton de suppression ; par rapport à une bande de piste, elle n'a ni potentiomètre d'envoi, ni liste de routage bus, ni curseur de dosage d'effet ; les autres contrôles (EQ / COMP, crayon, panoramique, fader, vumètre, Effect) sont identiques à ceux d'une bande de piste</figcaption>
+      <figcaption><b>Figure 14-5</b>　Bande de canal du bus Bus 1 : le <code>×</code> en haut à droite est le bouton de suppression ; par rapport à une bande de piste, elle n'a ni potentiomètre d'envoi, ni liste de routage bus, ni curseur de dosage d'effet ; les autres contrôles (EQ / COMP, crayon, panoramique, fader, vumètre, Effect) sont identiques à ceux d'une bande de piste</figcaption>
     </figure>
 
     <h3>6.2 Router des pistes vers un bus</h3>
     <ol class="steps">
       <li>Sur la bande de canal de la piste à regrouper, trouvez la <strong>liste déroulante Bus</strong> en bas (elle affiche <code>Master</code> par défaut ; info-bulle : « routage vers un bus : sortie principale ou un bus »).</li>
-      <li>Ouvrez la liste et choisissez un nom de bus comme <code>Bus 1</code>. Sur la figure 11-1, les listes de Piano Lead et de Piano · Arpeggio affichent toutes deux <code>Bus 1</code>.</li>
+      <li>Ouvrez la liste et choisissez un nom de bus comme <code>Bus 1</code>. Sur la figure 14-1, les listes de Piano Lead et de Piano · Arpeggio affichent toutes deux <code>Bus 1</code>.</li>
       <li>Répétez l'opération pour router d'autres pistes vers le même bus ; pour sortir une piste du bus, remettez simplement la liste sur <code>Master</code> (sortie principale).</li>
     </ol>
     <p>Une fois la piste routée vers un bus, son signal suit ce parcours :</p>
@@ -323,7 +326,7 @@
       <li>Traitement de la piste elle-même : synthèse → EQ → compression (sidechain comprise) → volume / panoramique → effet intégré de la piste (Effect mix). Le fader, la panoramique, l'EQ, la compression et l'effet propres à la piste <strong>restent actifs</strong>, mais le signal n'entre plus directement dans la sortie principale.</li>
       <li>La branche d'envoi n'est pas affectée par le bus : les envois Pre / Post vont toujours directement aux retours réverbération / délai.</li>
       <li>Entrée dans le bus : les sorties des pistes routées sont additionnées, puis passent successivement par <strong>EQ du bus (traitement séparé des canaux gauche et droit) → compresseur du bus (lié en stéréo) → volume / panoramique du bus → effet du bus (Delay / Reverb, traité globalement avec l'humidité par défaut)</strong>.</li>
-      <li>La sortie du bus rejoint la sortie principale, puis passe par le limiteur et le volume général (section 7). Les bus ne peuvent pas être imbriqués les uns dans les autres (une bande de bus n'a pas de liste de routage bus).</li>
+      <li>La sortie du bus rejoint la sortie principale, puis passe par la section master : limiteur ou chaîne de mastering, puis volume général (section 7). Les bus ne peuvent pas être imbriqués les uns dans les autres (une bande de bus n'a pas de liste de routage bus).</li>
     </ol>
 
     <h3>6.3 Égaliseur et compresseur du bus</h3>
@@ -352,28 +355,40 @@
       <li>Pour ajuster une seule des deux pistes, revenez à sa propre bande de canal ; cliquez sur le <code>×</code> en haut à droite de Bus 1 pour dissoudre le groupe à tout moment.</li>
     </ol>
 
-    <h2 id="master">7. Sortie principale (Master) et limiteur</h2>
-    <p>La bande de sortie principale est fixée tout à droite du mixeur : c'est le dernier point de passage où convergent tous les sons. Le fader de volume général détermine la puissance globale et le limiteur évite l'écrêtage.</p>
+    <h2 id="master">7. Sortie principale : volume général, limiteur et mastering</h2>
+    <p>La bande de sortie principale est fixée tout à droite du mixeur : c'est le dernier point de passage où convergent tous les sons. Le fader de volume général détermine la puissance globale, le limiteur évite l'écrêtage, et la chaîne de Mastering facultative peaufine le mixage final.</p>
     <figure class="shot w-140 center">
       <img src="../../images/mixer-master.png" alt="Bande de sortie principale Master : titre Master, bouton Limit (activé), fader, vumètre et lecture -1.9 dB">
-      <figcaption><b>Figure 11-6</b>　Bande Master (sortie principale) : en haut le titre <code>Master</code>, en dessous le bouton <code>Limit</code> du limiteur (activé par défaut, surligné en bleu), puis le fader de volume général et le vumètre de sortie principale ; la lecture en dB en bas indique le volume général actuel (80 % par défaut, soit −1.9 dB)</figcaption>
+      <figcaption><b>Figure 14-6</b>　Bande Master (sortie principale) : en haut le titre <code>Master</code>, en dessous le bouton <code>Limit</code> du limiteur (activé par défaut, surligné en bleu), puis le fader de volume général et le vumètre de sortie principale ; la lecture en dB en bas indique le volume général actuel (80 % par défaut, soit −1.9 dB)</figcaption>
     </figure>
 
     <h3>7.1 Fader de volume général</h3>
     <ul class="checks">
       <li>Faites glisser le fader de la bande Master, de 0 à 100 % (info-bulle : « fader du volume général 0–100% (synchronisé avec le volume général de la barre d'outils) »), 80 % par défaut.</li>
       <li>Il est <strong>synchronisé dans les deux sens</strong> avec le curseur <strong>Master (volume général)</strong> à droite de la barre d'outils : déplacez l'un, l'autre suit immédiatement, sans message supplémentaire dans la barre d'état.</li>
-      <li>Le volume général agit <strong>après</strong> le limiteur : sortie finale = mixage limité × volume général. Il est enregistré avec le projet et s'applique à la lecture comme à l'export WAV.</li>
+      <li>Avec les réglages de Mastering par défaut, le volume général agit <strong>après</strong> le limiteur : sortie finale = mixage limité × volume général. Lorsque la chaîne de Mastering est utilisée, le fader fait partie de cette chaîne (voir 7.3). Il est enregistré avec le projet et s'applique à la lecture comme à l'export.</li>
       <li>Si vous avez tracé une courbe d'automatisation pour <a href="automation.html#master-volume">Master volume (project) (volume général du projet)</a>, la lecture et l'export suivent la courbe : le fader et le curseur de la barre d'outils ne changent alors plus la sortie réelle (voir le chapitre Courbes d'automatisation).</li>
     </ul>
 
     <h3>7.2 Limiteur (Limit)</h3>
     <ul class="checks">
       <li>Le bouton <strong>Limit</strong> (limiteur) est activé par défaut (surligné en bleu). Info-bulle : « Master limiter: smoothly compresses peaks above -1.9 dBFS so output stays below 0 dBFS » (limiteur de sortie principale : compresse en douceur les crêtes au-dessus de -1.9 dBFS pour que la sortie reste sous 0 dBFS).</li>
-      <li>Une fois activé, il réduit en douceur les crêtes dépassant environ −1.9 dBFS (0.8 d'amplitude linéaire), ce qui garantit une sortie jamais supérieure à 0 dBFS et évite une distorsion d'écrêtage désagréable.</li>
+      <li><strong>Avec les réglages de Mastering par défaut</strong> (rien n'a été modifié dans la boîte de dialogue Mastering) : le bouton active le limiteur doux intégré. Une fois activé, il réduit en douceur les crêtes dépassant environ −1.9 dBFS (0.8 d'amplitude linéaire), ce qui garantit une sortie jamais supérieure à 0 dBFS et évite une distorsion d'écrêtage désagréable.</li>
+      <li><strong>Lorsque Mastering est utilisé</strong> (un réglage de Mastering diffère de son défaut, voir 7.3) : la section master exécute la chaîne de Mastering, et le même bouton active / désactive le <strong>limiteur brickwall</strong> en fin de chaîne. Son plafond (Ceiling) et son relâchement (Release) viennent alors de la boîte de dialogue Mastering (défaut Ceiling −1.0 dBFS, Release 80 ms), et le limiteur doux n'est plus utilisé.</li>
+      <li>Le bouton et la case à cocher <strong>Enable brickwall limiting (export true peak ≤ 0 dBTP)</strong> de la boîte de dialogue Mastering sont un seul et même interrupteur : cocher / décocher <code>Limit</code> sur la bande Master et valider par OK dans la boîte de dialogue Mastering se synchronisent toujours.</li>
       <li>Cliquez sur le bouton pour l'activer / le désactiver : la barre d'état affiche « Master limiter: on » (limiteur de sortie principale : activé) ou « Master limiter: off » (limiteur de sortie principale : désactivé). Cet interrupteur est enregistré avec le projet et entre aussi dans la pile d'annulation.</li>
-      <li>Le limiteur s'applique de la même manière à la lecture et à l'export WAV. Limiteur désactivé, si le volume général est élevé et que la superposition de plusieurs pistes fait dépasser 0 dBFS, l'export est tronqué de force (écrêtage) et le son devient dur : sauf si vous avez réellement besoin de la dynamique brute, mieux vaut le laisser activé.</li>
-      <li>Le limiteur se situe après le fondu d'entrée / de sortie et avant le volume général : c'est le dernier étage de traitement de la chaîne du signal.</li>
+      <li>Le limiteur s'applique de la même manière à la lecture et à l'export. Limiteur désactivé, si le volume général est élevé et que la superposition de plusieurs pistes fait dépasser 0 dBFS, le son devient dur : sauf si vous avez réellement besoin de la dynamique brute, mieux vaut le laisser activé.</li>
+      <li>En mode par défaut, le limiteur doux se situe après le fondu d'entrée / de sortie et avant le volume général ; en mode Mastering, le limiteur brickwall est le dernier étage de la chaîne de mastering.</li>
+    </ul>
+
+    <h3>7.3 Chaîne Mastering</h3>
+    <p><strong>File → Mastering…</strong> ouvre la boîte de dialogue « Mastering » avec Master EQ, Bus Compressor, Brickwall Limiter et la cible de loudness (gain automatique) ; chaque contrôle est décrit dans <a href="export.html#mastering">Export audio, stems &amp; mastering · Mastering</a>. Les réglages appartiennent à la section master et s'appliquent à la lecture et à tous les exports.</p>
+    <ul class="checks">
+      <li><strong>Quand elle est utilisée</strong> : tant que tous les contrôles de Mastering sont à leur valeur par défaut (Master EQ et Bus Compressor désactivés, Ceiling −1.0 dBFS, Release 80 ms, cible de loudness Off), la section master reste en mode simple (7.1 / 7.2) avec le limiteur doux. Dès que vous modifiez un réglage et cliquez sur <strong>OK</strong>, la barre d'état affiche « Mastering settings updated (undoable) » et toute la chaîne ci-dessous est utilisée.</li>
+      <li><strong>Ordre de la chaîne</strong> : <strong>Master EQ</strong> (lorsque Enable master EQ est coché et qu'au moins un gain est différent de 0) → <strong>Bus Compressor</strong> (lorsque Enable bus compressor est coché avec un taux supérieur à 1.0 : 1) → <strong>volume général</strong> (ou courbe d'automatisation Master volume) → <strong>gain automatique de la cible de loudness</strong> (lorsqu'une cible comme −14 LUFS est choisie) → <strong>limiteur brickwall</strong> (lorsque <code>Limit</code> sur la bande Master est activé). Pour un export, le fader se trouve dans la chaîne comme indiqué ; en lecture, la même chaîne s'exécute avec le fader appliqué juste après.</li>
+      <li><strong>Cible de loudness</strong> : FarisMC mesure la loudness intégrée (LUFS) du mixage et monte ou baisse tout le mixage pour atteindre la cible (désactivée par défaut ; −14 LUFS streaming, −16 LUFS podcast / Apple Music, −23 LUFS diffusion, ou Custom…). Le limiteur brickwall placé après maintient ensuite les crêtes sous le plafond.</li>
+      <li><strong>Revenir au mode simple</strong> : ouvrez File → Mastering…, cliquez sur <strong>Reset</strong> (info-bulle « Reset master EQ, bus compressor, limiter and loudness target »), puis OK. Tous les défauts sont restaurés (Reset recoche aussi Enable brickwall limiting) et la section master utilise à nouveau le limiteur doux.</li>
+      <li>La chaîne est enregistrée dans le projet <code>.fmc</code> ; annulez avec <kbd>⌘Z</kbd>. Le vumètre Master affiche toujours la sortie finale après la section master.</li>
     </ul>
 
     <h2 id="meters">8. Vumètres (Level Meter)</h2>
@@ -382,8 +397,8 @@
       <li><strong>Trait fin horizontal = crête (Peak)</strong> : vert en temps normal, jaune à l'approche du plein niveau (≥ 70 %), rouge en cas d'écrêtage (≥ 98 %).</li>
       <li><strong>Colonne remplie = RMS (niveau moyen)</strong> : verte en temps normal, ambre lorsque le niveau est très élevé (≥ 70 %).</li>
       <li><strong>Voyant en haut = indicateur d'écrêtage (Clip)</strong> : dès qu'une crête ≥ 98 % apparaît, le voyant devient rouge vif et <strong>reste allumé 3 secondes</strong>, ce qui facilite le repérage d'une saturation fugace.</li>
-      <li>Les vumètres ne font qu'afficher et n'affectent pas l'audio. Position mesurée : bande de piste = sortie après le volume, la panoramique et l'effet intégré de la piste ; bande de bus = sortie après traitement du bus ; retour = signal humide × niveau de retour ; Master = sortie finale après limiteur et volume général.</li>
-      <li>En cas de voyant rouge, baissez le fader du canal concerné, baissez le volume général, ou vérifiez que <code>Limit</code> est activé sur le Master.</li>
+      <li>Les vumètres ne font qu'afficher et n'affectent pas l'audio. Position mesurée : bande de piste = sortie après le volume, la panoramique et l'effet intégré de la piste ; bande de bus = sortie après traitement du bus ; retour = signal humide × niveau de retour ; Master = sortie finale de la section master (limiteur ou chaîne de mastering, puis volume général).</li>
+      <li>En cas de voyant rouge, baissez le fader du canal concerné, baissez le volume général, ou vérifiez que <code>Limit</code> est activé sur le Master (en mode Mastering, il s'agit du limiteur brickwall).</li>
     </ul>
 
     <h2 id="reset">9. Réinitialiser les réglages de mixage d'une piste</h2>
@@ -406,20 +421,20 @@
       <li><strong>Branche post-fader</strong> : l'envoi Post est prélevé ici et envoyé aux pistes de retour ; si la piste a un routage bus, le signal principal entre dans ce bus, sinon il va directement dans la sortie principale.</li>
       <li><strong>Bus (s'il y en a un)</strong> : somme des sorties → EQ du bus → compresseur du bus (lié en stéréo) → volume / panoramique du bus → effet du bus → sortie principale.</li>
       <li><strong>Pistes de retour</strong> : les retours réverbération / délai multiplient uniquement le signal humide par le niveau de retour, puis l'envoient à la sortie principale (sans passer par un bus).</li>
-      <li><strong>Sortie principale</strong> : métronome (ajouté en lecture seulement, absent de l'export) → fondu d'entrée / de sortie → limiteur (s'il est activé) → volume général → lecture sur la carte son ou export WAV.</li>
+      <li><strong>Section master</strong> : métronome (ajouté en lecture seulement, absent de l'export) → fondu d'entrée / de sortie → section master. Avec les réglages de Mastering par défaut : limiteur doux (lorsque <code>Limit</code> est activé) → volume général (ou courbe d'automatisation Master volume). Avec Mastering utilisé : Master EQ → Bus Compressor → volume général / automatisation → gain automatique de la cible de loudness → limiteur brickwall (lorsque <code>Limit</code> est activé) → lecture sur la carte son ou export (WAV, MP3, stems).</li>
     </ol>
     <div class="tip">
       <span class="tag">Conseil</span>Sur une piste mélodique, le <b>volume, la panoramique, les gains des trois bandes d'EQ, le seuil du compresseur, le dosage d'effet</b> ainsi que le <b>volume général (projet)</b> peuvent être tracés en <a href="automation.html">courbes d'automatisation</a> pour varier dans le temps ; un paramètre qui possède une courbe suit la courbe (au-delà du premier et du dernier point, la valeur du point limite est conservée), et il est enregistré indépendamment du fader / curseur statique.
     </div>
 
     <h2 id="example">11. Exemple complet : un mixage simple du projet d'exemple</h2>
-    <p>Prenons le projet d'exemple « Lemon Flavor (Original) » (7 pistes) : en 5 étapes, reproduisez l'état de la figure 11-1 :</p>
+    <p>Prenons le projet d'exemple « Lemon Flavor (Original) » (7 pistes) : en 5 étapes, reproduisez l'état de la figure 14-1 :</p>
     <ol class="steps">
       <li><strong>Ouvrir le mixeur</strong> : cliquez sur le bouton Mixer de la barre d'outils ; la zone d'édition affiche « Mixer · 7 tracks ».</li>
       <li><strong>Traiter la voix principale Vocal</strong> : double-cliquez sur la bande Vocal → cochez Enable EQ et réglez low shelf +2.0 dB @ 120 Hz, médium −1.5 dB @ 1200 Hz Q 1.20, high shelf +2.0 dB @ 8000 Hz ; cochez Enable compressor, seuil −18.0 dB, taux 3.0 : 1, attaque 15 ms, relâchement 120 ms, compensation +2.0 dB, Sidechain source sur <code>Drums · Rap Beat</code>, Sidechain HPF à 120 Hz → OK. Les voyants EQ et COMP de la bande s'allument en même temps.</li>
       <li><strong>Donner de l'espace à Vocal</strong> : poussez le potentiomètre d'envoi réverbération à environ 40 % (<code>-8.0 dB</code>), en restant en Post ; poussez le potentiomètre d'envoi délai à environ 25 % (<code>-12.0 dB</code>) et passez-le en Pre.</li>
       <li><strong>Regrouper les deux pianos</strong> : cliquez sur « + Bus » pour créer Bus 1 ; passez la liste Bus de Piano Lead et Piano · Arpeggio sur <code>Bus 1</code>, puis double-cliquez sur Bus 1 si besoin pour ajuster l'EQ / la compression.</li>
-      <li><strong>Vérifier la sortie principale</strong> : assurez-vous que <code>Limit</code> est activé sur le Master et que le volume général est à environ 80 % (−1.9 dB) ; appuyez sur <kbd>Espace</kbd> pour lire, observez les vumètres de chaque canal et le voyant d'écrêtage de la sortie principale, et ajustez les faders si nécessaire. Enfin, appuyez sur <kbd>⌘S</kbd> pour enregistrer le projet — tous les réglages de mixage sont enregistrés avec le projet.</li>
+      <li><strong>Vérifier la sortie principale</strong> : assurez-vous que <code>Limit</code> est activé sur le Master et que le volume général est à environ 80 % (−1.9 dB) ; appuyez sur <kbd>Espace</kbd> pour lire, observez les vumètres de chaque canal et le voyant d'écrêtage de la sortie principale, et ajustez les faders si nécessaire. Si vous voulez un morceau final plus fort et plus serré, ouvrez ensuite <strong>File → Mastering…</strong> (compresseur de bus, cible de loudness comme −14 LUFS et limiteur brickwall ; voir <a href="export.html#mastering">Export · Mastering</a>). Enfin, appuyez sur <kbd>⌘S</kbd> pour enregistrer le projet — tous les réglages de mixage sont enregistrés avec le projet.</li>
     </ol>
 
     <h2 id="faq">12. FAQ</h2>
@@ -438,17 +453,20 @@
           <tr><td>Je ne trouve pas les contrôles d'envoi / de routage bus d'une piste</td><td>Il s'agit d'une bande de bus ou d'une piste de retour : une bande de bus n'a ni envoi ni routage bus, et une bande de retour n'a qu'un fader et un vumètre.</td></tr>
           <tr><td>« + Bus » ne crée pas de nouveau bus</td><td>Un projet peut contenir au maximum 8 bus ; la barre d'état affiche « At most 8 buses allowed ». Supprimez d'abord un bus inutilisé, puis ajoutez-en un nouveau.</td></tr>
           <tr><td>Je déplace le curseur Master de la barre d'outils ou le fader principal du mixeur, le son ne change pas</td><td>Lorsqu'une courbe d'automatisation « Master volume (project) » existe dans le projet, c'est la courbe qui s'applique ; dans la vue Automation, supprimez tous les points de cette courbe pour retrouver le contrôle par le fader (voir <a href="automation.html#master-volume">Automatisation du volume général (projet)</a>).</td></tr>
-          <tr><td>Le voyant rouge en haut du vumètre de la sortie principale s'allume</td><td>Cela signifie qu'une crête ≥ 98 % vient de se produire (maintenue 3 secondes). Baissez le volume général ou les faders des canaux en surcharge, et laissez <code>Limit</code> activé ; l'indicateur d'écrêtage n'est qu'une alerte et n'affecte pas l'audio.</td></tr>
+          <tr><td>Le voyant rouge en haut du vumètre de la sortie principale s'allume</td><td>Cela signifie qu'une crête ≥ 98 % vient de se produire (maintenue 3 secondes). Baissez le volume général ou les faders des canaux en surcharge, et laissez <code>Limit</code> activé ; en mode Mastering, vérifiez aussi le Ceiling dans File → Mastering… (défaut −1.0 dBFS). L'indicateur d'écrêtage n'est qu'une alerte et n'affecte pas l'audio.</td></tr>
+          <tr><td><code>Limit</code> ne limite plus les crêtes vers −1.9 dBFS</td><td>Les réglages de Mastering du projet ne sont plus à leurs valeurs par défaut : la section master exécute la chaîne de Mastering. <code>Limit</code> active désormais le limiteur brickwall en fin de chaîne, dont le plafond / le relâchement viennent de la boîte de dialogue Mastering (défaut −1.0 dBFS / 80 ms). Pour revenir au limiteur doux intégré, ouvrez File → Mastering…, cliquez sur <strong>Reset</strong>, puis OK (voir section 7.3).</td></tr>
+          <tr><td>Mon mixage est bien plus discret que les morceaux du commerce — comment régler la loudness ?</td><td>Ouvrez <strong>File → Mastering…</strong> et choisissez une cible de loudness comme −14 LUFS (streaming) ou −16 LUFS (podcast / Apple Music), laissez Enable brickwall limiting activé, puis OK. L'analyse de la boîte de dialogue Export Audio affiche la loudness actuelle et son écart par rapport à la cible (voir <a href="export.html#mastering">Mastering</a> et <a href="export.html#analysis">Analyse avant export</a>).</td></tr>
+          <tr><td>Quelle est la différence entre le fader de volume général et la cible de loudness ?</td><td>Le fader de volume général est un niveau manuel (0–100 %, 80 % par défaut) que vous faites glisser vous-même ; il est enregistré avec le mixage. La cible de loudness est un gain automatique à l'intérieur de la chaîne de Mastering : elle mesure la loudness intégrée du mixage et monte ou baisse tout le mixage pour atteindre la cible, puis le limiteur brickwall écrête les crêtes. Une courbe d'automatisation Master volume, si elle existe, remplace la valeur du fader.</td></tr>
           <tr><td>J'ai cliqué par erreur sur le bouton de réinitialisation, tous mes réglages ont disparu</td><td>La réinitialisation est enregistrée dans la pile d'annulation : appuyez sur <kbd>⌘Z</kbd> pour restaurer tous les réglages de mixage d'avant la réinitialisation.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="instruments.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Instruments, effets &amp; extensions</span></a>
       <a class="next" href="automation.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Courbes d'automatisation</span></a>
     </nav>
-    <div class="site-foot">Guide FarisMC · Valable pour FarisMC v0.6.0 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.2.3 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

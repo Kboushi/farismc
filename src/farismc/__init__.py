@@ -6,7 +6,13 @@ import os
 import sys
 
 APP_NAME = "FarisMC"
-VERSION = "0.9.0"
+VERSION = "1.2.3"
+
+if os.environ.get("FARISMC_PLUGIN_WORKER") == "1":
+    from .plugin_worker import main as _plugin_worker_main
+
+    _plugin_worker_main()
+    raise SystemExit(0)
 
 from . import extensions as _extensions  # noqa: E402,F401  导入即扫描并加载外接音色扩展
 

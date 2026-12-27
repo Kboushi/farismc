@@ -38,20 +38,23 @@
       <a class="active" href="drum-machine.html">步进鼓机（鼓组轨）</a>
       <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
       <a href="recording.html">录音与量化</a>
+      <a href="audio.html">音频轨与录音</a>
       <a href="lyrics.html">人声与歌词编排</a>
+      <a href="performance.html">表情、节奏工具与和弦</a>
+      <a href="arrange.html">编排、片段、标记与速度映射</a>
       <p class="group">声音与输出</p>
       <a href="transport.html">播放、循环与节拍器</a>
       <a href="instruments.html">音色、效果与扩展</a>
       <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
       <a href="automation.html">自动化曲线</a>
       <a href="midi.html">MIDI 导入、导出与外接键盘</a>
-      <a href="export.html">导出 WAV</a>
+      <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">文档首页</a> / 步进鼓机（鼓组轨）</p>
+<p class="crumb"><a href="../index.html">文档首页</a> / 步进鼓机（鼓组轨）</p>
     <h1>步进鼓机（鼓组轨）</h1>
     <p class="lead">步进鼓机（Step Sequencer）用来编写鼓组轨的节奏：纵轴是 24 种鼓件，横轴是每小节 16 个十六分音符步进格。你只需点击格子即可打上或取消鼓点，按住拖动可以连续涂抹，右键还能把整个小节的节奏一键复制到其他小节。</p>
 
@@ -132,6 +135,14 @@
       <li>选择 <strong>删除此击打（Delete This Hit）</strong>：只删除该格子里的鼓点。</li>
     </ol>
 
+        <h3>4.4 框选与批量删除</h3>
+    <ol class="steps">
+      <li>按住 <kbd>Shift</kbd> 在网格空白处（或空白格上）<strong>拖动</strong>：拉出虚线框，框选所有与框相交的鼓点（选中的鼓点带深色描边高亮）。</li>
+      <li><kbd>Shift</kbd> + <strong>单击</strong>已有鼓点：加选 / 取消选择该鼓点；普通单击任意格子会先清除选择，再按原规则添加或删除鼓点。</li>
+      <li>选中后按 <kbd>Delete</kbd> / <kbd>Backspace</kbd>：一次删除所有选中的鼓点（整次操作可撤销）；也可以右键任一格子选择「删除所选 (N)」。</li>
+      <li>按 <kbd>Esc</kbd>：取消正在进行的框选并恢复框选前的选择；再按一次清除当前选择。</li>
+    </ol>
+
     <h2 id="copy-bar">5. 复制小节节奏</h2>
     <p>鼓机最常用的操作：先在第 1 小节排好一整小节节奏，然后用右键把它复制到其他小节，快速铺满整首乐曲。</p>
     <ol class="steps">
@@ -182,15 +193,18 @@
           <tr><td>复制方式</td><td>右键小节 → 复制到其他小节</td><td>选中音符后 ⌘C / ⌘V 或 ⌘D</td></tr>
           <tr><td>缩放时间轴</td><td>不支持</td><td>支持</td></tr>
           <tr><td>歌词</td><td>不支持</td><td>支持</td></tr>
+          <tr><td>控制器车道（Controller lanes）</td><td>无</td><td>可选的弯音车道与调制车道</td></tr>
         </tbody>
       </table>
     </div>
+    <p>鼓组轨的击打也会像旋律轨音符一样以片段的形式显示在编排视图中：你可以在那里移动、复制、循环（例如用循环重复…（Loop repeat…）把一小节鼓点循环到整首歌曲）和裁剪它们，并双击片段跳回步进鼓机的片段起始小节。见 <a href="arrange.html#clips">旋律轨与鼓组轨上的片段</a>。</p>
 
     <h2 id="faq">9. 常见问题</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>问题</th><th>解答</th></tr></thead>
         <tbody>
+          <tr><td>怎么添加新的小节？</td><td>方法一：点工具栏齿轮或 <strong>文件 → 设置…</strong>，把「小节总数」调大（1–64）。方法二：切到<strong>编排视图</strong>，在顶部小节刻度上拖动选中一段小节，再点 <strong>编排 → 插入空白小节</strong>（在该范围前插入 1 小节）或 <strong>加倍结构</strong>（整曲复制一遍接在后面）。鼓机格子会随小节总数自动增加。</td></tr>
           <tr><td>为什么我看不到全部 24 种鼓件？</td><td>鼓机行高固定，需要向下拖动右侧纵向滚动条（或滚动滚轮）查看 #13 之后的吊镲、叮叮镲、铃鼓等。</td></tr>
           <tr><td>鼓点太长或太短可以改吗？</td><td>步进鼓机的鼓点固定为 1/16 长度，不能单独调整；需要更细的节奏控制请使用旋律轨。</td></tr>
           <tr><td>可以给鼓点调力度吗？</td><td>鼓机里不能，新鼓点统一为力度 110；导出 MIDI 后可在其他软件中微调。</td></tr>
@@ -200,11 +214,11 @@
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="piano-roll.html"><span class="lbl">← 上一章</span><span class="ttl">钢琴卷帘（旋律轨）</span></a>
       <a class="next" href="keyboard.html"><span class="lbl">下一章 →</span><span class="ttl">虚拟键盘、鼓垫与电脑键盘</span></a>
     </nav>
-    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

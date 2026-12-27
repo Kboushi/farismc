@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>导出 WAV · FarisMC 操作文档</title>
+<title>导出音频、分轨与母带 · FarisMC 操作文档</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -38,22 +38,25 @@
       <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
       <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
       <a href="recording.html">录音与量化</a>
+      <a href="audio.html">音频轨与录音</a>
       <a href="lyrics.html">人声与歌词编排</a>
+      <a href="performance.html">表情、节奏工具与和弦</a>
+      <a href="arrange.html">编排、片段、标记与速度映射</a>
       <p class="group">声音与输出</p>
       <a href="transport.html">播放、循环与节拍器</a>
       <a href="instruments.html">音色、效果与扩展</a>
       <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
       <a href="automation.html">自动化曲线</a>
       <a href="midi.html">MIDI 导入、导出与外接键盘</a>
-      <a class="active" href="export.html">导出 WAV</a>
+      <a class="active" href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">文档首页</a> / 导出 WAV</p>
-    <h1>导出 WAV</h1>
-    <p class="lead">导出 WAV 把整个工程<strong>渲染成一个音频文件</strong>（44.1 kHz · 16-bit · 立体声），可以直接拷进手机、发给朋友或用任何播放器播放。导出结果是你在 FarisMC 里听到的最终混音：所有轨道、音色、均衡、压缩、效果、发送、总线、自动化曲线、主音量与主输出限幅器都会计入，唯一的例外是<strong>节拍器</strong>（永远不会被导出）。</p>
+<p class="crumb"><a href="../index.html">文档首页</a> / 导出音频、分轨与母带</p>
+    <h1>导出音频、分轨与母带</h1>
+    <p class="lead">导出会把你的工程渲染成可分享或发布的音频。一个<strong>导出音频（Export Audio）</strong>对话框即可选择 <strong>WAV</strong>（16-bit、24-bit 或 32-bit 浮点；44.1、48 或 96 kHz）、<strong>MP3</strong>（320 kbps，通过外部编码器）或<strong>分轨（stems）</strong>（每条可听轨道一个 WAV，加上主混音，保存到一个文件夹），范围可选<strong>整首乐曲</strong>、<strong>循环区域</strong>或<strong>编排视图中选中的小节</strong>。保存前，FarisMC 会分析结果并显示峰值、真峰值与综合响度；<strong>母带处理（Mastering）</strong>对话框则可在最终混音之上添加主均衡、总线压缩器、砖墙限幅器与响度目标。节拍器永远不会被导出。</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -61,129 +64,210 @@
     </div>
 
     <h2 id="open">1. 打开导出</h2>
-    <p>导出 WAV 有三个等效的入口，任选其一：</p>
+    <p>开始导出有三个等效入口，任选其一：</p>
     <ul class="checks">
-      <li><strong>工具栏按钮</strong>：点击主工具栏右侧的<strong>下载图标</strong>（倒数第二个按钮，齿轮按钮的左边），工具提示为「导出为 WAV 音频（⌘E） / Export as WAV audio (⌘E)」。</li>
-      <li><strong>文件菜单</strong>：菜单 <strong>文件（File）→ 导出 WAV（Export WAV）</strong>，右侧标注快捷键 <kbd>⌘E</kbd>。</li>
+      <li><strong>工具栏按钮</strong>：点击主工具栏右侧的<strong>下载图标</strong>（倒数第二个按钮，齿轮按钮左边）；工具提示为「Export audio: WAV / MP3 / stems, with pre-export peak and loudness analysis (⌘E)」。</li>
+      <li><strong>文件菜单</strong>：<strong>文件（File）→ 导出音频（Export Audio）</strong>，右侧标注快捷键 <kbd>⌘E</kbd>。</li>
       <li><strong>快捷键</strong>：直接按 <kbd>⌘E</kbd>。</li>
     </ul>
 
     <figure class="shot w-720 center">
-      <img src="../../images/toolbar.png" alt="英文界面主工具栏：播放、停止、录音、循环、BPM 88、拍号 4/4、节拍器、混音台、自动化、Position 1:1:1、Master 滑块、下载图标（导出 WAV）与齿轮图标（设置）">
-      <figcaption><b>图 14-1</b>　主工具栏：最右侧两个按钮依次是「导出 WAV（下载图标，图 14-1 右数第二个）」与「设置…（齿轮图标）」。点击下载图标即开始导出 WAV（图中工程为示例曲目，BPM 88、4/4 拍，混音台按钮处于高亮状态）</figcaption>
+      <img src="../../images/toolbar.png" alt="英文界面主工具栏：播放、停止、录音、循环、BPM 88、拍号 4/4、节拍器、量化磁铁、混音台、自动化、编排、Position 1:1:1、Master 滑块、下载图标（导出音频）与齿轮图标（设置）">
+      <figcaption><b>图 17-1</b>　主工具栏：最右侧两个按钮依次是「导出音频（下载图标）」与「设置…（齿轮图标）」。点击下载图标会为当前工程打开「导出音频（Export Audio）」对话框（图中为示例曲目：BPM 88、4/4 拍）</figcaption>
     </figure>
 
-    <h2 id="range">2. 导出范围</h2>
-    <p>导出前 FarisMC 会看工程的循环开关：</p>
-    <ul class="checks">
-      <li><strong>循环关闭时</strong>：直接导出<strong>整首乐曲</strong>，即第 1 小节到最后一小节（工程小节数），不弹出任何询问。</li>
-      <li><strong>循环开启时</strong>：先弹出「导出范围（Export Range）」对话框，让你选择导出整首还是只导出循环区间（<a href="transport.html#loop">循环区间</a> 的开关与小节范围在「设置…」或工具栏循环按钮 <kbd>L</kbd> 中调整）。</li>
-    </ul>
+    <figure class="shot w-360 center">
+      <img src="../../images/menu-file.png" alt="英文界面 File 菜单">
+      <figcaption><b>图 17-2</b>　文件（File）菜单：「导出音频（Export Audio，⌘E）」之后依次是「导出 MIDI…（Export MIDI…）」「导入 MIDI…（Import MIDI…）」「导入音频…（Import Audio…）」「母带处理…（Mastering…）」与「收集文件并另存为…（Collect Files and Save As…）」</figcaption>
+    </figure>
 
-    <h3>2.1 「导出范围」对话框</h3>
-    <figure class="shot w-300 center">
-      <img src="../../images/dialog-export-range.png" alt="Export Range 对话框：Loop is enabled. Choose what to export:，单选按钮 Entire Song 与 Loop Region Only (bars 5 – 8)，底部 Export 与 Cancel 按钮">
-      <figcaption><b>图 14-2</b>　「导出范围（Export Range）」对话框：提示「循环已开启，请选择要导出的范围（Loop is enabled. Choose what to export:）」；两个单选项为「整首乐曲（Entire Song，默认选中）」与「仅循环区域（第 5 – 8 小节）（Loop Region Only (bars 5 – 8)）」；底部为「导出（Export）」与「取消（Cancel）」</figcaption>
+    <h2 id="dialog">2. 「导出音频」对话框</h2>
+    <p>按 <kbd>⌘E</kbd> 打开<strong>「Export Audio」</strong>对话框。所有导出设置都在这里；对话框不会在多次导出之间记住任何设置，所以你看到的始终是当前工程的状态。</p>
+    <figure class="shot w-720 center">
+      <img src="../../images/dialog-export-audio.png" alt="Export Audio 对话框：Format WAV (lossless PCM / float)、Bit depth 16-bit PCM、Sample rate 44100 Hz、Range Whole song、Stems 复选框、母带状态行、导出前分析框（含时长、峰值、真峰值与综合响度）、Analyze again、Export 与 Cancel">
+      <figcaption><b>图 17-3</b>　「Export Audio」对话框：Format、Bit depth、Sample rate、Range、Stems；下方是母带状态行与「Pre-export analysis (with mastering chain)」框</figcaption>
     </figure>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>选项（英文界面）</th><th>中文名称</th><th>作用</th></tr></thead>
+        <thead><tr><th>字段（英文界面）</th><th>选项</th><th>说明</th></tr></thead>
         <tbody>
-          <tr><td>Entire Song</td><td>整首乐曲</td><td>默认选项。从第 1 小节第 1 拍渲染到最后一小节的结尾，忽略循环区间。</td></tr>
-          <tr><td>Loop Region Only (bars 5 – 8)</td><td>仅循环区域（第 5 – 8 小节）</td><td>只渲染循环区间覆盖的小节。括号里的起止小节号按<strong>日常习惯从 1 开始计数</strong>，包含首尾两小节；例如循环设为第 5–8 小节、4/4 拍，就导出 16 拍的内容。</td></tr>
-          <tr><td>Export</td><td>导出</td><td>确认所选范围，进入保存文件对话框。</td></tr>
-          <tr><td>Cancel</td><td>取消</td><td>放弃本次导出，什么都不写；可以点 <kbd>Esc</kbd> 或关闭对话框。</td></tr>
+          <tr><td>Format:</td><td>WAV (lossless PCM / float)<br>MP3 (320 kbps, external encoder)</td><td>输出文件类型。<strong>MP3</strong> 只在安装了外部编码器（<code>ffmpeg</code> 或 <code>lame</code>）时出现；见<a href="#formats">格式与编码器</a>。</td></tr>
+          <tr><td>Bit depth:</td><td>16-bit PCM（默认）<br>24-bit PCM<br>32-bit float</td><td>WAV 每个采样的字长。位深越高，留给后续编辑的余量越大。选择 MP3 时禁用（工具提示「MP3 is encoded as a lossy 16-bit format by an external encoder」）。</td></tr>
+          <tr><td>Sample rate:</td><td>44100 Hz（默认）<br>48000 Hz<br>96000 Hz</td><td>WAV 采样率。混音以 44.1 kHz 渲染，再重采样到所选采样率。选择 MP3 时禁用（工具提示「MP3 is always encoded at 44.1 kHz」）。</td></tr>
+          <tr><td>Range:</td><td>整首乐曲（Whole song）<br>循环区域（第 <i>S</i>–<i>E</i> 小节）<br>所选小节（<i>S</i>–<i>E</i>）</td><td>渲染乐曲的哪一部分。「Loop region」只在循环已开启且至少两小节时出现；「Selected bars」只在编排视图中选中了小节范围时出现（见 <a href="arrange.html#structure">小节范围选择</a>）。数字是从 1 开始的小节号，首尾均包含。</td></tr>
+          <tr><td>Stems:</td><td>同时导出分轨（每轨一个 WAV 加主混音，保存到同名文件夹）</td><td>勾选后 FarisMC 不会写单个文件，而是把每条可听轨道的 WAV 加上主混音写入一个新文件夹。工具提示：「Stems include track effects and automation but not the master bus / mastering; stems are always WAV」。见<a href="#stems">分轨导出</a>。</td></tr>
+          <tr><td>Mastering status line</td><td>「Mastering enabled · Loudness target −14 LUFS (auto gain) · Brickwall limiter ceiling −1 dBFS」</td><td>显示<a href="#mastering">母带处理链</a>中哪些部分处于活动状态。没有任何部分活动时显示「Mastering disabled (configure it in File → Mastering…)」——但砖墙限幅器默认开启，启用时始终会列出。</td></tr>
+          <tr><td>Analysis box</td><td>导出前分析（含母带处理链）（Pre-export analysis (with mastering chain)）</td><td>结果的峰值、真峰值与响度，在后台计算；见<a href="#analysis">导出前分析</a>。</td></tr>
+          <tr><td>Export / Cancel</td><td>导出（Export）· 取消（Cancel）</td><td>「Export」继续进入保存对话框（分轨则是文件夹选择框）。「Cancel」（<kbd>Esc</kbd>）关闭对话框，不写入任何内容。</td></tr>
         </tbody>
       </table>
     </div>
-
     <div class="note">
-      <span class="tag">说明</span>「导出范围」只是让本次导出取工程的一部分，<strong>不会修改工程本身</strong>：循环开关、循环区间、小节数、音符和混音设置都保持原样。选择「仅循环区域」时，导出的是循环区间内的完整混音（包括跨越区间边界的音符尾音与混响尾巴，在渲染时按需延展后截取），并在首尾加极短的淡入淡出。
+      <span class="tag">说明</span>选择范围<strong>只限制本次导出</strong>；绝不会修改工程——循环开关、循环区域、小节选择、音符与混音设置都保持原样。当范围在某个仍有余音的音频或混响尾音中途结束时，尾音会渲染到范围末尾，并以 15 ms 淡出收尾（见<a href="#content">导出内容与音频规格</a>）。
     </div>
 
-    <h2 id="save">3. 保存文件与完成提示</h2>
+    <h2 id="analysis">3. 导出前分析</h2>
+    <p>对话框一打开，FarisMC 就会在后台用完整的主输出链渲染所选范围（框内显示「Analyzing…」），并报告导出文件将测得的数值。它不会阻塞你——你可以随时更改设置并按 <strong>Export</strong>。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>框中的行</th><th>示例</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>测量结果</td><td><code>Duration 1:05.45 · peak -1.06 dBFS · true peak -1.00 dBTP · integrated loudness -14.06 LUFS</code></td><td><strong>Duration</strong>：该范围不含末尾静音的时长（m:ss）；<strong>peak</strong> = 最高采样值；<strong>true peak</strong> = 采样间峰值（dBTP，用过采样测量）；<strong>integrated loudness</strong> = 以 LUFS 计的整体响度（空范围显示「silent」）。</td></tr>
+          <tr><td>响度目标行</td><td><code>Master loudness target -14 LUFS (currently +0.06 LU off)</code></td><td>只在<a href="#mastering">母带处理</a>设置了响度目标时显示：应用自动增益前，混音当前距目标还有多远。</td></tr>
+          <tr><td>真峰值提示</td><td><code>Hint: true peak exceeds -0.1 dBTP; enable the brickwall limiter in Mastering (ceiling -1 dBFS)</code></td><td>只在真峰值高于 −0.1 dBTP 时显示——通常是因为砖墙限幅器关闭。在 File → Mastering… 中打开它即可控制峰值。</td></tr>
+          <tr><td>错误</td><td><code>Cannot analyze: …</code></td><td>范围无法渲染，例如某个音频片段的文件缺失（「Export failed: audio file not found: <i>path</i>」）。解决原因（见 <a href="audio.html#files">音频文件与工程可移植性</a>）后关闭并重新打开对话框。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li><strong>重新分析（Analyze again）</strong>：在切换 Format、Bit depth、Sample rate、Range 或 Stems 后重新运行分析（切换 Range 会自动重新分析）。</li>
+      <li>分析渲染的是末尾 0.05 秒静音<em>之前</em>、且最终 0 dBTP 真峰值安全缩放之前的范围，因此导出文件的实际峰值可能比显示的数值略低一点。</li>
+      <li>分析始终反映主输出链（Master EQ、Bus Compressor、响度增益、砖墙限幅器）；除节拍器（两者都不包含）外，它与你将在导出文件中听到的完全一致。</li>
+    </ul>
+
+    <h2 id="save">4. 保存文件与完成提示</h2>
     <ol class="steps">
-      <li>（循环开启时）在「导出范围」对话框选择「整首乐曲」或「仅循环区域」，点击 <strong>导出（Export）</strong>。</li>
-      <li>在保存对话框中确认保存位置与文件名。对话框标题为「导出 WAV（Export WAV）」，默认文件名是「<em>工程标题</em>.wav」（未命名时是 <code>未命名工程.wav</code>），文件类型为「WAV Audio (*.wav)」。如果文件名没有写扩展名，FarisMC 会自动补上 <code>.wav</code>。</li>
-      <li>点击<strong>存储 / Save</strong> 开始渲染。导出是同步进行的，乐曲较长时界面会短暂等待，完成后弹出提示框。</li>
-      <li>成功后状态栏显示「已导出 <em>文件名</em>（<em>时长</em> 秒） / Exported <em>name</em> (<em>N</em> s)」，并弹出「导出完成（Export Complete）」信息框，内容类似：</li>
+      <li>选择 Format、Bit depth、Sample rate、Range（以及需要时的 Stems），然后点击 <strong>Export</strong>。</li>
+      <li><strong>WAV</strong>：弹出标题为「Export WAV」的保存对话框，筛选器为「WAV audio (*.wav)」，默认名为「<i>工程标题</i>.wav」（工程没有标题时为 <code>Untitled Project.wav</code>）。如果省略扩展名，会自动补上 <code>.wav</code>。</li>
+      <li><strong>MP3</strong>：保存对话框标题为「Export MP3」，筛选器「MP3 audio (*.mp3)」，默认名「<i>工程标题</i>.mp3」；缺少扩展名时自动补上 <code>.mp3</code>。</li>
+      <li><strong>分轨</strong>：不弹保存对话框，而是弹出标题为「Export Stems: choose destination folder」的文件夹选择框；见<a href="#stems">分轨导出</a>。</li>
+      <li>导出同步进行，乐曲较长时窗口会短暂等待。完成后由状态栏与消息框报告结果（见下表）。</li>
     </ol>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>提示框内容（英文界面）</th><th>含义</th></tr></thead>
+        <thead><tr><th>结果</th><th>消息框</th><th>内容</th></tr></thead>
         <tbody>
-          <tr><td><code>Exported to:<br>/Users/…/Lemon Flavor (Original).wav</code></td><td>导出的完整路径。</td></tr>
-          <tr><td><code>Duration 65.50 s (44.1 kHz · 16-bit · stereo WAV)</code></td><td>导出时长（秒）与音频规格：44.1 kHz 采样率、16-bit 位深、立体声 WAV。时长已包含末尾追加的 0.05 秒静音；例如 24 小节、88 BPM、4/4 拍的整首乐曲约为 65.50 秒。</td></tr>
+          <tr><td>WAV 已写入</td><td><code>Export Complete</code></td><td><code>Exported to:<br>/Users/…/Lemon Flavor (Original).wav<br><br>Duration 65.50 s (44100 Hz · 16-bit PCM · stereo WAV)</code> — 完整路径、时长（秒，含 0.05 秒末尾静音）以及所选采样率与位深。状态栏：「Exported <i>name</i> (65.50 s)」。</td></tr>
+          <tr><td>MP3 已写入</td><td><code>Export Complete</code></td><td><code>Exported to:<br>/Users/…/Lemon Flavor (Original).mp3<br><br>Duration 65.50 s (44.1 kHz · 320 kbps MP3)</code>。状态栏：「Exported <i>name</i> (65.50 s)」。</td></tr>
+          <tr><td>分轨已写入</td><td><code>Stem Export Complete</code></td><td><code>Exported 8 WAV files to:<br>/Users/…/Lemon Flavor (Original)<br><br>(one stem per track + master mix; 16-bit PCM · 44100 Hz · stereo)</code>。状态栏：「Exported 8 stem files to Lemon Flavor (Original)」。</td></tr>
+          <tr><td>写入错误</td><td><code>Export Failed</code></td><td>「Cannot export WAV: <i>error</i>」、「Cannot export MP3: <i>error</i>」或「Cannot export stems: <i>error</i>」。FarisMC 通过临时文件写入多声道 WAV，只有写入成功后才替换目标文件，因此失败的导出不会留下半截 WAV，也不会破坏同名旧文件。</td></tr>
+          <tr><td>音频缺失</td><td><code>Export Failed</code></td><td>「Export failed: audio file not found: <i>path</i>」——某条音频轨或采样器指向的文件已不在工程预期的位置。打开工程时定位该文件，或使用 File → Collect Files and Save As…（<a href="audio.html#files">音频文件与工程可移植性</a>）。</td></tr>
         </tbody>
       </table>
     </div>
-    <p>如果写入失败（例如目标文件夹没有写权限或磁盘已满），会弹出「导出失败（Export Failed）」错误框，内容为「无法导出 WAV：<em>错误信息</em> / Cannot export WAV: <em>error</em>」。FarisMC 会先写入同目录下的临时文件、成功后再一次性替换目标文件，所以失败时不会留下半截的 WAV，同名旧文件也不会被破坏。</p>
+    <div class="tip">
+      <span class="tag">提示</span>导出不是保存。导出后 FarisMC 不会打开输出文件，工程的未保存状态也不变——如果改动过混音、循环或母带设置，记得按 <kbd>⌘S</kbd>。
+    </div>
 
+    <h2 id="stems">5. 分轨导出</h2>
+    <p>在「导出音频」对话框中勾选 <strong>Stems</strong>，就可以把歌曲交给混音或母带工程师——或者只是把每个声部单独保留。点击 <strong>Export</strong>，在「Export Stems: choose destination folder」中选择目标文件夹，FarisMC 会在其中创建一个以工程名命名的子文件夹。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项目</th><th>规则</th></tr></thead>
+        <tbody>
+          <tr><td>文件夹</td><td><code>&lt;destination&gt;/&lt;Project Title&gt;/</code>。文件名中不允许的字符（<code>\ / : * ? " &lt; &gt; |</code>）会替换为 <code>_</code>，名称修剪到 50 个字符，标题为空时回退为「FarisMC」。</td></tr>
+          <tr><td>轨道分轨</td><td>每条<strong>可听</strong>轨道一个 WAV（静音轨道跳过；有独奏时只写独奏轨道），按轨道列表顺序编号：<code>&lt;ProjectTitle&gt;_01_&lt;TrackName&gt;.wav</code>、<code>_02_</code>…… 对 7 轨示例，会得到 <code>Lemon Flavor (Original)_01_Piano Lead.wav</code> … <code>_07_Rap · Male Vocal.wav</code>。</td></tr>
+          <tr><td>主混音</td><td><code>&lt;ProjectTitle&gt;_Master.wav</code> — 与同一范围的普通导出结果完全相同（含总线、返回轨、主音量与母带处理链）。7 轨 + 主混音 = 8 个 WAV 文件。</td></tr>
+          <tr><td>分轨包含什么</td><td>该轨道自身经音量、声像、三段均衡、压缩器（含侧链）、轨道效果 / 音色、琶音渲染与自动化曲线处理后的信号。共享<strong>总线</strong>、混响 / 延迟<strong>返回轨</strong>、<strong>主音量</strong>与<strong>母带处理链</strong>不会烘焙进轨道分轨——它们汇总后可在 <code>_Master.wav</code> 中听到。</td></tr>
+          <tr><td>格式</td><td>分轨<strong>始终为 WAV</strong>，按对话框中选择的 Bit depth 与 Sample rate 写入（16/24-bit PCM 或 32-bit 浮点；44.1/48/96 kHz）。Stems 复选框优先于 Format：即使 Format 选为 MP3，勾选 Stems 也会写入 WAV 分轨与 WAV 主混音——MP3 绝不会拆成分轨。</td></tr>
+          <tr><td>范围</td><td>所选 Range 生效：每条分轨与主混音覆盖完全相同的小节且长度相同（外加 0.05 秒末尾静音）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">说明</span>把分轨导入其它 DAW 再相加，得到的是不含总线 / 返回 / 母带处理的歌曲；想要与 FarisMC 播放完全一致的成品混音，请使用 <code>_Master.wav</code>。
+    </div>
+
+    <h2 id="mastering">6. 母带处理</h2>
+    <p><strong>File → Mastering…</strong> 打开<strong>「Mastering」</strong>对话框：这是一条位于主输出上的母带处理链，在所有轨道、总线与返回轨之后、写入文件之前。它同时作用于播放与所有导出（包括分轨导出中的主混音文件）。</p>
     <figure class="shot w-300 center">
-      <img src="../../images/menu-file.png" alt="英文界面 File 菜单：Export WAV（⌘E）位于 Recent Files 下方的第一项，下面是 Export MIDI… 与 Import MIDI…">
-      <figcaption><b>图 14-3</b>　文件（File）菜单中的「导出 WAV（Export WAV，⌘E）」位于 Recent Files 分隔线下方第一项；同区域还有「导出 MIDI…（Export MIDI…）」与「导入 MIDI…（Import MIDI…）」</figcaption>
+      <img src="../../images/dialog-mastering.png" alt="Mastering 对话框：Master EQ（Enable master EQ、预设、Low shelf gain、Low shelf frequency、Mid gain、Mid frequency、Mid Q、High shelf gain、High shelf frequency）、Bus Compressor（Enable bus compressor、预设、Threshold、Ratio、Attack、Release、Makeup gain）、Brickwall Limiter（Enable brickwall limiting、Ceiling、Release）、Loudness target (auto gain) 以及 Reset / OK / Cancel 按钮">
+      <figcaption><b>图 17-4</b>　「Mastering」对话框：Master EQ、Bus Compressor、Brickwall Limiter 与 Loudness target（自动增益），底部为 Reset / OK / Cancel</figcaption>
     </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>组</th><th>控件（英文界面）</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>Master EQ</td><td><strong>Enable master EQ</strong>；<strong>Preset</strong>（Choose preset… → Flat / Vocal / Drums / Bass / Piano）；Low shelf gain (dB)、Low shelf frequency (Hz)、Mid gain (dB)、Mid frequency (Hz)、Mid Q、High shelf gain (dB)、High shelf frequency (Hz)</td><td>对整首混音的三段搁架 + 峰值均衡。预设会填好全部七个数值；之后可自行微调。默认关闭。</td></tr>
+          <tr><td>Bus Compressor</td><td><strong>Enable bus compressor</strong>；<strong>Preset</strong>（同样的五个预设）；Threshold (dB)、Ratio、Attack (ms)、Release (ms)、Makeup gain (dB)</td><td>立体声压缩器，把混音粘合在一起。默认关闭。</td></tr>
+          <tr><td>Brickwall Limiter</td><td><strong>Enable brickwall limiting (export true peak ≤ 0 dBTP)</strong>；Ceiling（−6.0 … −0.1 dBFS，默认 −1.0）；Release（10 … 1000 ms，默认 80）</td><td>工具提示「When off, no mastering limiting is applied; export still applies a 0 dBTP true-peak safety guard」；对话框提示「Sample peaks never exceed the ceiling, and a 4× oversampled true-peak safety scale guarantees export true peak ≤ 0 dBTP」。<strong>默认开启</strong>；该开关与混音台主输出条上的主限幅器是同一个开关。</td></tr>
+          <tr><td>Loudness target (auto gain)</td><td><strong>Target loudness</strong>：Off (no loudness normalization) / −14 LUFS (streaming) / −16 LUFS (podcast / Apple Music) / −23 LUFS (broadcast EBU R128) / Custom…（数值 −30 … 0 LUFS）</td><td>工具提示「Automatically adjusts overall gain on export so integrated loudness matches the target, then the limiter controls peaks」；对话框提示「Recommended: -14 LUFS for streaming platforms, -16 LUFS for podcasts, -23 LUFS for broadcast; loudness normalization is followed by brickwall limiting for peaks」。默认关闭。</td></tr>
+          <tr><td>按钮</td><td><strong>Reset</strong> · <strong>OK</strong> · <strong>Cancel</strong></td><td>「Reset」（工具提示「Reset master EQ, bus compressor, limiter and loudness target」）把对话框恢复默认（EQ 与压缩器关闭、限幅器开启、上限 −1.0 dBFS、释放 80 ms、响度关闭）。OK 应用，Cancel 丢弃。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>点击 <strong>OK</strong> 会把处理链存入工程，状态栏显示「Mastering settings updated (undoable)」；可按 <kbd>⌘Z</kbd> 撤销。如果什么都没改，OK 只是关闭对话框。</li>
+      <li>设置保存在 <code>.fmc</code> 文件内并随工程走；旧工程以默认值打开。如果响度目标改变了混音，「导出音频」对话框的分析行「Master loudness target … LUFS (currently … LU off)」会告诉你混音距它还有多远。</li>
+      <li>主输出的信号流：<strong>Master EQ → Bus Compressor → 主音量（或主音量自动化曲线）→ 响度自动增益 → 砖墙限幅器 → 导出真峰值安全缩放</strong>。当所有母带控件仍为默认值时，FarisMC 改用更简单的内置软限幅器（约 −1.9 dBFS）；在母带处理中开启任何一项即切换到完整处理链。</li>
+      <li>砖墙限幅器在<em>播放</em>时也会运行，所以听到的就是导出的；节拍器在处理链之后加入，永远不会被限幅或导出。</li>
+    </ul>
 
-    <h2 id="content">4. 导出内容与音频规格</h2>
+    <h2 id="formats">7. 格式与编码器</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>格式</th><th>规格</th><th>要求</th></tr></thead>
+        <tbody>
+          <tr><td>WAV</td><td>未压缩 RIFF WAV，立体声（2 声道）；16-bit PCM（默认）、24-bit PCM 或 32-bit IEEE 浮点；44.1 kHz（默认）、48 kHz 或 96 kHz。</td><td>始终可用；内置。</td></tr>
+          <tr><td>MP3</td><td>MPEG-1 Layer III，320 kbps 恒定码率，始终 44.1 kHz；FarisMC 在内部把范围渲染为 16-bit / 44.1 kHz WAV 后交给编码器。</td><td>需要系统 PATH 中有 <code>ffmpeg</code>（带 libmp3lame）或 <code>lame</code>。只有 FarisMC 找到其中之一时，Format 列表才会显示 MP3 选项；如果编码器在导出前消失，消息框会报告「Export Failed: Cannot export MP3: External MP3 encoder not found (please install ffmpeg or lame)」。编码失败则报告「Cannot export MP3: MP3 encoding failed: <i>error</i>」。</td></tr>
+          <tr><td>Stems</td><td>仅 WAV（见<a href="#stems">分轨导出</a>）。</td><td>始终可用。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <span class="tag">提示</span>在 macOS 上可用 Homebrew 安装编码器（<code>brew install ffmpeg</code> 或 <code>brew install lame</code>），然后重新打开 FarisMC——Format 列表就会出现 MP3 选项。
+    </div>
+
+    <h2 id="content">8. 导出内容与音频规格</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>项目</th><th>规格 / 规则</th></tr></thead>
         <tbody>
-          <tr><td>文件格式</td><td>WAV（未压缩 PCM，RIFF 文件头），立体声（2 声道），16-bit 小端整数采样。</td></tr>
-          <tr><td>采样率</td><td>44.1 kHz（44,100 次采样 / 秒），与工程播放使用的音质一致。</td></tr>
-          <tr><td>导出范围</td><td>整首乐曲（第 1 小节到最后一小节）或循环区域（循环开启时可选），见第 2 节。</td></tr>
-          <tr><td>计入的内容</td><td>所有<strong>可听轨道</strong>（静音 M 的轨道不计入；有轨道独奏 S 时只计入独奏的轨道）的音符与音色；每轨的音量、声像、轨道内置效果（Delay / Reverb）与干湿；三段均衡、压缩器（含侧链）与轨道自动化曲线；效果发送（Pre / Post）与返回轨（Reverb / Delay）；总线（Bus）的均衡、压缩与音量声像；工程的自动化曲线（音量、声像、EQ 增益、压缩阈值、效果干湿、主音量）；主音量；主输出限幅器（开启时）。</td></tr>
-          <tr><td>不计入的内容</td><td><strong>节拍器</strong>（无论工具栏的节拍器按钮是否开启，导出时都不含节拍器声）；循环播放本身（循环只影响范围选择，不会把循环区间重复拼接成一段）；编辑器中的选中状态与播放头位置。</td></tr>
-          <tr><td>主音量</td><td>使用工具栏 / 混音台的 Master 音量（0–100%）；如果工程存在「主音量（工程）」<a href="automation.html#master-volume">自动化曲线</a>，则以曲线为准，逐点替代静态主音量。</td></tr>
-          <tr><td>主输出限幅器</td><td>开启时，主输出超过阈值（约 −1.9 dBFS）的峰值会被平滑压缩，保证采样不超过 0 dBFS，不会产生刺耳的硬削波；关闭时不做限幅，超过 ±1.0 的采样在写入 16-bit 时被截断。</td></tr>
-          <tr><td>淡入淡出与结尾</td><td>导出片段开头有约 3 ms 的淡入、结尾有约 15 ms 的淡出，避免起点 / 终点出现「咔哒」声；之后在末尾再追加 0.05 秒静音（防止播放器裁掉尾音）。</td></tr>
-          <tr><td>结果时长</td><td>时长（秒）＝ 所选范围的拍数 × 60 ÷ BPM ＋ 0.05 秒。例如 4/4 拍、88 BPM 时，1 小节 = 4 拍 ≈ 2.73 秒；24 小节整首 ≈ 65.45 + 0.05 = 65.50 秒。</td></tr>
+          <tr><td>导出范围</td><td>整首乐曲（第 1 小节到最后一小节）、循环区域（循环开启时）或编排视图中选中的小节；见<a href="#dialog">第 2 节</a>。</td></tr>
+          <tr><td>计入的内容</td><td>播放时能听到的一切（节拍器除外）：所有<strong>可听轨道</strong>的音符与音色（静音 M 的轨道不计入；有轨道独奏 S 时只计入独奏轨道）、琶音器输出与表情曲线（弯音 / 调制）、<strong>音频轨</strong>（含循环重复、淡入淡出、增益、音高、时间拉伸与跟随 BPM 的片段）、每轨的音量、声像、Track Effect 与干湿、三段均衡、压缩器（含侧链）与自动化曲线、效果发送（Pre / Post）与混响 / 延迟返回轨、总线及其均衡 / 压缩 / 音量 / 声像、工程自动化曲线（含主音量）、主音量，以及整条<a href="#mastering">母带处理链</a>。<a href="arrange.html#sections">段落标记</a> / 速度映射中的改动会通过速度映射体现（小节长度随之变化）。</td></tr>
+          <tr><td>不计入的内容</td><td><strong>节拍器</strong>（无论工具栏节拍器按钮是开是关，永远不会导出）；循环播放的重复（循环或所选范围只渲染一次，不会反复拼接）；编排视图中显示的段落标记与和弦符号（它们不属于音频：段落标记会写入 MIDI 导出，和弦符号留在 FarisMC 中）；编辑器的选中状态与播放头位置。</td></tr>
+          <tr><td>主音量</td><td>使用工具栏 / 混音台的 Master 滑块（0–100%）；如果工程存在「主音量」<a href="automation.html#master-volume">自动化曲线</a>，曲线会逐点替代静态音量（若设置了响度目标，则在曲线之后测量）。</td></tr>
+          <tr><td>峰值安全</td><td>砖墙限幅开启时（默认，上限 −1.0 dBFS），采样峰值不会超过上限。关闭时不做母带限幅，但每次导出仍会经过<strong>0 dBTP 真峰值安全保护</strong>：如果重采样后的文件将超过 0 dBTP，整个文件会按所需幅度精确降低音量。任何情况下都不会硬削波。</td></tr>
+          <tr><td>淡入淡出与结尾</td><td>渲染范围开头有 3 ms 淡入、结尾有 15 ms 淡出，避免边界出现「咔哒」声；之后向文件追加 0.05 秒静音（防止播放器裁掉尾音）。</td></tr>
+          <tr><td>结果时长</td><td>时长（秒）= 所选小节跨越的时间 + 0.05 s。恒定速度下：拍数 × 60 ÷ BPM + 0.05。4/4 拍、88 BPM 时 1 小节 ≈ 2.73 s，因此 24 小节乐曲为 65.45 + 0.05 = 65.50 s。当<a href="arrange.html#tempo">速度映射</a>包含速度变化时，每个小节按各自速度计时，总时长随映射变化。</td></tr>
+          <tr><td>文件大小</td><td>WAV：16-bit / 44.1 kHz 立体声约 10 MB / 分钟；24-bit / 96 kHz 立体声约 35 MB / 分钟。320 kbps MP3 约 2.4 MB / 分钟。</td></tr>
         </tbody>
       </table>
     </div>
-
     <div class="tip">
-      <span class="tag">提示</span>导出前想先「试听一次最终效果」，可以直接按 <kbd>空格</kbd> 播放（或按 <kbd>L</kbd> 开启循环只循环某一段）；播放时听到的就是导出时的混音（节拍器除外）。导出完成后，FarisMC 不会自动打开输出文件，也不会改变工程的「未保存」状态——导出不是保存，记得用 <kbd>⌘S</kbd> 保存工程。
+      <span class="tag">提示</span>导出前想「试听最终结果」，按 <kbd>Space</kbd> 播放（按 <kbd>L</kbd> 开启循环可循环某一段）；播放已经包含母带处理链，所以听到的就是导出的——只是没有节拍器。
     </div>
 
-    <h2 id="example">5. 完整示例：导出循环区域</h2>
-    <p>以自带的示例工程（24 小节、88 BPM、4/4 拍）为例，只导出第 5–8 小节的副歌片段：</p>
+    <h2 id="example">9. 完整示例：导出副歌及其分轨</h2>
+    <p>以自带的示例工程（24 小节、88 BPM、4/4 拍、7 条轨道）为例，只导出第 5–8 小节——先导出成 WAV，再导出分轨：</p>
     <ol class="steps">
-      <li>打开示例工程，点击「设置…（Settings…）」确认第 5–8 小节是满意的片段（也可以不改，循环默认不开启）。</li>
-      <li>按 <kbd>L</kbd> 或点工具栏的循环按钮开启循环，并在「设置…」里把循环区间设为第 5–8 小节。</li>
-      <li>按 <kbd>⌘E</kbd>（或点工具栏下载图标）。因为循环已开启，先出现「导出范围（Export Range）」对话框。</li>
-      <li>选中「仅循环区域（第 5 – 8 小节）（Loop Region Only (bars 5 – 8)）」，点击「导出（Export）」。</li>
-      <li>文件名改为 <code>Lemon Flavor (Original) - bars 5-8.wav</code>，点击存储。弹出「导出完成（Export Complete）」提示框，时长为 <strong>10.96 秒</strong>（16 拍 × 60 ÷ 88 ≈ 10.91 秒，加 0.05 秒结尾静音）。</li>
-      <li>如果想导出整首（65.50 秒），再次按 <kbd>⌘E</kbd>，在对话框里保持默认的「整首乐曲（Entire Song）」，或先关闭循环（<kbd>L</kbd>）再导出——循环关闭时不会再询问范围。</li>
+      <li>打开示例工程。按 <kbd>L</kbd>（或点击循环按钮）开启循环，然后打开「设置…」把循环区域设为第 5–8 小节。</li>
+      <li>按 <kbd>⌘E</kbd> 打开「导出音频（Export Audio）」对话框。在 <strong>Range</strong> 下选择 <strong>「Loop region (bars 5–8)」</strong>；分析框会刷新，显示约 10.9 s 的时长（16 拍 × 60 ÷ 88 ≈ 10.91 s）。</li>
+      <li>保持 Format「WAV (lossless PCM / float)」、Bit depth「16-bit PCM」、Sample rate「44100 Hz」，点击 <strong>Export</strong>。</li>
+      <li>在「Export WAV」对话框中把文件命名为 <code>Lemon Flavor (Original) - bars 5-8.wav</code> 并点击存储。「Export Complete」提示框报告 <strong>10.96 s (44100 Hz · 16-bit PCM · stereo WAV)</strong>。</li>
+      <li>导出分轨：再次按 <kbd>⌘E</kbd>，勾选 <strong>Stems</strong>，保持 Range「Loop region (bars 5–8)」，点击 Export，选择目标文件夹。FarisMC 会创建 <code>Lemon Flavor (Original)/</code>，其中包含七个轨道的 WAV（<code>Lemon Flavor (Original)_01_Piano Lead.wav</code> … <code>_07_Rap · Male Vocal.wav</code>）与 <code>Lemon Flavor (Original)_Master.wav</code>，提示框报告「Stem Export Complete — Exported 8 WAV files to: …」。</li>
+      <li>不必开启循环也能得到相同范围：打开编排视图（<strong>视图（View）→ 编排（Arrange）</strong>），在编排小节标尺上拖动选中第 5–8 小节，然后按 <kbd>⌘E</kbd>，在 Range 下选择 <strong>「Selected bars (5–8)」</strong>。</li>
     </ol>
-
     <div class="note">
-      <span class="tag">说明</span>循环区域导出的是该区间内的完整混音；区间外的小节不会出现在文件里，但跨越边界的长音符尾音和效果尾巴会被正确渲染并保留在片段末尾的淡出中。
+      <span class="tag">说明</span>无论用哪种方式选择，范围都只是该段混音的一份副本：范围外的小节不会出现在文件里，跨越边界的音符与效果尾音会渲染到范围末尾并淡出，工程本身不变。
     </div>
 
-    <h2 id="faq">6. 常见问题</h2>
+    <h2 id="faq">10. 常见问题</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>现象 / 问题</th><th>原因与处理</th></tr></thead>
         <tbody>
-          <tr><td>按了 ⌘E 却先弹出「导出范围」</td><td>工程开启了循环（工具栏循环按钮高亮）。在对话框里选「整首乐曲（Entire Song）」即可导出整首；或者先按 <kbd>L</kbd> 关闭循环再导出。</td></tr>
-          <tr><td>导出的 WAV 里没有节拍器声</td><td>设计如此：节拍器只在播放时发声，永远不会被导出。</td></tr>
-          <tr><td>某条轨道没声音</td><td>检查该轨道是否被静音（M）、或者是否有别的轨道处于独奏（S）状态——有任意轨道独奏时，未独奏的轨道都不计入导出；再检查轨道音量、总音量与自动化曲线是否把它压低。</td></tr>
-          <tr><td>导出的时长比预期多 0.05 秒</td><td>正常：末尾统一追加 0.05 秒静音，防止播放器裁掉尾音。提示框里的时长已包含这 0.05 秒。</td></tr>
-          <tr><td>WAV 文件比预期大</td><td>未压缩立体声 16-bit 44.1 kHz 约为 10 MB / 分钟（每秒 176,400 字节）。需要更小的文件可以在别的工具中转为 MP3 / AAC 等有损格式。</td></tr>
-          <tr><td>提示「导出失败：无法导出 WAV：…」</td><td>常见原因是目标文件夹没有写权限、磁盘空间不足或文件被其他程序占用。换一个文件夹或文件名后重试。</td></tr>
-          <tr><td>声音有轻微「咔哒」声或波峰略小</td><td>首尾有 3 ms 淡入 / 15 ms 淡出用于防爆音；主输出限幅器开启时会平滑压缩超过 −1.9 dBFS 的峰值，避免硬削波。想保留原始峰值可在混音台关闭主输出限幅器。</td></tr>
-          <tr><td>导出后工程里的循环 / 播放头变了</td><td>导出不会修改工程；如果发现工程有变化，可能是导出前调整过循环或设置。导出完成后记得按 <kbd>⌘S</kbd> 保存工程。</td></tr>
-          <tr><td>导出后发现想改混音</td><td>WAV 是最终音频，不能还原编辑信息。请保留 <code>.fmc</code> 工程文件（或导出 <a href="midi.html#export">MIDI</a> 备份音符），修改混音后重新导出。</td></tr>
+          <tr><td>格式列表里没有 MP3 选项</td><td>FarisMC 既没找到 <code>ffmpeg</code> 也没找到 <code>lame</code>。安装其中一个（例如 <code>brew install ffmpeg</code> 或 <code>brew install lame</code>），重启 FarisMC，就会出现「MP3 (320 kbps, external encoder)」选项。MP3 下 Bit depth 与 Sample rate 会被禁用——它始终是 44.1 kHz、320 kbps。</td></tr>
+          <tr><td>Range 只有「整首乐曲（Whole song）」</td><td>「Loop region」选项只在循环开启（且至少跨两小节）时出现，「Selected bars」只在编排视图中选中了小节范围时出现。按 <kbd>L</kbd> 开启循环，或在编排标尺上拖动选中若干小节。</td></tr>
+          <tr><td>分析显示的响度与目标不完全一致</td><td>目标是基于该范围综合响度施加的一次性整体增益，其后的砖墙限幅器还会削掉几个峰值；细微差异（十分之几 LU）属正常。更改 Range 或母带设置后，按「Analyze again」重新分析。</td></tr>
+          <tr><td>框里显示「Hint: true peak exceeds -0.1 dBTP …」</td><td>砖墙限幅器已关闭。在 File → Mastering… 中勾选「Enable brickwall limiting」（建议上限 −1 dBFS），点 OK，然后重新打开导出对话框。</td></tr>
+          <tr><td>「Export Failed: Export failed: audio file not found: …」</td><td>某条音频轨或采样器引用的文件不在保存的位置。打开工程时用「定位…（Locate…）」，或用 File → Collect Files and Save As… 把所有音频随工程打包（<a href="audio.html#files">音频文件与工程可移植性</a>）。</td></tr>
+          <tr><td>分轨文件夹里的文件比工程的轨道数少</td><td>只有<em>可听</em>轨道才会生成分轨：静音（M）轨道跳过；有任意轨道独奏时只写入独奏轨道——此外还有 <code>_Master.wav</code>，它始终反映相同的静音 / 独奏状态。</td></tr>
+          <tr><td>分轨听起来与完整混音中的轨道不同</td><td>设计如此：轨道分轨包含该轨道自己的效果与自动化，但不含共享总线、混响 / 延迟返回、主音量或母带处理链。这些全部包含在 <code>_Master.wav</code> 中。</td></tr>
+          <tr><td>导出文件里没有节拍器声</td><td>设计如此：节拍器只在播放时发声，永远不会出现在任何导出（WAV、MP3 或分轨）中。</td></tr>
+          <tr><td>导出时长比预期多 0.05 秒</td><td>正常：始终追加 0.05 秒静音，提示框里显示的时长已包含它。</td></tr>
+          <tr><td>「Export Failed: Cannot export WAV: …」（或 MP3 / 分轨）</td><td>常见原因：目标文件夹不可写、磁盘已满、文件被其它程序打开，或音频源文件无法读取。换一个文件夹或文件名重试，或检查音频文件（音频文件与工程可移植性）。</td></tr>
+          <tr><td>怎样让混音和商业歌曲一样响？</td><td>打开 File → Mastering…，启用砖墙限幅器（上限 −1 dBFS），把 Target loudness 设为 −14 LUFS（流媒体）或 −16 LUFS（播客 / Apple Music），导出前再检查「Pre-export analysis」一行。</td></tr>
+          <tr><td>导出后还想改混音</td><td>音频文件是最终成品，不能还原编辑数据。保留 <code>.fmc</code> 工程（也可选择导出 <a href="midi.html#export">MIDI</a> 作为音符备份，或保留分轨作为安全副本），修改混音后重新导出。</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="midi.html"><span class="lbl">← 上一章</span><span class="ttl">MIDI 导入、导出与外接键盘</span></a>
       <a class="next" href="appearance.html"><span class="lbl">下一章 →</span><span class="ttl">外观、语言与快捷键</span></a>
     </nav>
-    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

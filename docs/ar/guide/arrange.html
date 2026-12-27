@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التوزيع والمقاطع والعلامات وخريطة السرعة · دليل FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="إظهار/إخفاء القائمة">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">دليل الاستخدام</span></a>
+  <nav class="topnav">
+    <a href="../index.html">الرئيسية</a>
+    <details class="lang-menu">
+      <summary lang="ar">العربية</summary>
+      <div class="lang-list">
+        <a href="../../guide/arrange.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/arrange.html" hreflang="zh" lang="zh">简体中文</a>
+        <a class="on" href="arrange.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/arrange.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/arrange.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/arrange.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">البدء</p>
+      <a href="overview.html">نظرة عامة على الواجهة والبدء السريع</a>
+      <a href="projects.html">إدارة المشاريع</a>
+      <p class="group">التحرير والإنشاء</p>
+      <a href="tracks.html">إدارة المسارات</a>
+      <a href="piano-roll.html">بيانو رول (المسارات اللحنية)</a>
+      <a href="drum-machine.html">مُسلسِل الخطوات (مسارات الطبول)</a>
+      <a href="keyboard.html">البيانو الافتراضي ولوحات الطبول ولوحة مفاتيح الحاسوب</a>
+      <a href="recording.html">التسجيل والتكميم</a>
+      <a href="audio.html">مسارات الصوت والتسجيل</a>
+      <a href="lyrics.html">الغناء والكلمات</a>
+      <a href="performance.html">التعبير وأدوات الإيقاع والكوردات</a>
+      <a class="active" href="arrange.html">التوزيع والمقاطع والعلامات وخريطة السرعة</a>
+      <p class="group">الصوت والإخراج</p>
+      <a href="transport.html">التشغيل والتكرار وبندول الإيقاع</a>
+      <a href="instruments.html">الأصوات والمؤثرات والإضافات</a>
+      <a href="mixer.html">المازج: إيكولايزر، ضغط، ناقلات (Bus) وإرسالات</a>
+      <a href="automation.html">منحنيات الأتمتة</a>
+      <a href="midi.html">استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</a>
+      <a href="export.html">تصدير الصوت والمقاطع والماستر</a>
+      <p class="group">الإعدادات والمراجع</p>
+      <a href="appearance.html">المظهر واللغة والاختصارات</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">التوثيق</a> / التوزيع والمقاطع والعلامات وخريطة السرعة</p>
+    <h1>التوزيع والمقاطع والعلامات وخريطة السرعة</h1>
+    <p class="lead">عرض <strong>التوزيع (Arrangement)</strong> خط زمني شامل للأغنية كلها: كل مسار صف، وكل مقطع عمود. ومن هنا يمكنك تنظيم النوتات في <strong>مقاطع (clips)</strong>، ونقلها ونسخها وقصّها وتكرارها، وتحديد <strong>نطاق مقاطع</strong> لنسخ أقسام كاملة من الأغنية ولصقها وإدراجها وحذفها ونقلها ومضاعفة بنيتها أو تنصيفها، ووضع <strong>علامات مقاطع (section markers)</strong> ملوّنة (المقطع الرئيسي / اللازمة / الجسر …) والقفز والتكرار بينها، وتحرير <strong>خريطة سرعة وميزان متعددة النقاط</strong>.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>تعرض لقطات هذا الفصل الواجهة الإنجليزية؛ وأسماء الواجهة في النص مطابقة لما يظهر في اللقطات. انقر على أي لقطة لتكبيرها.</span>
+    </div>
+
+    <h2 id="opening">1. فتح عرض التوزيع</h2>
+    <p>يستبدل عرض التوزيع بيانو رول / شبكة الطبول في وسط النافذة، بينما تبقى قائمة المسارات على اليسار وشريط الكلمات ولوحة المفاتيح الافتراضية في أماكنها. ولتبديله بأي من الطرق التالية:</p>
+    <ul class="checks">
+      <li>انقر زر <strong>Arrange</strong> (أيقونة شبكة المربعات الأربعة) في شريط الأدوات.</li>
+      <li>اختر <strong>Arrange → Arrange</strong> أو <strong>View → Arrange</strong> (عنصر القائمة خانة تحديد).</li>
+    </ul>
+    <p>وArrange وMixer وAutomation أوضاع محرر متبادلة الحصر: تفعيل أحدها يوقف الآخرين. ويقرأ صف عنوان عرض التوزيع الخاص <strong>Arrangement · 7 tracks · 24 bars</strong>، ويعرض أعلى يمين المحرر كذلك <strong>Snap 1/16</strong> مع زرَّي التصغير / التكبير؛ و<kbd>⌘=</kbd> / <kbd>⌘-</kbd> (View → Zoom In / Out Timeline) و<kbd>Ctrl</kbd>+عجلة الفأرة يكبران الخط الزمني أفقيًا، و<kbd>Shift</kbd>+عجلة الفأرة يمرّر أفقيًا، وعجلة الفأرة تمرّر صفوف المسارات رأسيًا.</p>
+
+    <figure class="shot w-820 center">
+      <img src="../../images/arrangement-view.png" alt="عرض التوزيع بسبعة مسارات ومقاطع وعلامات مقاطع Verse 1 وChorus وBridge، والمقاطع 7 إلى 10 محددة في المسطرة">
+      <figcaption><b>الشكل 11-1</b>　عرض التوزيع. تحمل مسطرة المقاطع في الأعلى علامات المقاطع (Verse 1 وChorus وBridge)؛ وكل مسار صف واحد بمقاطعه الملوّنة ومعاينات نوتاته (وتعرض المسارات الصوتية الموجات الصوتية بدلًا من ذلك). والمقاطع 7–10 محددة في المسطرة؛ وتحمل الترويسة أزرار Add section… وMarkers… وTempo &amp; meter….</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>جزء النافذة</th><th>ما يعرضه / يفعله</th></tr></thead>
+        <tbody>
+          <tr><td>الخلية الركنية (أعلى اليسار، فوق أسماء المسارات)</td><td>تقرأ <strong>Bars · {count} tracks</strong> (أو <strong>No Tracks</strong> عندما يكون المشروع فارغًا).</td></tr>
+          <tr><td>مسطرة المقاطع (الشريط العلوي)</td><td>أرقام المقاطع من 1 حتى نهاية الأغنية، وأعلام علامات المقاطع الملوّنة، وعلامة مؤشر التشغيل البيضاء. انقر لنقل مؤشر التشغيل إلى ذلك المقطع؛ واسحب لتحديد نطاق مقاطع (راجع القسم 3). وانقر نقرًا مزدوجًا على مساحة فارغة لإضافة علامة مقطع؛ وانقر نقرًا مزدوجًا على علامة لتحريرها؛ أو انقر بزر الفأرة الأيمن لفتح Add section marker… وEdit section… وMarkers… وTempo &amp; meter map….</td></tr>
+          <tr><td>عمود أسماء المسارات (يسار)</td><td>نقطة ملوّنة واسم المسار لكل صف. انقر على اسم أو على أي مكان في صف لجعل ذلك المسار هو المسار الحالي (وتتبع قائمة المسارات ولوحة المفتش التحديد).</td></tr>
+          <tr><td>صفوف المسارات (اللوحة)</td><td>صف واحد لكل مسار بترتيب قائمة المسارات. وتعرض المسارات اللحنية ومسارات الطبول مقاطعها مع معاينة مصغّرة للنوتات داخلها؛ وتعرض المسارات الصوتية كتل مقاطع بلون أزرق مخضر مع موجة صوتية. وانقر على مساحة فارغة في صف لإلغاء تحديد المقطع ونقل مؤشر التشغيل إلى ذلك المقطع.</td></tr>
+          <tr><td>خط مؤشر التشغيل</td><td>خط عمودي يمر عبر كل الصفوف عند موضع التشغيل الحالي، لتحاذي مؤشر التشغيل مع مقطع أو clip أو علامة قبل إجراء بنيوي.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="clips">2. المقاطع على المسارات اللحنية والطبول</h2>
+    <p><strong>المقطع (clip)</strong> كتلة مستطيلة على صف مسار تملك النوتات الواقعة ضمن مداها الزمني. وعند فتح مشروع قديم (أو مسار حرّرته في بيانو رول فقط)، تظهر كل سلسلة مقاطع متجاورة تحتوي نوتات كمقطع <strong>ضمني (implicit clip)</strong> — وتقرأ التسمية <strong>Clip 1</strong> و<strong>Clip 2</strong> وهكذا. وفي أول مرة تنقر أو تسحب أو تنقر بزر الفأرة الأيمن على إحدى تلك الكتل، يحوّل FarisMC المقاطع الضمنية للمسار إلى مقاطع حقيقية محفوظة (ويخبر شريط الحالة مثلًا: <em>Organized the notes of “Vocal” into 1 clip(s)</em>). ومن ثم تُحفظ المقاطع في المشروع وهي التي تُشغَّل: تُشغَّل النوتات داخل المقاطع (وتُكرَّر إذا كان المقطع مكرَّرًا)، زائدًا أي نوتات حرة تقع خارج كل المقاطع. وتبقى النوتات والمقاطع قابلة للتحرير بالكامل في بيانو رول / مُسلسِل الخطوات كما قبل — فالعرضان يعرضان البيانات نفسها.</p>
+    <p>ولكل مسار دورته الخاصة من الألوان للمقاطع، فتسهل التمييز بين المسارات المتجاورة. وتُسمّى المقاطع بلا اسم <strong>Clip 1</strong> و<strong>Clip 2</strong>…؛ ويضيف المقطع المكرَّر عدد التكرارات إلى تسميته مثل <strong>×3</strong>، ويرسم فواصل باهتة عند كل تكرار.</p>
+
+    <h3>إيماءات الفأرة على المقطع</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الإيماءة</th><th>النتيجة</th></tr></thead>
+        <tbody>
+          <tr><td>النقر على مقطع</td><td>يحدّده (بإطار بارز) ويحدّد مساره. ويعرض شريط الحالة شيئًا مثل <em>Clip “Clip 1”: starts at bar 3 · length 8 beats</em>، مع إلحاق <em>· looped ×4 (every 2 beats)</em> للمقطع المكرَّر.</td></tr>
+          <tr><td>سحب جسم المقطع</td><td>ينقل المقطع ونوتاته أفقيًا. وتُحاذى مقاطع المسارات اللحنية والطبول إلى <strong>مقاطع كاملة</strong> — فلا يمكن إفلات مقطع بين مقطعين، ويتوقف عند آخر مقطع ما زال يتّسع داخل الأغنية. الحالة: <em>Clip moved to bar {bar} (undoable)</em>.</td></tr>
+          <tr><td>سحب جسم المقطع مع <kbd>Option</kbd></td><td>ينقل <strong>نسخة</strong> إلى موضع الإفلات ويترك الأصل في مكانه (<em>Clip copied to bar {bar} (undoable)</em>). وإذا كان المقطع الأصلي مكرَّرًا، تُوسَّع النسخة إلى نوتات عادية لكل تكرار. وهو غير متاح للمقاطع الصوتية.</td></tr>
+          <tr><td>سحب الحافة اليمنى (ضمن بضع بكسلات من الحد)</td><td>يقصّ نهاية المقطع، بمحاذاة خطوط المقاطع ودون أن يقصر عن مقطع واحد. وتُحذف النوتات التي تبدأ بعد النهاية الجديدة؛ وتُقصَّر النوتات التي تتجاوزها. الحالة: <em>Clip trimmed to the end of bar {bar} (undoable)</em>.</td></tr>
+          <tr><td>سحب الحافة اليسرى</td><td>يقصّ بداية المقطع بمحاذاة خطوط المقاطع: تُحذف النوتات في المنطقة المقتطعة ويتحرك مقطع البداية إلى اليمين. الحالة: <em>Clip start trimmed to bar {bar} (undoable)</em>. ولا يمكن قصّ بداية المقطع المكرَّر من اليسار — فسحب حافته اليسرى ينقل المقطع بدلًا من ذلك؛ أزل التكرار أولًا إن احتجت إلى قصّ البداية.</td></tr>
+          <tr><td>النقر المزدوج على مقطع</td><td>يخرج من وضع التوزيع ويحدّد المسار وينتقل إلى <strong>عرض التحرير (Edit view)</strong> (بيانو رول أو مُسلسِل الخطوات) ويضع مؤشر التشغيل عند مقطع بداية المقطع. الحالة: <em>Jumped to bar {bar} to edit “{track name}”</em>.</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>يحذف المقطع المحدد <strong>مع النوتات داخله</strong> (<em>Deleted clip and {count} note(s) (undoable)</em>).</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>يلغي تحديد المقطع وأي تحديد لنطاق المقاطع.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>القائمة السياقية للمقطع (النقر بزر الفأرة الأيمن على مقطع لحني / طبول)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>عنصر القائمة</th><th>ما يفعله</th></tr></thead>
+        <tbody>
+          <tr><td>Rename…</td><td>يطلب <strong>Rename clip</strong> / <strong>Clip name (leave blank for default)</strong>. والأسماء محدودة بـ 40 حرفًا؛ وأفرغ الحقل للعودة إلى الافتراضي <em>Clip {n}</em>. ويظهر الاسم أيضًا في ترويسة بيانو رول وفي علامات تصدير MIDI حيث ينطبق.</td></tr>
+          <tr><td>Change color</td><td>يتنقّل بالمقطع عبر اللون الافتراضي لمساره ثم لوحة ألوان المقاطع ذات الألوان الثمانية، ثم يعود إلى الافتراضي. الحالة: <em>Clip color updated</em>.</td></tr>
+          <tr><td>Loop repeat…</td><td>يطلب <strong>Loop repeat</strong> / <strong>Loop length (beats): clip content repeats at this length across the whole clip</strong> (من 0.25 حتى طول المقطع نفسه، بخانتين عشريتين؛ والافتراضي مقطع واحد). ثم تُكرَّر <strong>أول N ضربة</strong> من المقطع متتاليةً حتى نهاية المقطع. مثال: مقطع من 8 ضربات وطول تكراره 2 يعزف أول ضربتين أربع مرات. الحالة: <em>Clip loop repeat: once every 2 beats (undoable)</em>.</td></tr>
+          <tr><td>Remove loop</td><td>يُفعَّل فقط عندما يكون المقطع مكرَّرًا: يعيده مقطعًا عاديًا يعزف نوتاته مرة واحدة (<em>Clip loop removed (undoable)</em>).</td></tr>
+          <tr><td>Duplicate clip</td><td>يضع نسخة مباشرة بعد المقطع (عند حدّ المقطع التالي). وإذا لم تتوفر مساحة قبل نهاية الأغنية، يقول شريط الحالة <em>No space after the clip to place a copy</em>. ويُنسخ المقطع المكرَّر مع توسيع تكراراته إلى نوتات عادية.</td></tr>
+          <tr><td>Delete clip</td><td>مثل الضغط على <kbd>Delete</kbd>: يحذف المقطع ونوتاته.</td></tr>
+          <tr><td>Jump to edit view</td><td>مثل النقر المزدوج على المقطع: يفتح بيانو رول / مُسلسِل الخطوات عند مقطع بداية المقطع.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip">
+      <span class="tag">حيلة</span>تكرار المقطع أسرع طريقة لتكرار إيقاع طبول من مقطع واحد أو خطّاف من ضربتين على كتلة أطول: ارسم النوتات مرة واحدة، واسحب المقطع إلى الطول المطلوب (أو اتركه)، ثم انقر بزر الفأرة الأيمن → Loop repeat… وأدخل طول النمط. وتغيير النوتات داخل الدورة الأولى يغيّر كل التكرارات؛ واستخدم Duplicate clip (أو السحب مع <kbd>Option</kbd>) عندما تريد نسخة مستقلة بدلًا من ذلك.
+    </div>
+
+    <h3>المقاطع الصوتية في عرض التوزيع</h3>
+    <p>تعرض المسارات الصوتية مقاطعها ككتل بلون أزرق مخضر مع موجة صوتية (والمقاطع المكتومة أو التي ملفها مفقود رمادية وتحمل <strong>Audio file missing</strong>)؛ ويتعامل هذا العرض مع موضعها وقصّها فقط. وتفاصيل التسجيل والتقسيم والتلاشي والتمديد وخصائص المقطع في <a href="audio.html">مسارات الصوت والتسجيل</a>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الإيماءة / عنصر القائمة (مقطع صوتي)</th><th>النتيجة</th></tr></thead>
+        <tbody>
+          <tr><td>سحب جسم المقطع</td><td>ينقل المقطع بمحاذاة خطوات <strong>¼ ضربة</strong> (لا مقاطع كاملة) ومقيَّدًا بطول الأغنية. الحالة: <em>Audio clip moved to bar {bar} (undoable)</em>. والسحب مع <kbd>Option</kbd> لا ينسخ المقاطع الصوتية — استخدم Duplicate clip.</td></tr>
+          <tr><td>سحب الحافة اليمنى</td><td>يقصّ النهاية بخطوات ¼ ضربة، ودون أن يقصر عن ¼ ضربة ودون أن يتجاوز نهاية الصوت الأصلي (<em>Audio clip trimmed to end of bar {bar} (undoable)</em>).</td></tr>
+          <tr><td>سحب الحافة اليسرى</td><td>يقصّ البداية بخطوات ¼ ضربة؛ ولا يمكنك السحب يسارًا أبعد من بداية الصوت الأصلي نفسها (<em>Audio clip start trimmed to bar {bar} (undoable)</em>).</td></tr>
+          <tr><td>النقر المزدوج</td><td>يفتح نافذة خصائص المقطع الصوتي (مثل النقر بزر الفأرة الأيمن → Open properties…).</td></tr>
+          <tr><td>Split at click</td><td>يُفعَّل عند النقر بزر الفأرة الأيمن على مسافة ¼ ضربة على الأقل من حدّي المقطع: يقسم المقطع عند ذلك الموضع (بمحاذاة ¼ ضربة) إلى مقطعين.</td></tr>
+          <tr><td>Duplicate clip / Delete clip</td><td>ينسخ المقطع مباشرةً بعده (<em>Audio clip copied to bar {bar} (undoable)</em>) أو يحذفه (<em>Audio clip deleted (undoable)</em>). ولا يُحذف ملف الصوت نفسه أبدًا. كما يحذف <kbd>Delete</kbd> / <kbd>Backspace</kbd> المقطع الصوتي المحدد.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="structure">3. تحديد نطاق المقاطع وعمليات البنية</h2>
+    <p>تعمل كثير من عمليات التوزيع على <strong>نطاق مقاطع</strong> محدد في المسطرة. اضغط على رقم مقطع في المسطرة العلوية واسحب يمينًا أو يسارًا: تُظلَّل المقاطع، ويقفز مؤشر التشغيل إلى أول مقطع في النطاق، ويخبر شريط الحالة <em>Selected bars 3–6 (4 bars)</em>. ويُلغي <kbd>Esc</kbd> أو نقرة واحدة على المسطرة النطاق. وعمليات المقاطع وعمليات نطاق المقاطع مستقلة عن بعضها.</p>
+    <p>توجد أوامر البنية في قائمة <strong>Arrange</strong>:</p>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/menu-arrange.png" alt="قائمة Arrange: Arrange وAdd section marker وMarkers وTempo &amp; meter map وCopy selected bars ⇧⌘C وPaste bars ⇧⌘V وInsert empty bars وDelete selected bars وMove selected bars to playhead وDouble structure وHalve structure">
+      <figcaption><b>الشكل 11-2</b>　قائمة Arrange. تفتح الأوامر الثلاثة الأولى أدوات علامات المقاطع والسرعة؛ أما البقية فتعمل على نطاق المقاطع المحدد في المسطرة.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الأمر</th><th>ما يفعله</th><th>رسالة الحالة / الرفض</th></tr></thead>
+        <tbody>
+          <tr><td>Copy selected bars <kbd>⇧⌘C</kbd></td><td>ينسخ المقاطع المحددة من <strong>جميع المسارات المرتبطة</strong> إلى حافظة بنية: النوتات، والمقاطع (أسماؤها وألوانها وتكراراتها؛ والمقطع الذي يقطعه حدّ النطاق يُقصّ ويُلغى تكراره)، والمقاطع الصوتية بقصّها وتلاشيها، وأتمتة المسارات وأتمتة الماستر، وعلامات المقاطع، وعُقد السرعة وعُقد الميزان. وهي حافظة داخلية منفصلة — لا تُمسّ حافظة النظام لديك.</td><td><em>Copied bars 3–6 (4 bars, all tracks)</em></td></tr>
+          <tr><td>Paste bars <kbd>⇧⌘V</kbd></td><td>يُدرِج المقاطع المنسوخة كمقاطع جديدة، مزيحًا كل ما من مقطع الهدف فصاعدًا إلى ما بعدها. وإذا كان هناك نطاق مقاطع محدد، تُدرَج النسخة مباشرةً بعده؛ وإلا تُدرَج عند مقطع مؤشر التشغيل. وتبقى الحافظة متاحة، فيمكنك لصق الكتلة نفسها عدة مرات.</td><td><em>Pasted 4 bar(s) at bar 7 (all tracks linked, undoable)</em>؛ والأخطاء: <em>Structure clipboard is empty: select the bars to copy in the arrangement view first</em> أو <em>Cannot paste: exceeds the maximum bars or the tempo / meter node limit</em></td></tr>
+          <tr><td>Insert empty bars</td><td>يُدرِج مقطعًا فارغًا واحدًا قبل التحديد (وكل ما هو عند ذلك المقطع أو بعده يتأخر بمقطع واحد) — مفيد لإضافة مساحة تنفّس قبل اللازمة.</td><td><em>Inserted 1 empty bar before bar 3 (all tracks linked, undoable)</em>؛ وخطأ عند 64 مقطعًا: <em>Cannot insert: exceeds maximum bars (64)</em></td></tr>
+          <tr><td>Delete selected bars</td><td>يحذف المقاطع المحددة ويسحب المحتوى التالي إلى الأمام.</td><td><em>Deleted bars 3–6 (all tracks linked, undoable)</em>؛ وخطأ: <em>Cannot delete: at least 1 bars must remain</em></td></tr>
+          <tr><td>Move selected bars to playhead</td><td>يقطع الكتلة المحددة (كل المسارات) ويعيد إدراجها بحيث تبدأ عند المقطع الواقع تحت مؤشر التشغيل. انقر أولًا على مقطع الوجهة في المسطرة أو في صف فارغ لنقل مؤشر التشغيل إلى هناك. ويجب ألا يكون مؤشر التشغيل داخل النطاق المحدد.</td><td><em>Moved bars 3–6 to bar 12 (all tracks linked, undoable)</em>؛ والأخطاء: <em>Target is inside the selection: move the playhead to the target bar first</em> / <em>Cannot move the selected bars</em></td></tr>
+          <tr><td>Double structure</td><td>يكرّر الأغنية كلها بعد نفسها: تصبح 24 مقطعًا 48 مقطعًا بالمحتوى نفسه (ويستخدم النصف الثاني الأصل كما هو، فتتكرر تغيّرات السرعة والمقاطع أيضًا).</td><td><em>Structure doubled: 24 → 48 bars (undoable)</em>؛ وخطأ: <em>Cannot double structure: exceeds maximum bars (64)</em></td></tr>
+          <tr><td>Halve structure</td><td>يقصّر الأغنية إلى نصفها الأول — ولعدد المقاطع الفردي يُحتفظ بالمقطع الزائد (25 → 13 مقطعًا). وتُهمل النوتات والمقاطع والمقاطع الصوتية والأتمتة والعلامات الواقعة بعد القطع مع المقاطع المحذوفة.</td><td><em>Structure shortened: 24 → 12 bars (undoable)</em>؛ وخطأ: <em>Bar count is already at the minimum; cannot shorten</em></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>تحتاج جميع أوامر البنية إلى نطاق مقاطع؛ ومن دونه يقول شريط الحالة <em>First drag on the bar ruler at the top of the arrangement view to select a bar range</em>. وكل أمر خطوة تراجع واحدة (<kbd>⌘Z</kbd> تستعيد الأغنية كلها)، ويعمل على جميع المسارات دفعةً واحدة، ويقصّ النوتات / المقاطع التي تتجاوز نهاية الأغنية الجديدة ويقيّد نطاق التكرار. ويُلغي تحديد نطاق المقاطع بعد اللصق والإدراج والحذف والنقل والمضاعفة والتنصيف (ويتحفظ في Copy). ويمكن أن يكون طول الأغنية بين 1 و64 مقطعًا.</p>
+
+    <h2 id="sections">4. علامات المقاطع</h2>
+    <p>تسم علامات المقاطع بنية الأغنية (المقطع الرئيسي، اللازمة، الجسر، …) على المسطرة كأعلام ملوّنة، وتُستخدم للقفز والتكرار وكعلامات MIDI. وهناك ستة أنواع للمقاطع، لكل منها لونها: <strong>Verse</strong> و<strong>Chorus</strong> و<strong>Bridge</strong> و<strong>Interlude</strong> و<strong>Outro</strong> و<strong>Custom</strong>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>طريقة إضافة علامة</th><th>مقطع البداية</th></tr></thead>
+        <tbody>
+          <tr><td>Arrange → Add section marker… (أو زر <strong>Add section…</strong> في الترويسة)</td><td>المقطع الواقع تحت مؤشر التشغيل.</td></tr>
+          <tr><td>النقر المزدوج على مساحة فارغة في مسطرة المقاطع</td><td>المقطع الذي نقرت عليه نقرًا مزدوجًا.</td></tr>
+          <tr><td>النقر المزدوج على مساحة فارغة في صف مسار</td><td>المقطع الذي نقرت عليه نقرًا مزدوجًا.</td></tr>
+          <tr><td>النقر بزر الفأرة الأيمن على المسطرة → Add section marker…</td><td>المقطع الذي نقرت عليه بزر الفأرة الأيمن.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-section.png" alt="نافذة Add section marker مع Start bar وSection type مضبوطًا على Chorus وحقل Name بعبارة إرشادية Leave blank to use the section type name">
+      <figcaption><b>الشكل 11-3</b>　نافذة علامة المقطع. ترك Name فارغًا يستخدم اسم نوع المقطع نفسه (هنا «Chorus»).</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الحقل</th><th>المعنى</th></tr></thead>
+        <tbody>
+          <tr><td>Start bar</td><td>المقطع الذي يبدأ عنده القسم (من 1 إلى طول الأغنية الحالي).</td></tr>
+          <tr><td>Section type</td><td>Verse أو Chorus أو Bridge أو Interlude أو Outro أو Custom. ويحدّد لون العلم والاسم الافتراضي.</td></tr>
+          <tr><td>Name</td><td>تسمية اختيارية حتى 40 حرفًا؛ والنص الإرشادي هو <strong>Leave blank to use the section type name</strong>. وإذا تُرك فارغًا يعرض العلم اسم النوع.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>إذا كان المقطع المختار يحمل علامة مقطع أصلًا، فتحل القيم الجديدة مكانها بدل إنشاء علامة ثانية في المقطع نفسه.</li>
+      <li>بعد التأكيد تظهر العلامة في المسطرة ويعرض شريط الحالة <em>Section “Chorus” added (bar 7)</em>.</li>
+      <li>انقر نقرة واحدة على علم العلامة لنقل مؤشر التشغيل إلى بداية ذلك القسم. وانقر عليه نقرًا مزدوجًا (أو بزر الفأرة الأيمن على المسطرة → Edit section…) لإعادة فتح النافذة نفسها بعنوان <strong>Edit section marker</strong> وتغيير مقطعه أو نوعه أو اسمه — والتغييرات قابلة للتراجع (<em>Section updated (undoable)</em>).</li>
+      <li>لا يمكن سحب العلامات في المسطرة في هذا الإصدار؛ ولنقل علامة حرّر مقطع بدايتها أو استخدم Move Up / Move Down في نافذة Markers (مقطع واحد لكل نقرة، مع التبادل مع علامة تشغل مقطع الوجهة أصلًا).</li>
+      <li>يغطي القسم مقطعه حتى القسم التالي (أو نهاية الأغنية) — وهذا المدى هو ما يكرّره <strong>Set as loop range</strong>.</li>
+      <li>تُحفظ العلامات داخل ملف المشروع وتنتقل مع <strong>Copy selected bars / Paste bars</strong>. ولا يكتبها تصدير MIDI العادي إلا إذا استخدمت <strong>Export MIDI with markers…</strong> (راجع <a href="midi.html">استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</a>).</li>
+    </ul>
+
+    <h2 id="markers">5. نافذة Markers</h2>
+    <p>افتحها من <strong>Arrange → Markers…</strong>، أو زر <strong>Markers…</strong> في الترويسة، أو النقر بزر الفأرة الأيمن على المسطرة → Markers…. وهي تسرد كل علامات مقاطع الأغنية مرتبةً حسب المقطع، لتقفز إليها أو تعيد تسميتها أو ترتّبها أو تكرّرها أو تحذفها أو تصدّرها دون البحث في المسطرة.</p>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-markers.png" alt="نافذة Markers تسرد Bar 1 · Verse 1 · Verse وBar 7 · Chorus · Chorus وBar 8 · Bridge · Bridge مع أزرار Jump وRename وMove Up وMove Down وSet as loop range وDelete وAdd وExport MIDI with markers وClose">
+      <figcaption><b>الشكل 11-4</b>　نافذة Markers. تقرأ كل صف <em>Bar {bar} · {name} · {type}</em>؛ والأزرار أدناه تعمل على الصف المحدد.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الزر</th><th>الإجراء</th><th>رسالة الحالة</th></tr></thead>
+        <tbody>
+          <tr><td>Jump (أو النقر المزدوج على صف)</td><td>ينقل مؤشر التشغيل إلى مقطع القسم.</td><td><em>Jumped to section “Chorus” (bar 7)</em></td></tr>
+          <tr><td>Rename…</td><td>يطلب <strong>Rename section</strong> / <strong>Name</strong>. وإفراغ الاسم يجعل العلامة تعرض اسم نوعها مجددًا.</td><td><em>Section renamed (undoable)</em></td></tr>
+          <tr><td>Move Up / Move Down</td><td>ينقل العلامة مقطعًا أبكر / لاحقًا. وإذا كانت علامة أخرى على مقطع الوجهة فسيتبادل الاثنان مكانيهما، فيبقى الترتيب في القائمة متسقًا.</td><td><em>Section moved to bar {bar} (undoable)</em></td></tr>
+          <tr><td>Set as loop range</td><td>يضبط منطقة التكرار على مدى هذا القسم (من مقطعه إلى مقطع القسم التالي، أو نهاية الأغنية) ويشغّل التكرار.</td><td><em>Loop range set to section “Chorus”: bars 7–12</em></td></tr>
+          <tr><td>Delete</td><td>يحذف العلامة (دون المساس بالموسيقى نفسها).</td><td><em>Section deleted (undoable)</em></td></tr>
+          <tr><td>Add…</td><td>يفتح نافذة Add section marker عند مقطع مؤشر التشغيل الحالي.</td><td>—</td></tr>
+          <tr><td>Export MIDI with markers…</td><td>يفتح نافذة تصدير MIDI ويكتب علامات المقاطع أحداث علامات MIDI إلى جانب النوتات.</td><td>راجع <a href="midi.html">استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</a></td></tr>
+          <tr><td>Close</td><td>يغلق النافذة؛ والتغييرات مطبَّقة بالفعل وقابلة للتراجع.</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>تُعطَّل Jump وRename وMove Up/Down وSet as loop range وDelete عند عدم تحديد أي صف. وتتحدّث القائمة فورًا بعد كل تغيير، ويمكن التراجع عن كل التعديلات من هذه النافذة بـ <kbd>⌘Z</kbd>.</p>
+
+    <h2 id="tempo">6. خريطة السرعة والميزان</h2>
+    <p>افتراضيًا للأغنية سرعة واحدة وميزان واحد. وتتيح لك خريطة السرعة والميزان إضافة حتى <strong>8 تغييرات للسرعة</strong> (40–240 BPM) وحتى <strong>8 تغييرات للميزان</strong> عند أي مقاطع — مثل مقدمة بطيئة تتسارع عند اللازمة، أو مقطع 3/4 قبل الجسر. افتح النافذة من <strong>Arrange → Tempo &amp; meter map…</strong>، أو زر <strong>Tempo &amp; meter…</strong> في الترويسة، أو النقر بزر الفأرة الأيمن على مسطرة المقاطع → Tempo &amp; meter map….</p>
+
+    <figure class="shot w-720 center">
+      <img src="../../images/dialog-tempo-map.png" alt="نافذة Tempo &amp; time-signature map مع جدول سرعة (Start bar، BPM) وجدول ميزان (Start bar، Time Signature)، وأزرار إضافة/إزالة العقد، ونص إرشادي، وOK / Cancel">
+      <figcaption><b>الشكل 11-5</b>　نافذة خريطة السرعة والميزان. تُدرج عُقد السرعة في الأعلى وعُقد الميزان أسفلها؛ والعقدة الأولى في كل جدول ثابتة عند المقطع 1.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>جزء النافذة</th><th>التفاصيل</th></tr></thead>
+        <tbody>
+          <tr><td>خريطة السرعة (40–240 BPM، حتى 8 عُقد)</td><td>جدول بعمودَي <strong>Start bar</strong> و<strong>BPM</strong>. الصف الأول ثابت عند المقطع 1 ويضبط السرعة الأساسية (القيمة نفسها لحقل BPM في شريط الأدوات). و<strong>Add tempo node</strong> ينشئ صفًا جديدًا: افتراضيًا عند المقطع التالي لآخر عقدة وبسرعة العقدة الأخيرة — ثم حرّر مقطع بدايته وسرعته. و<strong>Remove tempo node</strong> يحذف الصف المبرز؛ ولا يمكن حذف صف المقطع 1.</td></tr>
+          <tr><td>خريطة الميزان (حسب المقطع، حتى 8 عُقد تغيير)</td><td>جدول بعمودَي <strong>Start bar</strong> و<strong>Time Signature</strong>. والأوزان المتاحة 4/4 و3/4 و2/4 و5/4 و6/4. وصف المقطع 1 ثابت على الميزان الأساسي للمشروع؛ ويعمل <strong>Add meter node</strong> / <strong>Remove meter node</strong> مثل زرَّي السرعة.</td></tr>
+          <tr><td>سطر الإرشاد</td><td><em>Time conversion is piecewise-integrated from beats to seconds; all tracks, WAV export and MIDI export use this tempo and meter map.</em></td></tr>
+          <tr><td>OK / Cancel</td><td>يُطبّق OK الخريطة على الأغنية ويغلق النافذة؛ ويهمل Cancel التعديلات.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>عند تطبيق الخريطة تتحدّث كل المحررات وعرض موضع المقطع، ويؤكّد شريط الحالة <em>Tempo &amp; meter map updated: 88 → 110 BPM (undoable)</em> (وعند سرعة واحدة تظهر القيمة الواحدة فقط). وتحديث الخريطة كله خطوة تراجع واحدة. وكيف تؤثر الخريطة في بقية التطبيق:</p>
+    <ul class="checks">
+      <li><strong>التشغيل ومؤشر التشغيل</strong> يتبعان تغيّرات السرعة ضربةً بضربة: فالمقطع نفسه يستغرق زمنًا أطول في قسم بسرعة 60 BPM منه في قسم بسرعة 120 BPM.</li>
+      <li><strong>التحويلات الزمنية</strong> — عرض الثواني وتوقيت التكرار وطول تصدير الصوت وتوقيت تصدير MIDI وأطوال المقاطع الصوتية وتمديدها — تُحسب تكاملًا متقطّعًا من الضربات إلى الثواني عبر عُقد السرعة، فتغيّر السرعة يغيّر مدة المقاطع بعدها.</li>
+      <li><strong>تغييرات الميزان</strong> تغيّر عدد الضربات في كل مقطع ابتداءً من ذلك المقطع؛ وتتبع المسطرة وترقيم المقاطع وحساب أطوال المقاطع في كل محرر الخريطةَ.</li>
+      <li>حقل <strong>BPM</strong> في شريط الأدوات يحرّر عقدة سرعة المقطع 1؛ وحقل الميزان في شريط الأدوات يحرّر الميزان الفعّال عند بداية الأغنية. ويحتفظ كلاهما بسلوكه الحالي للأغنيات الخالية من عُقد إضافية.</li>
+      <li>المشاريع المحفوظة بسرعة واحدة تعمل تمامًا كما قبل — فالخريطة ببساطة عقدة واحدة عند المقطع 1. وإذا انتهى في النافذة عقدتان على مقطع البداية نفسه عند التطبيق، فالأخيرة هي التي تفوز؛ وتُقيَّد مقاطع البداية الواقعة بعد نهاية الأغنية بطول الأغنية.</li>
+      <li>علامات الكوردات والمقاطع والأقسام وخريطتا السرعة / الميزان كلها محفوظة في ملف المشروع؛ وتحترم تغييرات السرعة والميزان عمليةُ تصدير MIDI وتصدير الصوت أيضًا (راجع <a href="export.html">تصدير الصوت والمقاطع والماستر</a>).</li>
+    </ul>
+
+    <div class="tip">
+      <span class="tag">حيلة</span>لإعداد توزيع كلاسيكي بسرعة: أضف <strong>Verse</strong> عند المقطع 1، و<strong>Chorus</strong> حيث يبدأ الخطّاف، و<strong>Bridge</strong> قبل اللازمة الأخيرة. ثم انقر Chorus في نافذة Markers واضغط <strong>Set as loop range</strong> لتسمعه، واستخدم <strong>Copy selected bars</strong> / <strong>Paste bars</strong> لتكرار اللازمة لاحقًا، و<strong>Double structure</strong> عندما تريد تحويل فكرة من 8 مقاطع إلى أغنية من 16 مقطعًا لتحريرها أكثر. وكل خطوة قابلة للتراجع.
+    </div>
+
+    <h2 id="faq">7. الأسئلة الشائعة</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>السؤال / العارض</th><th>الإجابة</th></tr></thead>
+        <tbody>
+          <tr><td>لماذا يقفز سحب المقطع من مقطع إلى آخر بدل التحرّك بسلاسة؟</td><td>مقاطع المسارات اللحنية والطبول تعتمد على المقاطع: فهي تُحاذى إلى مقاطع كاملة لتبقى المقاطع مصطفّة مع الشبكة. أما المقاطع الصوتية وحدها فتتحرّك بحرية بخطوات ¼ ضربة.</td></tr>
+          <tr><td>سحب مقطع صوتي مع Option لا ينشئ نسخة.</td><td>لا تُنسخ المقاطع الصوتية بالسحب مع Option في عرض التوزيع. النقر بزر الفأرة الأيمن → Duplicate clip يضع نسخة مباشرة بعد المقطع (أو استخدم Copy/Paste داخل خصائص المقطع الصوتي).</td></tr>
+          <tr><td>قصصت الحافة اليسرى لمقطع فتحرّك فقط.</td><td>المقطع مكرَّر، فحافته اليسرى مقبض نقل. استخدم Remove loop أولًا، واقصص البداية، ثم أعد التكرار بـ Loop repeat….</td></tr>
+          <tr><td>حذف مقطع أزال نوتاتي!</td><td>المقطع يملك النوتات داخله. و<kbd>Delete</kbd> وDelete clip يحذفان المقطع ونوتاته معًا؛ اضغط <kbd>⌘Z</kbd> للتراجع، واستخدم <strong>Clip loop</strong> / <strong>Duplicate clip</strong> عندما تريد الاحتفاظ بالنمط.</td></tr>
+          <tr><td>تظهر «First drag on the bar ruler at the top of the arrangement view to select a bar range».</td><td>تحتاج Copy / Paste / Insert / Delete / Move / Double / Halve إلى تحديد نطاق مقاطع. اسحب أولًا عبر أرقام المقاطع في المسطرة العلوية؛ وتُظلَّل المقاطع المحددة ويعرض شريط الحالة نطاقها.</td></tr>
+          <tr><td>تظهر «Cannot paste: exceeds the maximum bars or the tempo / meter node limit».</td><td>لصق المقاطع المنسوخة سيجعل الأغنية أطول من 64 مقطعًا، أو سيدفع عدد عُقد السرعة / تغييرات الميزان فوق الحد 8. احذف بعض المقاطع أولًا، أو قصّر النطاق المنسوخ.</td></tr>
+          <tr><td>تظهر «Target is inside the selection: move the playhead to the target bar first».</td><td>يحتاج Move selected bars to playhead إلى وجهة خارج النطاق المحدد. انقر على مقطع في المسطرة (أو مساحة صف فارغ) خارج التحديد، ثم نفّذ الأمر مجددًا.</td></tr>
+          <tr><td>ما الذي ينسخه Copy selected bars بالضبط؟</td><td>جميع المسارات المرتبطة: النوتات والمقاطع، والمقاطع الصوتية (بقصّها وتلاشيها ونقاط تقسيمها)، وأتمتة كل مسار، وأتمتة الماستر، وعلامات المقاطع، وعُقد السرعة والميزان للمقاطع المحددة. ولا يمسّ حافظة النظام، ويبقى محفوظًا حتى تغلق التطبيق.</td></tr>
+          <tr><td>لماذا أبقى Halve structure مقطعًا زائدًا عن المتوقع؟</td><td>لا تقصر الأغنية أبدًا عن نصفها الأول مُقرَّبًا لأعلى: فـ 25 مقطعًا تصبح 13 (سقف 25 ÷ 2) كي يُحفظ المقطع الواقع على المنتصف. واستخدم Delete selected bars إن احتجت إلى طول دقيق.</td></tr>
+          <tr><td>هل يمكنني سحب علامة مقطع إلى مقطع آخر؟</td><td>ليس مباشرةً في المسطرة. انقر على العلامة نقرًا مزدوجًا (أو بزر الفأرة الأيمن على المسطرة → Edit section…) وغيّر مقطع بدايتها، أو استخدم Move Up / Move Down في نافذة Markers لنقلها مقطعًا لكل نقرة.</td></tr>
+          <tr><td>غيّرت خريطة السرعة — لماذا يتغيّر طول تصدير الصوت؟</td><td>يُحسب تصدير الصوت وتوقيت المقاطع / المواضع بالثواني من خريطة السرعة. فالقسم الأبطأ تجعل مقاطعه تدوم أطول، فيكون ملف WAV/MP3 المصدَّر أطول أيضًا. استخدم حقل BPM في شريط الأدوات أو نافذة الخريطة لاستعادة السرعة الأصلية (والتراجع <kbd>⌘Z</kbd> يعمل أيضًا).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<nav class="pager">
+      <a class="prev" href="performance.html"><span class="lbl">→ الفصل السابق</span><span class="ttl">التعبير وأدوات الإيقاع والكوردات</span></a>
+      <a class="next" href="transport.html"><span class="lbl">الفصل التالي ←</span><span class="ttl">التشغيل والتكرار وبندول الإيقاع</span></a>
+    </nav>
+<div class="site-foot">دليل FarisMC · ينطبق على FarisMC v1.2.3 · لقطات الشاشة بواجهة إنجليزية</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

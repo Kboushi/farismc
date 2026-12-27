@@ -275,6 +275,25 @@ def qss() -> str:
     QToolBar QToolButton:disabled {{ background: transparent; border-color: transparent; }}
     QToolBar::separator {{ background: {TRACK_BORDER}; width: 1px; margin: 4px 5px; }}
     #editorHeader {{ background: {HEADER_BG}; border-bottom: 1px solid {TRACK_BORDER}; }}
+    #leftTabs::pane {{ border: 0; border-top: 1px solid {TRACK_BORDER}; background: {PANEL_BG}; }}
+    #leftTabs QTabBar {{ background: {HEADER_BG}; }}
+    #leftTabs QTabBar::tab {{
+        background: {HEADER_BG}; color: {TEXT_DIM}; border: 0; border-bottom: 2px solid transparent;
+        padding: 6px 8px; min-height: 16px;
+    }}
+    #leftTabs QTabBar::tab:hover:!selected {{ color: {TEXT_STRONG}; }}
+    #leftTabs QTabBar::tab:selected {{
+        background: {PANEL_BG}; color: {TEXT_STRONG}; font-weight: bold; border-bottom: 2px solid {ACCENT};
+    }}
+    #assetBrowser QPushButton, #addTrackBtn {{
+        background: {TOOLBAR_BG}; color: {TEXT}; border: 1px solid {TRACK_BORDER}; border-radius: 6px;
+        padding: 4px 6px; text-align: center;
+    }}
+    #assetBrowser QPushButton:hover, #addTrackBtn:hover {{
+        background: {TOOLBAR_HOVER_BG}; border-color: {ACCENT_BORDER};
+    }}
+    #assetBrowser QPushButton:pressed, #addTrackBtn:pressed {{ background: {TOOLBAR_PRESSED_BG}; }}
+    #assetBrowser QPushButton:disabled, #addTrackBtn:disabled {{ color: {TEXT_FAINT}; }}
     #editorTitle {{ color: {TEXT_STRONG}; font-weight: bold; }}
     #editorHeader QToolButton {{
         background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 2px;

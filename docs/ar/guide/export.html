@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تصدير WAV · دليل FarisMC</title>
+<title>تصدير الصوت والمقاطع والماستر · دليل FarisMC</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -38,152 +38,237 @@
       <a href="drum-machine.html">مُسلسِل الخطوات (مسارات الطبول)</a>
       <a href="keyboard.html">البيانو الافتراضي ولوحات الطبول ولوحة مفاتيح الحاسوب</a>
       <a href="recording.html">التسجيل والتكميم</a>
+      <a href="audio.html">مسارات الصوت والتسجيل</a>
       <a href="lyrics.html">الغناء والكلمات</a>
+      <a href="performance.html">التعبير وأدوات الإيقاع والكوردات</a>
+      <a href="arrange.html">التوزيع والمقاطع والعلامات وخريطة السرعة</a>
       <p class="group">الصوت والإخراج</p>
       <a href="transport.html">التشغيل والتكرار وبندول الإيقاع</a>
       <a href="instruments.html">الأصوات والمؤثرات والإضافات</a>
       <a href="mixer.html">المازج: إيكولايزر، ضغط، ناقلات (Bus) وإرسالات</a>
       <a href="automation.html">منحنيات الأتمتة</a>
       <a href="midi.html">استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</a>
-      <a class="active" href="export.html">تصدير WAV</a>
+      <a class="active" href="export.html">تصدير الصوت والمقاطع والماستر</a>
       <p class="group">الإعدادات والمراجع</p>
       <a href="appearance.html">المظهر واللغة والاختصارات</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">التوثيق</a> / تصدير WAV</p>
-    <h1>تصدير WAV</h1>
-    <p class="lead">تصدير WAV <strong>يحوّل المشروع كاملاً إلى ملف صوتي واحد</strong> (44.1 kHz · 16-bit · ستيريو) يمكنك نسخه إلى هاتفك أو إرساله إلى أصدقائك أو تشغيله بأي مشغّل. والناتج هو المزيج النهائي الذي تسمعه في FarisMC: فهو يشمل جميع المسارات والأصوات والـ EQ والضغط والمؤثرات والإرسالات والناقلات ومنحنيات الأتمتة ومستوى الصوت الرئيسي ومحدِّد مستوى الخرج الرئيسي، والاستثناء الوحيد هو <strong>بندول الإيقاع</strong> (فهو لا يُصدَّر إطلاقاً).</p>
+<p class="crumb"><a href="../index.html">التوثيق</a> / تصدير الصوت والمقاطع والماستر</p>
+    <h1>تصدير الصوت والمقاطع والماستر</h1>
+    <p class="lead">يحوّل التصدير مشروعك إلى صوت يمكنك مشاركته أو نشره. وتتيح لك نافذة <strong>Export Audio</strong> (تصدير الصوت) الواحدة الاختيار بين <strong>WAV</strong> (16-bit أو 24-bit أو 32-bit عائم؛ 44.1 أو 48 أو 96 kHz)، أو <strong>MP3</strong> (320 kbps عبر مُرمِّز خارجي)، أو <strong>المقاطع المستقلة (stems)</strong> (ملف WAV لكل مسار مسموع إضافة إلى مزيج الماستر، تُحفظ في مجلد)، وذلك على <strong>الأغنية كاملة</strong> أو <strong>منطقة التكرار</strong> أو <strong>المقاطع المحددة في عرض التوزيع</strong>. وقبل الحفظ يحلّل FarisMC النتيجة ويعرض الذروة والذروة الحقيقية والجهارة المتكاملة، وتضيف نافذة <strong>Mastering</strong> (الماستر) إيكولايزر ماستر وضاغط ناقل ومحدِّد سقف صلب وهدف جهارة فوق المزيج النهائي. ولا يُصدَّر بندول الإيقاع أبدًا.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
       <span>تعرض لقطات هذا الفصل الواجهة الإنجليزية؛ وأسماء الواجهة في النص مطابقة لما يظهر في اللقطات. انقر على أي لقطة لتكبيرها.</span>
     </div>
-
-    <h2 id="open">1. فتح نافذة التصدير</h2>
-    <p>لتصدير WAV ثلاثة مداخل متكافئة، اختر أيًّا منها:</p>
+    <h2 id="open">1. فتح التصدير</h2>
+    <p>لبدء التصدير ثلاث طرق متكافئة — اختر أيًّا منها:</p>
     <ul class="checks">
-      <li><strong>زر شريط الأدوات</strong>: انقر على <strong>أيقونة التنزيل</strong> في شريط الأدوات الرئيسي (الزر قبل الأخير، أي المجاور لزر الترس)، وتلميحه «Export as WAV audio (⌘E)» (تصدير كصوت WAV).</li>
-      <li><strong>قائمة الملف</strong>: القائمة <strong>File → Export WAV (الملف ← تصدير WAV)</strong>، ويظهر بجانبها الاختصار <kbd>⌘E</kbd>.</li>
+      <li><strong>زر شريط الأدوات</strong>: انقر على <strong>أيقونة التنزيل</strong> في يمين شريط الأدوات الرئيسي (الزر قبل الأخير، أي المجاور لزر الترس)؛ وتلميحه «Export audio: WAV / MP3 / stems, with pre-export peak and loudness analysis (⌘E)».</li>
+      <li><strong>قائمة File</strong>: القائمة <strong>File → Export Audio</strong> (الملف ← تصدير الصوت)، ويظهر بجانبه الاختصار <kbd>⌘E</kbd>.</li>
       <li><strong>الاختصار</strong>: اضغط <kbd>⌘E</kbd> مباشرةً.</li>
     </ul>
 
     <figure class="shot w-720 center">
-      <img src="../../images/toolbar.png" alt="شريط الأدوات الرئيسي في الواجهة الإنجليزية: تشغيل، إيقاف، تسجيل، تكرار، BPM 88، الميزان 4/4، بندول الإيقاع، المازج، الأتمتة، Position 1:1:1، مقبض Master، أيقونة التنزيل (تصدير WAV) وأيقونة الترس (الإعدادات)">
-      <figcaption><b>الشكل 14-1</b>　شريط الأدوات الرئيسي: الزرّان الأخيران هما «Export WAV (تصدير WAV، أيقونة التنزيل)» ثم «Settings… (الإعدادات…، أيقونة الترس)». والنقر على أيقونة التنزيل يبدأ تصدير WAV مباشرةً (المشروع في الصورة مقطوعة تجريبية بسرعة BPM 88 وميزان 4/4، وزر المازج مضيء)</figcaption>
+      <img src="../../images/toolbar.png" alt="شريط الأدوات الرئيسي للواجهة الإنجليزية: Play، Stop، Record، Loop، BPM 88، التوقيع الزمني 4/4، بندول الإيقاع، مغناطيس التكميم، Mixer، Automation، Arrange، Position 1:1:1، منزلق Master، أيقونة التنزيل (Export Audio) وأيقونة الترس (Settings)">
+      <figcaption><b>الشكل 17-1</b>　شريط الأدوات الرئيسي: الزرّان الأخيران هما «Export Audio (أيقونة التنزيل)» و«Settings… (أيقونة الترس)». والنقر على أيقونة التنزيل يفتح نافذة Audio Export للمشروع الحالي (المشروع المعروض هو الأغنية النموذجية: BPM 88، توقيع 4/4)</figcaption>
     </figure>
 
-    <h2 id="range">2. نطاق التصدير</h2>
-    <p>قبل التصدير ينظر FarisMC في مفتاح التكرار في المشروع:</p>
-    <ul class="checks">
-      <li><strong>عند إيقاف التكرار</strong>: تُصدَّر <strong>الأغنية كاملة</strong> مباشرةً، أي من المقطع 1 إلى المقطع الأخير (عدد مقاطع المشروع)، دون أي سؤال.</li>
-      <li><strong>عند تشغيل التكرار</strong>: تظهر أولاً نافذة «Export Range (نطاق التصدير)» لتختار بين تصدير الأغنية كاملة أو تصدير منطقة التكرار فقط (مفتاح <a href="transport.html#loop">منطقة التكرار</a> ونطاق المقاطع يُضبطان من «Settings… (الإعدادات…)» أو من زر التكرار <kbd>L</kbd> في شريط الأدوات).</li>
-    </ul>
+    <figure class="shot w-360 center">
+      <img src="../../images/menu-file.png" alt="قائمة File للواجهة الإنجليزية">
+      <figcaption><b>الشكل 17-2</b>　قائمة File: تتبع «Export Audio (⌘E)» عناصر «Export MIDI…» و«Import MIDI…» و«Import Audio…» و«Mastering…» و«Collect Files and Save As…»</figcaption>
+    </figure>
 
-    <h3>2.1 نافذة «Export Range (نطاق التصدير)»</h3>
-    <figure class="shot w-300 center">
-      <img src="../../images/dialog-export-range.png" alt="نافذة Export Range: النص Loop is enabled. Choose what to export:، وزرّا الاختيار Entire Song وLoop Region Only (bars 5 – 8)، وفي الأسفل زرا Export وCancel">
-      <figcaption><b>الشكل 14-2</b>　نافذة «Export Range (نطاق التصدير)»: تعرض «Loop is enabled. Choose what to export:» (التكرار مفعَّل. اختر ما تريد تصديره:)؛ والخياران هما «Entire Song (الأغنية كاملة، محدَّد افتراضياً)» و«Loop Region Only (bars 5 – 8) (منطقة التكرار فقط — المقاطع 5 – 8)»؛ وفي الأسفل «Export (تصدير)» و«Cancel (إلغاء)»</figcaption>
+    <h2 id="dialog">2. نافذة تصدير الصوت</h2>
+    <p>يؤدي الضغط على <kbd>⌘E</kbd> إلى فتح نافذة <strong>«Export Audio»</strong>. وفيها جميع إعدادات التصدير؛ ولا تحتفظ النافذة بشيء بين تصدير وآخر، فما تراه هو دائمًا حالة المشروع الحالية.</p>
+    <figure class="shot w-720 center">
+      <img src="../../images/dialog-export-audio.png" alt="نافذة Export Audio: Format WAV (lossless PCM / float)، Bit depth 16-bit PCM، Sample rate 44100 Hz، Range Whole song، مربع Stems، سطر حالة الماستر، مربع Pre-export analysis مع المدة والذروة والذروة الحقيقية والجهارة المتكاملة، Analyze again، Export وCancel">
+      <figcaption><b>الشكل 17-3</b>　نافذة «Export Audio»: Format، وBit depth، وSample rate، وRange، وStems؛ وأسفلها سطر حالة الماستر ومربع «Pre-export analysis (with mastering chain)»</figcaption>
     </figure>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>الخيار (الواجهة الإنجليزية)</th><th>الاسم بالعربية</th><th>الوظيفة</th></tr></thead>
+        <thead><tr><th>الحقل (الواجهة الإنجليزية)</th><th>الخيارات</th><th>الشرح</th></tr></thead>
         <tbody>
-          <tr><td>Entire Song</td><td>الأغنية كاملة</td><td>الخيار الافتراضي. يُنتج الصوت من المقطع 1 والضربة 1 حتى نهاية المقطع الأخير، مع تجاهل منطقة التكرار.</td></tr>
-          <tr><td>Loop Region Only (bars 5 – 8)</td><td>منطقة التكرار فقط (المقاطع 5 – 8)</td><td>يُنتج فقط المقاطع التي تغطيها منطقة التكرار. وأرقام المقاطع بين القوسين <strong>تُعدّ من 1 كما هو معتاد</strong> وتشمل المقطعين الأول والأخير؛ فمثلًا إذا كانت منطقة التكرار هي المقاطع 5–8 والميزان 4/4 فسيُصدَّر محتوى 16 ضربة.</td></tr>
-          <tr><td>Export</td><td>تصدير</td><td>تأكيد النطاق المختار والانتقال إلى نافذة حفظ الملف.</td></tr>
-          <tr><td>Cancel</td><td>إلغاء</td><td>إلغاء هذا التصدير دون كتابة أي شيء؛ ويمكنك الضغط على <kbd>Esc</kbd> أو إغلاق النافذة.</td></tr>
+          <tr><td>Format:</td><td>WAV (lossless PCM / float)<br>MP3 (320 kbps, external encoder)</td><td>نوع ملف الخرج. لا يظهر <strong>MP3</strong> إلا عند تثبيت مُرمِّز خارجي (<code>ffmpeg</code> أو <code>lame</code>)؛ راجع <a href="#formats">الصيغ والمُرمِّز</a>.</td></tr>
+          <tr><td>Bit depth:</td><td>16-bit PCM (default)<br>24-bit PCM<br>32-bit float</td><td>كلمات WAV لكل عينة. تعطي الأعماق الأعلى مساحة أكبر لمزيد من التحرير. وتُعطَّل عند اختيار MP3 (التلميح «MP3 is encoded as a lossy 16-bit format by an external encoder»).</td></tr>
+          <tr><td>Sample rate:</td><td>44100 Hz (default)<br>48000 Hz<br>96000 Hz</td><td>معدل عينات WAV. يُولَّد المزيج عند 44.1 kHz ثم تُعاد معالجة معدله (resample) إلى المعدل المختار. ويُعطَّل عند اختيار MP3 (التلميح «MP3 is always encoded at 44.1 kHz»).</td></tr>
+          <tr><td>Range:</td><td>Whole song<br>Loop region (bars <i>S</i>–<i>E</i>)<br>Selected bars (<i>S</i>–<i>E</i>)</td><td>الجزء الذي يُصدَّر من الأغنية. لا يظهر «Loop region» إلا عند تفعيل التكرار وامتداده لمازورتين على الأقل؛ ولا يظهر «Selected bars» إلا عند تحديد نطاق مازات في عرض التوزيع (راجع <a href="arrange.html#structure">تحديد نطاق المقاطع</a>). والأرقام هي أرقام مازات تبدأ من 1 ويشمل الطرفان فيها.</td></tr>
+          <tr><td>Stems:</td><td>Also export stems (one WAV per track + master mix, saved to a folder with the same name)</td><td>عند التحديد لا يكتب FarisMC ملفًا واحدًا؛ بل يكتب ملف WAV مستقلًا لكل مسار مسموع إضافة إلى مزيج الماستر داخل مجلد جديد. التلميح: «Stems include track effects and automation but not the master bus / mastering; stems are always WAV». راجع <a href="#stems">تصدير المقاطع المستقلة (Stems)</a>.</td></tr>
+          <tr><td>Mastering status line</td><td>Mastering enabled · Loudness target −14 LUFS (auto gain) · Brickwall limiter ceiling −1 dBFS</td><td>يعرض أجزاء <a href="#mastering">سلسلة الماستر</a> المفعّلة. وعند عدم تفعيل أي شيء يعرض «Mastering disabled (configure it in File → Mastering…)» — باستثناء محدِّد السقف الصلب فهو مفعّل افتراضيًا ويُدرج دائمًا عند تفعيله.</td></tr>
+          <tr><td>Analysis box</td><td>Pre-export analysis (with mastering chain)</td><td>ذروة الناتج وذروته الحقيقية وجهاريته، وتُحسب في الخلفية؛ راجع <a href="#analysis">التحليل قبل التصدير</a>.</td></tr>
+          <tr><td>Export / Cancel</td><td>Export · Cancel</td><td>«Export» ينتقل إلى نافذة الحفظ (أو منتقي المجلد في حالة المقاطع المستقلة). و«Cancel» (<kbd>Esc</kbd>) يغلق النافذة دون كتابة أي شيء.</td></tr>
         </tbody>
       </table>
     </div>
-
     <div class="note">
-      <span class="tag">ملاحظة</span>نافذة «Export Range (نطاق التصدير)» تجعل التصدير يأخذ جزءاً من المشروع فقط، و<strong>لا تعدّل المشروع نفسه</strong>: فمفتاح التكرار ومنطقة التكرار وعدد المقاطع والنوتات وإعدادات المزج تبقى كما هي. وعند اختيار «Loop Region Only (منطقة التكرار فقط)» يُصدَّر المزيج الكامل داخل منطقة التكرار (بما في ذلك ذيول النوتات وأصداء المؤثرات الممتدة خارج حدود المنطقة، حيث تُمدَّد عند الإنتاج ثم تُقتطع)، مع إضافة تلاشٍ للدخول وآخر للخروج قصيرين جداً في البداية والنهاية.
+      <span class="tag">ملاحظة</span>اختيار نطاق <strong>يقتصر على هذا التصدير فقط</strong>؛ ولا يعدّل المشروع أبدًا — فيبقى مفتاح التكرار ونطاق التكرار وتحديد المازات والنوتات وإعدادات المزج كما هي. وعندما ينتهي النطاق في منتصف نوتة رنّانة أو ذيل صدى، يُصدَّر الذيل حتى نهاية النطاق ويتلاشى بالتلاشي الخارجي 15 ms (راجع <a href="#content">محتوى التصدير ومواصفات الصوت</a>).
     </div>
 
-    <h2 id="save">3. حفظ الملف ورسالة الاكتمال</h2>
+    <h2 id="analysis">3. التحليل قبل التصدير</h2>
+    <p>بمجرد فتح النافذة يولّد FarisMC النطاق المختار بسلسلة الماستر الكاملة في الخلفية (ويعرض المربع «Analyzing…») ويُبلّغ بما سيُقاس في الملف المصدَّر. وهو لا يوقفك — فيمكنك تغيير الإعدادات والضغط على <strong>Export</strong> في أي وقت.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>السطر في المربع</th><th>مثال</th><th>المعنى</th></tr></thead>
+        <tbody>
+          <tr><td>Measurement</td><td><code>Duration 1:05.45 · peak -1.06 dBFS · true peak -1.00 dBTP · integrated loudness -14.06 LUFS</code></td><td><strong>Duration</strong> (m:ss) للنطاق دون الصمت اللاحق؛ <strong>peak</strong> = أعلى قيمة عينة؛ <strong>true peak</strong> = الذروة بين العينات (dBTP، تُقاس بالتكبير العيني oversampling)؛ <strong>integrated loudness</strong> = الجهارة الإجمالية بوحدة LUFS (تُعرض «silent» للنطاق الفارغ).</td></tr>
+          <tr><td>Loudness target line</td><td><code>Master loudness target -14 LUFS (currently +0.06 LU off)</code></td><td>لا يظهر إلا عند ضبط هدف جهارة في <a href="#mastering">الماستر</a>: أي مدى يبعد المزيج حاليًا عن الهدف قبل تطبيق الكسب التلقائي.</td></tr>
+          <tr><td>True-peak hint</td><td><code>Hint: true peak exceeds -0.1 dBTP; enable the brickwall limiter in Mastering (ceiling -1 dBFS)</code></td><td>لا يظهر إلا عندما تتجاوز الذروة الحقيقية −0.1 dBTP — عادةً لأن محدِّد السقف الصلب متوقف. فعّله من File → Mastering… لإبقاء القمم تحت السيطرة.</td></tr>
+          <tr><td>Error</td><td><code>Cannot analyze: …</code></td><td>تعذّر تصدير النطاق، مثلًا لأن ملف أحد المقاطع الصوتية مفقود («Export failed: audio file not found: <i>path</i>»). أصلح السبب (راجع <a href="audio.html#files">الملفات الصوتية وقابلية نقل المشروع</a>) ثم أغلق النافذة وأعد فتحها.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li><strong>Analyze again</strong> يعيد التحليل بعد تبديل Format أو Bit depth أو Sample rate أو Range أو Stems (وتبديل Range يعيده تلقائيًا).</li>
+      <li>يحلّل النطاق <em>قبل</em> الصمت اللاحق 0.05 s وقبل تحجيم أمان الذروة الحقيقية النهائي 0 dBTP، لذا قد تكون ذروة الملف المصدَّر أقل بقليل من الرقم المعروض.</li>
+      <li>يعكس التحليل دائمًا سلسلة الماستر (إيكولايزر الماستر، وضاغط الناقل، وكسب الجهارة، ومحدِّد السقف الصلب)؛ فهو تمامًا ما ستسمعه في الملف المصدَّر، ناقص بندول الإيقاع (فلا هو في أحدهما أبدًا).</li>
+    </ul>
+
+    <h2 id="save">4. حفظ الملف ورسائل الاكتمال</h2>
     <ol class="steps">
-      <li>(عند تشغيل التكرار) اختر في نافذة «Export Range (نطاق التصدير)» إما «Entire Song (الأغنية كاملة)» أو «Loop Region Only (منطقة التكرار فقط)»، ثم انقر على <strong>Export (تصدير)</strong>.</li>
-      <li>في نافذة الحفظ، تأكّد من مكان الحفظ واسم الملف. عنوان النافذة هو «Export WAV (تصدير WAV)»، واسم الملف الافتراضي هو «<em>عنوان المشروع</em>.wav» (وعند عدم تسمية المشروع يكون <code>Untitled Project.wav</code>)، ونوع الملف هو «WAV Audio (*.wav)». وإذا لم تكتب امتداداً في اسم الملف، فسيضيف FarisMC الامتداد <code>.wav</code> تلقائياً.</li>
-      <li>انقر على <strong>Save (حفظ)</strong> لبدء الإنتاج. ويجري التصدير بشكل متزامن، وقد تنتظر الواجهة قليلاً إذا كانت المقطوعة طويلة، ثم تظهر نافذة الاكتمال.</li>
-      <li>بعد النجاح يعرض شريط الحالة «Exported <em>name</em> (<em>N</em> s)» (تم تصدير <em>اسم الملف</em> — <em>N</em> ثانية)، وتظهر نافذة معلومات «Export Complete (اكتمل التصدير)» بمحتوى مشابه لما يلي:</li>
+      <li>اختر Format وBit depth وSample rate وRange (وStems إن أردتها)، ثم انقر <strong>Export</strong>.</li>
+      <li><strong>WAV</strong>: تظهر نافذة حفظ بعنوان «Export WAV» بمرشّح «WAV audio (*.wav)» والاسم الافتراضي «<i>Project Title</i>.wav» (<code>Untitled Project.wav</code> إذا كان المشروع بلا عنوان). وإذا تركت الامتداد فسيُضاف <code>.wav</code> تلقائيًا.</li>
+      <li><strong>MP3</strong>: عنوان نافذة الحفظ «Export MP3» بمرشّح «MP3 audio (*.mp3)» والاسم الافتراضي «<i>Project Title</i>.mp3»؛ ويُضاف <code>.mp3</code> تلقائيًا عند غيابه.</li>
+      <li><strong>Stems</strong>: بدلًا من نافذة الحفظ يظهر منتقي مجلد بعنوان «Export Stems: choose destination folder»؛ راجع <a href="#stems">تصدير المقاطع المستقلة (Stems)</a>.</li>
+      <li>يجري التصدير تزامنيًا، لذا ينتظر إطار النافذة قليلًا مع الأغاني الطويلة. وعند اكتماله يُبلّغ شريط الحالة ومربع رسالة عن النتيجة (الجدول أدناه).</li>
     </ol>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>محتوى النافذة (الواجهة الإنجليزية)</th><th>المعنى</th></tr></thead>
+        <thead><tr><th>النتيجة</th><th>مربع الرسالة</th><th>المحتوى</th></tr></thead>
         <tbody>
-          <tr><td><code>Exported to:<br>/Users/…/Lemon Flavor (Original).wav</code></td><td>المسار الكامل للملف المُصدَّر.</td></tr>
-          <tr><td><code>Duration 65.50 s (44.1 kHz · 16-bit · stereo WAV)</code></td><td>مدة التصدير (بالثواني) ومواصفات الصوت: تردد أخذ العينات 44.1 kHz، وعمق 16-bit، وWAV ستيريو. وتتضمّن المدة 0.05 ثانية صمت مضافة في النهاية؛ فمثلًا أغنية كاملة من 24 مقطعاً بسرعة 88 BPM وميزان 4/4 تبلغ نحو 65.50 ثانية.</td></tr>
+          <tr><td>WAV written</td><td><code>Export Complete</code></td><td><code>Exported to:<br>/Users/…/Lemon Flavor (Original).wav<br><br>Duration 65.50 s (44100 Hz · 16-bit PCM · stereo WAV)</code> — المسار الكامل، والمدة (بالثواني، شاملةً الصمت اللاحق 0.05 s)، ومعدل العينات وعمق البتات المختارين. شريط الحالة: «Exported <i>name</i> (65.50 s)».</td></tr>
+          <tr><td>MP3 written</td><td><code>Export Complete</code></td><td><code>Exported to:<br>/Users/…/Lemon Flavor (Original).mp3<br><br>Duration 65.50 s (44.1 kHz · 320 kbps MP3)</code>. شريط الحالة: «Exported <i>name</i> (65.50 s)».</td></tr>
+          <tr><td>Stems written</td><td><code>Stem Export Complete</code></td><td><code>Exported 8 WAV files to:<br>/Users/…/Lemon Flavor (Original)<br><br>(one stem per track + master mix; 16-bit PCM · 44100 Hz · stereo)</code>. شريط الحالة: «Exported 8 stem files to Lemon Flavor (Original)».</td></tr>
+          <tr><td>Write error</td><td><code>Export Failed</code></td><td>«Cannot export WAV: <i>error</i>» أو «Cannot export MP3: <i>error</i>» أو «Cannot export stems: <i>error</i>». يكتب FarisMC ملفات WAV متعددة القنوات عبر ملف مؤقت ولا يستبدل الهدف إلا بعد نجاح الكتابة، لذا لا يترك تصدير فاشل ملف WAV نصف مكتوب ولا يتلف ملفًا موجودًا بالاسم نفسه.</td></tr>
+          <tr><td>Missing audio</td><td><code>Export Failed</code></td><td>«Export failed: audio file not found: <i>path</i>» — يشير مسار صوتي أو سامبلر إلى ملف ليس في موضعه الذي يتوقعه المشروع. اربط الملف عند فتح المشروع، أو استخدم File → Collect Files and Save As… (<a href="audio.html#files">الملفات الصوتية وقابلية نقل المشروع</a>).</td></tr>
         </tbody>
       </table>
     </div>
-    <p>إذا فشلت الكتابة (مثلًا لأن المجلد الهدف لا يسمح بالكتابة أو لأن القرص ممتلئ)، تظهر نافذة خطأ «Export Failed (فشل التصدير)» بنص «Cannot export WAV: <em>error</em>» (تعذّر تصدير WAV: <em>رسالة الخطأ</em>). ويكتب FarisMC أولاً ملفاً مؤقتاً في المجلد نفسه، ثم يستبدل الملف الهدف به دفعة واحدة عند النجاح، لذا لا يُترك عند الفشل ملف WAV ناقص، ولا يُتلف الملف القديم الذي يحمل الاسم نفسه.</p>
+    <div class="tip">
+      <span class="tag">نصيحة</span>التصدير ليس حفظًا. فبعد التصدير لا يفتح FarisMC ملف الخرج، وتبقى حالة المشروع غير المحفوظة كما هي — اضغط <kbd>⌘S</kbd> إن غيّرت المزيج أو التكرار أو إعدادات الماستر.
+    </div>
 
-    <figure class="shot w-300 center">
-      <img src="../../images/menu-file.png" alt="قائمة File في الواجهة الإنجليزية: Export WAV (⌘E) هو العنصر الأول أسفل Recent Files، وتحته Export MIDI… وImport MIDI…">
-      <figcaption><b>الشكل 14-3</b>　عنصر «Export WAV (تصدير WAV، ⌘E)» في قائمة File (الملف) هو الأول أسفل الفاصل الخاص بـ Recent Files؛ ويوجد في المنطقة نفسها «Export MIDI… (تصدير MIDI…)» و«Import MIDI… (استيراد MIDI…)»</figcaption>
-    </figure>
-
-    <h2 id="content">4. محتوى التصدير ومواصفات الصوت</h2>
+    <h2 id="stems">5. تصدير المقاطع المستقلة (Stems)</h2>
+    <p>يسمح لك تحديد <strong>Stems</strong> في نافذة تصدير الصوت بتسليم أغنيتك لمهندس مزج أو ماستر — أو ببساطة بالاحتفاظ بكل جزء منفصلًا. انقر <strong>Export</strong>، واختر مجلد الوجهة في «Export Stems: choose destination folder»، فينشئ FarisMC مجلدًا فرعيًا باسم المشروع داخله.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>العنصر</th><th>المواصفات / القواعد</th></tr></thead>
+        <thead><tr><th>العنصر</th><th>القاعدة</th></tr></thead>
         <tbody>
-          <tr><td>صيغة الملف</td><td>WAV (PCM غير مضغوط، بترويسة RIFF)، ستيريو (قناتان)، بعيّنات 16-bit صحيحة صغيرة الطرف (little-endian).</td></tr>
-          <tr><td>تردد أخذ العينات</td><td>44.1 kHz (44,100 عيّنة / ثانية)، وهو نفس مستوى الجودة المستخدم في تشغيل المشروع.</td></tr>
-          <tr><td>نطاق التصدير</td><td>الأغنية كاملة (من المقطع 1 إلى المقطع الأخير) أو منطقة التكرار (متاحة عند تشغيل التكرار)، انظر القسم 2.</td></tr>
-          <tr><td>المحتوى المُحتسب</td><td>نوتات وأصوات جميع <strong>المسارات المسموعة</strong> (المسارات المكتومة بـ M لا تُحتسب؛ وعند وجود مسار منفرد بـ S تُحتسب المسارات المنفردة فقط)؛ ومستوى الصوت والموضع بين القناتين ومؤثرات المسار المدمجة (Delay / Reverb) ونسبة الجاف / الرطب لكل مسار؛ والـ EQ ثلاثي النطاقات والضاغط (مع السلسلة الجانبية) ومنحنيات أتمتة المسار؛ وإرسالات المؤثرات (Pre / Post) ومسارات الإرجاع (Reverb / Delay)؛ وEQ الناقلات (Bus) وضغطها ومستوى صوتها وموضعها بين القناتين؛ ومنحنيات أتمتة المشروع (مستوى الصوت، الموضع بين القناتين، كسب EQ، عتبة الضغط، نسبة الجاف / الرطب للمؤثرات، مستوى الصوت الرئيسي)؛ ومستوى الصوت الرئيسي؛ ومحدِّد مستوى الخرج الرئيسي (عند تفعيله).</td></tr>
-          <tr><td>المحتوى غير المُحتسب</td><td><strong>بندول الإيقاع</strong> (سواء كان زر بندول الإيقاع في شريط الأدوات مفعَّلاً أم لا، فلا يحتوي التصدير على صوت بندول الإيقاع)؛ والتكرار نفسه (فالتكرار يؤثر فقط في اختيار النطاق، ولا يكرّر منطقة التكرار ويُلصقها في مقطع واحد)؛ وحالة التحديد في المحرر وموضع مؤشر التشغيل.</td></tr>
-          <tr><td>مستوى الصوت الرئيسي</td><td>يُستخدم مستوى صوت Master في شريط الأدوات / المازج (0–100%)؛ وإذا كان في المشروع <a href="automation.html#master-volume">منحنى أتمتة</a> «مستوى الصوت الرئيسي (المشروع)»، فسيكون المنحنى هو المرجع ويحلّ نقطةً بنقطة محل مستوى الصوت الرئيسي الثابت.</td></tr>
-          <tr><td>محدِّد مستوى الخرج الرئيسي</td><td>عند تفعيله تُضغط القمم التي تتجاوز العتبة (نحو −1.9 dBFS) في الخرج الرئيسي بسلاسة، بما يضمن ألا تتجاوز العيّنات 0 dBFS ويمنع القطع الحاد المزعج؛ وعند إيقافه لا يوجد تحديد، وتُقصّ العيّنات التي تتجاوز ±1.0 عند الكتابة بصيغة 16-bit.</td></tr>
-          <tr><td>التلاشي والنهاية</td><td>يبدأ المقطع المُصدَّر بتلاشٍ للدخول مدته نحو 3 ms وينتهي بتلاشٍ للخروج مدته نحو 15 ms لتفادي صوت «الطقطقة» في البداية / النهاية؛ ثم تُضاف 0.05 ثانية صمت في النهاية (لمنع المشغّلات من قصّ نهاية الصوت).</td></tr>
-          <tr><td>مدة الناتج</td><td>المدة (بالثواني) = عدد ضربات النطاق المختار × 60 ÷ BPM + 0.05 ثانية. فمثلًا بميزان 4/4 وسرعة 88 BPM: المقطع الواحد = 4 ضربات ≈ 2.73 ثانية؛ و24 مقطعاً (الأغنية كاملة) ≈ 65.45 + 0.05 = 65.50 ثانية.</td></tr>
+          <tr><td>Folder</td><td><code>&lt;destination&gt;/&lt;Project Title&gt;/</code>. تُستبدل المحارف غير المسموح بها في أسماء الملفات (<code>\ / : * ? " &lt; &gt; |</code>) بـ <code>_</code>، وتُقتطع الأسماء إلى 50 حرفًا، ويعود العنوان الفارغ إلى «FarisMC».</td></tr>
+          <tr><td>Track stems</td><td>ملف WAV واحد لكل مسار <strong>مسموع</strong> (تُتخطى المسارات المكتومة؛ وعند عزل شيء لا تُكتب إلا المسارات المعزولة)، مرقّمة بترتيب قائمة المسارات: <code>&lt;ProjectTitle&gt;_01_&lt;TrackName&gt;.wav</code> و<code>_02_</code>… وللمثال ذي المسارات السبعة تحصل على <code>Lemon Flavor (Original)_01_Piano Lead.wav</code> … <code>_07_Rap · Male Vocal.wav</code>.</td></tr>
+          <tr><td>Master mix</td><td><code>&lt;ProjectTitle&gt;_Master.wav</code> — مطابق لما ينتجه تصدير عادي للنطاق نفسه (شاملًا الناقلات وقنوات الإرجاع ومستوى الصوت العام وسلسلة الماستر). 7 مسارات + الماستر = 8 ملفات WAV.</td></tr>
+          <tr><td>What a stem contains</td><td>إشارة ذلك المسار نفسه بعد مستوى الصوت والاتجاه وإيكولايزر النطاقات الثلاثة والضاغط (بما في ذلك السلسلة الجانبية) ومؤثر المسار / الصوت وتوليد الأربيجياتور ومنحنيات أتمتته. ولا تُدمج <strong>الناقلات</strong> المشتركة و<strong>قنوات إرجاع</strong> الصدى / التأخير و<strong>مستوى الصوت العام</strong> و<strong>سلسلة الماستر</strong> في مقاطع المسارات — بل تسمعها مجمّعة في ملف <code>_Master.wav</code>.</td></tr>
+          <tr><td>Format</td><td>المقاطع المستقلة <strong>دائمًا WAV</strong>، وتُكتب بعمق البتات ومعدل العينات المختارين في النافذة (16/24-bit PCM أو 32-bit عائم؛ 44.1/48/96 kHz). ويسود مربع اختيار Stems على Format: فحتى إذا كان Format مضبوطًا على MP3، فإن تحديد Stems يكتب مقاطع WAV ومزيج الماستر WAV — فالـ MP3 لا يُقسَّم إلى مقاطع مستقلة أبدًا.</td></tr>
+          <tr><td>Range</td><td>يسري النطاق المختار: فكل مقطع مستقل ومزيج الماستر يغطيان المازات نفسها بالضبط ولهما الطول نفسه (زائد الصمت اللاحق 0.05 s).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">ملاحظة</span>باستيراد المقاطع المستقلة إلى برنامج DAW آخر وجمعها تحصل على الأغنية دون معالجة الناقل / الإرجاع / الماستر؛ واستخدم ملف <code>_Master.wav</code> عندما تريد المزيج النهائي تمامًا كما يشغّله FarisMC.
+    </div>
+
+    <h2 id="mastering">6. الماستر (Mastering)</h2>
+    <p><strong>File → Mastering…</strong> (الملف ← الماستر…) يفتح نافذة <strong>«Mastering»</strong>: سلسلة ماستر تجلس على مخرج الماستر، بعد جميع المسارات والناقلات والإرجاعات، وقبل كتابة الملف. وهي تسري في التشغيل وفي كل تصدير (بما في ذلك الملف الرئيسي في تصدير المقاطع المستقلة).</p>
+    <figure class="shot w-300 center">
+      <img src="../../images/dialog-mastering.png" alt="نافذة Mastering: Master EQ (Enable master EQ، preset، Low shelf gain، Low shelf frequency، Mid gain، Mid frequency، Mid Q، High shelf gain، High shelf frequency)، وBus Compressor (Enable bus compressor، preset، Threshold، Ratio، Attack، Release، Makeup gain)، وBrickwall Limiter (Enable brickwall limiting، Ceiling، Release)، وLoudness target (auto gain)، وأزرار Reset / OK / Cancel">
+      <figcaption><b>الشكل 17-4</b>　نافذة «Mastering»: Master EQ، وBus Compressor، وBrickwall Limiter، وLoudness target (auto gain)، مع Reset / OK / Cancel في الأسفل</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المجموعة</th><th>عناصر التحكم (الواجهة الإنجليزية)</th><th>ملاحظات</th></tr></thead>
+        <tbody>
+          <tr><td>Master EQ</td><td><strong>Enable master EQ</strong>؛ <strong>Preset</strong> (Choose preset… → Flat / Vocal / Drums / Bass / Piano)؛ Low shelf gain (dB)، Low shelf frequency (Hz)، Mid gain (dB)، Mid frequency (Hz)، Mid Q، High shelf gain (dB)، High shelf frequency (Hz)</td><td>إيكولايزر بثلاثة نطاقات (رفّي + ذروة) على المزيج كله. يملأ الإعداد المسبق القيم السبع كلها؛ ويمكنك ضبطها بدقة بعده. معطّل افتراضيًا.</td></tr>
+          <tr><td>Bus Compressor</td><td><strong>Enable bus compressor</strong>؛ <strong>Preset</strong> (الإعدادات المسبقة الخمسة نفسها)؛ Threshold (dB)، Ratio، Attack (ms)، Release (ms)، Makeup gain (dB)</td><td>ضاغط ستيريو يجمع المزيج ويشدّ أجزاءه بعضها إلى بعض. معطّل افتراضيًا.</td></tr>
+          <tr><td>Brickwall Limiter</td><td><strong>Enable brickwall limiting (export true peak ≤ 0 dBTP)</strong>؛ Ceiling (−6.0 … −0.1 dBFS، الافتراضي −1.0)؛ Release (10 … 1000 ms، الافتراضي 80)</td><td>التلميح: «When off, no mastering limiting is applied; export still applies a 0 dBTP true-peak safety guard». والتلميح في النافذة: «Sample peaks never exceed the ceiling, and a 4× oversampled true-peak safety scale guarantees export true peak ≤ 0 dBTP». <strong>مفعّل افتراضيًا</strong>؛ وهو المفتاح نفسه لمحدِّد الماستر المعروض في شريط الماستر في المازج.</td></tr>
+          <tr><td>Loudness target (auto gain)</td><td><strong>Target loudness</strong>: Off (no loudness normalization) / −14 LUFS (streaming) / −16 LUFS (podcast / Apple Music) / −23 LUFS (broadcast EBU R128) / Custom… (spin −30 … 0 LUFS)</td><td>التلميح: «Automatically adjusts overall gain on export so integrated loudness matches the target, then the limiter controls peaks». وتلميح النافذة: «Recommended: -14 LUFS for streaming platforms, -16 LUFS for podcasts, -23 LUFS for broadcast; loudness normalization is followed by brickwall limiting for peaks.» معطّل افتراضيًا.</td></tr>
+          <tr><td>Buttons</td><td><strong>Reset</strong> · <strong>OK</strong> · <strong>Cancel</strong></td><td>«Reset» (التلميح «Reset master EQ, bus compressor, limiter and loudness target») يعيد النافذة إلى الافتراضيات (إيكولايزر وضاغط متوقفان، المحدِّد مفعّل، السقف −1.0 dBFS، التحرير 80 ms، الجهارة Off). وOK يطبّق، وCancel يتجاهل.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>النقر على <strong>OK</strong> يخزّن السلسلة في المشروع ويعرض شريط الحالة «Mastering settings updated (undoable)»؛ تراجع بـ <kbd>⌘Z</kbd>. وإذا لم تغيّر شيئًا فإن OK يغلق النافذة فقط.</li>
+      <li>تُحفظ الإعدادات داخل ملف <code>.fmc</code> وتنتقل مع المشروع؛ وتُفتح المشاريع الأقدم بالإعدادات الافتراضية. وإذا غيّر هدف الجهارة المزيج، فسطر التحليل في نافذة Export Audio «Master loudness target … LUFS (currently … LU off)» يخبرك بأي مدى يبعد المزيج عنه.</li>
+      <li>مسار الإشارة على مخرج الماستر: <strong>Master EQ → Bus Compressor → مستوى الصوت العام (أو منحنى أتمتة Master Volume) → كسب الجهارة التلقائي → محدِّد السقف الصلب → تحجيم أمان الذروة الحقيقية عند التصدير</strong>. وما دامت كل عناصر الماستر على افتراضياتها، يحتفظ FarisMC بمحدِّده الناعم المدمج الأبسط (نحو −1.9 dBFS) بدلًا من ذلك؛ وتفعيل أي عنصر في الماستر يبدّل إلى السلسلة الكاملة.</li>
+      <li>يعمل محدِّد السقف الصلب أيضًا أثناء <em>التشغيل</em>، فما تسمعه هو ما يُصدَّر؛ ويُضاف بندول الإيقاع بعد السلسلة فلا يُحدَّد ولا يُصدَّر أبدًا.</li>
+    </ul>
+
+    <h2 id="formats">7. الصيغ والمُرمِّز</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الصيغة</th><th>المواصفات</th><th>المتطلبات</th></tr></thead>
+        <tbody>
+          <tr><td>WAV</td><td>WAV بصيغة RIFF غير مضغوط، ستيريو (قناتان)؛ 16-bit PCM (افتراضي) أو 24-bit PCM أو 32-bit IEEE عائم؛ 44.1 kHz (افتراضي) أو 48 kHz أو 96 kHz.</td><td>متاح دائمًا؛ مدمج.</td></tr>
+          <tr><td>MP3</td><td>MPEG-1 Layer III، 320 kbps بمعدل بتات ثابت، ودائمًا 44.1 kHz؛ يولّد FarisMC النطاق باعتباره WAV داخليًا 16-bit / 44.1 kHz ويسلّمه إلى المُرمِّز.</td><td>يتطلب <code>ffmpeg</code> (مع libmp3lame) أو <code>lame</code> في نظام PATH. ولا يظهر خيار MP3 في قائمة Format إلا عندما يعثر FarisMC على أحدهما؛ وإذا اختفى المُرمِّز قبل التصدير يبلّغ المربع «Export Failed: Cannot export MP3: External MP3 encoder not found (please install ffmpeg or lame)». ويفيد الترميز الفاشل «Cannot export MP3: MP3 encoding failed: <i>error</i>».</td></tr>
+          <tr><td>Stems</td><td>WAV فقط (راجع <a href="#stems">تصدير المقاطع المستقلة (Stems)</a>).</td><td>متاح دائمًا.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <span class="tag">نصيحة</span>على macOS ثبّت مُرمِّزًا عبر Homebrew (<code>brew install ffmpeg</code> أو <code>brew install lame</code>)، ثم أعد فتح FarisMC — فيظهر خيار MP3 في قائمة Format.
+    </div>
+
+    <h2 id="content">8. محتوى التصدير ومواصفات الصوت</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>العنصر</th><th>المواصفات / القاعدة</th></tr></thead>
+        <tbody>
+          <tr><td>Export range</td><td>الأغنية كاملة (من المازورة 1 إلى المازورة الأخيرة)، أو منطقة التكرار (عند تفعيل التكرار)، أو المازات المحددة في عرض التوزيع؛ راجع <a href="#dialog">القسم 2</a>.</td></tr>
+          <tr><td>Included</td><td>كل ما تسمعه أثناء التشغيل عدا بندول الإيقاع: نوتات جميع <strong>المسارات المسموعة</strong> وأصواتها (تُستبعد المسارات المكتومة بـ M؛ وعند عزل أي مسار بـ S لا تُضمَّن إلا المسارات المعزولة)، وناتج الأربيجياتور ومنحنيات التعبير (pitch bend / modulation)، و<strong>المسارات الصوتية</strong> (المقاطع المتكررة بالتكرار، والتلاشيات، والربح، والطبقة، والتمديد الزمني، ومتابعة BPM)، ومستوى صوت كل مسار واتجاهه ومؤثر مساره ونسبة الجاف/المبلل وإيكولايزر النطاقات الثلاثة وضاغطه (بما في ذلك السلسلة الجانبية) ومنحنيات أتمتته، وإرسالات المؤثرات (Pre / Post) وقنوات إرجاع الصدى / التأخير، والناقلات وما لها من إيكولايزر / ضغط / مستوى صوت / اتجاه، ومنحنيات أتمتة المشروع (بما في ذلك Master Volume)، ومستوى الصوت العام، و<a href="#mastering">سلسلة الماستر</a> كلها. وتنعكس التغييرات في <a href="arrange.html#sections">علامات المقاطع</a> / خريطة السرعة عبر خريطة السرعة (فتتغير أطوال المازات معها).</td></tr>
+          <tr><td>Not included</td><td><strong>بندول الإيقاع</strong> (لا يُصدَّر إطلاقًا، سواء كان زر بندول الإيقاع في شريط الأدوات مفعّلًا أم متوقفًا)؛ وتكرار التشغيل بالتكرار (فمنطقة التكرار أو النطاق المحدد يُصدَّر مرة واحدة، لا موصولًا بتكرار)؛ وعلامات المقاطع ورموز الكوردات المعروضة في عرض التوزيع (فليست جزءًا من الصوت: تُكتب علامات المقاطع في تصدير MIDI، وتبقى رموز الكوردات في FarisMC)؛ وحالة التحديد وموضع مؤشر التشغيل في المحرر.</td></tr>
+          <tr><td>Master volume</td><td>يستخدم منزلق Master من شريط الأدوات / المازج (0–100%)؛ وإذا كان للمشروع منحنى <a href="automation.html#master-volume">أتمتة</a> لـ «Master Volume» حلّ محل المستوى الثابت المنحنى نقطةً بنقطة (ويُقاس هدف الجهارة، إن وُجد، بعده).</td></tr>
+          <tr><td>Peak safety</td><td>مع تفعيل محدِّد السقف الصلب (افتراضيًا، السقف −1.0 dBFS) لا تتجاوز قمم العينات السقف أبدًا. وعند إيقافه لا تُطبَّق أي معالجة تحديد ماستر، لكن كل تصدير يمرّ مع ذلك بـ<strong>حارس أمان للذروة الحقيقية 0 dBTP</strong>: فإذا تجاوز الملف بعد إعادة المعالجة 0 dBTP يُخفَّض الملف كله بالمقدار اللازم بالضبط. ولا يُقطع أي شيء قطعًا صلبًا أبدًا.</td></tr>
+          <tr><td>Fades and ending</td><td>تلاشٍ داخلي 3 ms في بداية النطاق المصدَّر وتلاشٍ خارجي 15 ms في نهايته لتفادي النقرات عند الحدود؛ ثم يُلحق بالملف 0.05 ثانية من الصمت (حتى لا تقطع المشغّلات الذيل).</td></tr>
+          <tr><td>Resulting duration</td><td>المدة (بالثواني) = الزمن الذي تمتد عليه المازات المحددة + 0.05 s. وفي السرعة الثابتة: الضربات × 60 ÷ BPM + 0.05. وفي 4/4 عند 88 BPM تساوي المازورة الواحدة نحو 2.73 s، لذا فأغنية من 24 مازورة = 65.45 + 0.05 = 65.50 s. وعند وجود تغيّرات سرعة في <a href="arrange.html#tempo">خريطة السرعة</a> يُحسب زمن كل مازورة بسرعتها هي، فيتبع الإجمالي الخريطة.</td></tr>
+          <tr><td>File size</td><td>WAV: 16-bit / 44.1 kHz ستيريو ≈ 10 MB في الدقيقة؛ 24-bit / 96 kHz ستيريو ≈ 35 MB في الدقيقة. MP3 عند 320 kbps ≈ 2.4 MB في الدقيقة.</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="tip">
-      <span class="tag">نصيحة</span>إذا أردت «سماع النتيجة النهائية» قبل التصدير، فاضغط <kbd>Space</kbd> للتشغيل (أو <kbd>L</kbd> لتفعيل التكرار وتكرار مقطع معيّن فقط)؛ فما تسمعه أثناء التشغيل هو نفس مزيج التصدير (باستثناء بندول الإيقاع). وبعد اكتمال التصدير لا يفتح FarisMC الملف الناتج تلقائياً ولا يغيّر حالة «غير محفوظ» في المشروع — فالتصدير ليس حفظاً، لذا تذكّر حفظ المشروع بـ <kbd>⌘S</kbd>.
+      <span class="tag">نصيحة</span>لـ«معاينة النتيجة النهائية» قبل التصدير، اضغط <kbd>Space</kbd> للتشغيل (وفعّل التكرار بـ <kbd>L</kbd> لتكرار مقطع واحد)؛ فالتشغيل يتضمن سلسلة الماستر أصلًا، لذا فما تسمعه هو ما يُصدَّر — ناقص بندول الإيقاع.
     </div>
 
-    <h2 id="example">5. مثال كامل: تصدير منطقة التكرار</h2>
-    <p>لنأخذ المشروع التجريبي المدمج (24 مقطعاً، 88 BPM، ميزان 4/4) ونُصدّر منه فقط مقطع اللازمة (الكورس) من المقطع 5 إلى 8:</p>
+    <h2 id="example">9. مثال كامل: تصدير الكورس ومقاطعه المستقلة</h2>
+    <p>باستخدام المشروع النموذجي المرفق (24 مازورة، 88 BPM، 4/4، 7 مسارات) مثالًا، لنُصدّر المازات 5–8 فقط — أولًا كملف WAV بحجم MP3 ثم كمقاطع مستقلة:</p>
     <ol class="steps">
-      <li>افتح المشروع التجريبي، وانقر على «Settings… (الإعدادات…)» للتأكّد من أن المقاطع 5–8 هي المقطع الذي يعجبك (أو اتركه كما هو؛ فالتكرار غير مفعَّل افتراضياً).</li>
-      <li>اضغط <kbd>L</kbd> أو انقر على زر التكرار في شريط الأدوات لتفعيل التكرار، ثم اضبط منطقة التكرار على المقاطع 5–8 من «Settings… (الإعدادات…)».</li>
-      <li>اضغط <kbd>⌘E</kbd> (أو انقر على أيقونة التنزيل في شريط الأدوات). ولأن التكرار مفعَّل، تظهر أولاً نافذة «Export Range (نطاق التصدير)».</li>
-      <li>حدّد «Loop Region Only (bars 5 – 8) (منطقة التكرار فقط — المقاطع 5 – 8)» ثم انقر على «Export (تصدير)».</li>
-      <li>غيّر اسم الملف إلى <code>Lemon Flavor (Original) - bars 5-8.wav</code> ثم انقر على حفظ. وتظهر نافذة «Export Complete (اكتمل التصدير)» وتكون المدة <strong>10.96 ثانية</strong> (16 ضربة × 60 ÷ 88 ≈ 10.91 ثانية، مع 0.05 ثانية صمت في النهاية).</li>
-      <li>إذا أردت تصدير الأغنية كاملة (65.50 ثانية)، فاضغط <kbd>⌘E</kbd> مرة أخرى واترك الخيار الافتراضي «Entire Song (الأغنية كاملة)» في النافذة، أو أوقف التكرار أولاً (<kbd>L</kbd>) ثم صدّر — فعند إيقاف التكرار لا يُسأل عن النطاق.</li>
+      <li>افتح المشروع النموذجي. اضغط <kbd>L</kbd> (أو انقر زر التكرار) لتفعيل التكرار، ثم افتح «Settings…» واضبط منطقة التكرار على المازات 5–8.</li>
+      <li>اضغط <kbd>⌘E</kbd> لفتح نافذة «Export Audio». تحت <strong>Range</strong> اختر <strong>«Loop region (bars 5–8)»</strong>؛ فيتحدّث مربع التحليل ويعرض مدة نحو 10.9 s (16 ضربة × 60 ÷ 88 ≈ 10.91 s).</li>
+      <li>أبقِ Format على «WAV (lossless PCM / float)» وBit depth على «16-bit PCM» وSample rate على «44100 Hz»، ثم انقر <strong>Export</strong>.</li>
+      <li>في نافذة «Export WAV» سمِّ الملف <code>Lemon Flavor (Original) - bars 5-8.wav</code> وانقر Save. فيبلّغ مربع «Export Complete» عن <strong>10.96 s (44100 Hz · 16-bit PCM · stereo WAV)</strong>.</li>
+      <li>للمقاطع المستقلة: اضغط <kbd>⌘E</kbd> مرة أخرى، وحدّد <strong>Stems</strong>، وأبقِ Range على «Loop region (bars 5–8)»، وانقر Export، واختر مجلد وجهة. فينشئ FarisMC المجلد <code>Lemon Flavor (Original)/</code> الذي يحتوي سبعة ملفات WAV للمسارات (<code>Lemon Flavor (Original)_01_Piano Lead.wav</code> … <code>_07_Rap · Male Vocal.wav</code>) وملف <code>Lemon Flavor (Original)_Master.wav</code>، ويبلّغ المربع «Stem Export Complete — Exported 8 WAV files to: …».</li>
+      <li>يمكنك بلوغ النطاق نفسه دون تفعيل التكرار: افتح عرض التوزيع (<strong>View → Arrange</strong>)، واسحب على مسطرة المازات لتحديد المازات 5–8، ثم اضغط <kbd>⌘E</kbd> واختر <strong>«Selected bars (5–8)»</strong> تحت Range.</li>
     </ol>
 
     <div class="note">
-      <span class="tag">ملاحظة</span>عند تصدير منطقة التكرار يُصدَّر المزيج الكامل داخل تلك المنطقة؛ فلا تظهر المقاطع الواقعة خارجها في الملف، لكن ذيول النوتات الطويلة وأصداء المؤثرات الممتدة عبر الحدود تُنتج بشكل صحيح وتُحفظ ضمن التلاشي في نهاية المقطع.
+      <span class="tag">ملاحظة</span>كيفما اخترت النطاق فهو مجرد نسخة من المزيج عن ذلك الامتداد: فالمازات الخارجة عنه لا تظهر في الملف، وتُصدَّر الذيول الصوتية وذيول المؤثرات التي تتجاوزه حتى نهاية النطاق وتتلاشى، ويبقى المشروع نفسه دون تغيير.
     </div>
 
-    <h2 id="faq">6. الأسئلة الشائعة</h2>
+    <h2 id="faq">10. الأسئلة الشائعة</h2>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>العَرَض / المشكلة</th><th>السبب والمعالجة</th></tr></thead>
+        <thead><tr><th>العَرَض / السؤال</th><th>السبب والمعالجة</th></tr></thead>
         <tbody>
-          <tr><td>عند الضغط على ⌘E تظهر أولاً نافذة «Export Range»</td><td>التكرار مفعَّل في المشروع (زر التكرار في شريط الأدوات مضيء). اختر «Entire Song (الأغنية كاملة)» في النافذة لتصدير الأغنية كاملة؛ أو أوقف التكرار بالضغط على <kbd>L</kbd> ثم صدّر.</td></tr>
-          <tr><td>لا يوجد صوت بندول الإيقاع في ملف WAV المُصدَّر</td><td>هذا مقصود: بندول الإيقاع يصدر فقط أثناء التشغيل ولا يُصدَّر إطلاقاً.</td></tr>
-          <tr><td>مسار معيّن بلا صوت</td><td>تحقّق مما إذا كان المسار مكتوماً (M)، أو ما إذا كان مسار آخر منفرداً (S) — فعند وجود أي مسار منفرد لا تُحتسب المسارات غير المنفردة في التصدير؛ ثم تحقّق مما إذا كان مستوى صوت المسار أو مستوى الصوت العام أو منحنى الأتمتة يخفضه.</td></tr>
-          <tr><td>مدة التصدير أطول من المتوقع بـ 0.05 ثانية</td><td>طبيعي: تُضاف 0.05 ثانية صمت في النهاية دائماً لمنع المشغّلات من قصّ نهاية الصوت. والمدة المعروضة في النافذة تتضمّن هذه الـ 0.05 ثانية.</td></tr>
-          <tr><td>ملف WAV أكبر من المتوقع</td><td>WAV ستيريو 16-bit بتردد 44.1 kHz غير مضغوط يبلغ نحو 10 MB / دقيقة (176,400 بايت في الثانية). وإذا أردت ملفاً أصغر فيمكنك تحويله في أدوات أخرى إلى صيغة ذات فقد مثل MP3 / AAC.</td></tr>
-          <tr><td>تظهر الرسالة «فشل التصدير: تعذّر تصدير WAV: …»</td><td>السبب الشائع هو عدم وجود إذن كتابة في المجلد الهدف، أو عدم كفاية مساحة القرص، أو انشغال الملف ببرنامج آخر. جرّب مجلداً أو اسم ملف آخر.</td></tr>
-          <tr><td>الصوت يحتوي «طقطقة» خفيفة أو القمم أقل قليلاً</td><td>توجد في البداية والنهاية مدة 3 ms تلاشٍ للدخول و15 ms تلاشٍ للخروج لمنع الانفجار الصوتي؛ وعند تفعيل محدِّد مستوى الخرج الرئيسي تُضغط القمم التي تتجاوز −1.9 dBFS بسلاسة لتفادي القطع الحاد. وللاحتفاظ بالقمم الأصلية يمكنك إيقاف محدِّد مستوى الخرج الرئيسي من المازج.</td></tr>
-          <tr><td>بعد التصدير تغيّر التكرار / مؤشر التشغيل في المشروع</td><td>التصدير لا يعدّل المشروع؛ وإذا لاحظت تغييراً فقد تكون عدّلت التكرار أو الإعدادات قبل التصدير. وبعد اكتمال التصدير تذكّر حفظ المشروع بـ <kbd>⌘S</kbd>.</td></tr>
-          <tr><td>بعد التصدير أردت تعديل المزج</td><td>ملف WAV هو الصوت النهائي ولا يمكن استعادة معلومات التحرير منه. احتفظ بملف المشروع <code>.fmc</code> (أو صدّر <a href="midi.html#export">MIDI</a> كنسخة احتياطية للنوتات)، وعدّل المزج ثم أعد التصدير.</td></tr>
+          <tr><td>لا يوجد خيار MP3 في قائمة Format</td><td>لم يعثر FarisMC على <code>ffmpeg</code> ولا <code>lame</code>. ثبّت أحدهما (مثلًا <code>brew install ffmpeg</code> أو <code>brew install lame</code>)، وأعد تشغيل FarisMC، فيظهر الخيار «MP3 (320 kbps, external encoder)». وعمق البتات ومعدل العينات معطّلان لـ MP3 — فهو دائمًا 320 kbps عند 44.1 kHz.</td></tr>
+          <tr><td>لا يعرض Range إلا «Whole song»</td><td>لا يظهر خيار «Loop region» إلا أثناء تفعيل التكرار (وأن يمتد لمازورتين على الأقل)، ولا يظهر «Selected bars» إلا أثناء تحديد نطاق مازات في عرض التوزيع. فعّل التكرار بـ <kbd>L</kbd> أو اسحب على مسطرة التوزيع لتحديد مازات.</td></tr>
+          <tr><td>يعرض التحليل جهارة لا تساوي الهدف تمامًا</td><td>يُطبَّق الهدف ككسب إجمالي واحد بناءً على الجهارة المتكاملة للنطاق، وقد يقتطع محدِّد السقف الصلب بعده بعض القمم؛ لذا فالفروق الصغيرة (بضعة أعشار من LU) طبيعية. اضغط «Analyze again» بعد تغيير Range أو إعدادات الماستر.</td></tr>
+          <tr><td>يقول المربع «Hint: true peak exceeds -0.1 dBTP …»</td><td>محدِّد السقف الصلب متوقف. فعّل «Enable brickwall limiting» من File → Mastering… (السقف −1 dBFS مستحسن)، وانقر OK، ثم أعد فتح نافذة التصدير.</td></tr>
+          <tr><td>«Export Failed: Export failed: audio file not found: …»</td><td>يشير مسار صوتي أو سامبلر إلى ملف ليس في موضعه المحفوظ. استخدم Locate… عند فتح المشروع، أو File → Collect Files and Save As… لجمع كل الصوت مع المشروع (<a href="audio.html#files">الملفات الصوتية وقابلية نقل المشروع</a>).</td></tr>
+          <tr><td>يحتوي مجلد المقاطع المستقلة على ملفات أقل من عدد مسارات المشروع</td><td>لا يحصل على مقطع مستقل إلا كل مسار <em>مسموع</em>: فتُتخطى المسارات المكتومة (M)، وعند عزل أي مسار لا تُكتب إلا المسارات المعزولة — إضافةً إلى <code>_Master.wav</code> الذي يعكس دائمًا حالة الكتم / العزل نفسها.</td></tr>
+          <tr><td>يبدو المقطع المستقل مختلفًا عن المسار في المزيج الكامل</td><td>بحسب التصميم: تحتوي مقاطع المسارات على مؤثرات المسار وأتمتته فقط، دون الناقلات المشتركة وقنوات إرجاع الصدى / التأخير ومستوى الصوت العام وسلسلة الماستر. وكلها مضمنة في ملف <code>_Master.wav</code>.</td></tr>
+          <tr><td>لا يوجد صوت بندول الإيقاع في الملف المصدَّر</td><td>هذا مقصود: بندول الإيقاع لا يصدر إلا أثناء التشغيل ولا يكون جزءًا من أي تصدير (WAV أو MP3 أو stems) أبدًا.</td></tr>
+          <tr><td>مدة التصدير أطول من المتوقع بـ 0.05 ثانية</td><td>طبيعي: تُضاف دائمًا 0.05 ثانية صمت، والمدة المعروضة في المربع تتضمنها أصلًا.</td></tr>
+          <tr><td>«Export Failed: Cannot export WAV: …» (أو MP3 / stems)</td><td>أسباب شائعة: مجلد الوجهة غير قابل للكتابة، أو القرص ممتلئ، أو الملف مفتوح في برنامج آخر، أو ملف مصدر صوتي غير قابل للقراءة. جرّب مجلدًا أو اسم ملف آخر، أو تحقق من ملفات الصوت (الملفات الصوتية وقابلية نقل المشروع).</td></tr>
+          <tr><td>كيف أجعل المزيج عاليًا كالأغاني التجارية؟</td><td>افتح File → Mastering…، وفعّل محدِّد السقف الصلب (السقف −1 dBFS)، واضبط Target loudness على −14 LUFS (streaming) أو −16 LUFS (podcast / Apple Music)، ثم تحقق من سطر «Pre-export analysis» قبل التصدير.</td></tr>
+          <tr><td>أريد تعديل المزج بعد التصدير</td><td>ملفات الصوت نهائية ولا يمكنها استعادة بيانات التحرير. احتفظ بمشروع <code>.fmc</code> (ويمكنك اختياريًا <a href="midi.html#export">تصدير MIDI</a> كنسخة احتياطية للنوتات أو المقاطع المستقلة كنسخة أمان)، وعدّل المزج، ثم أعد التصدير.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="midi.html"><span class="lbl">→ الفصل السابق</span><span class="ttl">استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</span></a>
       <a class="next" href="appearance.html"><span class="lbl">الفصل التالي ←</span><span class="ttl">المظهر واللغة والاختصارات</span></a>
     </nav>
-    <div class="site-foot">دليل FarisMC · ينطبق على FarisMC v0.6.0 · لقطات الشاشة بواجهة إنجليزية</div>
+<div class="site-foot">دليل FarisMC · ينطبق على FarisMC v1.2.3 · لقطات الشاشة بواجهة إنجليزية</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

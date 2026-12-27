@@ -38,20 +38,23 @@
       <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
       <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
       <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="audio.html">Audio Tracks &amp; Recording</a>
       <a class="active" href="lyrics.html">Vocals &amp; Lyrics</a>
+      <a href="performance.html">Expression, Rhythm Tools &amp; Chords</a>
+      <a href="arrange.html">Arrangement, Clips, Markers &amp; Tempo Map</a>
       <p class="group">Sound &amp; Output</p>
       <a href="transport.html">Playback, Loop &amp; Metronome</a>
       <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
       <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
       <a href="automation.html">Automation Curves</a>
       <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
-      <a href="export.html">Export WAV</a>
+      <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Docs Home</a> / Vocals &amp; Lyrics</p>
+<p class="crumb"><a href="../index.html">Docs Home</a> / Vocals &amp; Lyrics</p>
     <h1>Vocals &amp; Lyrics</h1>
     <p class="lead">In FarisMC, vocals are sung by the “vocal instruments” on melody tracks, note by note: <strong>one note sings one syllable</strong>. Lyrics are entered in the time order of the notes, and support backing vocals (parentheses), compound vocals (stacked notes in the same bar or other melody tracks), per-bar translations, and importing and exporting of standard / Enhanced LRC synchronized lyrics. This chapter explains the lyrics panel, the edit dialog, the filling rules, the validation messages, and every LRC feature.</p>
 
@@ -74,14 +77,14 @@
         </tbody>
       </table>
     </div>
-    <p>After choosing a vocal instrument and writing the lyrics, remember to play back and listen, or go straight to <a href="export.html">Export WAV</a> to produce audio with vocals.</p>
+    <p>After choosing a vocal instrument and writing the lyrics, remember to play back and listen, or go straight to <a href="export.html">Export Audio</a> to produce audio with vocals.</p>
 
     <h2 id="panel">2. Lyrics Panel</h2>
-    <p>When any <strong>melody track</strong> is selected, a persistent lyrics panel appears below the editing area and to the left of the virtual keyboard (it is hidden when a drum track is selected). During playback or when you drag the playhead, the panel refreshes in real time to follow the current bar.</p>
+    <p>When any <strong>melody track</strong> is selected, a persistent lyrics panel appears below the editing area and to the left of the virtual keyboard (it is hidden when a drum track or an audio track is selected). During playback or when you drag the playhead, the panel refreshes in real time to follow the current bar.</p>
 
     <figure class="shot w-520">
       <img src="../images/lyrics-panel.png" alt="Lyrics panel">
-      <figcaption><b>Figure 8-1</b>　Lyrics panel: at the top the “Lyrics” label and the status line “Bar 4 · 78/78 words · 18 backing”, with the “Edit Lyrics…” button on the right; below, in order, the previous line, the current lead line (highlighted in blue), backing vocals (light blue italic), the translation, and the next line; the accent bar on the left and the bar progress line at the bottom advance with playback</figcaption>
+      <figcaption><b>Figure 9-1</b>　Lyrics panel: at the top the “Lyrics” label and the status line “Bar 4 · 78/78 words · 18 backing”, with the “Edit Lyrics…” button on the right; below, in order, the previous line, the current lead line (highlighted in blue), backing vocals (light blue italic), the translation, and the next line; the accent bar on the left and the bar progress line at the bottom advance with playback</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -142,7 +145,7 @@
 
     <figure class="shot w-820">
       <img src="../images/lyrics-dialog.png" alt="Edit Lyrics dialog (all aligned)">
-      <figcaption><b>Figure 8-2</b>　The “Edit Lyrics — Vocal” dialog (example project, all aligned): at the top the stats ““Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05” and the “Import LRC…” and “Export LRC…” buttons; the table columns are Bar / Time / Notes / Lyrics / Translation / Play; at the bottom the status “✓ All aligned: 78 / 78 syllables filled”</figcaption>
+      <figcaption><b>Figure 9-2</b>　The “Edit Lyrics — Vocal” dialog (example project, all aligned): at the top the stats ““Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05” and the “Import LRC…” and “Export LRC…” buttons; the table columns are Bar / Time / Notes / Lyrics / Translation / Play; at the bottom the status “✓ All aligned: 78 / 78 syllables filled”</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -189,7 +192,7 @@
 
     <figure class="shot">
       <img src="../images/lyrics-notes.png" alt="Lyrics shown on notes">
-      <figcaption><b>Figure 8-3</b>　The piano roll after lyrics are filled in: each note shows its own syllable (such as Rain / on / your / coat), and <code>(ooh)</code> is shown in light italic as a backing vocal</figcaption>
+      <figcaption><b>Figure 9-3</b>　The piano roll after lyrics are filled in: each note shows its own syllable (such as Rain / on / your / coat), and <code>(ooh)</code> is shown in light italic as a backing vocal</figcaption>
     </figure>
 
     <h2 id="validation">6. Syllable Validation and Messages</h2>
@@ -197,7 +200,7 @@
 
     <figure class="shot w-820">
       <img src="../images/lyrics-dialog-validation.png" alt="Lyrics edit dialog (validation messages for syllable mismatch)">
-      <figcaption><b>Figure 8-4</b>　Validation example: Bar 4 is 1 syllable short (amber border, count 3/4, tooltip “1 syllable(s) short: unfilled notes hum “ah””); Bar 5 has 1 extra syllable (red border, count 5/4, tooltip “1 extra syllable(s): extras are ignored when saving”); the bottom summary reads “⚠ bar 4: 1 syllable(s) short; bar 5: 1 extra syllable(s) (unfilled notes hum “ah”; extras are ignored)”</figcaption>
+      <figcaption><b>Figure 9-4</b>　Validation example: Bar 4 is 1 syllable short (amber border, count 3/4, tooltip “1 syllable(s) short: unfilled notes hum “ah””); Bar 5 has 1 extra syllable (red border, count 5/4, tooltip “1 extra syllable(s): extras are ignored when saving”); the bottom summary reads “⚠ bar 4: 1 syllable(s) short; bar 5: 1 extra syllable(s) (unfilled notes hum “ah”; extras are ignored)”</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -245,7 +248,7 @@
 
     <figure class="shot w-520">
       <img src="../images/lyrics-panel-compound.png" alt="Lyrics panel for compound vocals">
-      <figcaption><b>Figure 8-5</b>　Compound vocal example (bar 17 of the example project): the current bar has the backing vocal “(ooh)”, the translation “Goodbye.”, and below it “Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる”, showing the rap layer stacked in the same bar</figcaption>
+      <figcaption><b>Figure 9-5</b>　Compound vocal example (bar 17 of the example project): the current bar has the backing vocal “(ooh)”, the translation “Goodbye.”, and below it “Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる”, showing the rap layer stacked in the same bar</figcaption>
     </figure>
 
     <p>Steps for creating a compound vocal passage:</p>
@@ -323,11 +326,11 @@
       </table>
     </div>
 
-    <nav class="pager">
-      <a class="prev" href="recording.html"><span class="lbl">← Previous</span><span class="ttl">Recording &amp; Quantize</span></a>
-      <a class="next" href="transport.html"><span class="lbl">Next →</span><span class="ttl">Playback, Loop &amp; Metronome</span></a>
+<nav class="pager">
+      <a class="prev" href="audio.html"><span class="lbl">← Previous</span><span class="ttl">Audio Tracks &amp; Recording</span></a>
+      <a class="next" href="performance.html"><span class="lbl">Next →</span><span class="ttl">Expression, Rhythm Tools &amp; Chords</span></a>
     </nav>
-    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.3 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

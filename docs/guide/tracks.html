@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
       <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
       <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="audio.html">Audio Tracks &amp; Recording</a>
       <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <a href="performance.html">Expression, Rhythm Tools &amp; Chords</a>
+      <a href="arrange.html">Arrangement, Clips, Markers &amp; Tempo Map</a>
       <p class="group">Sound &amp; Output</p>
       <a href="transport.html">Playback, Loop &amp; Metronome</a>
       <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
       <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
       <a href="automation.html">Automation Curves</a>
       <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
-      <a href="export.html">Export WAV</a>
+      <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Docs Home</a> / Track Management</p>
+<p class="crumb"><a href="../index.html">Docs Home</a> / Track Management</p>
     <h1>Track Management</h1>
-    <p class="lead">FarisMC organizes your music into tracks: you write notes on melody tracks in the piano roll, and arrange beats on drum tracks in the step sequencer. Each project can have up to 16 tracks and must keep at least 1 (there are also bus tracks for controlling several tracks at once, managed in the mixer). This chapter explains every item on a track card and how to add, rename, choose an instrument, adjust volume and pan, mute and solo, and duplicate, move, or delete tracks.</p>
+    <p class="lead">FarisMC organizes your music into tracks: you write notes on melody tracks in the piano roll, arrange beats on drum tracks in the step sequencer, and place recorded or imported audio on audio tracks (covered in detail in <a href="audio.html">Audio Tracks &amp; Recording</a>). Each project can have up to 16 tracks and must keep at least 1 (there are also bus tracks for controlling several tracks at once, managed in the mixer). This chapter explains every item on a track card and how to add, rename, choose an instrument, adjust volume and pan, mute and solo, and duplicate, move, or delete tracks.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -61,7 +64,7 @@
     </div>
 
     <h2 id="panel">1. Track List and Track Cards</h2>
-    <p>The Tracks panel on the left lists all tracks in the current project, with each track shown as a card. The selected card has a blue border, and the editing area on the right shows that track's piano roll (for melody tracks) or step sequencer (for drum tracks).</p>
+    <p>The Tracks panel on the left lists all tracks in the current project, with each track shown as a card. The selected card has a blue border, and the editing area on the right shows that track's piano roll (for melody tracks), step sequencer (for drum tracks), or audio clip timeline (for audio tracks). When a melody track is selected, the Inspector panel also appears on the right edge of the window for fine-tuning the instrument, arpeggiator, scale lock and sampler (see <a href="instruments.html#inspector">Inspector Panel</a>).</p>
 
     <figure class="shot w-520">
       <img src="../images/track-panel.png" alt="Track list and track cards">
@@ -74,9 +77,9 @@
         <tbody>
           <tr><td>Number</td><td>1, 2, 3…</td><td>The track's position in the list, which is also its track order when exporting MIDI.</td></tr>
           <tr><td>Track name</td><td>Piano Lead, Vocal…</td><td><strong>Double-click the name</strong> to rename the track directly; the hover tooltip reads “Double-click to rename”.</td></tr>
-          <tr><td>Type badge</td><td>Melody / Drum Machine</td><td>“Melody” marks a melody track (piano roll), and “Drum Machine” marks a drum track (step sequencer).</td></tr>
+          <tr><td>Type badge</td><td>Melody / Drum Machine / Audio</td><td>“Melody” marks a melody track (piano roll), “Drum Machine” marks a drum track (step sequencer), and “Audio” marks an audio track (audio clip timeline).</td></tr>
           <tr><td>M / S buttons</td><td>M / S</td><td>M = Mute, S = Solo: only soloed tracks are heard.</td></tr>
-          <tr><td>Instrument dropdown</td><td>Electric Piano, Vocal…</td><td>Melody tracks can choose from 34 built-in instruments (plus any installed extension instruments); drum tracks are fixed to “Drums” and cannot be changed.</td></tr>
+          <tr><td>Instrument dropdown</td><td>Electric Piano, Vocal…</td><td>Melody tracks can choose from 61 built-in instruments grouped into collapsible categories plus the “Sampler” (and any installed extension instruments); drum tracks are fixed to “Drums” and audio tracks are fixed to “Audio” — neither can be changed.</td></tr>
           <tr><td>Volume</td><td>Volume</td><td>Track volume slider, 0–100%, kept in sync with the mixer channel fader.</td></tr>
           <tr><td>Pan</td><td>Pan</td><td>Pan slider: left -100 to center 0 to right +100, kept in sync with the mixer channel pan.</td></tr>
           <tr><td>Effect</td><td>Effect</td><td>Built-in track effect: None / Delay / Reverb.</td></tr>
@@ -94,18 +97,19 @@
         <ul>
           <li><strong>Melody Track (Piano Roll)</strong>: for pitched parts such as melodies, harmonies, bass lines, and vocals.</li>
           <li><strong>Drum Track (Step Sequencer)</strong>: for drums and percussion rhythms.</li>
+          <li><strong>Audio track (record / import audio)</strong>: for microphone recordings or imported audio files. See <a href="audio.html">Audio Tracks &amp; Recording</a>.</li>
         </ul>
       </li>
-      <li>The new track is added at the end of the list and selected automatically, and the status bar shows “Track added: ‘Melody 1’ / ‘Drums 1’”. The default names are “Melody N” or “Drums N”; rename them to something more meaningful.</li>
+      <li>The new track is added at the end of the list and selected automatically, and the status bar shows a message such as Added track “Melody 1” (or “Drums 1”, “Audio 1”). The default names are “Melody N”, “Drums N” or “Audio N”; rename them to something more meaningful.</li>
     </ol>
-    <p>You can also use the menu bar: <strong>Tracks → Add Melody Track</strong> or <strong>Add Drum Track</strong>.</p>
+    <p>You can also use the menu bar: <strong>Tracks → Add Melody Track</strong>, <strong>Add Drum Track</strong> or <strong>Add Audio Track</strong>.</p>
 
     <figure class="shot w-360">
       <img src="../images/add-track-menu.png" alt="Add Track menu">
-      <figcaption><b>Figure 3-2</b>　The “+ Add Track” menu: Melody Track (Piano Roll) / Drum Track (Step Sequencer)</figcaption>
+      <figcaption><b>Figure 3-2</b>　The “+ Add Track” menu: Melody Track (Piano Roll) / Drum Track (Step Sequencer) / Audio track (record / import audio)</figcaption>
     </figure>
     <div class="note">
-      <span class="tag">Note</span>The “+ Add Track” menu only adds melody tracks and drum tracks. A <strong>bus track (Bus)</strong> does not take a row in the track list; it is added in the mixer instead, via <strong>Tracks → Add Bus Track</strong> (or the “+ Bus” button at the top right of the mixer). See <a href="mixer.html#bus">Buses and Groups</a> for details.
+      <span class="tag">Note</span>The “+ Add Track” menu adds melody, drum and audio tracks. A <strong>bus track (Bus)</strong> does not take a row in the track list; it is added in the mixer instead, via <strong>Tracks → Add Bus Track</strong> (or the “+ Bus” button at the top right of the mixer). See <a href="mixer.html#bus">Buses and Groups</a> for details.
     </div>
 
     <div class="warn">
@@ -125,16 +129,16 @@
 
     <h2 id="instrument">4. Choose an Instrument</h2>
     <ol class="steps">
-      <li>Make sure a <strong>melody track</strong> is selected (a drum track is fixed to the “Drums” instrument, and its dropdown is disabled).</li>
+      <li>Make sure a <strong>melody track</strong> is selected (a drum track is fixed to “Drums” and an audio track to “Audio”; their dropdowns are disabled).</li>
       <li>Click the <strong>instrument dropdown</strong> on the second row of the track card to open the instrument list.</li>
-      <li>Pick an instrument from the list. It contains 34 built-in instruments (Electric Piano, Synth Lead, Bass, Vocal, Male Vocal, Piano, Strings, Brass, Bell, and more); if external extensions are installed, their instruments are listed at the end.</li>
+      <li>Pick an instrument from the list. It contains 61 built-in instruments, grouped into collapsible categories (Keyboard, Synth, Strings, Woodwinds, Brass, Percussion, World, Vocal — Electric Piano, Synth Lead, Bass, Vocal, Male Vocal, Piano, Strings, Brass, Bell, and more), plus the <strong>Sampler</strong> in the Other category, which plays your own WAV / AIFF samples; if external extensions are installed, their instruments are listed as well.</li>
       <li>After you choose, the on-screen piano at the bottom and note previews and playback in the piano roll immediately use the new instrument.</li>
     </ol>
     <figure class="shot w-300">
       <img src="../images/instrument-list.png" alt="Instrument dropdown list">
-      <figcaption><b>Figure 3-4</b>　The instrument dropdown list (scroll to see all 34 built-in instruments; extension instruments are appended at the end)</figcaption>
+      <figcaption><b>Figure 3-4</b>　The instrument panel (grouped into collapsible categories showing all 61 built-in instruments; extension instruments and the Sampler are at the end)</figcaption>
     </figure>
-    <p>For the complete instrument list, details on the vocal instruments, and how to install extensions, see <a href="instruments.html">Instruments, Effects &amp; Extensions</a>.</p>
+    <p>To shape the sound beyond picking an instrument, use the Inspector panel (synth parameters, arpeggiator, Scale Lock, sampler). For the complete instrument list, details on the vocal instruments, and how to install extensions, see <a href="instruments.html">Instruments, Effects &amp; Extensions</a>.</p>
 
     <h2 id="volume-pan">5. Volume, Pan, and Built-in Effects</h2>
     <p>Each track card has three commonly used settings; changes take effect immediately and are saved with the project:</p>
@@ -149,7 +153,7 @@
       </table>
     </div>
     <div class="tip">
-      <span class="tag">Tip</span>Want finer control over each track? Open the mixer (the “Mixer” button in the toolbar) to adjust the 3-band EQ, the Compressor, effect dry/wet and Send, route several tracks into a Bus, and set the master limiter. See <a href="mixer.html">Mixer</a> for details.
+      <span class="tag">Tip</span>Want finer control over each track? Open the mixer (the “Mixer” button in the toolbar) to adjust the 3-band EQ, the Compressor, effect dry/wet and Send, route several tracks into a Bus, and set the master limiter. For the song-wide finishing chain (master EQ, bus compressor, brickwall limiter, loudness target), see <a href="export.html#mastering">Mastering</a>. See <a href="mixer.html">Mixer</a> for details.
     </div>
 
     <h2 id="mute-solo">6. Mute and Solo</h2>
@@ -169,14 +173,14 @@
       </figure>
       <figure class="shot w-360">
         <img src="../images/menu-track.png" alt="Tracks menu">
-        <figcaption><b>Figure 3-6</b>　The “Tracks” menu: Add Melody / Drum / Bus Track, Rename, Edit Lyrics, Mixer Channel (EQ / Compression)…, Reset Track Mix Settings, Duplicate, Move Up / Move Down / Delete Current Track</figcaption>
+        <figcaption><b>Figure 3-6</b>　The “Tracks” menu: Add Melody / Drum / Audio Track, Record Audio…, Add Bus Track, Rename Current Track…, Edit Lyrics…, Rhythm &amp; Quantize Tools…, Chord Editor…, Load Sample…, Channel (EQ / Compression)…, Reset Track Mix Settings, and Duplicate / Move Up / Move Down / Delete Current Track</figcaption>
       </figure>
     </figure>
 
     <h3>7.1 Duplicate a Track</h3>
     <ol class="steps">
       <li>Select the track you want to copy, right-click it, and choose <strong>Duplicate Track</strong>, or use <strong>Tracks → Duplicate Current Track</strong>.</li>
-      <li>FarisMC inserts a complete copy right below the original: notes, lyrics and translations, instrument, volume, pan, effect and effect dry/wet, EQ and compression settings, Send, bus assignment, and automation curves are all <strong>deep-copied</strong>, so editing the copy never affects the original (mute / solo states are not copied; the copy starts unmuted and unsoloed).</li>
+      <li>FarisMC inserts a complete copy right below the original: notes, lyrics and translations, instrument, volume, pan, effect and effect dry/wet, EQ and compression settings, Send, bus assignment, automation curves, audio clips on audio tracks, arpeggiator / Scale Lock / sampler settings, and pitch bend / modulation curves are all <strong>deep-copied</strong>, so editing the copy never affects the original (mute / solo states are not copied; the copy starts unmuted and unsoloed).</li>
       <li>The copy is named “Original Name (Copy)”, with “(Copy 2)”, “(Copy 3)”… appended on name conflicts; the status bar shows “Track duplicated: ‘original name’ → ‘copy name’”.</li>
       <li>When the 16-track limit has been reached, nothing is duplicated and the message “Maximum of 16 tracks reached” appears.</li>
     </ol>
@@ -218,15 +222,16 @@
           <tr><td>Why doesn't a new track appear in the track list after I choose “Add Bus Track”?</td><td>A bus track is not a separate part, so it does not appear in the track list. It is shown in the mixer as a “Bus 1” channel strip and is used to control several routed tracks together. See <a href="mixer.html#bus">Buses and Groups</a> for details.</td></tr>
           <tr><td>Can I drag tracks to reorder them?</td><td>No, direct drag-and-drop reordering is not supported. Use “Move Up / Move Down” in the right-click menu or the “Tracks” menu instead.</td></tr>
           <tr><td>What if I delete the wrong track?</td><td>Press <kbd>⌘Z</kbd> to undo; press <kbd>⇧⌘Z</kbd> to redo.</td></tr>
+          <tr><td>How do I record a microphone or bring in an audio file?</td><td>Add a track of type “Audio” with the “+ Add Track” menu, then use <strong>Tracks → Record Audio…</strong> or <strong>File → Import Audio…</strong>. See <a href="audio.html">Audio Tracks &amp; Recording</a>.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="projects.html"><span class="lbl">← Previous</span><span class="ttl">Project Management</span></a>
       <a class="next" href="piano-roll.html"><span class="lbl">Next →</span><span class="ttl">Piano Roll (Melody Tracks)</span></a>
     </nav>
-    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.3 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
       <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
       <a href="recording.html">Aufnahme &amp; Quantisierung</a>
+      <a href="audio.html">Audiospuren &amp; Aufnahme</a>
       <a href="lyrics.html">Gesang &amp; Songtext</a>
+      <a href="performance.html">Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</a>
+      <a href="arrange.html">Arrangement, Clips, Markierungen &amp; Tempo Map</a>
       <p class="group">Klang &amp; Ausgabe</p>
       <a href="transport.html">Wiedergabe, Loop &amp; Metronom</a>
       <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
       <a href="mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
       <a href="automation.html">Automationskurven</a>
       <a class="active" href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
-      <a href="export.html">WAV-Export</a>
+      <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Dokumentation</a> / MIDI-Import, -Export &amp; externes Keyboard</p>
+<p class="crumb"><a href="../index.html">Dokumentation</a> / MIDI-Import, -Export &amp; externes Keyboard</p>
     <h1>MIDI-Import, -Export &amp; externes Keyboard</h1>
-    <p class="lead">MIDI ist die gemeinsame „Notenschrift“ zwischen Musikprogrammen: Es speichert die Tonhöhe, Position, Länge und Anschlagstärke jedes Tons sowie Tempo, Taktart und Klangnummer, aber nicht den Klang selbst. FarisMC kann das gesamte Projekt <strong>als <code>.mid</code>-Datei exportieren</strong> und <code>.mid</code>- bzw. <code>.midi</code>-Dateien <strong>als Spuren importieren</strong>; mit einem angeschlossenen USB-MIDI-Keyboard können Sie außerdem mit echten Tasten direkt <strong>spielen, aufnehmen und Drum-Pads auslösen</strong>. Dieses Kapitel erklärt das in drei Teilen: „Exportieren → Importieren → externes Keyboard“.</p>
+    <p class="lead">MIDI ist die gemeinsame „Notenschrift“ zwischen Musikprogrammen: Es speichert die Tonhöhe, Position, Länge und Anschlagstärke jedes Tons sowie Tempo, Taktart und Klangnummer, aber nicht den Klang selbst. FarisMC kann das gesamte Projekt <strong>als <code>.mid</code>-Datei exportieren</strong> (zusammen mit der Tempo-Map, Taktartwechseln und Abschnittsmarkierungen) und <code>.mid</code>- bzw. <code>.midi</code>-Dateien <strong>als Spuren importieren</strong>; mit einem angeschlossenen USB-MIDI-Keyboard können Sie außerdem mit echten Tasten direkt <strong>spielen, aufnehmen (Noten, Pitch Bend und Modulation) und Drum-Pads auslösen</strong>. Dieses Kapitel erklärt das in drei Teilen: „Exportieren → Importieren → externes Keyboard“.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -65,7 +68,7 @@
 
     <h3>1.1 Schritte für den Export</h3>
     <ol class="steps">
-      <li>Prüfen Sie, ob das aktuelle Projekt den Inhalt enthält, den Sie exportieren möchten (exportiert wird <strong>das gesamte Projekt mit allen Spuren</strong>, nicht nur die ausgewählte Spur).</li>
+      <li>Prüfen Sie, ob das aktuelle Projekt den Inhalt enthält, den Sie exportieren möchten: Exportiert wird <strong>das gesamte Projekt mit allen Spuren</strong> (nicht nur die ausgewählte Spur), die Tempo- und Taktart-Map sowie die Abschnittsmarkierungen. Audiospuren werden als leere Spuren geschrieben (MIDI kann kein Audio speichern), und der Arpeggiator wird nicht angewendet.</li>
       <li>Öffnen Sie das Menü <strong>File (Datei) → Export MIDI… (MIDI exportieren…)</strong>.</li>
       <li>Bestätigen Sie im Speicherdialog Ort und Dateinamen. Der Dialog trägt den Titel „Export MIDI“ (MIDI exportieren), der Standarddateiname ist „<em>Projekttitel</em>.mid“ (z. B. <code>Lemon Flavor (Original).mid</code>), der Dateityp „MIDI File (*.mid *.midi)“. Wenn Sie keine Dateiendung angeben, ergänzt FarisMC automatisch <code>.mid</code>.</li>
       <li>Klicken Sie auf <strong>Speichern / Save</strong>. Bei Erfolg zeigt die Statusleiste „Exported MIDI: <em>name</em> (<em>N</em> tracks)“ (MIDI exportiert: <em>Dateiname</em>, <em>N</em> Spuren), und ein Fenster mit dem Titel „MIDI Export Complete“ (MIDI-Export abgeschlossen) erscheint. Es enthält Exportpfad, Format, Spurenzahl und Auflösung, zum Beispiel:</li>
@@ -84,31 +87,32 @@
     <p>Schlägt das Schreiben fehl (z. B. weil der Zielordner nicht beschreibbar ist), erscheint das Fehlerfenster „MIDI Export Failed“ (MIDI-Export fehlgeschlagen) mit dem Text „Cannot export MIDI: <em>error</em>“ (MIDI kann nicht exportiert werden: <em>Fehlermeldung</em>).</p>
 
     <figure class="shot w-300 center">
-      <img src="../../images/menu-file.png" alt="File-Menü in der englischen Oberfläche: New, Open…, Import Project (Merge Tracks)…, Save, Save As…, Recent Files, nach der Trennlinie Export WAV (⌘E), Export MIDI…, Import MIDI…, Settings…, Quit">
-      <figcaption><b>Abbildung 13-1</b>　Datei-Menü (File): Unterhalb der Trennlinie stehen nacheinander „Export WAV“ (WAV exportieren, ⌘E), „Export MIDI…“ (MIDI exportieren…) und „Import MIDI…“ (MIDI importieren…); Abschnitt 1 dieses Kapitels nutzt Export MIDI…, Abschnitt 2 nutzt Import MIDI…</figcaption>
+      <img src="../../images/menu-file.png" alt="Datei-Menü in der englischen Oberfläche: New, Open…, Import Project (Merge Tracks)…, Save, Save As…, Recent Files, Example Projects, Import Extension Pack…, Download Neural Voice Runtime…, nach der Trennlinie Export Audio (⌘E), Export MIDI…, Import MIDI…, Import Audio…, Mastering…, Collect Files and Save As…, Settings…, Quit">
+      <figcaption><b>Abbildung 16-1</b>　Datei-Menü (File): Unterhalb der Trennlinie stehen nacheinander „Export Audio (⌘E)“ (Audio exportieren, ⌘E), „Export MIDI…“ (MIDI exportieren…), „Import MIDI…“ (MIDI importieren…) und „Import Audio…“ (Audio importieren…), danach „Mastering…“, „Collect Files and Save As…“ (Dateien sammeln und speichern unter…), „Settings…“ (Einstellungen…) und „Quit“ (Beenden); Abschnitt 1 dieses Kapitels nutzt Export MIDI…, Abschnitt 2 nutzt Import MIDI…</figcaption>
     </figure>
 
     <h3>1.2 Was exportiert wird</h3>
-    <p>Die exportierte <code>.mid</code>-Datei besteht aus „1 Tempospur + 1 Spurblock pro Spur“. Die Tempospur steht immer am Anfang der Datei und enthält nur Taktart und Tempo; deshalb sehen Sie in anderen Programmen eine Gesamtzahl von „Projektspuren + 1“, während <code>tracks</code> im Dialog weiterhin die Spurenzahl des Projekts angibt.</p>
+    <p>Die exportierte <code>.mid</code>-Datei besteht aus „1 Tempospur + 1 Spurblock pro Spur“. Die Tempospur steht immer am Anfang der Datei und enthält die Taktart-Map, die Tempo-Map und die Abschnittsmarkierungen; deshalb sehen Sie in anderen Programmen eine Gesamtzahl von „Projektspuren + 1“, während <code>tracks</code> im Dialog weiterhin die Spurenzahl des Projekts angibt.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Element</th><th>Schreibregel</th></tr></thead>
         <tbody>
           <tr><td>Dateiformat</td><td>SMF Type 1 (Mehrspurformat), Auflösung 480 PPQ; jedes Event nutzt eine variable Längenangabe (VLQ) für das Zeitintervall.</td></tr>
-          <tr><td>Tempo (BPM)</td><td>Schreibt ein Set-Tempo-Meta-Event in die Tempospur (Mikrosekunden pro Schlag = 60.000.000 ÷ BPM); der aktuelle BPM-Wert bleibt erhalten.</td></tr>
-          <tr><td>Taktart</td><td>Schreibt ein Time-Signature-Meta-Event in die Tempospur und übernimmt die Taktart des aktuellen Projekts (FarisMC unterstützt 4/4, 3/4, 2/4, 5/4, 6/4).</td></tr>
-          <tr><td>Spur</td><td>Jede Spur des Projekts (Melodie- und Drum-Spuren) erzeugt einen MIDI-Spurblock. Busse und Returns dienen nur dem Mixing und werden nicht exportiert.</td></tr>
+          <tr><td>Tempo-Map</td><td>Schreibt für jeden Knoten der <a href="arrange.html#tempo">Tempo-Map</a> ein Set-Tempo-Meta-Event (Mikrosekunden pro Schlag = 60.000.000 ÷ BPM): das Grundtempo in Takt 1 sowie jede in Arrange → Tempo &amp; meter map… hinzugefügte Tempoänderung, jeweils an ihrer eigenen Tick-Position.</td></tr>
+          <tr><td>Taktart-Map</td><td>Schreibt für jeden Knoten der Taktart-Map ein Time-Signature-Meta-Event: die Grundtaktart in Takt 1 sowie jeden späteren Wechsel, platziert in dem Takt, in dem er beginnt (FarisMC unterstützt 4/4, 3/4, 2/4, 5/4, 6/4).</td></tr>
+          <tr><td>Abschnittsmarkierungen</td><td>Jede <a href="arrange.html#sections">Abschnittsmarkierung</a> wird als Marker-Meta-Event in dem Takt, in dem sie beginnt, in die Tempospur geschrieben, und zwar mit ihrem Anzeigenamen (z. B. „Verse 1“, „Chorus“ oder der Standardbezeichnung ihrer Art). Akkordsymbole aus dem Akkorde-Editor werden nicht geschrieben.</td></tr>
+          <tr><td>Spur</td><td>Jede Spur des Projekts (Melodie-, Drum- und Audiospuren) erzeugt in der Reihenfolge der Spurenliste einen MIDI-Spurblock. Busse und Returns dienen nur dem Mixing und werden nicht exportiert. Audiospuren bleiben als Platzhalter erhalten: Ihr Block enthält nur Spurname und ein Standard-Program-Change, aber keine Noten.</td></tr>
           <tr><td>Spurname</td><td>Der Spurname wird als Track-Name-Meta-Event geschrieben (UTF-8, höchstens 127 Bytes), zum Beispiel <code>Vocal</code> oder <code>Drums · Rap Beat</code>.</td></tr>
-          <tr><td>Kanalzuweisung</td><td>Ein Kanal pro Spur: Melodiespuren nutzen in Listenreihenfolge die Kanäle 1–9 und 11–16 (Kanal 10 wird übersprungen; ab der 16. Melodiespur beginnt die Vergabe wieder von vorn); Drum-Spuren nutzen fest <strong>Kanal 10</strong> (GM-Perkussionskanal).</td></tr>
-          <tr><td>Klang</td><td>Melodiespuren erhalten am Spuranfang ein Program-Change-Event mit der GM-Klangnummer des aktuellen Spurenklangs (z. B. Electric Piano = 4); Drum-Spuren erhalten kein Program Change.</td></tr>
-          <tr><td>Noten</td><td>Jeder Ton wird als Note On (Anschlagstärke 1–127 bleibt erhalten) und passendes Note Off geschrieben; Start und Ende werden über „Schläge × 480“ in Ticks umgerechnet, extrem kurze Töne dauern mindestens 1 Tick.</td></tr>
-          <tr><td>Nicht exportiert</td><td>Lautstärke, Panorama, Stumm/Solo, EQ, Kompressor, Sidechain, Effekte und Sends, Bus-Routing, Automationskurven, Gesangstext und Übersetzungen, Metronom-Schalter, Loop-Bereich.</td></tr>
+          <tr><td>Kanalzuweisung</td><td>Ein Kanal pro Spur: Melodiespuren (und Audiospuren) nutzen in Listenreihenfolge die Kanäle 1–9 und 11–16 (Kanal 10 wird übersprungen; ab der 16. solchen Spur beginnt die Vergabe wieder von vorn); Drum-Spuren nutzen fest <strong>Kanal 10</strong> (GM-Perkussionskanal).</td></tr>
+          <tr><td>Klang</td><td>Melodiespuren erhalten am Spuranfang ein Program-Change-Event mit der GM-Klangnummer des aktuellen Spurenklangs (z. B. Electric Piano = 4; der Sampler fällt auf Programm 0, Acoustic Grand Piano, zurück); Drum-Spuren erhalten kein Program Change.</td></tr>
+          <tr><td>Noten</td><td>Jeder Ton wird als Note On (Anschlagstärke 1–127 bleibt erhalten) und passendes Note Off geschrieben; Start und Ende werden über „Schläge × 480“ in Ticks umgerechnet, extrem kurze Töne dauern mindestens 1 Tick. Clips werden zuerst aufgelöst, sodass ein Clip mit Loop-Wiederholungen so oft geschrieben wird, wie er im Arrangement erklingt (siehe <a href="arrange.html#clips">Clips</a>). Der Arpeggiator wird <strong>nicht</strong> angewendet: Exportiert werden die im Klavierrollen-Editor geschriebenen Noten (die ursprünglichen Akkorde), nicht die arpeggierte Ausgabe, die Sie hören.</td></tr>
+          <tr><td>Nicht exportiert</td><td>Audio-Clips und aufgenommenes Audio, Lautstärke, Panorama, Stumm/Solo, EQ, Kompressor, Sidechain, Effekte und Sends, Bus-Routing, Automationskurven, Pitch-Bend-/Modulations-/Aftertouch-/CC-Controller-Kurven, Arpeggiator- und Scale-Lock-Ausgabe, Akkordsymbole, Gesangstext und Übersetzungen, Metronom-Schalter, Loop-Bereich.</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="note">
-      <span class="tag">Hinweis</span>MIDI speichert nur „Noten-Events“. Lautstärkefader, EQ, Kompression, Effekte, Sends, Busse und <a href="automation.html">Automationskurven</a> werden nicht in die <code>.mid</code>-Datei geschrieben, ebenso wenig der Gesangstext; deshalb klingt ein exportiertes MIDI in anderer Software anders als in FarisMC. Wenn Sie den vollständigen Mischklang erhalten möchten, exportieren Sie <a href="export.html">WAV-Audio</a>. Außerdem lässt sich nichts exportieren, wenn das Projekt keine Spur enthält: Dann erscheint „No tracks in the project — cannot export MIDI“ (Keine Spuren im Projekt – MIDI kann nicht exportiert werden) – das Standardprojekt hat mindestens 1 Spur, sodass Sie darauf normalerweise nicht stoßen.
+      <span class="tag">Hinweis</span>MIDI speichert nur „Noten-Events“. Lautstärkefader, EQ, Kompression, Effekte, Sends, Busse und <a href="automation.html">Automationskurven</a> werden nicht in die <code>.mid</code>-Datei geschrieben, ebenso wenig der Gesangstext; deshalb klingt ein exportiertes MIDI in anderer Software anders als in FarisMC. Wenn Sie den vollständigen Mischklang erhalten möchten, exportieren Sie stattdessen <a href="export.html">Audio (WAV, MP3 oder Stems)</a>. Controller-Kurven (Pitch Bend / Modulation) bleiben ebenfalls in FarisMC: Nur Noten, die Tempo-Map, die Taktart-Map und Abschnittsmarkierungen wandern in andere Software. Außerdem lässt sich nichts exportieren, wenn das Projekt keine Spur enthält: Dann erscheint „No tracks in the project — cannot export MIDI“ (Keine Spuren im Projekt – MIDI kann nicht exportiert werden) – das Standardprojekt hat mindestens 1 Spur, sodass Sie darauf normalerweise nicht stoßen.
     </div>
 
     <h2 id="import">2. MIDI importieren</h2>
@@ -177,12 +181,12 @@
       <li>Öffnen Sie FarisMC. Der externe MIDI-Eingang ist <strong>standardmäßig eingeschaltet</strong>; der letzte Schalterzustand wird gespeichert und beim nächsten Start automatisch wiederhergestellt.</li>
       <li>Klicken Sie in der Menüleiste auf <strong>MIDI</strong> (MIDI-Eingang) und prüfen Sie, ob „Enable External MIDI Input“ (Externen MIDI-Eingang aktivieren) <strong>angehakt</strong> ist. Die graue Zeile ganz unten im Menü zeigt die erkannten Gerätenamen: „External MIDI devices: <em>names</em>“ (Externe MIDI-Geräte: <em>Namen</em>); ohne Geräte steht dort „No MIDI input devices detected“ (Keine MIDI-Eingabegeräte erkannt).</li>
       <li>Wird ein Gerät gerade erst angesteckt, erkennt FarisMC es automatisch und meldet in der Statusleiste „MIDI input connected: <em>names</em>“ (MIDI-Eingang verbunden: <em>Namen</em>). Erscheint kein Gerätename im Menü, klicken Sie auf „Refresh MIDI Devices“ (MIDI-Geräte aktualisieren), um erneut zu suchen; bei Erfolg zeigt die Statusleiste „MIDI devices refreshed: <em>names</em>“ (MIDI-Geräte aktualisiert: <em>Namen</em>), ohne gefundene Geräte „No MIDI input devices detected“ (Keine MIDI-Eingabegeräte erkannt).</li>
-      <li>Wählen Sie in der Spurenliste eine <strong>Melodiespur</strong> aus (z. B. Piano Lead oder Vocal) und drücken Sie eine Taste auf dem externen Keyboard: Sie hören den aktuellen Klang, und die entsprechende Taste des virtuellen Klaviers leuchtet synchron auf (siehe Abbildung 13-3).</li>
+      <li>Wählen Sie in der Spurenliste eine <strong>Melodiespur</strong> aus (z. B. Piano Lead oder Vocal) und drücken Sie eine Taste auf dem externen Keyboard: Sie hören den aktuellen Klang, und die entsprechende Taste des virtuellen Klaviers leuchtet synchron auf (siehe Abbildung 16-3).</li>
     </ol>
 
     <figure class="shot w-300 center">
       <img src="../../images/menu-midi.png" alt="MIDI-Eingangsmenü in der englischen Oberfläche: Enable External MIDI Input (angehakt), Refresh MIDI Devices, unter der Trennlinie grau No MIDI input devices detected">
-      <figcaption><b>Abbildung 13-2</b>　Menü MIDI-Eingang (MIDI Input): Der erste Punkt „Enable External MIDI Input“ (Externen MIDI-Eingang aktivieren) hat ein Kontrollkästchen; der zweite Punkt „Refresh MIDI Devices“ (MIDI-Geräte aktualisieren) ist nur anklickbar, solange der Eingang aktiv ist; die graue Zeile „No MIDI input devices detected“ (Keine MIDI-Eingabegeräte erkannt) unter der Trennlinie ist eine schreibgeschützte Statuszeile (in der Screenshot-Umgebung war kein Gerät verbunden)</figcaption>
+      <figcaption><b>Abbildung 16-2</b>　Menü MIDI-Eingang (MIDI Input): Der erste Punkt „Enable External MIDI Input“ (Externen MIDI-Eingang aktivieren) hat ein Kontrollkästchen; der zweite Punkt „Refresh MIDI Devices“ (MIDI-Geräte aktualisieren) ist nur anklickbar, solange der Eingang aktiv ist; die graue Zeile „No MIDI input devices detected“ (Keine MIDI-Eingabegeräte erkannt) unter der Trennlinie ist eine schreibgeschützte Statuszeile (in der Screenshot-Umgebung war kein Gerät verbunden)</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -198,15 +202,15 @@
 
     <h3>3.2 Mit dem externen Keyboard spielen, aufnehmen und Drum-Pads auslösen</h3>
     <ul class="checks">
-      <li><strong>Bei ausgewählter Melodiespur</strong>: Bei jedem Tastendruck (Note On) auf dem externen Keyboard wird die entsprechende Taste des virtuellen Klaviers gedrückt und klingt mit der echten Anschlagstärke des Keyboards (1–127); beim Loslassen (Note Off) hebt sich die Taste. Starten Sie die Aufnahme mit <kbd>R</kbd>, wird das Spiel auf dem externen Keyboard mit echter Anschlagstärke in die aktuelle Melodiespur aufgenommen (es gilt derselbe Aufnahmeablauf wie für Computertastatur und Maus, siehe <a href="recording.html#ext">Aufnahme &amp; Quantisierung</a>).</li>
-      <li><strong>Bei ausgewählter Drum-Spur</strong>: Tasten des externen Keyboards, deren Tonhöhe auf einem der 24 Drum-Pad-Keys liegt, lösen das entsprechende Pad aus (z. B. Kick auf MIDI 36 / C2, Snare auf 38 / D2); Tonhöhen außerhalb der Pad-Keys werden ignoriert. Drum-Pads werden nur einmalig ausgelöst; das Loslassen der Taste bewirkt nichts weiter.</li>
-      <li>Vom externen Keyboard werden nur <strong>Note On / Note Off</strong> ausgewertet: Pitch-Bend-Rad, Modulationsrad, Control Change (CC), Aftertouch, Program Change, SysEx und Ähnliches werden ignoriert.</li>
+      <li><strong>Bei ausgewählter Melodiespur</strong>: Bei jedem Tastendruck (Note On) auf dem externen Keyboard wird die entsprechende Taste des virtuellen Klaviers gedrückt und klingt mit der echten Anschlagstärke des Keyboards (1–127); beim Loslassen (Note Off) hebt sich die Taste. Starten Sie die Aufnahme mit <kbd>R</kbd>, wird das Spiel auf dem externen Keyboard mit echter Anschlagstärke in die aktuelle Melodiespur aufgenommen (es gilt derselbe Aufnahmeablauf wie für Computertastatur und Maus, siehe <a href="recording.html#ext">Aufnahme &amp; Quantisierung</a>). Während der Aufnahme können Sie außerdem das Pitch-Bend-Rad, das Modulationsrad (CC1) bewegen, Aftertouch drücken oder andere Controller drehen – sie werden zusammen mit den Noten in die Pitch-Bend-, Modulations-, Aftertouch- und CC-Kurven der Spur aufgenommen (siehe <a href="performance.html#record-expr">Ausdruck · Ausdruck von einem externen MIDI-Keyboard aufnehmen</a>).</li>
+      <li><strong>Bei ausgewählter Drum-Spur</strong>: Tasten des externen Keyboards, deren Tonhöhe auf einem der 24 Drum-Pad-Keys liegt, lösen das entsprechende Pad aus (z. B. Kick auf MIDI 36 / C2, Snare auf 38 / D2); Tonhöhen außerhalb der Pad-Keys werden ignoriert. Drum-Pads werden nur einmalig ausgelöst; das Loslassen der Taste bewirkt nichts weiter. Pitch Bend, Modulation und andere Controller werden auf Drum- oder Audiospuren nicht aufgenommen.</li>
+      <li>Für das Live-Spielen wertet das externe Keyboard nur <strong>Note On / Note Off</strong> aus: Werden Pitch-Bend-Rad oder Modulationsrad nur beim Spielen (nicht bei der Aufnahme) bewegt, ändern sie den Klang nicht in Echtzeit. Pitch Bend, Modulationsrad (CC1), Channel-Aftertouch und andere Control Change (CC) werden <strong>während der Aufnahme</strong> erfasst und wirken ab dann bei der Wiedergabe; Program Change, SysEx und MIDI-Clock werden ignoriert, und der MIDI-Eingang ändert niemals den Klang der Spur.</li>
       <li>Solange der Eingang eingeschaltet ist, wirken die Tasten des externen Keyboards auf die <strong>aktuell ausgewählte Spur</strong>: Mit dem Spurwechsel wechselt auch das Spielziel, ohne dass Sie das Gerät neu verbinden oder aktualisieren müssen.</li>
     </ul>
 
     <figure class="shot w-720">
       <img src="../../images/keyboard-piano.png" alt="Screenshot des virtuellen Klaviers (Virtual Piano): In der Titelleiste steht Instrument: Electric Piano · C3 – C5 · Keys A W S E D F T G Y H U J K · Z / X to change octave; die drei Tasten C3, D3 und G3 werden blau gedrückt dargestellt">
-      <figcaption><b>Abbildung 13-3</b>　Virtuelles Klavier (Virtual Piano): Wenn Sie auf dem externen MIDI-Keyboard eine Taste drücken, leuchtet wie beim Spielen mit Computertastatur oder Maus die entsprechende Taste blau auf (im Bild sind C3, D3 und G3 gedrückt). <code>Instrument: Electric Piano</code> in der Titelleiste zeigt den Klang der aktuellen Melodiespur; <code>C3 – C5</code> und <code>Keys A W S E D F T G Y H U J K</code> sind Tonumfang und Tastenhinweis für die Computertastatur – für das externe MIDI-Keyboard gilt diese Beschränkung nicht</figcaption>
+      <figcaption><b>Abbildung 16-3</b>　Virtuelles Klavier (Virtual Piano): Wenn Sie auf dem externen MIDI-Keyboard eine Taste drücken, leuchtet wie beim Spielen mit Computertastatur oder Maus die entsprechende Taste blau auf (im Bild sind C3, D3 und G3 gedrückt). <code>Instrument: Electric Piano</code> in der Titelleiste zeigt den Klang der aktuellen Melodiespur; <code>C3 – C5</code> und <code>Keys A W S E D F T G Y H U J K</code> sind Tonumfang und Tastenhinweis für die Computertastatur – für das externe MIDI-Keyboard gilt diese Beschränkung nicht</figcaption>
     </figure>
 
     <div class="tip">
@@ -218,11 +222,16 @@
       <table>
         <thead><tr><th>Symptom / Problem</th><th>Ursache und Lösung</th></tr></thead>
         <tbody>
-          <tr><td>Das exportierte MIDI klingt in anderer Software anders als in FarisMC</td><td>Das ist normal: Eine <code>.mid</code>-Datei enthält nur Noten, Klangnummern, Tempo und Taktart, aber keine Lautstärke, keinen EQ, keine Kompression, keine Effekte, Sends, Busse und Automation. Wenn der Klang erhalten bleiben soll, exportieren Sie <a href="export.html">WAV</a>.</td></tr>
+          <tr><td>Das exportierte MIDI klingt in anderer Software anders als in FarisMC</td><td>Das ist normal: Eine <code>.mid</code>-Datei enthält nur Noten, Klangnummern, die Tempo-Map, die Taktart-Map und Abschnittsmarkierungen – kein Audio, keine Lautstärke, keinen EQ, keine Kompression, keine Effekte, Sends, Busse, Automation, Controller-Kurven (Pitch Bend / Modulation) und keine Arpeggiator-Ausgabe. Wenn der Klang erhalten bleiben soll, exportieren Sie stattdessen <a href="export.html">Audio (WAV, MP3 oder Stems)</a>.</td></tr>
           <tr><td>Meldung „No tracks in the project — cannot export MIDI“ (Keine Spuren im Projekt – MIDI kann nicht exportiert werden)</td><td>Das Projekt enthält keine Spur. Fügen Sie mindestens eine Spur hinzu und exportieren Sie dann erneut.</td></tr>
           <tr><td>In anderer Software ist die Spurenzahl um 1 höher als im Dialog</td><td>Der erste Block der Datei ist die „Tempospur“, die nur Tempo und Taktart enthält; das gehört zur Standardstruktur von SMF Type 1. Die Spurenzahl im Dialog entspricht den Spuren des Projekts.</td></tr>
+          <tr><td>Eine Audiospur erscheint im exportierten MIDI als leere Spur</td><td>MIDI kann kein Audio speichern. Jede Audiospur bekommt trotzdem einen Spurblock (Name plus Standard-Program-Change, mit einem Kanal wie eine Melodiespur), damit die Spurenreihenfolge dem Projekt entspricht; er enthält aber keine Noten. Das Audio selbst existiert nur in FarisMC und in exportierten WAV-/MP3-Dateien.</td></tr>
+          <tr><td>Wird die Arpeggiator-Ausgabe ins MIDI exportiert?</td><td>Nein. Der MIDI-Export schreibt die Noten so, wie sie im Klavierrollen-Editor stehen: Ein von Hand oder mit dem Akkorde-Editor eingegebener Akkord wird als dieser Akkord geschrieben, und Arpeggiator (und Scale Lock) formen nur die Audio-Wiedergabe und den Audioexport. Clips mit Loop-Wiederholungen werden zuerst aufgelöst, sodass das im Arrangement Gehörte geschrieben wird.</td></tr>
+          <tr><td>Tempoänderungen, Taktarten oder Markierungen aus der .mid-Datei werden nicht importiert</td><td>Der MIDI-Import liest nur das erste Set Tempo und die erste unterstützte Taktart und ignoriert Marker-Meta-Events sowie spätere Tempo- bzw. Taktartwechsel. Nach dem Import in ein leeres Projekt legen Sie sie in Arrange → Tempo &amp; meter map… und im Markers-Fenster neu an (siehe <a href="arrange.html#tempo">Tempo-Map</a> und <a href="arrange.html#markers">Markers-Fenster</a>).</td></tr>
+          <tr><td>Kann ich Pitch-Bend-Rad / Modulationsrad meines MIDI-Keyboards aufnehmen?</td><td>Ja, bei der Aufnahme einer Melodiespur: Drücken Sie <kbd>R</kbd>, spielen Sie Noten und bewegen Sie das Rad oder drücken Sie Aftertouch. Pitch Bend → die Pitch-Bend-Kurve der Spur (±2 Halbtöne), Modulationsrad (CC1) → die Modulationskurve (0–127), Channel-Aftertouch → die Aftertouch-Kurve, andere Controller (z. B. CC7, CC11, CC74) → gespeichert pro Controller-Nummer (bis zu 16 Controller pro Spur). Die Kurven wirken bei der Wiedergabe und beim Audioexport, werden mit dem Projekt gespeichert und nicht in den MIDI-Export geschrieben.</td></tr>
+          <tr><td>Das Bewegen der Räder am MIDI-Keyboard ändert beim Spielen nichts</td><td>Live-Bewegungen von Rad oder Aftertouch wirken nicht in Echtzeit. Sie werden nur während der Aufnahme (<kbd>R</kbd>) auf einer Melodiespur erfasst und wirken ab dann bei der Wiedergabe.</td></tr>
           <tr><td>Warum nutzen exportierte Melodiespuren nicht Kanal 10?</td><td>Kanal 10 ist der GM-Perkussionskanal und fest für Drum-Spuren reserviert; Melodiespuren nutzen nacheinander die übrigen 15 Kanäle (ab der 16. Spur wiederholen sie sich).</td></tr>
-          <tr><td>Nach dem Import klingt der Klang anders als in der Originaldatei</td><td>FarisMC ordnet GM-Klangnummern dem nächstliegenden eingebauten Klang zu (die 34 eingebauten Klänge finden Sie unter <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>); eine 1:1-Entsprechung gibt es nicht. Wählen Sie nach dem Import einfach im Klang-Auswahlfeld der Spurenkarte einen passenden Klang.</td></tr>
+          <tr><td>Nach dem Import klingt der Klang anders als in der Originaldatei</td><td>FarisMC ordnet GM-Klangnummern dem nächstliegenden eingebauten Klang zu (die 61 eingebauten Klänge und den Sampler finden Sie unter <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>); eine 1:1-Entsprechung gibt es nicht. Wählen Sie nach dem Import einfach im Klang-Auswahlfeld der Spurenkarte einen passenden Klang.</td></tr>
           <tr><td>Nach dem Import haben sich Tempo / Taktart nicht geändert</td><td>Tempo und Taktart der Datei werden nur beim Import in ein <strong>leeres Standardprojekt</strong> übernommen; beim Anhängen bleiben die des aktuellen Projekts bestehen (ein Hinweis erscheint in der Statusleiste). Wenn Sie Tempo / Taktart der Datei nutzen möchten, legen Sie zuerst ein neues Projekt an und importieren dann.</td></tr>
           <tr><td>Nach dem Import gibt es weniger Spuren als in der Datei</td><td>Mehrere MIDI-Spuren mit demselben Kanal werden zu einer Spur zusammengeführt; Kanäle ohne Noten werden ignoriert; reicht der freie Platz im aktuellen Projekt nicht bis 16 Spuren, werden nur die vorderen Spuren importiert (die Statusleiste nennt die übersprungene Anzahl).</td></tr>
           <tr><td>Statusleiste meldet „<em>K</em> Noten außerhalb des Tonumfangs oder unbekannt wurden ignoriert“</td><td>Melodienoten lagen außerhalb von C1–C7 (MIDI 24–96), oder auf Kanal 10 gab es Tonhöhen, die zu keinem der 24 Drum-Pad-Keys von FarisMC gehören. Diese Noten werden nicht importiert, alle übrigen dagegen normal.</td></tr>
@@ -235,11 +244,11 @@
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="automation.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Automationskurven</span></a>
-      <a class="next" href="export.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">WAV-Export</span></a>
+      <a class="next" href="export.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Audioexport, Stems &amp; Mastering</span></a>
     </nav>
-    <div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v0.6.0 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.2.3 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

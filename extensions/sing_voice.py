@@ -252,6 +252,12 @@ def _sing_world(spoken: np.ndarray, f0_target: float, hold_s: float) -> np.ndarr
     vn = _fit_frames(voiced, idxs) > 0.35
     if not bool(vn.any()):
         return None
+    try:
+        from farismc import voice_packs as core_packs
+
+        apn = core_packs.tame_aperiodicity(apn, vn)
+    except Exception:  # noqa: BLE001
+        pass
     tt = np.arange(n_frames, dtype=np.float64) * (_FRAME_MS / 1000.0)
     if hold_s > 0.32:
         depth = np.clip((tt - 0.16) / 0.18, 0.0, 1.0) * _VIBRATO_SEMITONES
@@ -330,6 +336,115 @@ def _render_voice(gender: str, pitch: int, duration_s: float, velocity: int, lyr
     return result
 
 
+def _clean_phrase_word(lyric: str) -> str:
+    text = str(lyric or "").strip()
+    if len(text) >= 2 and text.startswith("(") and text.endswith(")"):
+        text = text[1:-1].strip()
+    return text
+
+
+def _join_phrase_words(words: list[str]) -> str:
+    if not words:
+        return ""
+    no_space = any(
+        0x3040 <= ord(ch) <= 0x30FF or 0x3400 <= ord(ch) <= 0x9FFF
+        or 0xAC00 <= ord(ch) <= 0xD7AF or 0xF900 <= ord(ch) <= 0xFAFF
+        for word in words for ch in word
+    )
+    return "".join(words) if no_space else " ".join(words)
+
+
+def _render_phrase_voice(gender: str, notes: list) -> np.ndarray | None:
+    """乐句级真人语音调音：整句 say + 前缀对齐 + 共享的平滑乐句重定时（失败返回 None 回退逐音）。"""
+    if not notes or len(notes) < 2:
+        return None
+    try:
+        from farismc import voice_packs
+    except Exception:  # noqa: BLE001
+        return None
+    words = [_clean_phrase_word(getattr(n, "lyric", "")) for n in notes]
+    if any(not w for w in words):
+        return None
+    text = _join_phrase_words(words)
+    lang = "ja" if _has_kana(text) else "en"
+    voice = _pick_voice(lang, gender)
+    if voice is None:
+        return None
+    pitches = [int(max(24, min(96, int(n.pitch)))) for n in notes]
+    durations = [max(0.03, float(n.duration_s)) for n in notes]
+    velocities = [int(max(1, min(127, int(n.velocity)))) for n in notes]
+    key = ("phrase", gender, voice, tuple(
+        (p, round(float(n.start_s), 4), round(d, 4), v, w)
+        for p, d, v, w, n in zip(pitches, durations, velocities, words, notes)
+    ))
+    cached = _render_cache.get(key)
+    if cached is not None:
+        return cached
+    raw = _say_raw(voice, SAY_RATE, text)
+    if raw is None:
+        return None
+    phrase = _trim_silence(raw)
+    if phrase.size < 1200:
+        return None
+    prefixes: list[np.ndarray] = []
+    for k in range(1, len(words)):
+        pref_raw = _say_raw(voice, SAY_RATE, _join_phrase_words(words[:k]))
+        if pref_raw is None:
+            return None
+        pref = _trim_silence(pref_raw)
+        if pref.size < 400:
+            return None
+        prefixes.append(pref)
+    out = voice_packs.phrase_sing(phrase, prefixes, pitches, durations, velocities)
+    if out is None:
+        return None
+    if len(_render_cache) >= 512:
+        _render_cache.clear()
+    _render_cache[key] = out
+    return out
+
+
+def _render_phrase_female(notes: list) -> np.ndarray | None:
+    return _render_phrase_voice("f", notes)
+
+
+def _render_phrase_male(notes: list) -> np.ndarray | None:
+    return _render_phrase_voice("m", notes)
+
+
+def _render_phrase_duet(notes: list) -> np.ndarray | None:
+    """乐句级真人女声主唱 + 内置合唱铺底。"""
+    lead = _render_phrase_voice("f", notes)
+    if lead is None:
+        return None
+    try:
+        from farismc import synth as core_synth
+
+        pads: list[tuple[int, np.ndarray]] = []
+        count = len(notes)
+        for i, n in enumerate(notes):
+            pad = core_synth.render_vocal_lyric(
+                int(n.pitch), max(0.03, float(n.duration_s)), int(n.velocity), str(n.lyric or ""), "vocal",
+                legato_in=i > 0, legato_out=i < count - 1, pos_offset_s=float(n.start_s),
+            )
+            if pad.size:
+                pads.append((int(round(float(n.start_s) * SAMPLE_RATE)), np.asarray(pad, dtype=np.float32)))
+        total_len = max([len(lead)] + [off + len(pad) for off, pad in pads])
+        out = np.zeros(total_len, dtype=np.float32)
+        out[:len(lead)] += np.asarray(lead, dtype=np.float32)
+        for off, pad in pads:
+            end = min(total_len, off + len(pad))
+            if end > off:
+                out[off:end] += pad[: end - off] * np.float32(0.55)
+        peak = float(np.max(np.abs(out))) if out.size else 0.0
+        if peak > 0.93:
+            out *= np.float32(0.93 / peak)
+        return out
+    except Exception:  # noqa: BLE001
+        log.warning("乐句合唱铺底渲染失败，仅保留真人主唱", exc_info=True)
+        return lead
+
+
 def _render_female(pitch: int, duration_s: float, velocity: int, lyric: str) -> np.ndarray | None:
     return _render_voice("f", pitch, duration_s, velocity, lyric)
 
@@ -371,9 +486,12 @@ extension = Extension(
     version="0.1.0",
     description="macOS say 真人语音 + WORLD 变调按音高演唱，含真人+合唱组合音色",
     instruments=[
-        ExtensionInstrument(key=KEY_FEMALE, label="真人女声 Vocal", vocal=True, render=_render_female),
-        ExtensionInstrument(key=KEY_MALE, label="真人男声 Vocal", vocal=True, render=_render_male),
-        ExtensionInstrument(key=KEY_DUET, label="真人女声 + 合唱", vocal=True, render=_render_duet),
+        ExtensionInstrument(key=KEY_FEMALE, label="真人女声 Vocal", vocal=True, render=_render_female,
+                            phrase_render=_render_phrase_female),
+        ExtensionInstrument(key=KEY_MALE, label="真人男声 Vocal", vocal=True, render=_render_male,
+                            phrase_render=_render_phrase_male),
+        ExtensionInstrument(key=KEY_DUET, label="真人女声 + 合唱", vocal=True, render=_render_duet,
+                            phrase_render=_render_phrase_duet),
     ],
     available=_available,
     clear_cache=_clear_cache,

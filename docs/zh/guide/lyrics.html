@@ -38,20 +38,23 @@
       <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
       <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
       <a href="recording.html">录音与量化</a>
+      <a href="audio.html">音频轨与录音</a>
       <a class="active" href="lyrics.html">人声与歌词编排</a>
+      <a href="performance.html">表情、节奏工具与和弦</a>
+      <a href="arrange.html">编排、片段、标记与速度映射</a>
       <p class="group">声音与输出</p>
       <a href="transport.html">播放、循环与节拍器</a>
       <a href="instruments.html">音色、效果与扩展</a>
       <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
       <a href="automation.html">自动化曲线</a>
       <a href="midi.html">MIDI 导入、导出与外接键盘</a>
-      <a href="export.html">导出 WAV</a>
+      <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">文档首页</a> / 人声与歌词编排</p>
+<p class="crumb"><a href="../index.html">文档首页</a> / 人声与歌词编排</p>
     <h1>人声与歌词编排</h1>
     <p class="lead">FarisMC 的人声由旋律轨上的「人声类音色」按音符演唱：<strong>一个音符唱一个音节</strong>。歌词按音符的时间顺序填写，支持背景和声（括号）、复合人声（同一小节叠放的音符或其他旋律轨）、逐小节翻译，以及标准 / Enhanced LRC 同步歌词的导入与导出。本章说明歌词卡片、编辑对话框、填写规则、校验提示与 LRC 的全部用法。</p>
 
@@ -74,14 +77,14 @@
         </tbody>
       </table>
     </div>
-    <p>选好人声音色并写好歌词后，记得播放试听，或直接 <a href="export.html">导出 WAV</a> 生成带人声的音频。</p>
+    <p>选好人声音色并写好歌词后，记得播放试听，或直接 <a href="export.html">导出音频</a> 生成带人声的音频。</p>
 
     <h2 id="panel">2. 歌词卡片（Lyrics Panel）</h2>
-    <p>选中任意<strong>旋律轨</strong>时，编辑区下方、虚拟键盘左侧会出现一张常驻的歌词卡片（选中鼓组轨时隐藏）。播放或拖动播放头时，卡片会跟随当前小节实时刷新。</p>
+    <p>选中任意<strong>旋律轨</strong>时，编辑区下方、虚拟键盘左侧会出现一张常驻的歌词卡片（选中鼓组轨或音频轨时隐藏）。播放或拖动播放头时，卡片会跟随当前小节实时刷新。</p>
 
     <figure class="shot w-520">
       <img src="../../images/lyrics-panel.png" alt="歌词卡片">
-      <figcaption><b>图 8-1</b>　歌词卡片：顶部「Lyrics」标签与状态行「Bar 4 · 78/78 words · 18 backing」、右侧「Edit Lyrics…」按钮；中间依次是上一句、当前主唱句（蓝色高亮）、背景和声（浅蓝斜体）、翻译、下一句；左侧强调竖条与底部小节进度线随播放推进</figcaption>
+      <figcaption><b>图 9-1</b>　歌词卡片：顶部「Lyrics」标签与状态行「Bar 4 · 78/78 words · 18 backing」、右侧「Edit Lyrics…」按钮；中间依次是上一句、当前主唱句（蓝色高亮）、背景和声（浅蓝斜体）、翻译、下一句；左侧强调竖条与底部小节进度线随播放推进</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -142,7 +145,7 @@
 
     <figure class="shot w-820">
       <img src="../../images/lyrics-dialog.png" alt="编辑歌词对话框（全部对齐）">
-      <figcaption><b>图 8-2</b>　「Edit Lyrics — Vocal」对话框（示例工程，全部对齐）：顶部统计「“Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05」与「Import LRC…」「Export LRC…」按钮；表格列为 Bar / Time / Notes / Lyrics / Translation / Play；底部状态「✓ All aligned: 78 / 78 syllables filled」</figcaption>
+      <figcaption><b>图 9-2</b>　「Edit Lyrics — Vocal」对话框（示例工程，全部对齐）：顶部统计「“Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05」与「Import LRC…」「Export LRC…」按钮；表格列为 Bar / Time / Notes / Lyrics / Translation / Play；底部状态「✓ All aligned: 78 / 78 syllables filled」</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -189,7 +192,7 @@
 
     <figure class="shot">
       <img src="../../images/lyrics-notes.png" alt="音符上的歌词显示">
-      <figcaption><b>图 8-3</b>　填写歌词后的钢琴卷帘：每个音符显示自己的音节（如 Rain / on / your / coat），<code>(ooh)</code> 以斜体淡色显示为背景和声</figcaption>
+      <figcaption><b>图 9-3</b>　填写歌词后的钢琴卷帘：每个音符显示自己的音节（如 Rain / on / your / coat），<code>(ooh)</code> 以斜体淡色显示为背景和声</figcaption>
     </figure>
 
     <h2 id="validation">6. 音节校验与提示</h2>
@@ -197,7 +200,7 @@
 
     <figure class="shot w-820">
       <img src="../../images/lyrics-dialog-validation.png" alt="歌词编辑对话框（音节不匹配的校验提示）">
-      <figcaption><b>图 8-4</b>　校验示例：Bar 4 少 1 个音节（琥珀色边框，计数 3/4，提示「1 syllable(s) short: unfilled notes hum “ah”」）；Bar 5 多 1 个音节（红色边框，计数 5/4，提示「1 extra syllable(s): extras are ignored when saving」）；底部汇总「⚠ bar 4: 1 syllable(s) short; bar 5: 1 extra syllable(s) (unfilled notes hum “ah”; extras are ignored)」</figcaption>
+      <figcaption><b>图 9-4</b>　校验示例：Bar 4 少 1 个音节（琥珀色边框，计数 3/4，提示「1 syllable(s) short: unfilled notes hum “ah”」）；Bar 5 多 1 个音节（红色边框，计数 5/4，提示「1 extra syllable(s): extras are ignored when saving」）；底部汇总「⚠ bar 4: 1 syllable(s) short; bar 5: 1 extra syllable(s) (unfilled notes hum “ah”; extras are ignored)」</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -245,7 +248,7 @@
 
     <figure class="shot w-520">
       <img src="../../images/lyrics-panel-compound.png" alt="复合人声的歌词卡片">
-      <figcaption><b>图 8-5</b>　复合人声示例（示例工程第 17 小节）：当前小节为背景和声「(ooh)」，翻译「再见。」，下方「Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる」表示同小节叠加的说唱声部</figcaption>
+      <figcaption><b>图 9-5</b>　复合人声示例（示例工程第 17 小节）：当前小节为背景和声「(ooh)」，翻译「再见。」，下方「Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる」表示同小节叠加的说唱声部</figcaption>
     </figure>
 
     <p>做一段复合人声的步骤：</p>
@@ -323,11 +326,11 @@
       </table>
     </div>
 
-    <nav class="pager">
-      <a class="prev" href="recording.html"><span class="lbl">← 上一章</span><span class="ttl">录音与量化</span></a>
-      <a class="next" href="transport.html"><span class="lbl">下一章 →</span><span class="ttl">播放、循环与节拍器</span></a>
+<nav class="pager">
+      <a class="prev" href="audio.html"><span class="lbl">← 上一章</span><span class="ttl">音频轨与录音</span></a>
+      <a class="next" href="performance.html"><span class="lbl">下一章 →</span><span class="ttl">表情、节奏工具与和弦</span></a>
     </nav>
-    <div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v0.6.0 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

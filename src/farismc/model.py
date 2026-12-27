@@ -15,13 +15,16 @@ from . import performance
 from .i18n import t
 
 PROJECT_FORMAT = "farismc-project"
-PROJECT_VERSION = 5
+PROJECT_VERSION = 6
 PROJECT_EXT = ".fmc"
 
 MIDI_MIN = 24  # C1
 MIDI_MAX = 96  # C7
 LYRIC_MAX_LEN = 24
 MAX_TRACKS = 16
+MAX_PLUGIN_EFFECTS = 4
+PLUGIN_FORMATS = ("au", "vst3")
+PLUGIN_KINDS = ("effect", "instrument")
 MIN_BARS = 1
 MAX_BARS = 64
 DEFAULT_BARS = 8
@@ -30,49 +33,105 @@ MAX_BPM = 240
 DEFAULT_VELOCITY = 100
 
 MELODIC_INSTRUMENTS: list[tuple[str, str]] = [
+    # 键盘
     ("epiano", "电钢琴"),
+    ("piano", "原声钢琴"),
+    ("harpsichord", "羽管键琴"),
+    ("clavinet", "击弦古钢琴"),
+    ("organ", "风琴"),
+    ("pipe_organ", "管风琴"),
+    ("accordion", "手风琴"),
+    ("celesta", "钢片琴"),
+    # 合成器
     ("lead", "合成主音"),
-    ("bass", "贝斯"),
-    ("pad", "铺底 Pad"),
+    ("supersaw", "超级锯齿"),
+    ("distlead", "失真主音"),
+    ("synth_brass", "合成铜管"),
+    ("arp", "电子琶音"),
     ("pluck", "拨弦 Pluck"),
     ("bell", "钟声 Bell"),
-    ("organ", "风琴"),
-    ("distlead", "失真主音"),
-    ("vocal", "人声 Vocal"),
-    ("vocal_male", "男声 Vocal"),
+    ("pad", "铺底 Pad"),
+    ("choir_pad", "合唱铺底"),
+    ("bass", "贝斯"),
+    ("bass_808", "808 低音"),
     # 管弦乐 · 弦乐
     ("violin", "小提琴"),
     ("viola", "中提琴"),
     ("cello", "大提琴"),
     ("contrabass", "低音提琴"),
+    ("fiddle", "民谣提琴"),
+    ("tremolo_strings", "震音弦乐"),
     ("strings", "弦乐合奏"),
     ("pizzicato", "弦乐拨奏"),
     ("harp", "竖琴"),
     # 管弦乐 · 木管
     ("flute", "长笛"),
     ("piccolo", "短笛"),
+    ("recorder", "竖笛"),
+    ("ocarina", "陶笛"),
+    ("pan_flute", "排箫"),
     ("oboe", "双簧管"),
+    ("english_horn", "英国管"),
     ("clarinet", "单簧管"),
     ("bassoon", "大管"),
     ("sax", "萨克斯"),
     # 管弦乐 · 铜管
     ("trumpet", "小号"),
+    ("flugelhorn", "富鲁格号"),
     ("horn", "圆号"),
     ("trombone", "长号"),
     ("tuba", "大号"),
-    # 键盘
-    ("piano", "原声钢琴"),
-    ("harpsichord", "羽管键琴"),
+    ("brass_section", "铜管合奏"),
     # 有音高的打击乐
     ("timpani", "定音鼓"),
     ("marimba", "马林巴"),
     ("xylophone", "木琴"),
     ("glockenspiel", "钟琴"),
+    ("vibraphone", "颤音琴"),
     ("tubular_bells", "管钟"),
+    ("steel_drum", "钢鼓"),
+    ("music_box", "八音盒"),
+    ("kalimba", "卡林巴"),
+    # 民族乐器
+    ("guzheng", "古筝"),
+    ("erhu", "二胡"),
+    ("pipa", "琵琶"),
+    ("dizi", "笛子"),
+    ("sitar", "西塔琴"),
+    ("duduk", "杜读克"),
+    # 人声
+    ("vocal", "人声 Vocal"),
+    ("vocal_male", "男声 Vocal"),
 ]
 SAMPLER_INSTRUMENT = "sampler"
 # 可供轨道选择的乐器（内置合成器 + 用户采样器）
 INSTRUMENT_CHOICES: list[tuple[str, str]] = MELODIC_INSTRUMENTS + [(SAMPLER_INSTRUMENT, "采样器")]
+
+# 乐器分类：(键, 中文名)。扩展音色与采样器在分组时自动落到最后两类的空分类里。
+INSTRUMENT_CATEGORIES: list[tuple[str, str]] = [
+    ("keys", "键盘"),
+    ("synth", "合成器"),
+    ("strings", "弦乐"),
+    ("winds", "木管"),
+    ("brass", "铜管"),
+    ("percussion", "打击乐"),
+    ("world", "民族乐器"),
+    ("voice", "人声"),
+    ("extension", "扩展音色"),
+    ("other", "其他"),
+]
+_INSTRUMENT_CATEGORY_BY_KEY: dict[str, str] = {
+    **{key: "keys" for key in ("piano", "epiano", "harpsichord", "clavinet", "organ", "pipe_organ", "accordion", "celesta")},
+    **{key: "synth" for key in ("lead", "supersaw", "distlead", "synth_brass", "arp", "pluck", "bell", "pad", "choir_pad", "bass", "bass_808")},
+    **{key: "strings" for key in ("violin", "viola", "cello", "contrabass", "fiddle", "tremolo_strings", "strings", "pizzicato", "harp")},
+    **{key: "winds" for key in ("flute", "piccolo", "recorder", "ocarina", "pan_flute", "oboe", "english_horn", "clarinet", "bassoon", "sax")},
+    **{key: "brass" for key in ("trumpet", "flugelhorn", "horn", "trombone", "tuba", "brass_section")},
+    **{key: "percussion" for key in ("timpani", "marimba", "xylophone", "glockenspiel", "vibraphone", "tubular_bells", "steel_drum", "music_box", "kalimba")},
+    **{key: "world" for key in ("guzheng", "erhu", "pipa", "dizi", "sitar", "duduk")},
+    **{key: "voice" for key in ("vocal", "vocal_male")},
+    SAMPLER_INSTRUMENT: "other",
+}
+_CATEGORY_LABELS: dict[str, str] = dict(INSTRUMENT_CATEGORIES)
 
 
 def instrument_choices() -> list[tuple[str, str]]:
@@ -80,6 +139,29 @@ def instrument_choices() -> list[tuple[str, str]]:
     return [(key, label) for key, label in MELODIC_INSTRUMENTS if key != SAMPLER_INSTRUMENT] + [
         (SAMPLER_INSTRUMENT, "采样器")
     ]
+
+
+def instrument_category(key: str) -> str:
+    """乐器所属分类键；内置扩展音色归入 extension，未知键也归入 extension。"""
+    return _INSTRUMENT_CATEGORY_BY_KEY.get(str(key), "extension")
+
+
+def instrument_categories(choices: list[tuple[str, str]] | None = None) -> list[tuple[str, str, list[tuple[str, str]]]]:
+    """把可选乐器按分类分组：[(分类键, 分类中文名, [(乐器键, 乐器中文名), ...]), ...]，空分类省略。"""
+    items = list(instrument_choices() if choices is None else choices)
+    buckets: dict[str, list[tuple[str, str]]] = {}
+    for key, label in items:
+        buckets.setdefault(instrument_category(key), []).append((key, label))
+    groups: list[tuple[str, str, list[tuple[str, str]]]] = []
+    for cat_key, cat_label in INSTRUMENT_CATEGORIES:
+        bucket = buckets.pop(cat_key, None)
+        if bucket:
+            groups.append((cat_key, cat_label, bucket))
+    for cat_key, bucket in buckets.items():
+        groups.append((cat_key, _CATEGORY_LABELS.get(cat_key, cat_key), bucket))
+    return groups
+
+
 # 每轨内置效果：(键, 中文名)，"none" 表示关闭
 TRACK_EFFECTS: list[tuple[str, str]] = [
     ("none", "无"),
@@ -808,6 +890,109 @@ class Note:
         )
 
 
+
+@dataclass
+class PluginSlot:
+    """轨道上的插件槽：乐器插件（替代内置合成器）或插入效果插件。"""
+    plugin_id: str  # AU: "au:<type>:<subtype>:<manufacturer>"；VST3: 文件路径标识
+    name: str = ""
+    format: str = "au"  # "au" | "vst3"
+    kind: str = "effect"  # "effect" | "instrument"
+    path: str = ""  # VST3: 插件文件或 bundle 路径
+    enabled: bool = True
+    params: dict[str, float] = field(default_factory=dict)  # 参数 id -> 值
+    id: str = field(default_factory=new_id)
+
+    def copy(self) -> "PluginSlot":
+        return PluginSlot(
+            plugin_id=self.plugin_id,
+            name=self.name,
+            format=self.format,
+            kind=self.kind,
+            path=self.path,
+            enabled=self.enabled,
+            params=dict(self.params),
+            id=self.id,
+        )
+
+    def to_dict(self) -> dict:
+        data: dict[str, Any] = {
+            "id": self.id,
+            "plugin_id": self.plugin_id,
+            "format": self.format,
+            "name": self.name,
+            "kind": self.kind,
+        }
+        if self.path:
+            data["path"] = self.path
+        if not self.enabled:
+            data["enabled"] = False
+        if self.params:
+            clean: dict[str, float] = {}
+            for key, value in sorted(self.params.items(), key=lambda kv: _as_int(kv[0], 9999)):
+                try:
+                    val = float(value)
+                except (TypeError, ValueError):
+                    continue
+                if math.isfinite(val):
+                    clean[str(key)] = round(val, 6)
+            if clean:
+                data["params"] = clean
+        return data
+
+    @classmethod
+    def from_dict(cls, data: Any, *, expected_kind: str | None = None) -> "PluginSlot | None":
+        if not isinstance(data, dict):
+            return None
+        plugin_id = data.get("plugin_id")
+        if not isinstance(plugin_id, str):
+            return None
+        plugin_id = plugin_id.strip()
+        if not plugin_id or len(plugin_id) > 1024:
+            return None
+        fmt = data.get("format")
+        fmt = fmt.strip().lower() if isinstance(fmt, str) else "au"
+        if fmt not in PLUGIN_FORMATS:
+            fmt = "au"
+        kind = data.get("kind")
+        kind = kind.strip().lower() if isinstance(kind, str) else ""
+        if expected_kind is not None:
+            kind = expected_kind
+        elif kind not in PLUGIN_KINDS:
+            kind = "effect"
+        name = data.get("name")
+        name = " ".join(name.split())[:80] if isinstance(name, str) else ""
+        path = data.get("path")
+        path = path.strip()[:1024] if isinstance(path, str) else ""
+        enabled = data.get("enabled", True)
+        enabled = bool(enabled) if isinstance(enabled, bool) else True
+        params: dict[str, float] = {}
+        raw_params = data.get("params")
+        if isinstance(raw_params, dict):
+            for key, value in list(raw_params.items())[:512]:
+                if not isinstance(key, str) or not key.strip() or len(key) > 64:
+                    continue
+                if isinstance(value, bool):
+                    continue
+                try:
+                    val = float(value)
+                except (TypeError, ValueError):
+                    continue
+                if math.isfinite(val):
+                    params[key.strip()] = round(val, 6)
+        slot_id = data.get("id")
+        slot_id = str(slot_id) if isinstance(slot_id, str) and 0 < len(slot_id) <= 64 else new_id()
+        return cls(
+            plugin_id=plugin_id,
+            name=name,
+            format=fmt,
+            kind=kind,
+            path=path,
+            enabled=enabled,
+            params=params,
+            id=slot_id,
+        )
+
 @dataclass(eq=False)
 class Track:
     id: str
@@ -837,6 +1022,8 @@ class Track:
     mod_curve: list[list[float]] = field(default_factory=list)  # [[绝对拍, CC1 0..127], ...]
     aftertouch_curve: list[list[float]] = field(default_factory=list)  # [[绝对拍, 触后 0..127], ...]
     cc_curves: dict[str, list[list[float]]] = field(default_factory=dict)  # CC 号 -> [[拍, 0..127], ...]
+    plugin_instrument: PluginSlot | None = None  # 乐器插件（替代内置合成器）
+    plugin_effects: list[PluginSlot] = field(default_factory=list)  # 插入效果插件链
 
     def to_dict(self) -> dict:
         data = {
@@ -897,6 +1084,12 @@ class Track:
                     cc_data[str(_as_int(key, 0))] = [[round(float(p[0]), 4), round(float(p[1]), 4)] for p in pts]
             if cc_data:
                 data["cc_curves"] = cc_data
+        if self.plugin_instrument is not None:
+            data["plugin_instrument"] = self.plugin_instrument.to_dict()
+        if self.plugin_effects:
+            slots = [slot.to_dict() for slot in self.plugin_effects[:MAX_PLUGIN_EFFECTS] if isinstance(slot, PluginSlot)]
+            if slots:
+                data["plugin_effects"] = slots
         return data
 
     @classmethod
@@ -1013,6 +1206,19 @@ class Track:
                             pts = _parse_curve(value, 0.0, performance.MOD_MAX)
                             if pts:
                                 cc_curves[str(cc_num)] = pts
+        plugin_instrument: PluginSlot | None = None
+        plugin_effects: list[PluginSlot] = []
+        if version >= 6:
+            if kind != AUDIO_KIND:
+                plugin_instrument = PluginSlot.from_dict(data.get("plugin_instrument"), expected_kind="instrument")
+                if plugin_instrument is not None and not plugin_instrument.plugin_id:
+                    plugin_instrument = None
+            raw_effects = data.get("plugin_effects")
+            if isinstance(raw_effects, list):
+                for item in raw_effects[:MAX_PLUGIN_EFFECTS]:
+                    slot = PluginSlot.from_dict(item, expected_kind="effect")
+                    if slot is not None:
+                        plugin_effects.append(slot)
         return cls(
             id=str(data.get("id") or new_id()),
             name=name,
@@ -1041,6 +1247,8 @@ class Track:
             mod_curve=mod_curve,
             aftertouch_curve=aftertouch_curve,
             cc_curves=cc_curves,
+            plugin_instrument=plugin_instrument,
+            plugin_effects=plugin_effects,
         )
 
 
@@ -1972,7 +2180,7 @@ class BarRange:
 @dataclass(eq=False)
 class Project:
     title: str = "未命名工程"
-    bpm: int = 120
+    bpm: float = 120.0
     time_signature: list[int] = field(default_factory=lambda: [4, 4])
     bars: int = DEFAULT_BARS
     loop: Loop = field(default_factory=Loop)
@@ -2180,33 +2388,38 @@ class Project:
         if 0.0 not in cleaned:
             cleaned[0.0] = float(self.bpm)
         ordered = [TempoNode(beat=b, bpm=cleaned[b]) for b in sorted(cleaned)][:MAX_TEMPO_NODES]
-        new_bpm = int(round(ordered[0].bpm))
+        new_bpm = round(float(ordered[0].bpm), 2)
         if len(ordered) == 1:
-            changed = bool(self.tempo_map) or new_bpm != int(self.bpm)
+            changed = bool(self.tempo_map) or abs(float(self.bpm) - new_bpm) > 1e-9
             self.tempo_map = []
             self.bpm = new_bpm
             return changed
         new_map = [TempoNode(beat=n.beat, bpm=n.bpm) for n in ordered]
-        if [n.to_dict() for n in new_map] == [n.to_dict() for n in self.tempo_map] and new_bpm == int(self.bpm):
+        if [n.to_dict() for n in new_map] == [n.to_dict() for n in self.tempo_map] and abs(float(self.bpm) - new_bpm) <= 1e-9:
             return False
         self.tempo_map = new_map
         self.bpm = new_bpm
         return True
 
-    def set_base_bpm(self, bpm: int) -> bool:
-        """修改基准 BPM（同时也是速度映射 0 拍节点的速度）。"""
-        bpm = int(_clamp(int(bpm), MIN_BPM, MAX_BPM))
+    def set_base_bpm(self, bpm: float) -> bool:
+        """修改基准 BPM（同时也是速度映射 0 拍节点的速度）；保留两位小数以支持 Link 等浮点速度。"""
+        try:
+            value = round(float(_clamp(float(bpm), MIN_BPM, MAX_BPM)), 2)
+        except (TypeError, ValueError):
+            return False
+        if not math.isfinite(value):
+            return False
         if self.tempo_map:
             nodes = self.tempo_nodes()
-            if abs(nodes[0].bpm - bpm) < 1e-9:
+            if abs(nodes[0].bpm - value) < 1e-9:
                 return False
-            nodes[0].bpm = float(bpm)
+            nodes[0].bpm = value
             self.tempo_map = nodes
-            self.bpm = bpm
+            self.bpm = value
             return True
-        if bpm == self.bpm:
+        if abs(float(self.bpm) - value) < 1e-9:
             return False
-        self.bpm = bpm
+        self.bpm = value
         return True
 
     def set_time_signature_map(self, nodes: Any) -> bool:
@@ -2516,7 +2729,7 @@ class Project:
             else:
                 tempo.append(node)
         if len(tempo) == 1 and tempo[0].beat <= 1e-9:
-            self.bpm = int(round(tempo[0].bpm))
+            self.bpm = round(float(tempo[0].bpm), 2)
             tempo = []
         self.tempo_map = tempo
         sigs: list[TimeSigNode] = []
@@ -2711,7 +2924,7 @@ class Project:
             return
         if merged[0].beat > 1e-9:
             merged.insert(0, TempoNode(beat=0.0, bpm=float(self.bpm)))
-        self.bpm = int(round(merged[0].bpm))
+        self.bpm = round(float(merged[0].bpm), 2)
         if len(merged) == 1:
             self.tempo_map = []
         else:
@@ -3292,7 +3505,7 @@ class Project:
             "format": PROJECT_FORMAT,
             "version": PROJECT_VERSION,
             "title": self.title,
-            "bpm": int(self.bpm),
+            "bpm": round(float(self.bpm), 2),
             "time_signature": [int(self.time_signature[0]), int(self.time_signature[1])],
             "bars": int(self.bars),
             "loop": self.loop.to_dict(),
@@ -3343,7 +3556,7 @@ class Project:
             if candidate in TIME_SIGNATURES:
                 ts = candidate
         bars = int(_clamp(_as_int(data.get("bars"), DEFAULT_BARS), MIN_BARS, MAX_BARS))
-        bpm = int(_clamp(_as_int(data.get("bpm"), 120), MIN_BPM, MAX_BPM))
+        bpm = round(_clamp(_as_float(data.get("bpm"), 120.0), MIN_BPM, MAX_BPM), 2)
         title = str(data.get("title") or t("未命名工程")).strip() or t("未命名工程")
         master_volume = _clamp(_as_float(data.get("master_volume"), 0.8), 0.0, 1.0)
         metronome = bool(data.get("metronome", False))
@@ -3411,7 +3624,7 @@ class Project:
             tempo_map = [by_beat[b] for b in sorted(by_beat)][:MAX_TEMPO_NODES]
             if tempo_map:
                 if tempo_map[0].beat <= 1e-9:
-                    bpm = int(round(tempo_map[0].bpm))
+                    bpm = round(float(tempo_map[0].bpm), 2)
                 else:
                     tempo_map.insert(0, TempoNode(beat=0.0, bpm=float(bpm)))
             if len(tempo_map) == 1 and tempo_map[0].beat <= 1e-9:

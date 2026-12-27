@@ -5,7 +5,7 @@ import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
 from ..i18n import t
 from ..model import (
@@ -16,6 +16,7 @@ from ..model import (
     get_lane,
 )
 from . import theme
+from .widgets import ComboBox
 
 SNAP_OPTIONS: list[tuple[str, float]] = [
     ("无吸附", 0.0),
@@ -400,7 +401,7 @@ class AutomationEditor(QWidget):
 
         self.param_label = QLabel(t("参数"))
         h.addWidget(self.param_label)
-        self.param_combo = QComboBox()
+        self.param_combo = ComboBox()
         self.param_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.param_combo.setMinimumWidth(130)
         self.param_combo.setToolTip(t("自动化曲线：让音量、声像、EQ 增益、压缩阈值、效果干湿与主音量随时间变化"))
@@ -413,7 +414,7 @@ class AutomationEditor(QWidget):
 
         self.mode_label = QLabel(t("插值"))
         h.addWidget(self.mode_label)
-        self.mode_combo = QComboBox()
+        self.mode_combo = ComboBox()
         self.mode_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.mode_combo.addItem(t("线性"), "linear")
         self.mode_combo.addItem(t("保持"), "hold")
@@ -423,7 +424,7 @@ class AutomationEditor(QWidget):
 
         self.snap_label = QLabel(t("吸附"))
         h.addWidget(self.snap_label)
-        self.snap_combo = QComboBox()
+        self.snap_combo = ComboBox()
         self.snap_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         for label, value in SNAP_OPTIONS:
             self.snap_combo.addItem(t(label) if label == "无吸附" else label, value)
@@ -436,6 +437,7 @@ class AutomationEditor(QWidget):
 
         self.hint = QLabel(t("参数自动化：单击空白添加节点 · 拖动移动 · 右键 / 双击删除 · Delete 删除选中 · 吸附到网格"))
         self.hint.setObjectName("autoHint")
+        self.hint.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         root.addWidget(self.hint)
 
         self.canvas = AutomationCanvas()

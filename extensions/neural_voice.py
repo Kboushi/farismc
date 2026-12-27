@@ -9,17 +9,23 @@
   - 神经男声 Vocal（neural_voice_m）：同上男声
   - 神经女声 + 合唱（neural_voice_duet）：神经女声主唱叠一层内置女声合唱铺底
 
-原理：
-1. 首次使用时用 Kokoro-82M 神经网络合成该单词/假名的自然语音（模型缓存到
-   ~/.cache/huggingface，经 hf-mirror.com 下载，可用环境变量 HF_ENDPOINT 覆盖镜像）；
-2. 与「真人语音调音演唱」相同：WORLD 声码器保留谱包络（音色 / 共振峰）与非周期成分，
-   把 F0 整条替换成音符音高（长音带轻颤音）并按音符时值重采样帧；
-3. 结果做磁盘 + 内存缓存。
+原理（v1.2 乐句级自然歌声）：
+1. 把同一轨上连续演唱的整句歌词（以空格分词，或 CJK 连续字符）交给 Kokoro-82M 以较慢语速
+   （PHRASE_SPEED = 0.78）一次合成整句自然语音；进程内 Kokoro 直接使用模型预测的逐词时间戳
+   作为精确词边界（并缓存到 .timing.json），外置 ONNX 运行库没有时间戳时回退到前 1..n-1 个词前缀
+   与 40 维 log-mel 前缀 DTW；
+2. WORLD 声码器分析整句（F0 / 谱包络 / 非周期成分），按词边界把每个音符重定时到音符时值：
+   长音只拉伸词内最稳定的浊音核（元音延续），辅音与过渡段保持自然语速，避免整词慢放；
+3. 用连续指数滑音替换 F0 并按音符加颤音，再整句合成一次，保留自然连读、共振峰与词间过渡，
+   而不是逐词拼接；按原声自然音高把整句整体按八度移到舒适声区（auto_register），避免 TTS
+   人声被强行拉高 1–2 个八度；
+4. 逐音符做力度与 RMS 响度平衡，结果做磁盘 + 内存缓存；乐句渲染失败时回退逐音渲染。
 
-说明：Kokoro 是开源神经网络语音模型（不是 DiffSinger 那类专用歌声模型），
-经 WORLD 逐音高调音后按音符演唱。合成来源二选一：源码环境里已安装 kokoro + PyTorch 时直接
-进程内合成；否则使用扩展包装好的运行库（~/Library/Application Support/FarisMC/runtimes/neural，
-ONNX 版 Kokoro，由子进程辅助进程合成）。两者都没有时扩展自动跳过，回退内置人声。
+说明：Kokoro 是开源神经网络语音模型（不是 DiffSinger 那类专用歌声模型），通过乐句级
+phrase_render 适配自然歌声；扩展 API 的 phrase_render 也可接入专用歌声模型。
+合成来源二选一：源码环境里已安装 kokoro + PyTorch 时直接进程内合成；否则使用扩展包装好的
+运行库（~/Library/Application Support/FarisMC/runtimes/neural，ONNX 版 Kokoro，由子进程
+辅助进程合成）。两者都没有时扩展自动跳过，回退内置人声。
 """
 from __future__ import annotations
 
@@ -53,10 +59,11 @@ KOKORO_SR = 24000
 REPO_ID = "hexgrad/Kokoro-82M"
 VOICE_FEMALE = "af_heart"
 VOICE_MALE = "am_michael"
-_CACHE_VERSION = "v1"
+_CACHE_VERSION = "v3"
 _FRAME_MS = 5.0
 _VIBRATO_HZ = 5.2
 _VIBRATO_SEMITONES = 0.22
+PHRASE_SPEED = 0.78
 
 _render_cache: dict[tuple, np.ndarray] = {}
 _pipelines: dict[str, object] = {}
@@ -223,7 +230,7 @@ def _stop_helper() -> None:
 atexit.register(_stop_helper)
 
 
-def _helper_call(lang_code: str, voice: str, text: str, out_path: Path) -> bool:
+def _helper_call(lang_code: str, voice: str, text: str, out_path: Path, speed: float = 1.0) -> bool:
     """把合成请求发给运行库辅助进程（子进程，常驻），成功时写出 24kHz WAV。"""
     global _helper_proc
     rt = _runtime_dir()
@@ -260,7 +267,9 @@ def _helper_call(lang_code: str, voice: str, text: str, out_path: Path) -> bool:
                 return False
             _helper_proc = proc
         lang = "ja" if lang_code == "j" else "en-us"
-        request = json.dumps({"text": text, "voice": voice, "lang": lang, "out": str(out_path)})
+        request = json.dumps({
+            "text": text, "voice": voice, "lang": lang, "speed": round(float(speed), 3), "out": str(out_path),
+        })
         try:
             assert proc.stdin is not None
             proc.stdin.write(request.encode("utf-8") + b"\n")
@@ -276,22 +285,48 @@ def _helper_call(lang_code: str, voice: str, text: str, out_path: Path) -> bool:
         return out_path.is_file()
 
 
-def _synth_inprocess(lang_code: str, voice: str, text: str) -> np.ndarray | None:
+def _synth_inprocess(lang_code: str, voice: str, text: str,
+                     speed: float = 1.0) -> tuple[np.ndarray | None, list[dict] | None]:
     try:
         pipe = _get_pipeline(lang_code)
         chunks = []
-        for _gs, _ps, audio in pipe(text, voice=voice, speed=1.0):
+        tokens: list[dict] = []
+        offset = 0.0
+        timed = True
+        for res in pipe(text, voice=voice, speed=float(speed)):
+            audio = getattr(res, "audio", None)
+            if audio is None and isinstance(res, (tuple, list)) and len(res) >= 3:
+                audio = res[2]
+            if audio is None:
+                continue
             arr = audio.numpy() if hasattr(audio, "numpy") else np.asarray(audio)
-            chunks.append(np.asarray(arr, dtype=np.float64).reshape(-1))
+            arr = np.asarray(arr, dtype=np.float64).reshape(-1)
+            chunks.append(arr)
+            toks = getattr(res, "tokens", None)
+            if toks:
+                for tk in toks:
+                    s_ts = getattr(tk, "start_ts", None)
+                    e_ts = getattr(tk, "end_ts", None)
+                    if s_ts is None or e_ts is None:
+                        timed = False
+                        continue
+                    tokens.append({
+                        "text": str(getattr(tk, "text", "") or ""),
+                        "start": float(s_ts) + offset,
+                        "end": float(e_ts) + offset,
+                    })
+            else:
+                timed = False
+            offset += arr.size / float(KOKORO_SR)
     except Exception:  # noqa: BLE001
         log.warning("Kokoro 合成失败: lang=%s voice=%s text=%r", lang_code, voice, text, exc_info=True)
-        return None
+        return None, None
     if not chunks:
-        return None
-    return np.concatenate(chunks)
+        return None, None
+    return np.concatenate(chunks), (tokens if timed and tokens else None)
 
 
-def _synth_runtime(lang_code: str, voice: str, text: str) -> np.ndarray | None:
+def _synth_runtime(lang_code: str, voice: str, text: str, speed: float = 1.0) -> np.ndarray | None:
     cache_dir = _cache_dir()
     tmp_path: Path | None = None
     try:
@@ -299,7 +334,7 @@ def _synth_runtime(lang_code: str, voice: str, text: str) -> np.ndarray | None:
         fd, name = tempfile.mkstemp(prefix="helper-", suffix=".wav", dir=str(cache_dir))
         os.close(fd)
         tmp_path = Path(name)
-        if not _helper_call(lang_code, voice, text, tmp_path):
+        if not _helper_call(lang_code, voice, text, tmp_path, speed):
             return None
         return _read_word_cache(tmp_path)
     except OSError:
@@ -313,38 +348,96 @@ def _synth_runtime(lang_code: str, voice: str, text: str) -> np.ndarray | None:
                 pass
 
 
-def _kokoro_word(lang_code: str, voice: str, text: str) -> np.ndarray | None:
-    """Kokoro 神经语音合成一个词，返回 24kHz 单声道波形；结果写入磁盘缓存。"""
-    tag = f"{_CACHE_VERSION}|{REPO_ID}|{voice}|{text}"
-    cache_path = _cache_dir() / (hashlib.sha1(tag.encode("utf-8")).hexdigest() + ".wav")
+def _word_cache_path(lang_code: str, voice: str, text: str, speed: float = 1.0) -> Path:
+    tag = f"{_CACHE_VERSION}|{REPO_ID}|{voice}|{round(float(speed), 3)}|{text}"
+    return _cache_dir() / (hashlib.sha1(tag.encode("utf-8")).hexdigest() + ".wav")
+
+
+def _timing_path(wav_path: Path) -> Path:
+    return wav_path.with_suffix(".timing.json")
+
+
+def _write_timing_cache(wav_path: Path, tokens: list[dict]) -> None:
+    try:
+        path = _timing_path(wav_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(tokens, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, path)
+    except OSError:
+        pass
+
+
+def _read_timing_cache(wav_path: Path) -> list[dict] | None:
+    try:
+        data = json.loads(_timing_path(wav_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, list) or not data:
+        return None
+    out: list[dict] = []
+    for item in data:
+        if not isinstance(item, dict):
+            return None
+        try:
+            out.append({
+                "text": str(item.get("text", "")),
+                "start": float(item["start"]),
+                "end": float(item["end"]),
+            })
+        except (KeyError, TypeError, ValueError):
+            return None
+    return out
+
+
+def _kokoro_word(lang_code: str, voice: str, text: str, speed: float = 1.0) -> np.ndarray | None:
+    """Kokoro 神经语音合成一个词或整句，返回 24kHz 单声道波形；结果写入磁盘缓存。"""
+    cache_path = _word_cache_path(lang_code, voice, text, speed)
     cached = _read_word_cache(cache_path)
     if cached is not None:
         return cached
-    data = _synth_inprocess(lang_code, voice, text) if _has_inprocess_kokoro() else _synth_runtime(lang_code, voice, text)
+    tokens: list[dict] | None = None
+    if _has_inprocess_kokoro():
+        data, tokens = _synth_inprocess(lang_code, voice, text, speed)
+    else:
+        data = _synth_runtime(lang_code, voice, text, speed)
     if data is None:
         return None
     if data.size == 0 or float(np.max(np.abs(data))) < 1e-5:
         return None
     _write_word_cache(cache_path, data)
+    if tokens:
+        _write_timing_cache(cache_path, tokens)
     return data
 
 
-def _trim_silence(x: np.ndarray, sr: int) -> np.ndarray:
+def _trim_bounds(x: np.ndarray, sr: int) -> tuple[int, int]:
     if x.size == 0:
-        return x
+        return 0, 0
     peak = float(np.max(np.abs(x)))
     if peak < 1e-4:
-        return np.zeros(0, dtype=np.float64)
+        return 0, 0
     above = np.where(np.abs(x) > max(0.004, peak * 0.03))[0]
     if above.size == 0:
-        return np.zeros(0, dtype=np.float64)
+        return 0, 0
     pre = int(0.012 * sr)
     post = int(0.015 * sr)
     a = max(0, int(above[0]) - pre)
     b = min(len(x), int(above[-1]) + post)
+    return a, b
+
+
+def _trim_silence(x: np.ndarray, sr: int) -> np.ndarray:
+    a, b = _trim_bounds(x, sr)
+    if b <= a:
+        return np.zeros(0, dtype=np.float64)
     y = x[a:b].astype(np.float64, copy=True)
     y -= float(np.mean(y))
     return y
+
+
+def _norm_token(text: str) -> str:
+    return "".join(ch for ch in str(text).lower() if ch.isalnum())
 
 
 def _resample(x: np.ndarray, sr_from: int, sr_to: int) -> np.ndarray:
@@ -391,6 +484,12 @@ def _sing_world(spoken: np.ndarray, f0_target: float, hold_s: float) -> np.ndarr
     vn = _fit_frames(voiced, idxs) > 0.35
     if not bool(vn.any()):
         return None
+    try:
+        from farismc import voice_packs as core_packs
+
+        apn = core_packs.tame_aperiodicity(apn, vn)
+    except Exception:  # noqa: BLE001
+        pass
     tt = np.arange(n_frames, dtype=np.float64) * (_FRAME_MS / 1000.0)
     if hold_s > 0.32:
         depth = np.clip((tt - 0.16) / 0.18, 0.0, 1.0) * _VIBRATO_SEMITONES
@@ -498,6 +597,157 @@ def _render_duet(pitch: int, duration_s: float, velocity: int, lyric: str) -> np
     return out
 
 
+def _clean_word(lyric: str) -> str:
+    text = str(lyric or "").strip()
+    if len(text) >= 2 and text.startswith("(") and text.endswith(")"):
+        text = text[1:-1].strip()
+    return text
+
+
+def _join_words(words: list[str]) -> str:
+    if not words:
+        return ""
+    no_space = any(
+        0x3040 <= ord(ch) <= 0x30FF or 0x3400 <= ord(ch) <= 0x9FFF
+        or 0xAC00 <= ord(ch) <= 0xD7AF or 0xF900 <= ord(ch) <= 0xFAFF
+        for word in words for ch in word
+    )
+    return "".join(words) if no_space else " ".join(words)
+
+
+def _phrase_raw(lang: str, voice: str, text: str) -> np.ndarray | None:
+    raw = _kokoro_word(lang, voice, text, PHRASE_SPEED)
+    if raw is None:
+        return None
+    active = _trim_silence(raw, KOKORO_SR)
+    if active.size == 0:
+        return None
+    return _resample(active, KOKORO_SR, SAMPLE_RATE).astype(np.float64)
+
+
+def _phrase_raw_timed(lang: str, voice: str, text: str) -> tuple[np.ndarray | None, list[dict] | None, float]:
+    """整句波形 + 模型输出的词级时间戳（若有）+ 裁剪掉的起始秒数（用于把时间戳对齐到裁剪后音频）。"""
+    raw = _kokoro_word(lang, voice, text, PHRASE_SPEED)
+    if raw is None:
+        return None, None, 0.0
+    a, b = _trim_bounds(raw, KOKORO_SR)
+    if b <= a:
+        return None, None, 0.0
+    active = raw[a:b].astype(np.float64, copy=True)
+    active -= float(np.mean(active))
+    trim_start = a / float(KOKORO_SR)
+    tokens = _read_timing_cache(_word_cache_path(lang, voice, text, PHRASE_SPEED))
+    audio = _resample(active, KOKORO_SR, SAMPLE_RATE).astype(np.float64)
+    return audio, tokens, trim_start
+
+
+def _phrase_word_bounds(tokens: list[dict] | None, words: list[str], trim_start: float,
+                        phrase_dur: float) -> list[tuple[float, float]] | None:
+    if not tokens or len(tokens) != len(words):
+        return None
+    if [_norm_token(t.get("text", "")) for t in tokens] != [_norm_token(w) for w in words]:
+        return None
+    bounds: list[tuple[float, float]] = []
+    prev = 0.0
+    count = len(tokens)
+    for i, item in enumerate(tokens):
+        end = float(item["end"]) - trim_start
+        if i == count - 1:
+            end = phrase_dur
+        else:
+            end = max(min(end, phrase_dur), prev + 0.02)
+        bounds.append((0.0 if i == 0 else prev, end))
+        prev = end
+    return bounds
+
+
+def _render_phrase_voice(gender: str, notes: list) -> np.ndarray | None:
+    """整条乐句合成：整句 TTS + 前缀对齐 + WORLD 重定时/连续音高（失败返回 None 回退逐音渲染）。"""
+    if not notes:
+        return None
+    words = [_clean_word(getattr(n, "lyric", "")) for n in notes]
+    if any(not w for w in words):
+        return None
+    text = _join_words(words)
+    lang = "j" if _has_kana(text) else "a"
+    voice = VOICE_FEMALE if gender == "f" else VOICE_MALE
+    pitches = [max(24, min(96, int(n.pitch))) for n in notes]
+    durations = [max(0.03, float(n.duration_s)) for n in notes]
+    velocities = [max(1, min(127, int(n.velocity))) for n in notes]
+    key = ("phrase", gender, voice, round(PHRASE_SPEED, 3),
+           tuple((p, round(float(n.start_s), 4), round(d, 4), v, w)
+                 for p, d, v, w, n in zip(pitches, durations, velocities, words, notes)))
+    cached = _render_cache.get(key)
+    if cached is not None:
+        return cached
+    try:
+        from farismc import voice_packs as core_packs
+    except Exception:  # noqa: BLE001
+        return None
+    phrase, tokens, trim_start = _phrase_raw_timed(lang, voice, text)
+    if phrase is None:
+        return None
+    word_bounds = _phrase_word_bounds(tokens, words, trim_start, len(phrase) / float(SAMPLE_RATE))
+    prefixes: list[np.ndarray] = []
+    if word_bounds is None:
+        for k in range(1, len(words)):
+            pref = _phrase_raw(lang, voice, _join_words(words[:k]))
+            if pref is None:
+                return None
+            prefixes.append(pref)
+    out = core_packs.phrase_sing(
+        phrase, prefixes, pitches, durations, velocities,
+        word_bounds=word_bounds, auto_register=True,
+    )
+    if out is None:
+        return None
+    if len(_render_cache) >= 512:
+        _render_cache.clear()
+    _render_cache[key] = out
+    return out
+
+
+def _render_phrase_female(notes: list) -> np.ndarray | None:
+    return _render_phrase_voice("f", notes)
+
+
+def _render_phrase_male(notes: list) -> np.ndarray | None:
+    return _render_phrase_voice("m", notes)
+
+
+def _render_phrase_duet(notes: list) -> np.ndarray | None:
+    """乐句级神经女声主唱 + 内置合唱铺底。"""
+    lead = _render_phrase_voice("f", notes)
+    if lead is None:
+        return None
+    try:
+        from farismc import synth as core_synth
+
+        pads: list[tuple[int, np.ndarray]] = []
+        count = len(notes)
+        for i, n in enumerate(notes):
+            pad = core_synth.render_vocal_lyric(
+                int(n.pitch), max(0.03, float(n.duration_s)), int(n.velocity), str(n.lyric or ""), "vocal",
+                legato_in=i > 0, legato_out=i < count - 1, pos_offset_s=float(n.start_s),
+            )
+            if pad.size:
+                pads.append((int(round(float(n.start_s) * SAMPLE_RATE)), np.asarray(pad, dtype=np.float32)))
+        total_len = max([len(lead)] + [off + len(pad) for off, pad in pads])
+        out = np.zeros(total_len, dtype=np.float32)
+        out[:len(lead)] += np.asarray(lead, dtype=np.float32)
+        for off, pad in pads:
+            end = min(total_len, off + len(pad))
+            if end > off:
+                out[off:end] += pad[: end - off] * np.float32(0.55)
+        peak = float(np.max(np.abs(out))) if out.size else 0.0
+        if peak > 0.93:
+            out *= np.float32(0.93 / peak)
+        return out
+    except Exception:  # noqa: BLE001
+        log.warning("乐句合唱铺底渲染失败，仅保留神经主唱", exc_info=True)
+        return lead
+
+
 def _clear_cache() -> None:
     _render_cache.clear()
 
@@ -505,12 +755,15 @@ def _clear_cache() -> None:
 extension = Extension(
     id="neural-voice",
     name="神经人声（Kokoro + WORLD）",
-    version="0.1.0",
-    description="开源神经语音模型 Kokoro-82M + WORLD 逐音高调音演唱，含神经+合唱组合音色",
+    version="0.2.0",
+    description="开源神经语音模型 Kokoro-82M + 乐句级 WORLD 重定时演唱，含神经+合唱组合音色",
     instruments=[
-        ExtensionInstrument(key=KEY_FEMALE, label="神经女声 Vocal", vocal=True, render=_render_female),
-        ExtensionInstrument(key=KEY_MALE, label="神经男声 Vocal", vocal=True, render=_render_male),
-        ExtensionInstrument(key=KEY_DUET, label="神经女声 + 合唱", vocal=True, render=_render_duet),
+        ExtensionInstrument(key=KEY_FEMALE, label="神经女声 Vocal", vocal=True, render=_render_female,
+                            phrase_render=_render_phrase_female),
+        ExtensionInstrument(key=KEY_MALE, label="神经男声 Vocal", vocal=True, render=_render_male,
+                            phrase_render=_render_phrase_male),
+        ExtensionInstrument(key=KEY_DUET, label="神经女声 + 合唱", vocal=True, render=_render_duet,
+                            phrase_render=_render_phrase_duet),
     ],
     available=_available,
     clear_cache=_clear_cache,

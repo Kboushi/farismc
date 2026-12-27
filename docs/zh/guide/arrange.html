@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>编排、片段、标记与速度映射 · FarisMC 操作文档</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="../index.html">首页</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/arrange.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="arrange.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/arrange.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/arrange.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/arrange.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/arrange.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="projects.html">工程管理</a>
+      <p class="group">编辑与创作</p>
+      <a href="tracks.html">轨道管理</a>
+      <a href="piano-roll.html">钢琴卷帘（旋律轨）</a>
+      <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
+      <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
+      <a href="recording.html">录音与量化</a>
+      <a href="audio.html">音频轨与录音</a>
+      <a href="lyrics.html">人声与歌词编排</a>
+      <a href="performance.html">表情、节奏工具与和弦</a>
+      <a class="active" href="arrange.html">编排、片段、标记与速度映射</a>
+      <p class="group">声音与输出</p>
+      <a href="transport.html">播放、循环与节拍器</a>
+      <a href="instruments.html">音色、效果与扩展</a>
+      <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
+      <a href="automation.html">自动化曲线</a>
+      <a href="midi.html">MIDI 导入、导出与外接键盘</a>
+      <a href="export.html">导出音频、分轨与母带</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">文档首页</a> / 编排、片段、标记与速度映射</p>
+    <h1>编排、片段、标记与速度映射</h1>
+    <p class="lead"><strong>编排（Arrangement）</strong>视图是整首歌曲的俯瞰时间线：每条轨道占一行，每个小节占一列。在这里你可以把音符组织成<strong>片段（clip）</strong>，移动、复制、裁剪和循环它们；选择<strong>小节范围（bar range）</strong>来复制、粘贴、插入、删除、移动、整曲加倍或减半；放置彩色的<strong>段落标记（section marker）</strong>（主歌 / 副歌 / 桥段……）并在其中跳转或循环；以及编辑带多个节点的<strong>速度与拍号映射（tempo &amp; time-signature map）</strong>。</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>本章截图为英文界面，正文以「中文（English）」对照说明。点击截图可放大。</span>
+    </div>
+
+    <h2 id="opening">1. 打开编排视图</h2>
+    <p>编排视图会取代窗口中间的钢琴卷帘 / 鼓机网格，左侧的轨道列表、歌词栏和虚拟键盘保持不变。可用以下任一方式切换：</p>
+    <ul class="checks">
+      <li>点击工具栏上的<strong>编排（Arrange）</strong>按钮（四方格图标）。</li>
+      <li>选择<strong>编排（Arrange）→ 编排（Arrange）</strong>或<strong>视图（View）→ 编排（Arrange）</strong>（该菜单项为复选框）。</li>
+    </ul>
+    <p>编排、混音台和自动化是互斥的编辑模式：开启其中一个会关闭其余两个。编排视图自身的标题行显示 <strong>Arrangement · 7 tracks · 24 bars</strong>，编辑器右上角仍显示 <strong>Snap 1/16</strong> 与缩小 / 放大按钮；<kbd>⌘=</kbd> / <kbd>⌘-</kbd>（视图 → 放大时间线 / 缩小时间线）与 <kbd>Ctrl</kbd>+滚轮可横向缩放时间线，<kbd>Shift</kbd>+滚轮左右滚动，鼠标滚轮上下滚动轨道行。</p>
+
+    <figure class="shot w-820 center">
+      <img src="../../images/arrangement-view.png" alt="编排视图：七条轨道、片段、段落标记 Verse 1、Chorus 与 Bridge，标尺中选中第 7 至 10 小节">
+      <figcaption><b>图 11-1</b>　编排视图。顶部小节标尺带有段落标记（Verse 1、Chorus、Bridge）；每条轨道占一行，显示彩色片段与音符预览（音频轨显示波形）。标尺中选中第 7–10 小节；标题栏带有「添加段落…（Add section…）」「标记…（Markers…）」和「速度与拍号…（Tempo &amp; meter…）」按钮。</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>窗口区域</th><th>显示内容 / 作用</th></tr></thead>
+        <tbody>
+          <tr><td>左上角单元格（轨道名称上方）</td><td>显示 <strong>Bars · {count} tracks</strong>（工程为空时显示 <strong>No Tracks</strong>）。</td></tr>
+          <tr><td>小节标尺（顶部条带）</td><td>从第 1 小节到乐曲末尾的小节编号、彩色段落标记旗标和白色播放头标记。单击可把播放头移到该小节；拖动可选择小节范围（见第 3 节）。双击空白处添加段落标记；双击标记编辑它；右键菜单包含「Add section marker…」「Edit section…」「Markers…」和「Tempo &amp; meter map…」。</td></tr>
+          <tr><td>轨道名称列（左侧）</td><td>每行的彩色圆点和轨道名称。单击名称或行内任意位置可将该轨道设为当前轨道（轨道列表和检查器跟随选择）。</td></tr>
+          <tr><td>轨道行（画布）</td><td>按轨道列表顺序每轨一行。旋律轨和鼓组轨显示片段及其内部音符的缩略预览；音频轨显示带波形的青色片段块。单击行内空白处会取消片段选择并把播放头移到该小节。</td></tr>
+          <tr><td>播放头线</td><td>竖线穿过每一行，位于当前播放位置，便于在执行结构操作前把播放头对准小节、片段或标记。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="clips">2. 旋律轨与鼓组轨上的片段</h2>
+    <p><strong>片段（clip）</strong>是轨道行上的矩形块，拥有其时间跨度内的音符。打开较旧的工程（或只在钢琴卷帘里编辑过的轨道）时，每一段连续含音符的小节会显示为<strong>隐式片段（implicit clip）</strong>——标签为 <strong>Clip 1</strong>、<strong>Clip 2</strong> 等。第一次单击、拖动或右键这些块时，FarisMC 会把该轨道的隐式片段转为真正保存的片段（状态栏会提示例如 <em>Organized the notes of “Vocal” into 1 clip(s)</em>）。此后片段保存在工程中并决定播放内容：片段内的音符会播放（片段循环时重复播放），加上片段之外的所有自由音符。音符和片段在钢琴卷帘 / 步进鼓机里仍可完全编辑——两个视图显示的是同一份数据。</p>
+    <p>每条轨道有自己的一组片段颜色循环，相邻轨道容易区分。未命名的片段标为 <strong>Clip 1</strong>、<strong>Clip 2</strong>……；循环的片段会在标签后显示重复次数，如 <strong>×3</strong>，并在每次重复处画出淡色分隔线。</p>
+
+    <h3>片段上的鼠标操作</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>操作</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>单击片段</td><td>选中它（高亮边框）并选中其所在轨道。状态栏显示类似 <em>Clip “Clip 1”: starts at bar 3 · length 8 beats</em>，循环片段后面会附加 <em>· looped ×4 (every 2 beats)</em>。</td></tr>
+          <tr><td>拖动片段主体</td><td>水平移动片段及其音符。旋律片段和鼓组片段吸附到<strong>整小节</strong>——不能把片段放在小节中间，且最多移动到乐曲内仍能完整容纳的最后一小节。状态：<em>Clip moved to bar {bar} (undoable)</em>。</td></tr>
+          <tr><td><kbd>Option</kbd>+拖动片段主体</td><td>把<strong>副本</strong>移到放置位置，原片段留在原处（<em>Clip copied to bar {bar} (undoable)</em>）。如果源片段正在循环，副本会把每次重复展开为普通音符。音频片段不支持此操作。</td></tr>
+          <tr><td>拖动右边缘（距边框几个像素内）</td><td>裁剪片段的结尾，吸附到小节线且不短于一小节。新结尾之后开始的音符被删除；跨越新结尾的音符被缩短。状态：<em>Clip trimmed to the end of bar {bar} (undoable)</em>。</td></tr>
+          <tr><td>拖动左边缘</td><td>裁剪片段的开头，吸附到小节线：被裁掉区域内的音符被删除，片段起始小节右移。状态：<em>Clip start trimmed to bar {bar} (undoable)</em>。循环中的片段不能裁剪开头——拖动其左边缘会移动片段；如需裁剪开头，请先移除循环。</td></tr>
+          <tr><td>双击片段</td><td>退出编排模式，选中该轨道，跳转到<strong>编辑视图</strong>（钢琴卷帘或步进鼓机）并把播放头放到片段起始小节。状态：<em>Jumped to bar {bar} to edit “{track name}”</em>。</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>删除选中的片段<strong>以及其中的音符</strong>（<em>Deleted clip and {count} note(s) (undoable)</em>）。</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>清除片段选择以及所有小节范围选择。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>片段右键菜单（右键旋律 / 鼓组片段）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>菜单项</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>重命名…（Rename…）</td><td>弹出 <strong>Rename clip</strong> / <strong>Clip name (leave blank for default)</strong>。名称限 40 个字符；清空输入框即恢复默认的 <em>Clip {n}</em>。片段名称也会显示在钢琴卷帘标题栏以及（适用时的）MIDI 导出标记中。</td></tr>
+          <tr><td>更改颜色（Change color）</td><td>在轨道默认色与 8 色片段调色板之间依次切换，循环回默认色。状态：<em>Clip color updated</em>。</td></tr>
+          <tr><td>循环重复…（Loop repeat…）</td><td>弹出 <strong>Loop repeat</strong> / <strong>Loop length (beats): clip content repeats at this length across the whole clip</strong>（0.25 到片段自身长度，两位小数；默认一小节）。片段<strong>开头 N 拍</strong>的内容随即首尾相接地重复到片段末尾。例如长 8 拍的片段设循环长度 2，会把它开头两拍播放四次。状态：<em>Clip loop repeat: once every 2 beats (undoable)</em>。</td></tr>
+          <tr><td>移除循环（Remove loop）</td><td>仅在片段循环时可用：把它恢复为只播放自身音符一次的普通片段（<em>Clip loop removed (undoable)</em>）。</td></tr>
+          <tr><td>复制片段（Duplicate clip）</td><td>把副本紧接在片段之后放置（下一小节边界处）。如果乐曲末尾前没有空间，状态栏提示 <em>No space after the clip to place a copy</em>。循环片段及其重复展开为普通音符后复制。</td></tr>
+          <tr><td>删除片段（Delete clip）</td><td>与按 <kbd>Delete</kbd> 相同：移除片段及其音符。</td></tr>
+          <tr><td>跳转到编辑视图（Jump to edit view）</td><td>与双击片段相同：在片段起始小节打开钢琴卷帘 / 步进鼓机。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip">
+      <span class="tag">小技巧</span>循环片段是把一小节鼓点或两拍乐句重复到更长区块的最快方法：先画一次音符，把片段拖到所需长度（或不拖），然后右键 → 循环重复…（Loop repeat…）并输入模式长度。修改第一个循环周期里的音符会同时改变所有重复；想要独立副本时请用复制片段（Duplicate clip）或 <kbd>Option</kbd>+拖动。
+    </div>
+
+    <h3>编排视图中的音频片段</h3>
+    <p>音频轨把片段显示为带波形的青色块（静音的片段或文件缺失的片段为灰色，标有 <strong>Audio file missing</strong>）；本视图只处理它们的摆放和裁剪。录制、拆分、淡变、拉伸和片段属性的详细信息见<a href="audio.html">音频轨与录音</a>。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>操作 / 菜单项（音频片段）</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>拖动片段主体</td><td>移动片段，吸附到 <strong>¼ 拍</strong>步进（不是整小节）并限制在乐曲长度内。状态：<em>Audio clip moved to bar {bar} (undoable)</em>。<kbd>Option</kbd>+拖动不会复制音频片段——请用复制片段。</td></tr>
+          <tr><td>拖动右边缘</td><td>以 ¼ 拍步进裁剪结尾，最短 ¼ 拍，且不超过源音频末尾（<em>Audio clip trimmed to end of bar {bar} (undoable)</em>）。</td></tr>
+          <tr><td>拖动左边缘</td><td>以 ¼ 拍步进裁剪开头；不能拖到源音频自身起点之前（<em>Audio clip start trimmed to bar {bar} (undoable)</em>）。</td></tr>
+          <tr><td>双击</td><td>打开音频片段属性对话框（与右键 → 打开属性…（Open properties…）相同）。</td></tr>
+          <tr><td>在点击处拆分（Split at click）</td><td>右键位置距片段两侧边缘均至少 ¼ 拍时可用：在该点（吸附到 ¼ 拍）把片段拆成两段。</td></tr>
+          <tr><td>复制片段（Duplicate clip）/ 删除片段（Delete clip）</td><td>把片段紧接其后复制（<em>Audio clip copied to bar {bar} (undoable)</em>）或移除（<em>Audio clip deleted (undoable)</em>）。音频文件本身永远不会被删除。<kbd>Delete</kbd> / <kbd>Backspace</kbd> 也会删除选中的音频片段。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="structure">3. 小节范围选择与结构操作</h2>
+    <p>许多编排操作作用于在标尺中选中的<strong>小节范围（bar range）</strong>。在顶部标尺的某个小节编号上按下并左右拖动：小节被着色，播放头跳到范围的第一小节，状态栏提示 <em>Selected bars 3–6 (4 bars)</em>。<kbd>Esc</kbd> 或在标尺上单击即可清除范围。片段操作与小节范围操作互相独立。</p>
+    <p>结构命令位于<strong>编排（Arrange）</strong>菜单中：</p>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/menu-arrange.png" alt="编排菜单：Arrange、Add section marker、Markers、Tempo &amp; meter map、Copy selected bars ⇧⌘C、Paste bars ⇧⌘V、Insert empty bars、Delete selected bars、Move selected bars to playhead、Double structure、Halve structure">
+      <figcaption><b>图 11-2</b>　「编排（Arrange）」菜单。前三条命令打开段落标记和速度工具；其余命令作用于标尺中选中的小节范围。</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>命令</th><th>作用</th><th>状态 / 拒绝消息</th></tr></thead>
+        <tbody>
+          <tr><td>复制所选小节（Copy selected bars）<kbd>⇧⌘C</kbd></td><td>把选中的小节从<strong>所有联动轨道（all tracks linked）</strong>复制到结构剪贴板：音符、片段（名称、颜色和循环；被范围边界截断的片段会被裁剪并去掉循环）、音频片段及其裁剪与淡变、轨道自动化与主自动化、段落标记、速度节点和拍号节点。这是独立的内部剪贴板，不会动系统剪贴板。</td><td><em>Copied bars 3–6 (4 bars, all tracks)</em></td></tr>
+          <tr><td>粘贴小节（Paste bars）<kbd>⇧⌘V</kbd></td><td>把复制的小节作为新小节插入，从目标小节起的内容向后顺移。如果选中了小节范围，副本插入到该范围之后；否则插入到播放头所在小节。剪贴板内容保留，可以多次粘贴同一区块。</td><td><em>Pasted 4 bar(s) at bar 7 (all tracks linked, undoable)</em>；错误：<em>Structure clipboard is empty: select the bars to copy in the arrangement view first</em> 或 <em>Cannot paste: exceeds the maximum bars or the tempo / meter node limit</em></td></tr>
+          <tr><td>插入空白小节（Insert empty bars）</td><td>在选区之前插入一个空白小节（该小节及之后的内容后移一小节）——适合在副歌前留出呼吸。</td><td><em>Inserted 1 empty bar before bar 3 (all tracks linked, undoable)</em>；达到 64 小节时错误：<em>Cannot insert: exceeds maximum bars (64)</em></td></tr>
+          <tr><td>删除所选小节（Delete selected bars）</td><td>删除选中的小节，后面的内容前移。</td><td><em>Deleted bars 3–6 (all tracks linked, undoable)</em>；错误：<em>Cannot delete: at least 1 bars must remain</em></td></tr>
+          <tr><td>将所选小节移到播放头（Move selected bars to playhead）</td><td>剪切选中的区块（所有轨道）并重新插入，使其从播放头所在小节开始。先单击目标小节（标尺中或空白行中）把播放头移过去。播放头不能位于选区内。</td><td><em>Moved bars 3–6 to bar 12 (all tracks linked, undoable)</em>；错误：<em>Target is inside the selection: move the playhead to the target bar first</em> / <em>Cannot move the selected bars</em></td></tr>
+          <tr><td>整曲加倍（Double structure）</td><td>把整首乐曲在其后复制一遍：24 小节变为 48 小节，内容完全相同（后半部分原样使用前半部分，因此速度和段落变化也会重复）。</td><td><em>Structure doubled: 24 → 48 bars (undoable)</em>；错误：<em>Cannot double structure: exceeds maximum bars (64)</em></td></tr>
+          <tr><td>整曲减半（Halve structure）</td><td>把乐曲缩短为前半部分——小节数为奇数时保留多出的一小节（25 → 13 小节）。切口之后的音符、片段、音频片段、自动化和标记随小节一起丢弃。</td><td><em>Structure shortened: 24 → 12 bars (undoable)</em>；错误：<em>Bar count is already at the minimum; cannot shorten</em></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>所有结构命令都需要小节范围；没有范围时状态栏提示 <em>First drag on the bar ruler at the top of the arrangement view to select a bar range</em>。每条命令都是一步撤销（<kbd>⌘Z</kbd> 恢复整首乐曲），一次性作用于所有轨道，会裁剪超出新乐曲末尾的音符 / 片段并收紧循环范围。粘贴、插入、删除、移动、加倍和减半之后小节范围选择会被清除（复制则保留）。乐曲长度可在 1 到 64 小节之间。</p>
+
+    <h2 id="sections">4. 段落标记</h2>
+    <p>段落标记在标尺上以彩色旗标标注歌曲结构（主歌、副歌、桥段……），用于跳转、循环以及作为 MIDI 标记。共有六种段落类型，各有颜色：<strong>主歌（Verse）</strong>、<strong>副歌（Chorus）</strong>、<strong>桥段（Bridge）</strong>、<strong>间奏（Interlude）</strong>、<strong>尾奏（Outro）</strong>和<strong>自定义（Custom）</strong>。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>添加标记的方式</th><th>起始小节</th></tr></thead>
+        <tbody>
+          <tr><td>编排 → 添加段落标记…（Add section marker…），或标题栏的<strong>添加段落…（Add section…）</strong>按钮</td><td>播放头所在小节。</td></tr>
+          <tr><td>双击小节标尺上的空白处</td><td>双击所在的小节。</td></tr>
+          <tr><td>双击轨道行中的空白处</td><td>双击所在的小节。</td></tr>
+          <tr><td>右键标尺 → 添加段落标记…（Add section marker…）</td><td>右键所在的小节。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-section.png" alt="添加段落标记对话框：Start bar、Section type 设为 Chorus、Name 输入框带占位文字 Leave blank to use the section type name">
+      <figcaption><b>图 11-3</b>　段落标记对话框。名称留空则使用段落类型自身的名称（此处为「Chorus」）。</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>字段</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>起始小节（Start bar）</td><td>段落开始的起始小节（1 到当前乐曲长度）。</td></tr>
+          <tr><td>段落类型（Section type）</td><td>Verse、Chorus、Bridge、Interlude、Outro 或 Custom。决定旗标颜色和默认名称。</td></tr>
+          <tr><td>名称（Name）</td><td>可选标签，最长 40 个字符；占位文字为 <strong>Leave blank to use the section type name</strong>。留空时标记显示类型名称。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>如果所选小节已有段落标记，新值会替换它，而不会在同一小节创建第二个标记。</li>
+      <li>确认后，标记出现在标尺上，状态栏显示 <em>Section “Chorus” added (bar 7)</em>。</li>
+      <li>单击标记旗标可把播放头移到该段落开头。双击它（或右键标尺 → 编辑段落…（Edit section…））可重新打开同一对话框（标题为 <strong>Edit section marker</strong>），修改其小节、类型或名称——修改可撤销（<em>Section updated (undoable)</em>）。</li>
+      <li>本版本中标记不能在标尺上拖动；要平移请编辑其起始小节，或在「Markers」窗口用上移 / 下移（Move Up / Move Down）（每单击一次移动一小节；目标小节已有标记时两者交换位置）。</li>
+      <li>段落从其自身小节覆盖到下一个段落（或乐曲末尾）——<strong>设为循环范围（Set as loop range）</strong>循环的正是这个跨度。</li>
+      <li>标记保存在工程文件中，并随<strong>复制所选小节 / 粘贴小节</strong>一起移动。普通 MIDI 导出不会写入它们，除非使用<strong>导出带标记的 MIDI…（Export MIDI with markers…）</strong>（见 <a href="midi.html">MIDI 导入、导出与外接键盘</a>）。</li>
+    </ul>
+
+    <h2 id="markers">5. 「Markers」窗口</h2>
+    <p>可从<strong>编排 → 标记…（Markers…）</strong>、标题栏的<strong>标记…（Markers…）</strong>按钮，或右键标尺 → 标记…（Markers…）打开。它按小节排序列出歌曲的每个段落标记，无需在标尺上寻找即可跳转、重命名、重排、循环、删除或导出。</p>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-markers.png" alt="Markers 窗口：列出 Bar 1 · Verse 1 · Verse、Bar 7 · Chorus · Chorus、Bar 8 · Bridge · Bridge，带 Jump、Rename、Move Up、Move Down、Set as loop range、Delete、Add、Export MIDI with markers 和 Close 按钮">
+      <figcaption><b>图 11-4</b>　「Markers」窗口。每行显示 <em>Bar {bar} · {name} · {type}</em>；下方按钮作用于选中的行。</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>按钮</th><th>动作</th><th>状态消息</th></tr></thead>
+        <tbody>
+          <tr><td>跳转（Jump）（或双击某行）</td><td>把播放头移到该段落的小节。</td><td><em>Jumped to section “Chorus” (bar 7)</em></td></tr>
+          <tr><td>重命名…（Rename…）</td><td>弹出 <strong>Rename section</strong> / <strong>Name</strong>。清空名称后标记重新显示类型名称。</td><td><em>Section renamed (undoable)</em></td></tr>
+          <tr><td>上移 / 下移（Move Up / Move Down）</td><td>把标记前移 / 后移一小节。如果目标小节已有另一个标记，两者交换位置，列表顺序保持一致。</td><td><em>Section moved to bar {bar} (undoable)</em></td></tr>
+          <tr><td>设为循环范围（Set as loop range）</td><td>把循环区域设为该段落的跨度（从它的小节到下一段落的小节，或乐曲末尾）并开启循环播放。</td><td><em>Loop range set to section “Chorus”: bars 7–12</em></td></tr>
+          <tr><td>删除（Delete）</td><td>移除该标记（音乐内容本身不变）。</td><td><em>Section deleted (undoable)</em></td></tr>
+          <tr><td>添加…（Add…）</td><td>在当前播放头小节打开添加段落标记对话框。</td><td>—</td></tr>
+          <tr><td>导出带标记的 MIDI…（Export MIDI with markers…）</td><td>打开 MIDI 导出对话框，把段落标记作为 MIDI 标记事件与音符一起写入。</td><td>见 <a href="midi.html">MIDI 导入、导出与外接键盘</a></td></tr>
+          <tr><td>关闭（Close）</td><td>关闭窗口；修改已即时生效且可撤销。</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>没有选中行时，跳转、重命名、上移 / 下移、设为循环范围和删除均不可用。每次修改后列表立即刷新，本窗口中的所有编辑都可用 <kbd>⌘Z</kbd> 撤销。</p>
+
+    <h2 id="tempo">6. 速度与拍号映射</h2>
+    <p>默认情况下歌曲只有一个速度和一个拍号。速度与拍号映射允许你在任意小节添加最多 <strong>8 个速度变化</strong>（40–240 BPM）和最多 <strong>8 个拍号变化</strong>——例如缓慢的引子在副歌加快，或在桥段前插入一小节 3/4。可从<strong>编排 → 速度与拍号映射…（Tempo &amp; meter map…）</strong>、标题栏的<strong>速度与拍号…（Tempo &amp; meter…）</strong>按钮，或右键小节标尺 → 速度与拍号映射…（Tempo &amp; meter map…）打开。</p>
+
+    <figure class="shot w-720 center">
+      <img src="../../images/dialog-tempo-map.png" alt="速度与拍号映射对话框：速度表（Start bar、BPM）与拍号表（Start bar、Time Signature）、添加 / 删除节点按钮、说明提示和 OK / Cancel">
+      <figcaption><b>图 11-5</b>　速度与拍号映射对话框。速度节点列在上方，拍号节点列在下方；每张表的第一行都固定在第 1 小节。</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>对话框区域</th><th>详细信息</th></tr></thead>
+        <tbody>
+          <tr><td>速度映射（40–240 BPM，最多 8 个节点）</td><td>含 <strong>Start bar</strong> 和 <strong>BPM</strong> 两列的表格。第一行固定在第 1 小节，设定基础速度（与工具栏 BPM 框的值相同）。<strong>Add tempo node</strong> 新建一行：默认位于最后一个节点的下一小节、沿用最后一个节点的 BPM——随后编辑其起始小节和 BPM。<strong>Remove tempo node</strong> 删除高亮行；第 1 小节行不可删除。</td></tr>
+          <tr><td>拍号映射（按小节，最多 8 个变化节点）</td><td>含 <strong>Start bar</strong> 和 <strong>Time Signature</strong> 两列的表格。可选拍号为 4/4、3/4、2/4、5/4 和 6/4。第 1 小节行固定为工程的基础拍号；<strong>Add meter node</strong> / <strong>Remove meter node</strong> 的用法与速度按钮相同。</td></tr>
+          <tr><td>提示行</td><td><em>Time conversion is piecewise-integrated from beats to seconds; all tracks, WAV export and MIDI export use this tempo and meter map.</em></td></tr>
+          <tr><td>确定 / 取消（OK / Cancel）</td><td>确定（OK）把映射应用到歌曲并关闭对话框；取消（Cancel）放弃修改。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>映射应用后，所有编辑器和「Bar-position」显示都会刷新，状态栏确认 <em>Tempo &amp; meter map updated: 88 → 110 BPM (undoable)</em>（只有单个速度时仅显示一个值）。整个映射更新是一步撤销。映射如何影响应用的其他部分：</p>
+    <ul class="checks">
+      <li><strong>播放与播放头</strong>逐拍跟随速度变化：同样的 60 BPM 段落比 120 BPM 段落持续更久。</li>
+      <li><strong>基于时间的换算</strong>——秒数显示、循环计时、音频导出长度、MIDI 导出计时、音频片段长度与拉伸——跨速度节点按分段积分从拍换算到秒，因此速度变化会改变其后小节持续的时间。</li>
+      <li><strong>拍号变化</strong>从该小节起改变每小节包含的拍数；每个编辑器中的标尺、小节编号和小节长度运算都遵循该映射。</li>
+      <li>工具栏 <strong>BPM</strong> 框编辑第 1 小节的速度节点；工具栏拍号框编辑乐曲起点的有效拍号。对于没有额外节点的歌曲，它们保持原有行为。</li>
+      <li>以单一速度保存的工程行为与以前完全相同——映射只是第 1 小节的一个节点。如果应用时对话框中有两个节点位于同一起始小节，后者生效；超出乐曲末尾的起始小节会被钳制到乐曲内。</li>
+      <li>和弦标记、片段、段落以及速度 / 拍号映射都保存在工程文件中；MIDI 导出和音频导出同样遵循速度和拍号变化（见 <a href="export.html">导出音频、分轨与母带</a>）。</li>
+    </ul>
+
+    <div class="tip">
+      <span class="tag">小技巧</span>快速搭出经典编排：在第 1 小节添加<strong>主歌（Verse）</strong>，在钩子开始处添加<strong>副歌（Chorus）</strong>，在最后一遍副歌前添加<strong>桥段（Bridge）</strong>。然后在「Markers」窗口点击 Chorus 并按<strong>设为循环范围（Set as loop range）</strong>试听；用<strong>复制所选小节 / 粘贴小节</strong>在后面重复副歌；想把 8 小节灵感扩成 16 小节继续编辑时用<strong>整曲加倍（Double structure）</strong>。每一步都可撤销。
+    </div>
+
+    <h2 id="faq">7. 常见问题</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>问题 / 现象</th><th>解答</th></tr></thead>
+        <tbody>
+          <tr><td>为什么拖动片段是一小节一小节地跳，而不是平滑移动？</td><td>旋律片段和鼓组片段基于小节：它们吸附到整小节，让片段与网格保持对齐。只有音频片段才以 ¼ 拍步进自由移动。</td></tr>
+          <tr><td>Option 拖动音频片段没有创建副本。</td><td>音频片段在编排视图中不支持 Option 复制。右键 → 复制片段（Duplicate clip）会在片段后紧接放置副本（或在音频片段属性中使用复制 / 粘贴）。</td></tr>
+          <tr><td>我裁剪片段左边缘，它却只是移动了。</td><td>该片段处于循环状态，因此其左边缘是移动手柄。请先用移除循环（Remove loop），裁剪开头，再用循环重复…（Loop repeat…）恢复循环。</td></tr>
+          <tr><td>删除片段把我的音符也删掉了！</td><td>片段拥有其中的音符。<kbd>Delete</kbd> 和删除片段（Delete clip）会一起移除片段及其音符；按 <kbd>⌘Z</kbd> 撤销，想保留模式时请用<strong>片段循环</strong> / <strong>复制片段</strong>。</td></tr>
+          <tr><td>出现「First drag on the bar ruler at the top of the arrangement view to select a bar range」。</td><td>复制 / 粘贴 / 插入 / 删除 / 移动 / 加倍 / 减半都需要先选中一个小节范围。请先在顶部标尺的小节编号上拖动；选中的小节会着色，状态栏显示其范围。</td></tr>
+          <tr><td>出现「Cannot paste: exceeds the maximum bars or the tempo / meter node limit」。</td><td>粘贴复制的小节会让乐曲超过 64 小节，或使速度节点 / 拍号变化数量超过 8 个上限。请先删除一些小节，或缩短复制的范围。</td></tr>
+          <tr><td>出现「Target is inside the selection: move the playhead to the target bar first」。</td><td>将所选小节移到播放头需要一个位于选区之外的目标。请在选区外的标尺小节（或行内空白处）单击，然后再次执行命令。</td></tr>
+          <tr><td>「复制所选小节」究竟复制哪些内容？</td><td>所有联动轨道：所选小节的音符与片段、音频片段（及其裁剪 / 淡变 / 拆分点）、每轨自动化、主自动化、段落标记、速度节点和拍号节点。它不会触碰系统剪贴板，并会一直保留到关闭应用。</td></tr>
+          <tr><td>为什么整曲减半后多保留了一小节？</td><td>乐曲长度从不会短于向上取整的一半：25 小节变为 13 小节（25 ÷ 2 向上取整），以保留跨越中点的那一小节。需要精确长度时请用删除所选小节（Delete selected bars）。</td></tr>
+          <tr><td>能把段落标记拖到另一小节吗？</td><td>不能直接在标尺上拖动。双击标记（或右键标尺 → 编辑段落…（Edit section…））修改其起始小节，或在「Markers」窗口用上移 / 下移（Move Up / Move Down）每单击移动一小节。</td></tr>
+          <tr><td>我改了速度映射——为什么音频导出长度变了？</td><td>音频导出以及片段 / 位置计时都按速度映射换算为秒。较慢的段落使其中的小节持续更久，所以导出的 WAV/MP3 也更长。用工具栏 BPM 框或映射对话框恢复原始速度（撤销 <kbd>⌘Z</kbd> 也可以）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<nav class="pager">
+      <a class="prev" href="performance.html"><span class="lbl">← 上一章</span><span class="ttl">表情、节奏工具与和弦</span></a>
+      <a class="next" href="transport.html"><span class="lbl">下一章 →</span><span class="ttl">播放、循环与节拍器</span></a>
+    </nav>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

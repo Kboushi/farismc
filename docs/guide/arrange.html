@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrangement, Clips, Markers &amp; Tempo Map · FarisMC User Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Home</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="arrange.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/arrange.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/arrange.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/arrange.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/arrange.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/arrange.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="projects.html">Project Management</a>
+      <p class="group">Editing &amp; Creation</p>
+      <a href="tracks.html">Track Management</a>
+      <a href="piano-roll.html">Piano Roll (Melody Tracks)</a>
+      <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
+      <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
+      <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="audio.html">Audio Tracks &amp; Recording</a>
+      <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <a href="performance.html">Expression, Rhythm Tools &amp; Chords</a>
+      <a class="active" href="arrange.html">Arrangement, Clips, Markers &amp; Tempo Map</a>
+      <p class="group">Sound &amp; Output</p>
+      <a href="transport.html">Playback, Loop &amp; Metronome</a>
+      <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
+      <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
+      <a href="automation.html">Automation Curves</a>
+      <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
+      <a href="export.html">Export Audio, Stems &amp; Mastering</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Docs Home</a> / Arrangement, Clips, Markers &amp; Tempo Map</p>
+    <h1>Arrangement, Clips, Markers &amp; Tempo Map</h1>
+    <p class="lead">The <strong>Arrangement</strong> view is a bird's-eye timeline of the whole song: every track as a row, every bar as a column. From here you can organise notes into <strong>clips</strong>, move, copy, trim and loop them, select a <strong>bar range</strong> to copy, paste, insert, delete, move, double or halve whole sections of the song, place coloured <strong>section markers</strong> (verse / chorus / bridge …) and jump or loop between them, and edit a multi-point <strong>tempo &amp; time-signature map</strong>.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Screenshots in this chapter use the English UI; interface names in the text match the screenshots. Click any screenshot to enlarge.</span>
+    </div>
+
+    <h2 id="opening">1. Opening the Arrangement View</h2>
+    <p>The Arrangement view replaces the piano roll / drum grid in the middle of the window, while the track list on the left, the lyrics bar and the virtual keyboard stay where they are. Toggle it in any of these ways:</p>
+    <ul class="checks">
+      <li>Click the <strong>Arrange</strong> button (four-squares grid icon) in the toolbar.</li>
+      <li>Choose <strong>Arrange → Arrange</strong> or <strong>View → Arrange</strong> (the menu item is a check box).</li>
+    </ul>
+    <p>Arrange, Mixer and Automation are mutually exclusive editor modes: switching one on switches the others off. The Arrangement view's own title row reads <strong>Arrangement · 7 tracks · 24 bars</strong> and the top-right of the editor still shows <strong>Snap 1/16</strong> with the zoom-out / zoom-in buttons; <kbd>⌘=</kbd> / <kbd>⌘-</kbd> (View → Zoom In / Out Timeline) and <kbd>Ctrl</kbd>+wheel zoom the timeline horizontally, <kbd>Shift</kbd>+wheel scrolls sideways and the mouse wheel scrolls the track rows vertically.</p>
+
+    <figure class="shot w-820 center">
+      <img src="../images/arrangement-view.png" alt="Arrangement view with seven tracks, clips, section markers Verse 1, Chorus and Bridge, and bars 7 to 10 selected in the ruler">
+      <figcaption><b>Figure 11-1</b>　The Arrangement view. The bar ruler on top carries the section markers (Verse 1, Chorus, Bridge); each track is one row with its coloured clips and note previews (audio tracks show waveforms instead). Bars 7–10 are selected in the ruler; the header carries the Add section…, Markers… and Tempo &amp; meter… buttons.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Part of the window</th><th>What it shows / does</th></tr></thead>
+        <tbody>
+          <tr><td>Corner cell (top-left, above the track names)</td><td>Reads <strong>Bars · {count} tracks</strong> (or <strong>No Tracks</strong> when the project is empty).</td></tr>
+          <tr><td>Bar ruler (top strip)</td><td>Bar numbers from 1 to the end of the song, the coloured section-marker flags and the white playhead marker. Click to move the playhead to that bar; drag to select a bar range (see section 3). Double-click an empty spot to add a section marker; double-click a marker to edit it; right-click for Add section marker…, Edit section…, Markers… and Tempo &amp; meter map….</td></tr>
+          <tr><td>Track name column (left)</td><td>Coloured dot and track name for each row. Click a name or anywhere on a row to make that track the current track (the track list and Inspector follow the selection).</td></tr>
+          <tr><td>Track rows (canvas)</td><td>One row per track in track-list order. Melody and drum tracks show their clips with a miniature preview of the notes inside; audio tracks show teal clip blocks with a waveform. Click an empty spot on a row to clear the clip selection and move the playhead to that bar.</td></tr>
+          <tr><td>Playhead line</td><td>The vertical line runs through every row at the current playback position, so you can line up the playhead with a bar, clip or marker before a structure operation.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="clips">2. Clips on Melody &amp; Drum Tracks</h2>
+    <p>A <strong>clip</strong> is a rectangular block on a track row that owns the notes inside its time span. When you open an older project (or a track you have only edited in the piano roll), each contiguous run of bars that contains notes is shown as an <strong>implicit clip</strong> — the label reads <strong>Clip 1</strong>, <strong>Clip 2</strong> and so on. The first time you click, drag or right-click one of those blocks, FarisMC turns the track's implicit clips into real, stored clips (the status bar reports, for example, <em>Organized the notes of “Vocal” into 1 clip(s)</em>). From then on the clips are saved in the project and are what plays: notes inside clips are played (repeated if the clip loops), plus any free notes that lie outside every clip. Notes and clips stay fully editable in the piano roll / step sequencer as before — the two views show the same data.</p>
+    <p>Each track has its own cycle of colours for clips, so neighbouring tracks are easy to tell apart. Unnamed clips are labelled <strong>Clip 1</strong>, <strong>Clip 2</strong>…; a looping clip adds a repeat count such as <strong>×3</strong> to its label and draws faint dividers at each repeat.</p>
+
+    <h3>Mouse gestures on a clip</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Gesture</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Click a clip</td><td>Selects it (highlighted border) and selects its track. The status bar shows something like <em>Clip “Clip 1”: starts at bar 3 · length 8 beats</em>, with <em>· looped ×4 (every 2 beats)</em> appended for a looping clip.</td></tr>
+          <tr><td>Drag the clip body</td><td>Moves the clip and its notes horizontally. Melody and drum clips snap to <strong>whole bars</strong> — you cannot drop a clip between bars, and it stops at the last bar where it still fits inside the song. Status: <em>Clip moved to bar {bar} (undoable)</em>.</td></tr>
+          <tr><td><kbd>Option</kbd>-drag the clip body</td><td>Moves a <strong>copy</strong> to the drop position and leaves the original in place (<em>Clip copied to bar {bar} (undoable)</em>). If the source clip loops, the copy is expanded into plain notes for each repeat. Not available for audio clips.</td></tr>
+          <tr><td>Drag the right edge (within a few pixels of the border)</td><td>Trims the clip's end, snapping to bar lines and never shorter than one bar. Notes that start after the new end are removed; notes that cross the new end are shortened. Status: <em>Clip trimmed to the end of bar {bar} (undoable)</em>.</td></tr>
+          <tr><td>Drag the left edge</td><td>Trims the clip's start, snapping to bar lines: notes in the cut-off region are removed and the clip's start bar moves right. Status: <em>Clip start trimmed to bar {bar} (undoable)</em>. A looping clip cannot be left-trimmed — drag its left edge moves the clip instead; remove the loop first if you need to trim the start.</td></tr>
+          <tr><td>Double-click a clip</td><td>Leaves Arrangement mode, selects the track, jumps to <strong>Edit view</strong> (piano roll or step sequencer) and puts the playhead at the clip's start bar. Status: <em>Jumped to bar {bar} to edit “{track name}”</em>.</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Deletes the selected clip <strong>together with the notes inside it</strong> (<em>Deleted clip and {count} note(s) (undoable)</em>).</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Clears the clip selection and any bar-range selection.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Clip context menu (right-click a melody / drum clip)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Menu item</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Rename…</td><td>Prompts <strong>Rename clip</strong> / <strong>Clip name (leave blank for default)</strong>. Names are limited to 40 characters; clear the field to fall back to the default <em>Clip {n}</em>. The name is also shown in the piano roll header and in MIDI export markers where applicable.</td></tr>
+          <tr><td>Change color</td><td>Steps the clip through its track's default colour and then the 8-colour clip palette, wrapping around to the default. Status: <em>Clip color updated</em>.</td></tr>
+          <tr><td>Loop repeat…</td><td>Prompts <strong>Loop repeat</strong> / <strong>Loop length (beats): clip content repeats at this length across the whole clip</strong> (0.25 up to the clip's own length, two decimals; the default is one bar). The <strong>first N beats</strong> of the clip are then repeated back to back until the clip's end. Example: an 8-beat clip with loop length 2 plays its first two beats four times. Status: <em>Clip loop repeat: once every 2 beats (undoable)</em>.</td></tr>
+          <tr><td>Remove loop</td><td>Only enabled when the clip loops: turns it back into a plain clip that plays its own notes once (<em>Clip loop removed (undoable)</em>).</td></tr>
+          <tr><td>Duplicate clip</td><td>Places a copy directly after the clip (at the next bar boundary). If there is no room before the end of the song, the status bar says <em>No space after the clip to place a copy</em>. A looping clip is copied with its repeats expanded into plain notes.</td></tr>
+          <tr><td>Delete clip</td><td>Same as pressing <kbd>Delete</kbd>: removes the clip and its notes.</td></tr>
+          <tr><td>Jump to edit view</td><td>Same as double-clicking the clip: opens the piano roll / step sequencer at the clip's start bar.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip">
+      <span class="tag">Tip</span>Looping a clip is the quickest way to repeat a one-bar drum groove or a two-beat hook across a longer block: draw the notes once, drag the clip to the length you want (or leave it), then right-click → Loop repeat… and enter the pattern length. Changing the notes inside the first cycle changes every repeat; use Duplicate clip (or <kbd>Option</kbd>-drag) when you want an independent copy instead.
+    </div>
+
+    <h3>Audio clips in the Arrangement view</h3>
+    <p>Audio tracks show their clips as teal blocks with a waveform (muted clips or clips whose file is missing are grey and labelled <strong>Audio file missing</strong>); this view handles their placement and trimming only. Details of recording, splitting, fades, stretch and clip properties are in <a href="audio.html">Audio Tracks &amp; Recording</a>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Gesture / menu item (audio clip)</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Drag the clip body</td><td>Moves the clip, snapping to <strong>¼-beat</strong> steps (not whole bars) and clamped to the song length. Status: <em>Audio clip moved to bar {bar} (undoable)</em>. <kbd>Option</kbd>-drag does not copy audio clips — use Duplicate clip.</td></tr>
+          <tr><td>Drag the right edge</td><td>Trims the end in ¼-beat steps, never shorter than ¼ beat and never beyond the end of the source audio (<em>Audio clip trimmed to end of bar {bar} (undoable)</em>).</td></tr>
+          <tr><td>Drag the left edge</td><td>Trims the start in ¼-beat steps; you cannot drag further left than the source audio's own beginning (<em>Audio clip start trimmed to bar {bar} (undoable)</em>).</td></tr>
+          <tr><td>Double-click</td><td>Opens the audio clip properties dialog (same as right-click → Open properties…).</td></tr>
+          <tr><td>Split at click</td><td>Enabled when you right-click at least ¼ beat away from both edges of the clip: splits the clip at that point (snapped to ¼ beat) into two clips.</td></tr>
+          <tr><td>Duplicate clip / Delete clip</td><td>Copies the clip right after itself (<em>Audio clip copied to bar {bar} (undoable)</em>) or removes it (<em>Audio clip deleted (undoable)</em>). The audio file itself is never deleted. <kbd>Delete</kbd> / <kbd>Backspace</kbd> also delete the selected audio clip.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="structure">3. Bar-Range Selection &amp; Structure Operations</h2>
+    <p>Many arrangement operations work on a <strong>bar range</strong> selected in the ruler. Press on a bar number in the top ruler and drag left or right: the bars are shaded, the playhead jumps to the first bar of the range and the status bar reports <em>Selected bars 3–6 (4 bars)</em>. <kbd>Esc</kbd> or a single click on the ruler clears the range. Clip operations and bar-range operations are independent.</p>
+    <p>The structure commands live in the <strong>Arrange</strong> menu:</p>
+
+    <figure class="shot w-300 center">
+      <img src="../images/menu-arrange.png" alt="Arrange menu: Arrange, Add section marker, Markers, Tempo &amp; meter map, Copy selected bars ⇧⌘C, Paste bars ⇧⌘V, Insert empty bars, Delete selected bars, Move selected bars to playhead, Double structure, Halve structure">
+      <figcaption><b>Figure 11-2</b>　The Arrange menu. The first three commands open section-marker and tempo tools; the rest act on the bar range selected in the ruler.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Command</th><th>What it does</th><th>Status / refusal message</th></tr></thead>
+        <tbody>
+          <tr><td>Copy selected bars <kbd>⇧⌘C</kbd></td><td>Copies the selected bars from <strong>all tracks linked</strong> into a structure clipboard: notes, clips (names, colours and loops; a clip cut by the range boundary is trimmed and its loop is dropped), audio clips with their trims and fades, track automation and master automation, section markers, tempo nodes and time-signature nodes. It is a separate internal clipboard — your system clipboard is not touched.</td><td><em>Copied bars 3–6 (4 bars, all tracks)</em></td></tr>
+          <tr><td>Paste bars <kbd>⇧⌘V</kbd></td><td>Inserts the copied bars as new bars, shifting everything from the target bar onward later. If a bar range is selected, the copy is inserted right after it; otherwise it is inserted at the playhead bar. The clipboard stays available, so you can paste the same block several times.</td><td><em>Pasted 4 bar(s) at bar 7 (all tracks linked, undoable)</em>; errors: <em>Structure clipboard is empty: select the bars to copy in the arrangement view first</em> or <em>Cannot paste: exceeds the maximum bars or the tempo / meter node limit</em></td></tr>
+          <tr><td>Insert empty bars</td><td>Inserts one empty bar before the selection (everything at or after that bar moves one bar later) — handy for adding breathing room before a chorus.</td><td><em>Inserted 1 empty bar before bar 3 (all tracks linked, undoable)</em>; error at 64 bars: <em>Cannot insert: exceeds maximum bars (64)</em></td></tr>
+          <tr><td>Delete selected bars</td><td>Removes the selected bars and pulls the following content earlier.</td><td><em>Deleted bars 3–6 (all tracks linked, undoable)</em>; error: <em>Cannot delete: at least 1 bars must remain</em></td></tr>
+          <tr><td>Move selected bars to playhead</td><td>Cuts the selected block (all tracks) and re-inserts it so that it starts at the bar under the playhead. Click the destination bar in the ruler or in an empty row first to move the playhead there. The playhead must not be inside the selected range.</td><td><em>Moved bars 3–6 to bar 12 (all tracks linked, undoable)</em>; errors: <em>Target is inside the selection: move the playhead to the target bar first</em> / <em>Cannot move the selected bars</em></td></tr>
+          <tr><td>Double structure</td><td>Duplicates the whole song after itself: 24 bars become 48 bars with identical content (the second half uses the original as-is, so tempo and section changes are repeated too).</td><td><em>Structure doubled: 24 → 48 bars (undoable)</em>; error: <em>Cannot double structure: exceeds maximum bars (64)</em></td></tr>
+          <tr><td>Halve structure</td><td>Shortens the song to its first half — for an odd bar count the extra bar is kept (25 → 13 bars). Notes, clips, audio clips, automation and markers beyond the cut are discarded with the bars.</td><td><em>Structure shortened: 24 → 12 bars (undoable)</em>; error: <em>Bar count is already at the minimum; cannot shorten</em></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>All structure commands need a bar range; without one the status bar says <em>First drag on the bar ruler at the top of the arrangement view to select a bar range</em>. Every command is a single undo step (<kbd>⌘Z</kbd> restores the whole song), applies to all tracks at once, trims notes/clips that end up past the new song end and clamps the loop range. The bar-range selection is cleared after paste, insert, delete, move, double and halve (Copy keeps it). The song length can be between 1 and 64 bars.</p>
+
+    <h2 id="sections">4. Section Markers</h2>
+    <p>Section markers label the structure of the song (verse, chorus, bridge, …) on the ruler as coloured flags and are used for jumping, looping and as MIDI markers. There are six section types, each with its own colour: <strong>Verse</strong>, <strong>Chorus</strong>, <strong>Bridge</strong>, <strong>Interlude</strong>, <strong>Outro</strong> and <strong>Custom</strong>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>How to add a marker</th><th>Start bar</th></tr></thead>
+        <tbody>
+          <tr><td>Arrange → Add section marker… (or the header's <strong>Add section…</strong> button)</td><td>The bar under the playhead.</td></tr>
+          <tr><td>Double-click an empty spot on the bar ruler</td><td>The bar you double-clicked.</td></tr>
+          <tr><td>Double-click an empty spot in a track row</td><td>The bar you double-clicked.</td></tr>
+          <tr><td>Right-click the ruler → Add section marker…</td><td>The bar you right-clicked.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="shot w-520 center">
+      <img src="../images/dialog-section.png" alt="Add section marker dialog with Start bar, Section type set to Chorus and a Name field with the placeholder Leave blank to use the section type name">
+      <figcaption><b>Figure 11-3</b>　The section-marker dialog. Leaving Name empty uses the section type's own name (here “Chorus”).</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Start bar</td><td>The bar the section begins on (1 to the current song length).</td></tr>
+          <tr><td>Section type</td><td>Verse, Chorus, Bridge, Interlude, Outro or Custom. Sets the colour of the flag and the default name.</td></tr>
+          <tr><td>Name</td><td>Optional label up to 40 characters; the placeholder reads <strong>Leave blank to use the section type name</strong>. If left empty the marker displays the type name.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>If the chosen bar already has a section marker, the new values replace it instead of creating a second marker on the same bar.</li>
+      <li>After confirming, the marker appears in the ruler and the status bar shows <em>Section “Chorus” added (bar 7)</em>.</li>
+      <li>Single-click a marker flag to move the playhead to the start of that section. Double-click it (or right-click the ruler → Edit section…) to reopen the same dialog titled <strong>Edit section marker</strong> and change its bar, type or name — changes are undoable (<em>Section updated (undoable)</em>).</li>
+      <li>Markers cannot be dragged in the ruler this version; to shift one, edit its Start bar or use Move Up / Move Down in the Markers window (one bar per click, swapping with a marker that already occupies the target bar).</li>
+      <li>A section covers its own bar up to the next section (or the end of the song) — that span is what <strong>Set as loop range</strong> loops.</li>
+      <li>Markers are saved inside the project file and travel with <strong>Copy selected bars / Paste bars</strong>. They are not written by the plain MIDI export unless you use <strong>Export MIDI with markers…</strong> (see <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>).</li>
+    </ul>
+
+    <h2 id="markers">5. The Markers Window</h2>
+    <p>Open it from <strong>Arrange → Markers…</strong>, the header's <strong>Markers…</strong> button, or right-click the ruler → Markers…. It lists every section marker of the song sorted by bar so you can jump, rename, reorder, loop, delete or export them without hunting along the ruler.</p>
+
+    <figure class="shot w-520 center">
+      <img src="../images/dialog-markers.png" alt="Markers window listing Bar 1 · Verse 1 · Verse, Bar 7 · Chorus · Chorus, Bar 8 · Bridge · Bridge with Jump, Rename, Move Up, Move Down, Set as loop range, Delete, Add, Export MIDI with markers and Close buttons">
+      <figcaption><b>Figure 11-4</b>　The Markers window. Each row reads <em>Bar {bar} · {name} · {type}</em>; the buttons below act on the selected row.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Button</th><th>Action</th><th>Status message</th></tr></thead>
+        <tbody>
+          <tr><td>Jump (or double-click a row)</td><td>Moves the playhead to the section's bar.</td><td><em>Jumped to section “Chorus” (bar 7)</em></td></tr>
+          <tr><td>Rename…</td><td>Prompts <strong>Rename section</strong> / <strong>Name</strong>. Clearing the name makes the marker show its type name again.</td><td><em>Section renamed (undoable)</em></td></tr>
+          <tr><td>Move Up / Move Down</td><td>Moves the marker one bar earlier / later. If another marker already sits on the target bar the two swap places, so the order in the list stays consistent.</td><td><em>Section moved to bar {bar} (undoable)</em></td></tr>
+          <tr><td>Set as loop range</td><td>Sets the loop region to this section's span (from its bar to the next section's bar, or the end of the song) and switches loop playback on.</td><td><em>Loop range set to section “Chorus”: bars 7–12</em></td></tr>
+          <tr><td>Delete</td><td>Removes the marker (the music itself is untouched).</td><td><em>Section deleted (undoable)</em></td></tr>
+          <tr><td>Add…</td><td>Opens the Add section marker dialog at the current playhead bar.</td><td>—</td></tr>
+          <tr><td>Export MIDI with markers…</td><td>Opens the MIDI export dialog and writes the section markers as MIDI marker events alongside the notes.</td><td>See <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a></td></tr>
+          <tr><td>Close</td><td>Closes the window; changes are already applied and undoable.</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Jump, Rename, Move Up/Down, Set as loop range and Delete are disabled when no row is selected. The list updates immediately after every change, and all edits from this window can be undone with <kbd>⌘Z</kbd>.</p>
+
+    <h2 id="tempo">6. Tempo &amp; Time-Signature Map</h2>
+    <p>By default a song has one tempo and one time signature. The tempo &amp; meter map lets you add up to <strong>8 tempo changes</strong> (40–240 BPM) and up to <strong>8 time-signature changes</strong> at any bars — for example a slow intro that speeds up at the chorus, or a bar of 3/4 before the bridge. Open the dialog from <strong>Arrange → Tempo &amp; meter map…</strong>, the header's <strong>Tempo &amp; meter…</strong> button, or right-click the bar ruler → Tempo &amp; meter map….</p>
+
+    <figure class="shot w-720 center">
+      <img src="../images/dialog-tempo-map.png" alt="Tempo &amp; time-signature map dialog with a tempo table (Start bar, BPM) and a time-signature table (Start bar, Time Signature), add/remove node buttons, explanatory hint and OK / Cancel">
+      <figcaption><b>Figure 11-5</b>　The Tempo &amp; time-signature map dialog. Tempo nodes are listed on top, time-signature nodes below; the first node of each table is fixed at bar 1.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Part of the dialog</th><th>Details</th></tr></thead>
+        <tbody>
+          <tr><td>Tempo map (40–240 BPM, up to 8 nodes)</td><td>Table with <strong>Start bar</strong> and <strong>BPM</strong> columns. The first row is fixed at bar 1 and sets the base tempo (the same value as the toolbar's BPM box). <strong>Add tempo node</strong> creates a new row: by default at the bar after the last node, with the last node's BPM — then edit its start bar and BPM. <strong>Remove tempo node</strong> deletes the highlighted row; the bar-1 row cannot be removed.</td></tr>
+          <tr><td>Time-signature map (by bar, up to 8 change nodes)</td><td>Table with <strong>Start bar</strong> and <strong>Time Signature</strong> columns. Available signatures are 4/4, 3/4, 2/4, 5/4 and 6/4. The bar-1 row is fixed to the project's base signature; <strong>Add meter node</strong> / <strong>Remove meter node</strong> work like the tempo buttons.</td></tr>
+          <tr><td>Hint line</td><td><em>Time conversion is piecewise-integrated from beats to seconds; all tracks, WAV export and MIDI export use this tempo and meter map.</em></td></tr>
+          <tr><td>OK / Cancel</td><td>OK applies the map to the song and closes the dialog; Cancel discards the edits.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>When the map is applied, every editor and the Bar-position display refresh and the status bar confirms <em>Tempo &amp; meter map updated: 88 → 110 BPM (undoable)</em> (a single tempo shows just the one value). The whole map update is one undo step. How the map affects the rest of the app:</p>
+    <ul class="checks">
+      <li><strong>Playback and the playhead</strong> follow the tempo changes beat by beat: the same bar takes longer during a 60 BPM section than during a 120 BPM section.</li>
+      <li><strong>Time-based conversions</strong> — seconds display, loop timing, audio export length, MIDI export timing, audio clip lengths and stretch — are integrated piecewise from beats to seconds across the tempo nodes, so a tempo change alters how long the bars after it last.</li>
+      <li><strong>Time-signature changes</strong> change how many beats each bar contains from that bar on; the ruler, bar numbering and bar-length arithmetic in every editor follow the map.</li>
+      <li>The toolbar <strong>BPM</strong> box edits the bar-1 tempo node; the toolbar time-signature box edits the effective signature at the start of the song. Both keep their existing behaviour for songs without extra nodes.</li>
+      <li>Projects saved with a single tempo behave exactly as before — the map is simply one node at bar 1. If two nodes in the dialog end up on the same start bar when applied, the last one wins; start bars beyond the end of the song are clamped to the song.</li>
+      <li>Chord markers, clips, sections and the tempo/meter maps are all stored in the project file; tempo and meter changes are also honoured by MIDI export and audio export (see <a href="export.html">Export Audio, Stems &amp; Mastering</a>).</li>
+    </ul>
+
+    <div class="tip">
+      <span class="tag">Tip</span>To set up a classic arrangement quickly: add a <strong>Verse</strong> at bar 1, a <strong>Chorus</strong> where the hook starts and a <strong>Bridge</strong> before the last chorus. Then click Chorus in the Markers window and press <strong>Set as loop range</strong> to audition it, use <strong>Copy selected bars</strong> / <strong>Paste bars</strong> to repeat the chorus later, and <strong>Double structure</strong> when you want to turn an 8-bar idea into a 16-bar song to edit further. Every step is undoable.
+    </div>
+
+    <h2 id="faq">7. FAQ</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question / Symptom</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>Why does dragging a clip jump from bar to bar instead of moving smoothly?</td><td>Melody and drum clips are bar-based: they snap to whole bars so that clips stay aligned with the grid. Only audio clips move freely in ¼-beat steps.</td></tr>
+          <tr><td>Option-dragging an audio clip does not create a copy.</td><td>Audio clips are not Option-duplicated in the Arrangement view. Right-click → Duplicate clip places a copy directly after the clip (or use Copy/Paste inside the audio clip properties).</td></tr>
+          <tr><td>I trimmed the left edge of a clip but it just moved.</td><td>The clip is looping, so its left edge is a move handle. Use Remove loop first, trim the start, then restore the loop with Loop repeat….</td></tr>
+          <tr><td>Deleting a clip removed my notes!</td><td>A clip owns the notes inside it. <kbd>Delete</kbd> and Delete clip remove the clip and its notes together; press <kbd>⌘Z</kbd> to undo, and use <strong>Clip loop</strong> / <strong>Duplicate clip</strong> when you want to keep the pattern.</td></tr>
+          <tr><td>“First drag on the bar ruler at the top of the arrangement view to select a bar range” appears.</td><td>Copy / Paste / Insert / Delete / Move / Double / Halve need a bar-range selection. Drag across the bar numbers in the top ruler first; the selected bars are shaded and the status bar shows their range.</td></tr>
+          <tr><td>“Cannot paste: exceeds the maximum bars or the tempo / meter node limit” appears.</td><td>Pasting the copied bars would make the song longer than 64 bars, or would push the number of tempo nodes / time-signature changes past the limit of 8. Delete some bars first, or shorten the copied range.</td></tr>
+          <tr><td>“Target is inside the selection: move the playhead to the target bar first” appears.</td><td>Move selected bars to playhead needs a destination outside the selected range. Click a bar in the ruler (or an empty row spot) outside the selection, then run the command again.</td></tr>
+          <tr><td>What exactly does Copy selected bars copy?</td><td>All tracks linked: notes and clips, audio clips (with their trims/fades/split points), per-track automation, master automation, section markers, tempo nodes and time-signature nodes for the selected bars. It does not touch the system clipboard, and it is kept until you close the app.</td></tr>
+          <tr><td>Why did Halve structure keep one more bar than expected?</td><td>The song never gets shorter than the first half rounded up: 25 bars become 13 (ceil of 25 ÷ 2) so the bar straddling the midpoint is preserved. Use Delete selected bars if you need an exact length.</td></tr>
+          <tr><td>Can I drag a section marker to another bar?</td><td>Not directly in the ruler. Double-click the marker (or right-click the ruler → Edit section…) and change its Start bar, or use Move Up / Move Down in the Markers window to shift it one bar per click.</td></tr>
+          <tr><td>I changed the tempo map — why do my audio export lengths change?</td><td>Audio export and clip/position timing are computed in seconds from the tempo map. A slower section makes the bars in it last longer, so the exported WAV/MP3 is longer too. Use the toolbar BPM box or the map dialog to restore the original tempo (undo <kbd>⌘Z</kbd> also works).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<nav class="pager">
+      <a class="prev" href="performance.html"><span class="lbl">← Previous</span><span class="ttl">Expression, Rhythm Tools &amp; Chords</span></a>
+      <a class="next" href="transport.html"><span class="lbl">Next →</span><span class="ttl">Playback, Loop &amp; Metronome</span></a>
+    </nav>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.3 · Screenshots use the English UI</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

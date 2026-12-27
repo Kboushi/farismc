@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QSlider,
     QToolButton,
     QVBoxLayout,
@@ -55,6 +56,7 @@ from ..model import (
     set_send,
 )
 from . import icons, theme
+from .widgets import ComboBox
 
 STRIP_WIDTH = 112
 CLIP_HOLD_SECONDS = 3.0
@@ -292,7 +294,7 @@ class ChannelStrip(QFrame):
         self.db_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lay.addWidget(self.db_label)
 
-        self.effect_combo = QComboBox()
+        self.effect_combo = ComboBox()
         self.effect_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.effect_combo.setToolTip(t("轨道内置效果：无 / 延迟 / 混响"))
         for key, label in TRACK_EFFECTS:
@@ -305,7 +307,7 @@ class ChannelStrip(QFrame):
         self.mix_slider.setToolTip(t("效果干湿（0 = 纯干声，100 = 默认湿度）"))
         lay.addWidget(self.mix_slider)
 
-        self.bus_combo = QComboBox()
+        self.bus_combo = ComboBox()
         self.bus_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.bus_combo.setToolTip(t("路由到总线（Bus）：主输出或某条总线"))
         self._fill_bus_combo()
@@ -626,7 +628,7 @@ class BusStrip(QFrame):
         self.db_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lay.addWidget(self.db_label)
 
-        self.effect_combo = QComboBox()
+        self.effect_combo = ComboBox()
         self.effect_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.effect_combo.setToolTip(t("轨道内置效果：无 / 延迟 / 混响"))
         for key, label in TRACK_EFFECTS:
@@ -913,6 +915,7 @@ class MixerPanel(QWidget):
         hint_row.setSpacing(8)
         self.hint = QLabel(t("点击通道条选中轨道 · 双击打开均衡与压缩设置"))
         self.hint.setObjectName("mixerHint")
+        self.hint.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         hint_row.addWidget(self.hint, 1)
         self.add_bus_btn = QToolButton()
         self.add_bus_btn.setObjectName("addBusBtn")
@@ -1077,7 +1080,7 @@ class ChannelDialog(QDialog):
         row = QHBoxLayout()
         row.setSpacing(6)
         row.addWidget(QLabel(t("预设")))
-        combo = QComboBox()
+        combo = ComboBox()
         combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         combo.addItem(t("选择预设…"), "")
         for key in PRESET_KEYS:
@@ -1139,7 +1142,7 @@ class ChannelDialog(QDialog):
         grid.setContentsMargins(0, 4, 0, 0)
         grid.setHorizontalSpacing(10)
         grid.setVerticalSpacing(6)
-        self.sidechain_combo = QComboBox()
+        self.sidechain_combo = ComboBox()
         self.sidechain_combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.sidechain_combo.addItem(t("无（自身）"), "")
         for other in self.other_tracks or []:

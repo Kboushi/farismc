@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Secuenciador por pasos (pistas de batería)</a>
       <a href="keyboard.html">Piano virtual, pads de batería y teclado del ordenador</a>
       <a href="recording.html">Grabación y cuantización</a>
+      <a href="audio.html">Pistas de audio y grabación</a>
       <a href="lyrics.html">Voces y letras</a>
+      <a href="performance.html">Expresión, herramientas rítmicas y acordes</a>
+      <a href="arrange.html">Arreglo, clips, marcadores y mapa de tempo</a>
       <p class="group">Sonido y salida</p>
       <a href="transport.html">Reproducción, bucle y metrónomo</a>
       <a href="instruments.html">Instrumentos, efectos y extensiones</a>
       <a href="mixer.html">Mezclador: EQ, compresión, buses y envíos</a>
       <a href="automation.html">Curvas de automatización</a>
       <a href="midi.html">Importación, exportación MIDI y teclado externo</a>
-      <a href="export.html">Exportar WAV</a>
+      <a href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Documentación</a> / Descripción de la interfaz e inicio rápido</p>
+<p class="crumb"><a href="../index.html">Documentación</a> / Descripción de la interfaz e inicio rápido</p>
     <h1>Descripción de la interfaz e inicio rápido</h1>
-    <p class="lead">Este capítulo te presenta primero la interfaz principal de FarisMC: qué hace cada una de sus 9 áreas, qué contiene cada uno de los 7 menús y cómo completar en unos minutos el flujo íntegro «escribir notas → añadir batería → reproducir → exportar». Los capítulos siguientes desarrollan cada función una por una.</p>
+    <p class="lead">Este capítulo te presenta primero la interfaz principal de FarisMC: qué hace cada una de sus 10 áreas (incluido el panel Inspector), qué contiene cada uno de los 8 menús y cómo completar en unos minutos el flujo íntegro «escribir notas → añadir batería → reproducir → exportar». Los capítulos siguientes desarrollan cada función una por una.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -75,26 +78,27 @@
     </div>
 
     <h2 id="layout">2. Vista general de la interfaz principal</h2>
-    <p>La siguiente imagen general de la interfaz principal señala con 9 números azules las áreas principales de FarisMC (el proyecto de ejemplo tiene 7 pistas abiertas y está seleccionada la pista 2, la pista vocal «Vocal»).</p>
+    <p>La siguiente imagen general de la interfaz principal señala con 10 números azules las áreas principales de FarisMC (el proyecto de ejemplo tiene 7 pistas abiertas y está seleccionada la pista 2, la pista vocal «Vocal»; el panel Inspector de la derecha muestra los ajustes de instrumento de esa pista).</p>
 
     <figure class="shot">
-      <img src="../../images/interface-overview.png" alt="Vista general de la interfaz principal de FarisMC con 9 llamadas numeradas">
-      <figcaption><b>Figura 1-1</b>　Vista general de la interfaz principal: los números 1–9 corresponden a las 9 áreas de la tabla siguiente (interfaz en inglés, tema oscuro)</figcaption>
+      <img src="../../images/interface-overview.png" alt="Vista general de la interfaz principal de FarisMC con 10 llamadas numeradas">
+      <figcaption><b>Figura 1-1</b>　Vista general de la interfaz principal: los números 1–10 corresponden a las 10 áreas de la tabla siguiente (interfaz en inglés, tema oscuro)</figcaption>
     </figure>
 
     <div class="table-wrap">
       <table>
         <thead><tr><th>N.º</th><th>Área</th><th>Nombre en la interfaz (inglés)</th><th>Función</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>Barra de menús</td><td>File / Edit / Play / Tracks / View / MIDI / Help</td><td>Acceso a todas las funciones: crear, abrir y guardar; deshacer y rehacer; ajustes de reproducción; operaciones de pista; vista, tema e idioma; entrada MIDI; ayuda.</td></tr>
-          <tr><td>2</td><td>Barra de herramientas principal</td><td>Play / Stop / Record / Loop, BPM, Time Signature, Metronome, Quantize 1/16, Mixer, Automation, Position, Master, Export WAV, Settings</td><td>Las operaciones más frecuentes, a un solo clic; consulta la tabla siguiente.</td></tr>
-          <tr><td>3</td><td>Lista de pistas</td><td>Tracks</td><td>Muestra todas las tarjetas de pista: número, nombre, tipo, M / S, instrumento, volumen, panorámica y efectos; abajo está «+ Add Track (añadir pista)».</td></tr>
-          <tr><td>4</td><td>Barra de título del editor</td><td>Melody Track · Vocal / Drum Track · … / Mixer · 7 tracks / Automation · Vocal</td><td>Muestra el nombre del editor actual y las indicaciones de uso; en los modos de piano roll y secuenciador por pasos también muestra la velocidad de la nota seleccionada (Velocity), la cuadrícula de ajuste (Snap) y los botones de zoom de la línea de tiempo (en los modos de mezclador y automatización estos controles aparecen atenuados y desactivados).</td></tr>
-          <tr><td>5</td><td>Área de trabajo del editor</td><td>Piano Roll / Step Sequencer / Mixer / Automation</td><td>Cambia según la pista y la vista activas: las pistas melódicas muestran el piano roll (teclado de piano a la izquierda, regla de compases arriba y notas azules en la cuadrícula) y las pistas de batería muestran el secuenciador por pasos; al pulsar «Mixer (mezclador)» o «Automation (automatización)» en la barra de herramientas, esta zona pasa a mostrar, respectivamente, el mezclador y el editor de curvas de automatización.</td></tr>
-          <tr><td>6</td><td>Franja de velocidad</td><td>Velocity</td><td>Zona de edición de la velocidad situada en la parte inferior del piano roll: arrastra las barras verticales para ajustar la velocidad de las notas correspondientes (se muestra u oculta en View → Show Velocity Lane, Ver → Mostrar franja de velocidad).</td></tr>
-          <tr><td>7</td><td>Tarjeta de letras</td><td>Lyrics</td><td>Panel de letras siempre visible bajo el editor: muestra el progreso por compás, la frase anterior / la frase actual / la frase siguiente, los coros de fondo, la traducción por compás y las voces compuestas; en la esquina superior derecha tiene «Edit Lyrics… (editar letras…)». Se oculta cuando está seleccionada una pista de batería.</td></tr>
-          <tr><td>8</td><td>Piano virtual / pads de batería</td><td>Virtual Piano / Drum Pads</td><td>Con una pista melódica seleccionada muestra el piano virtual (C3–C5, se puede tocar con el teclado del ordenador); con una pista de batería seleccionada muestra 24 pads de batería.</td></tr>
+          <tr><td>1</td><td>Barra de menús</td><td>File / Edit / Play / Tracks / Arrange / View / MIDI Input / Help</td><td>Acceso a todas las funciones: crear, abrir y guardar; deshacer y rehacer; ajustes de reproducción; operaciones de pista; arreglo / marcadores / mapa de tempo; vista, tema e idioma; entrada MIDI; ayuda.</td></tr>
+          <tr><td>2</td><td>Barra de herramientas principal</td><td>Play / Stop / Record / Loop, BPM, Time Signature, Metronome, Quantize 1/16, Mixer, Automation, Arrange, Position, Master, Export Audio, Settings</td><td>Las operaciones más frecuentes, a un solo clic; consulta la tabla siguiente.</td></tr>
+          <tr><td>3</td><td>Lista de pistas</td><td>Tracks</td><td>Muestra todas las tarjetas de pista: número, nombre, etiqueta de tipo (Melody / Drum Machine / Audio), M / S, instrumento, volumen, panorámica y efecto; abajo está «+ Add Track (añadir pista)».</td></tr>
+          <tr><td>4</td><td>Barra de título del editor</td><td>Melody Track · Vocal / Drum Track · … / Audio track · … / Mixer · 7 tracks / Automation · Vocal / Arrangement · 7 tracks · 24 bars</td><td>Muestra el nombre del editor actual y las indicaciones de uso; en los modos de piano roll y secuenciador por pasos también muestra la velocidad de la nota seleccionada (Velocity), la cuadrícula de ajuste (Snap) y los botones de zoom de la línea de tiempo (Snap aparece atenuado en los modos de mezclador, automatización, arreglo y pista de audio; el zoom aparece atenuado en los modos de mezclador y automatización).</td></tr>
+          <tr><td>5</td><td>Área de trabajo del editor</td><td>Piano Roll / Step Sequencer / Mixer / Automation / Arrangement</td><td>Cambia según la pista y la vista activas: las pistas melódicas muestran el piano roll (teclado de piano a la izquierda, regla de compases arriba y notas azules en la cuadrícula), las pistas de batería muestran el secuenciador por pasos y las pistas de audio muestran la línea de tiempo de clips de audio; al pulsar «Mixer (mezclador)», «Automation (automatización)» o «Arrange (arreglo)» en la barra de herramientas, esta zona pasa a mostrar, respectivamente, el mezclador, el editor de curvas de automatización o la vista de arreglo de toda la canción.</td></tr>
+          <tr><td>6</td><td>Franja de velocidad</td><td>Velocity</td><td>Zona de edición de la velocidad situada en la parte inferior del piano roll: arrastra las barras verticales para ajustar la velocidad de las notas correspondientes. View → Show Velocity Lane (Ver → Mostrar franja de velocidad), Show Pitch Bend Lane (mostrar franja de pitch bend) y Show Modulation Lane (mostrar franja de modulación) añaden debajo del piano roll la franja de velocidad y las dos franjas de control (pitch bend ±2 semitonos, modulación CC1).</td></tr>
+          <tr><td>7</td><td>Tarjeta de letras</td><td>Lyrics</td><td>Panel de letras siempre visible bajo la lista de pistas: muestra el progreso por compás, la frase anterior / la frase actual / la frase siguiente, los coros de fondo, la traducción por compás y las voces compuestas; en la esquina superior derecha tiene «Edit Lyrics… (editar letras…)». Muestra «No lyrics yet» (aún no hay letras) cuando la pista actual no tiene letras.</td></tr>
+          <tr><td>8</td><td>Piano virtual / pads de batería</td><td>Virtual Piano / Drum Pads</td><td>Con una pista melódica seleccionada muestra el piano virtual (C3–C5, se puede tocar con el teclado del ordenador); con una pista de batería seleccionada muestra 24 pads de batería; se oculta cuando hay una pista de audio seleccionada.</td></tr>
           <tr><td>9</td><td>Barra de estado y nivel de salida</td><td>Status bar &amp; Output Level</td><td>A la izquierda muestra el mensaje de resultado de la última operación; a la derecha está el vúmetro de salida (Level Meter).</td></tr>
+          <tr><td>10</td><td>Panel Inspector</td><td>Inspector</td><td>El panel del borde derecho para la pista melódica seleccionada: parámetros de instrumento (Attack, Decay, Sustain, Release, Cutoff, Resonance, Detune, Mix y «Reset Synth Parameters»), arpegiador (Enable Arpeggiator, Mode, Rate, Gate, Octave Range), bloqueo de escala (Enable Scale Lock, Root, Scale) y Sampler (No sample loaded, «Load Sample…», Root Note, Lowest Note, Highest Note, ajustes de bucle). Consulta <a href="instruments.html#inspector">panel Inspector</a>.</td></tr>
         </tbody>
       </table>
     </div>
@@ -106,18 +110,19 @@
         <tbody>
           <tr><td>Play / Pause</td><td><kbd>Espacio</kbd></td><td>Alterna entre reproducir y pausar; el cabezal de reproducción continúa desde la posición actual.</td></tr>
           <tr><td>Stop</td><td>—</td><td>Detiene la reproducción y vuelve al inicio.</td></tr>
-          <tr><td>Record / Stop Recording</td><td><kbd>R</kbd></td><td>Empieza a reproducir y graba lo que toques en el piano virtual; durante la grabación el botón se resalta.</td></tr>
+          <tr><td>Record / Stop Recording</td><td><kbd>R</kbd></td><td>Ayuda contextual «Record: play and input notes into the current melody track with the virtual keyboard (R)» (grabar: reproducir e introducir notas en la pista melódica actual con el piano virtual, R); durante la grabación el botón se resalta. (La grabación con micrófono se inicia en Tracks → Record Audio…, no con este botón.)</td></tr>
           <tr><td>Loop</td><td><kbd>L</kbd></td><td>Reproduce en bucle la región de bucle actual (la región se modifica en «Settings», Ajustes).</td></tr>
-          <tr><td>BPM</td><td>—</td><td>Tempo de 40 a 240 pulsos por minuto.</td></tr>
-          <tr><td>Time Signature</td><td>—</td><td>Elige 4/4 o 3/4.</td></tr>
+          <tr><td>BPM</td><td>—</td><td>Tempo de 40 a 240 pulsos por minuto; edita el primer nodo del mapa de tempo en el compás 1 (consulta <a href="arrange.html#tempo">mapa de tempo y compás</a>).</td></tr>
+          <tr><td>Time Signature</td><td>—</td><td>Elige 4/4 o 3/4; edita el compás base del mapa de tempo.</td></tr>
           <tr><td>Metronome</td><td><kbd>M</kbd></td><td>Emite un clic de guía durante la reproducción; no se graba en el archivo exportado.</td></tr>
-          <tr><td>Quantize 1/16</td><td>—</td><td>Ajusta las notas grabadas a la cuadrícula de 1/16 durante la grabación (se puede activar o desactivar).</td></tr>
-          <tr><td>Mixer</td><td>—</td><td>Cambia el área de edición a la vista del mezclador: tiras de canal, buses, pistas de retorno y tira de salida maestra (se puede marcar; vuelve a pulsarlo para regresar a la edición de notas).</td></tr>
-          <tr><td>Automation</td><td>—</td><td>Cambia el área de edición al editor de curvas de automatización, para que el volumen, la panorámica, la ganancia de EQ, el umbral de compresión, la mezcla seca/húmeda de efectos y el volumen maestro varíen con el tiempo (excluyente con la vista de mezclador; vuelve a pulsarlo para regresar a la edición de notas).</td></tr>
+          <tr><td>Quantize 1/16</td><td>—</td><td>Cuantización de grabación (icono de imán, activada de forma predeterminada): ayuda contextual «Record quantize: snap recorded notes to the 1/16-note grid when on» (cuantización de grabación: ajusta las notas grabadas a la cuadrícula de 1/16 cuando está activada). Durante la grabación, ajusta las notas que tocas a la cuadrícula de 1/16; desactívala para conservar la sincronización exacta.</td></tr>
+          <tr><td>Mixer</td><td>—</td><td>Cambia el área de edición a la vista del mezclador: tiras de canal, buses, pistas de retorno y tira maestra (se puede marcar; vuelve a pulsarlo para regresar a la edición de notas).</td></tr>
+          <tr><td>Automation</td><td>—</td><td>Cambia el área de edición al editor de curvas de automatización, para que el volumen, la panorámica, la ganancia de EQ, el umbral de compresión, la mezcla seca/húmeda de efectos y el volumen maestro varíen con el tiempo (se puede marcar; excluyente con Mixer y Arrange).</td></tr>
+          <tr><td>Arrange</td><td>—</td><td>Ayuda contextual «Arrangement view: song-wide timeline overview (tracks × bars) to manage clips, section markers, tempo map and structure operations» (vista de arreglo: vista general de la línea de tiempo de toda la canción [pistas × compases] para gestionar clips, marcadores de sección, mapa de tempo y operaciones de estructura). Cambia el área de edición a la vista de arreglo (se puede marcar; excluyente con Mixer y Automation); consulta <a href="arrange.html">Arreglo, clips, marcadores y mapa de tempo</a>.</td></tr>
           <tr><td>Position</td><td>—</td><td>Muestra en tiempo real la posición del cabezal de reproducción (compás:tiempo:semicorchea).</td></tr>
           <tr><td>Master (deslizador)</td><td>—</td><td>Volumen maestro de 0 a 100 %, sincronizado con el fader de la salida maestra del mezclador.</td></tr>
-          <tr><td>Export WAV</td><td><kbd>⌘E</kbd></td><td>Exporta la canción como archivo de audio WAV.</td></tr>
-          <tr><td>Settings…</td><td>—</td><td>Abre los ajustes del proyecto: nombre del proyecto, número total de compases y región de bucle.</td></tr>
+          <tr><td>Export Audio</td><td><kbd>⌘E</kbd></td><td>Icono de descarga; ayuda contextual «Export audio: WAV / MP3 / stems, with pre-export peak and loudness analysis (⌘E)» (exportar audio: WAV / MP3 / stems, con análisis de picos y sonoridad previo a la exportación, ⌘E). Abre el cuadro de exportación de audio; consulta <a href="export.html">exportación de audio, stems y masterización</a>.</td></tr>
+          <tr><td>Settings…</td><td>—</td><td>Icono de engranaje; ayuda contextual «Project name, total bars, loop region» (nombre del proyecto, compases totales, región de bucle). Abre los ajustes del proyecto.</td></tr>
         </tbody>
       </table>
     </div>
@@ -134,6 +139,7 @@
       <li><strong>Piano roll</strong>: a la izquierda está el teclado de piano C3–C6 y arriba la regla de compases (1, 2, 3…); cada casilla de la cuadrícula es un paso de ajuste y basta con hacer clic en un espacio vacío para crear una nota.</li>
       <li><strong>Tarjeta de letras</strong>: cuando el instrumento actual no es una voz, en la esquina superior derecha aparece el aviso «Switch to Vocal to hear them» (cambia a una voz Vocal para oírlas), que indica que puedes escribir letras pero solo se cantarán con un instrumento de voz.</li>
       <li><strong>Piano virtual</strong>: en la parte inferior se muestran dos octavas de teclas, de C3 a C5, con las letras del teclado del ordenador; si la fila seleccionada no tiene notas, tocarlo solo sirve para escucharlo.</li>
+      <li><strong>Panel Inspector</strong>: en el borde derecho, el Inspector muestra los parámetros de instrumento de la pista melódica seleccionada (Attack, Decay, Sustain, Release, Cutoff, Resonance, Detune, Mix), el arpegiador, el bloqueo de escala y el Sampler: los cambios se aplican al instante y se pueden deshacer (consulta <a href="instruments.html#inspector">panel Inspector</a>).</li>
     </ul>
 
     <h2 id="first-song">4. Tu primera pieza musical en cinco minutos</h2>
@@ -144,10 +150,12 @@
       <li><strong>Escribe notas en la pista melódica</strong>: haz clic en la pista 1 «Piano» a la izquierda y <strong>haz clic</strong> en un espacio vacío del piano roll para añadir una nota; <strong>mantén pulsado y arrastra</strong> para alargar la nota de una sola vez; <strong>arrastra una nota azul existente</strong> para cambiar su tono y su posición, y <strong>arrastra el borde derecho de la nota</strong> para ajustar su longitud.</li>
       <li><strong>Añade batería a la pista de batería</strong>: haz clic en la pista 2 «Drums» y el área de edición cambia al secuenciador por pasos; <strong>haz clic</strong> en las casillas de cada fila de instrumento (Kick, Snare, Closed Hat…) para añadir o quitar golpes, y <strong>mantén pulsado y arrastra</strong> para pintarlos de forma continua. Con el botón derecho en cualquier compás puedes copiar el ritmo de ese compás a otros compases.</li>
       <li><strong>Escucha y usa el bucle</strong>: pulsa <kbd>Espacio</kbd> para reproducir / pausar; pulsa <kbd>L</kbd> para activar el bucle y reproducir solo dentro de la región de bucle; pulsa <kbd>Return</kbd> para volver al inicio; pulsa <kbd>M</kbd> para activar o desactivar el metrónomo.</li>
-      <li><strong>Ajusta los instrumentos y la mezcla</strong>: en la tarjeta de la pista elige el instrumento, arrastra «Volume (volumen)» y «Pan (panorámica)» y elige «Effect (efecto)»; si necesitas ajustes más precisos, pulsa «Mixer (mezclador)» en la barra de herramientas y configura para la pista el ecualizador (EQ), el compresor (Compressor, con preajustes y sidechain), el envío (Send) y el bus (Bus), y después ajusta el volumen maestro y el interruptor del limitador. Si quieres que algún parámetro varíe automáticamente a lo largo de los compases, cambia en la barra de herramientas a «Automation (automatización)» y dibuja una curva.</li>
+      <li><strong>Ajusta los instrumentos y la mezcla</strong>: en la tarjeta de la pista elige el instrumento, arrastra «Volume (volumen)» y «Pan (panorámica)» y elige «Effect (efecto)»; afina el sonido en el panel <strong>Inspector</strong> de la derecha (Attack, Decay, Sustain, Release, Cutoff, Resonance, Detune, Mix, además de los interruptores del arpegiador y del bloqueo de escala). Si necesitas ajustes más precisos, pulsa «Mixer (mezclador)» en la barra de herramientas y configura para la pista el ecualizador (EQ), el compresor (Compressor, con preajustes y sidechain), el envío (Send) y el bus (Bus), y después ajusta el volumen maestro y el interruptor del limitador. Si quieres que algún parámetro varíe automáticamente a lo largo de los compases, cambia en la barra de herramientas a «Automation (automatización)» y dibuja una curva.</li>
       <li><strong>Añade voces y letras (opcional)</strong>: cambia el instrumento de una pista melódica a «Vocal» o «Male Vocal (voz masculina)» y pulsa «Edit Lyrics… (editar letras…)» en la tarjeta de letras para escribir las letras y su traducción compás a compás.</li>
-      <li><strong>Exporta</strong>: pulsa <kbd>⌘E</kbd> o haz clic en el icono de exportar de la barra de herramientas para exportar a WAV; en el menú «File (Archivo)» también puedes exportar <code>.mid</code>.</li>
-      <li><strong>Guarda el proyecto</strong>: pulsa <kbd>⌘S</kbd> para guardarlo como archivo <code>.fmc</code>. A partir de ese momento, FarisMC guardará automáticamente mientras sigas editando y te propondrá recuperar el trabajo si la aplicación se cierra de forma inesperada.</li>
+      <li><strong>Añade audio y expresión (opcional)</strong>: <strong>Tracks → Record Audio…</strong> graba el micrófono en una pista de audio, y <strong>File → Import Audio…</strong> incorpora archivos WAV / AIFF / FLAC / MP3 (haz doble clic en un clip para ajustar fundidos, ganancia, tono y estiramiento temporal; consulta <a href="audio.html">pistas de audio y grabación</a>). Toca un teclado MIDI para grabar pitch bend y modulación en las franjas de pitch bend / modulación (menú View) y modela el ritmo con <strong>Tracks → Rhythm &amp; Quantize Tools…</strong> (cuantizar, swing, groove, humanizar) o marca armonías con el <strong>editor de acordes</strong> (consulta <a href="performance.html">expresión, herramientas rítmicas y acordes</a>).</li>
+      <li><strong>Modela el arreglo (opcional)</strong>: pulsa <strong>Arrange</strong> en la barra de herramientas para ver toda la canción; arrastra los clips para moverlos (mantén pulsada Option para copiarlos), arrastra el borde de un clip para recortarlo y haz clic en un clip para saltar a su editor. Arrastra en la regla de compases para seleccionar compases y usa el menú <strong>Arrange</strong> para copiar, pegar, insertar, eliminar o mover compases, o para duplicar a la mitad / reducir a la mitad la estructura; añade marcadores de sección con «Add section marker…» y cambios de tempo o de compás con «Tempo &amp; meter map…» (consulta <a href="arrange.html">arreglo, clips, marcadores y mapa de tempo</a>).</li>
+      <li><strong>Exporta</strong>: pulsa <kbd>⌘E</kbd> o haz clic en el icono de descarga de la barra de herramientas para abrir el cuadro <strong>Export Audio</strong>, donde eliges WAV (16 / 24 bits, coma flotante de 32 bits; 44.1 / 48 / 96 kHz), MP3 o stems, el rango de exportación y el análisis previo opcional; configura primero «File → Mastering…» si quieres un ecualizador maestro, un compresor de bus, un limitador brickwall y un objetivo de sonoridad. En el menú «File (Archivo)» también puedes exportar <code>.mid</code>.</li>
+      <li><strong>Guarda el proyecto</strong>: pulsa <kbd>⌘S</kbd> para guardarlo como archivo <code>.fmc</code>; «File → Collect Files and Save As…» copia todos los archivos de audio referenciados en la carpeta del proyecto. A partir de ese momento, FarisMC guardará automáticamente mientras sigas editando y te propondrá recuperar el trabajo si la aplicación se cierra de forma inesperada.</li>
     </ol>
 
     <figure class="shot">
@@ -156,24 +164,28 @@
     </figure>
 
     <h2 id="menus">5. La barra de menús de un vistazo</h2>
-    <p>La barra de menús superior de FarisMC tiene 7 menús y en ella encontrarás el acceso a casi todas las operaciones. La siguiente tabla enumera todos los elementos por menú:</p>
+    <p>La barra de menús superior de FarisMC tiene 8 menús y en ella encontrarás el acceso a casi todas las operaciones. La siguiente tabla enumera todos los elementos por menú:</p>
 
     <div class="table-wrap">
       <table>
         <thead><tr><th>Menú</th><th>Elementos del menú</th><th>Descripción</th></tr></thead>
         <tbody>
           <tr>
-            <td rowspan="3"><strong>File (Archivo)</strong></td>
-            <td>New (Nuevo) <kbd>⌘N</kbd>, Open… (Abrir…) <kbd>⌘O</kbd>, Import Project (Merge Tracks)… (Importar proyecto [fusionar pistas]…) <kbd>⇧⌘I</kbd>, Save (Guardar) <kbd>⌘S</kbd>, Save As… (Guardar como…) <kbd>⇧⌘S</kbd>, Recent Files (Archivos recientes), Quit (Salir) <kbd>⌘Q</kbd></td>
-            <td>Apertura, guardado y fusión de archivos de proyecto; consulta <a href="projects.html">Gestión de proyectos</a>.</td>
+            <td rowspan="4"><strong>File (Archivo)</strong></td>
+            <td>New (Nuevo) <kbd>⌘N</kbd>, Open… (Abrir…) <kbd>⌘O</kbd>, Import Project (Merge Tracks)… (Importar proyecto [fusionar pistas]…) <kbd>⇧⌘I</kbd>, Save (Guardar) <kbd>⌘S</kbd>, Save As… (Guardar como…) <kbd>⇧⌘S</kbd>, Recent Files (Archivos recientes), Example Projects (proyectos de ejemplo), Quit (Salir) <kbd>⌘Q</kbd></td>
+            <td>Apertura, guardado, fusión de archivos de proyecto y proyectos de ejemplo; consulta <a href="projects.html">Gestión de proyectos</a>.</td>
           </tr>
           <tr>
-            <td>Export WAV (Exportar WAV) <kbd>⌘E</kbd>, Export MIDI… (Exportar MIDI…), Import MIDI… (Importar MIDI…)</td>
-            <td>Exportar audio / MIDI e importar MIDI; consulta <a href="export.html">Exportar WAV</a> y <a href="midi.html">MIDI</a>.</td>
+            <td>Import Extension Pack… (importar paquete de voz…), Download Neural Voice Runtime… (descargar el entorno de voz neuronal…)</td>
+            <td>Instala paquetes de extensiones vocales externas y el entorno de voz neuronal; consulta <a href="instruments.html">instrumentos, efectos y extensiones</a>.</td>
           </tr>
           <tr>
-            <td>Settings… (Ajustes…)</td>
-            <td>Nombre del proyecto, número total de compases y región de bucle; consulta <a href="projects.html#settings">Ajustes del proyecto</a>.</td>
+            <td>Export Audio (Exportar audio) <kbd>⌘E</kbd>, Export MIDI… (Exportar MIDI…), Import MIDI… (Importar MIDI…), Import Audio… (Importar audio…)</td>
+            <td>Exportar audio (WAV / MP3 / stems) o MIDI, importar MIDI como pistas e importar archivos de audio como clips de audio; consulta <a href="export.html">exportación de audio, stems y masterización</a>, <a href="midi.html">MIDI</a> y <a href="audio.html">pistas de audio y grabación</a>.</td>
+          </tr>
+          <tr>
+            <td>Mastering… (Masterización…), Collect Files and Save As… (reunir archivos y guardar como…), Settings… (Ajustes…)</td>
+            <td>La cadena de masterización; reunir los archivos de audio en una carpeta de proyecto; nombre del proyecto, número total de compases y región de bucle. Consulta <a href="export.html#mastering">masterización</a>, <a href="audio.html#files">archivos de audio y portabilidad de proyectos</a> y <a href="projects.html#settings">ajustes del proyecto</a>.</td>
           </tr>
           <tr>
             <td><strong>Edit (Edición)</strong></td>
@@ -182,28 +194,33 @@
           </tr>
           <tr>
             <td><strong>Play (Reproducción)</strong></td>
-            <td>Play / Pause (Reproducir / Pausar) <kbd>Espacio</kbd>, Stop (Detener), Record (Grabar) <kbd>R</kbd>, Return to Start (Volver al inicio) <kbd>Return</kbd>; Loop (Bucle) <kbd>L</kbd>, Metronome (Metrónomo) <kbd>M</kbd>, Quantize 1/16 (Cuantizar 1/16)</td>
-            <td>Transporte, bucle, metrónomo y cuantización de la grabación; consulta <a href="transport.html">Reproducción, bucle y metrónomo</a> y <a href="recording.html">Grabación y cuantización</a>.</td>
+            <td>Play (Reproducir) <kbd>Espacio</kbd>, Stop (Detener), Record (Grabar) <kbd>R</kbd>, Go to Start (ir al inicio) <kbd>Return</kbd>; Loop (Bucle) <kbd>L</kbd>, Metronome (Metrónomo) <kbd>M</kbd>, Quantize 1/16 (Cuantizar 1/16)</td>
+            <td>Transporte, bucle, metrónomo y cuantización de grabación; consulta <a href="transport.html">Reproducción, bucle y metrónomo</a> y <a href="recording.html">Grabación y cuantización</a>.</td>
           </tr>
           <tr>
             <td><strong>Tracks (Pistas)</strong></td>
-            <td>Add Melody Track (añadir pista melódica), Add Drum Track (añadir pista de batería), Add Bus Track (Bus) (añadir pista de bus); Rename Current Track… (renombrar la pista actual…), Edit Lyrics… (editar letras…), Mixer Channel (EQ / Compressor)… (canal del mezclador: EQ / compresor…), Reset Track Mix Settings (restablecer la mezcla de la pista actual); Duplicate Current Track (duplicar la pista actual), Move Current Track Up (subir la pista actual), Move Current Track Down (bajar la pista actual), Delete Current Track (eliminar la pista actual)</td>
-            <td>Todas las operaciones de la lista de pistas; consulta <a href="tracks.html">Gestión de pistas</a>, <a href="lyrics.html">Voces y letras</a> y <a href="mixer.html">Mezclador</a>.</td>
+            <td>Add Melody Track (añadir pista melódica), Add Drum Track (añadir pista de batería), Add Audio Track (añadir pista de audio), Record Audio… (grabar audio…), Add Bus Track (Bus) (añadir pista de bus); Rename Current Track… (renombrar la pista actual…), Edit Lyrics… (editar letras…), Rhythm &amp; Quantize Tools… (herramientas de ritmo y cuantización…), Chord Editor… (editor de acordes…), Load Sample… (cargar muestra…), Channel (EQ / Compressor)… (canal: EQ / compresor…), Reset Track Mix Settings (restablecer la mezcla de la pista actual); Duplicate Current Track (duplicar la pista actual), Move Current Track Up (subir la pista actual), Move Current Track Down (bajar la pista actual), Delete Current Track (eliminar la pista actual)</td>
+            <td>Todas las operaciones de la lista de pistas, grabación con micrófono, herramientas de ritmo, acordes y carga del sampler; consulta <a href="tracks.html">Gestión de pistas</a>, <a href="audio.html#record">grabación de audio</a>, <a href="performance.html">Expresión, herramientas rítmicas y acordes</a>, <a href="lyrics.html">Voces y letras</a> y <a href="mixer.html">Mezclador</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>Arrange (Arreglo)</strong></td>
+            <td>Arrange (vista de arreglo); Add section marker… (añadir marcador de sección…), Markers… (marcadores…), Tempo &amp; meter map… (mapa de tempo y compás…); Copy selected bars (copiar compases seleccionados) <kbd>⇧⌘C</kbd>, Paste bars (pegar compases) <kbd>⇧⌘V</kbd>, Insert empty bars (insertar compases vacíos), Delete selected bars (eliminar compases seleccionados), Move selected bars to playhead (mover los compases seleccionados al cabezal de reproducción), Double structure (duplicar la estructura), Halve structure (reducir la estructura a la mitad)</td>
+            <td>Vista de arreglo, marcadores de sección, ventana de marcadores, mapa de tempo y compás y operaciones de estructura por rangos de compases; consulta <a href="arrange.html">Arreglo, clips, marcadores y mapa de tempo</a>.</td>
           </tr>
           <tr>
             <td><strong>View (Ver)</strong></td>
-            <td>Zoom In Timeline (ampliar la línea de tiempo) <kbd>⌘=</kbd>, Zoom Out Timeline (reducir la línea de tiempo) <kbd>⌘−</kbd>; Show Velocity Lane (mostrar franja de velocidad); Mixer (mezclador); Automation (automatización); Theme ▸ (Tema: System / Light / Dark, es decir, según el sistema / claro / oscuro); Language ▸ (Idioma: 简体中文 / English / العربية / Deutsch / Français / Español)</td>
-            <td>Zoom, franja de velocidad, vistas de mezclador y automatización, tema e idioma; consulta <a href="appearance.html">Apariencia, idioma y atajos</a>, <a href="mixer.html">Mezclador</a> y <a href="automation.html">Curvas de automatización</a>.</td>
+            <td>Zoom In Timeline (ampliar la línea de tiempo) <kbd>⌘=</kbd>, Zoom Out Timeline (reducir la línea de tiempo) <kbd>⌘−</kbd>; Show Velocity Lane (mostrar franja de velocidad), Show Pitch Bend Lane (mostrar franja de pitch bend), Show Modulation Lane (mostrar franja de modulación); Mixer (mezclador); Automation (automatización); Arrange (arreglo); Theme ▸ (Tema: System / Light / Dark, es decir, según el sistema / claro / oscuro); Language ▸ (Idioma: 简体中文 / English / العربية / Deutsch / Français / Español)</td>
+            <td>Zoom, franjas y vistas, tema e idioma; consulta <a href="appearance.html">Apariencia, idioma y atajos</a>, <a href="piano-roll.html">Piano roll</a>, <a href="performance.html#lanes">Franjas de control</a>, <a href="mixer.html">Mezclador</a>, <a href="automation.html">Curvas de automatización</a> y <a href="arrange.html">Arreglo</a>.</td>
           </tr>
           <tr>
-            <td><strong>MIDI</strong></td>
+            <td><strong>MIDI Input (Entrada MIDI)</strong></td>
             <td>Enable External MIDI Input (activar entrada MIDI externa), Refresh MIDI Devices (actualizar dispositivos MIDI), Device List (lista de dispositivos; si no se detecta ninguno, indica que no hay dispositivos de entrada MIDI)</td>
             <td>Interruptor y actualización de dispositivos del teclado MIDI externo; consulta <a href="midi.html#device">Teclado MIDI externo</a>.</td>
           </tr>
           <tr>
             <td><strong>Help (Ayuda)</strong></td>
             <td>Keyboard Shortcuts (atajos de teclado), About FarisMC (acerca de FarisMC)</td>
-            <td>Abre el diálogo de atajos de teclado y el diálogo Acerca de; consulta <a href="appearance.html#shortcuts">Referencia de atajos de teclado</a>.</td>
+            <td>Abre el diálogo de atajos agrupados y el diálogo Acerca de; consulta <a href="appearance.html#shortcuts">Referencia de atajos de teclado</a>.</td>
           </tr>
         </tbody>
       </table>
@@ -215,13 +232,14 @@
         <thead><tr><th>Acción</th><th>Efecto</th><th>Dónde se usa</th></tr></thead>
         <tbody>
           <tr><td>Clic</td><td>Seleccionar una pista, seleccionar una nota, alternar un golpe de batería, situar el cabezal de reproducción (clic en la regla)</td><td>Global / piano roll / secuenciador por pasos</td></tr>
-          <tr><td>Doble clic</td><td>Pista: renombrar; tira de canal del mezclador: abrir los ajustes de EQ y compresión; curva de automatización: eliminar un nodo; piano roll: ninguno</td><td>Lista de pistas / mezclador / automatización</td></tr>
-          <tr><td>Arrastrar</td><td>Mover notas, ajustar su longitud, pintar golpes de batería, arrastrar la franja de velocidad, arrastrar faders y deslizadores</td><td>Piano roll / secuenciador por pasos / mezclador</td></tr>
-          <tr><td>Clic derecho</td><td>Abrir el menú contextual (notas, golpes / compases de batería, tarjeta de pista); curva de automatización: eliminar un nodo</td><td>Piano roll / secuenciador por pasos / lista de pistas / automatización</td></tr>
+          <tr><td>Doble clic</td><td>Pista: renombrar; tira de canal del mezclador: abrir los ajustes de EQ y compresión; curva de automatización: eliminar un nodo; vista de arreglo: un clip melódico / de batería salta a su editor en ese compás, y un clip de audio abre sus propiedades; ventana de marcadores: saltar al marcador</td><td>Lista de pistas / mezclador / automatización / arreglo</td></tr>
+          <tr><td>Arrastrar</td><td>Mover notas, ajustar su longitud, pintar golpes de batería, arrastrar la franja de velocidad, arrastrar faders y deslizadores; en la vista de arreglo, arrastra los clips para moverlos y sus bordes para recortarlos; arrastra en la regla de compases para seleccionar un rango de compases</td><td>Piano roll / secuenciador por pasos / mezclador / arreglo</td></tr>
+          <tr><td><kbd>Option</kbd> + arrastrar</td><td>Copiar un clip en lugar de moverlo (los clips melódicos / de batería se ajustan a compases enteros; los clips de audio se ajustan a ¼ de tiempo)</td><td>Arreglo</td></tr>
+          <tr><td>Clic derecho</td><td>Abrir el menú contextual (notas, golpes / compases de batería, tarjeta de pista, clips de la vista de arreglo y un marcador de sección de la regla del arreglo para editarlo); curva de automatización: eliminar un nodo</td><td>Piano roll / secuenciador por pasos / lista de pistas / automatización / arreglo</td></tr>
           <tr><td><kbd>Shift</kbd> + clic / arrastrar</td><td>Añadir o quitar notas de la selección; arrastrar en una zona vacía para seleccionar varias notas con un recuadro</td><td>Piano roll</td></tr>
-          <tr><td><kbd>⌘</kbd> (Command de macOS)</td><td>El símbolo ⌘ que aparece en los menús es la tecla Command; <kbd>⌘</kbd> + rueda / trackpad hace zoom en la línea de tiempo</td><td>Piano roll</td></tr>
-          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Eliminar las notas seleccionadas</td><td>Piano roll</td></tr>
-          <tr><td><kbd>Esc</kbd></td><td>Cancelar el arrastre o el pintado en curso, o cancelar la selección</td><td>Piano roll / secuenciador por pasos</td></tr>
+          <tr><td><kbd>⌘</kbd> (Command de macOS)</td><td>El símbolo ⌘ que aparece en los menús es la tecla Command; <kbd>⌘</kbd> + rueda / trackpad hace zoom en la línea de tiempo; en la vista de arreglo, <kbd>Ctrl</kbd> + rueda hace zoom y <kbd>Shift</kbd> + rueda desplaza en horizontal</td><td>Piano roll / arreglo</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Eliminar las notas seleccionadas, o el clip seleccionado en la vista de arreglo (tanto clips melódicos / de batería como clips de audio; se deshace con ⌘Z)</td><td>Piano roll / arreglo</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Cancelar el arrastre o el pintado en curso, o cancelar la selección (en la vista de arreglo también cancela la selección de rango de compases)</td><td>Piano roll / secuenciador por pasos / arreglo</td></tr>
           <tr><td>Letras del teclado del ordenador</td><td>Tocar el piano virtual o activar los pads de batería (con una pista melódica / de batería seleccionada)</td><td>Global (cuando ningún campo de texto tiene el foco)</td></tr>
         </tbody>
       </table>
@@ -233,14 +251,17 @@
       <li>¿Quieres empezar ya a escribir melodías o batería? Consulta <a href="piano-roll.html">Piano roll (pistas melódicas)</a> y <a href="drum-machine.html">Secuenciador por pasos (pistas de batería)</a>.</li>
       <li>¿Quieres que una voz cante las letras? Consulta <a href="lyrics.html">Voces y letras</a>.</li>
       <li>¿Quieres que la canción suene más llena y equilibrada? Consulta <a href="mixer.html">Mezclador</a> y <a href="automation.html">Curvas de automatización</a>.</li>
-      <li>¿Quieres exportar tu trabajo como audio o MIDI? Consulta <a href="export.html">Exportar WAV</a> y <a href="midi.html">MIDI</a>.</li>
+      <li>¿Quieres grabar una voz o un instrumento, o trabajar con archivos de audio? Consulta <a href="audio.html">Pistas de audio y grabación</a>.</li>
+      <li>¿Quieres modelar el ritmo, construir acordes, usar el arpegiador o añadir pitch bend / modulación? Consulta <a href="performance.html">Expresión, herramientas rítmicas y acordes</a>.</li>
+      <li>¿Quieres gestionar clips, repetir o eliminar secciones enteras, añadir marcadores de sección o cambiar el tempo a lo largo de la canción? Consulta <a href="arrange.html">Arreglo, clips, marcadores y mapa de tempo</a>.</li>
+      <li>¿Quieres exportar tu trabajo como audio (WAV / MP3 / stems) o MIDI, o configurar la masterización? Consulta <a href="export.html">Exportación de audio, stems y masterización</a> y <a href="midi.html">MIDI</a>.</li>
     </ul>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="../index.html"><span class="lbl">← Volver</span><span class="ttl">Documentación</span></a>
       <a class="next" href="projects.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Gestión de proyectos</span></a>
     </nav>
-    <div class="site-foot">Guía de FarisMC · Válido para FarisMC v0.6.0 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.2.3 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

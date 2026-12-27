@@ -62,9 +62,13 @@ uv run --with pyinstaller pyinstaller \
   --add-data "${BUNDLED_EX}:farismc/assets/examples" \
   --collect-all _sounddevice_data \
   --collect-all pyworld \
+  --collect-all pedalboard \
   --hidden-import pkg_resources \
   --hidden-import _sounddevice \
   --hidden-import sounddevice \
+  --hidden-import aalink \
+  --hidden-import pedalboard_native \
+  --hidden-import farismc.plugin_worker \
   --osx-bundle-identifier "$BUNDLE_ID" \
   --distpath "$DIST" \
   --workpath "$BUILD/pyinstaller/work" \

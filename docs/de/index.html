@@ -10,7 +10,7 @@
 <body>
 <header class="topbar">
   <button class="nav-toggle" id="navToggle" aria-label="Navigation umschalten">☰</button>
-  <a class="brand" href="index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Benutzerhandbuch</span></a>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Benutzerhandbuch</span></a>
   <nav class="topnav">
     <a href="guide/overview.html">Schnellstart</a>
     <details class="lang-menu">
@@ -39,37 +39,43 @@
       <a href="guide/drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
       <a href="guide/keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
       <a href="guide/recording.html">Aufnahme &amp; Quantisierung</a>
+      <a href="guide/audio.html">Audiospuren &amp; Aufnahme</a>
       <a href="guide/lyrics.html">Gesang &amp; Songtext</a>
+      <a href="guide/performance.html">Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</a>
+      <a href="guide/arrange.html">Arrangement, Clips, Markierungen &amp; Tempo Map</a>
       <p class="group">Klang &amp; Ausgabe</p>
       <a href="guide/transport.html">Wiedergabe, Loop &amp; Metronom</a>
       <a href="guide/instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
       <a href="guide/mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
       <a href="guide/automation.html">Automationskurven</a>
       <a href="guide/midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
-      <a href="guide/export.html">WAV-Export</a>
+      <a href="guide/export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="guide/appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
     </nav>
   </aside>
   <main class="content">
     <section class="hero">
-      <p class="eyebrow">FARISMC v0.6.0 · BENUTZERHANDBUCH</p>
+      <p class="eyebrow">FARISMC v1.2.3 · BENUTZERHANDBUCH</p>
       <h1>FarisMC Benutzerhandbuch</h1>
-      <p>FarisMC ist eine Desktop-Musikproduktions-App für macOS. Dieses Handbuch ist nach Funktionen in 15 thematische Kapitel gegliedert: Jede Funktion hat eine eigene Seite mit detaillierten Unterabschnitten und Screenshots der Oberfläche, die Sie Schritt für Schritt – erst das eine, dann das andere – durch jede Aktion führen.</p>
+      <p>FarisMC ist eine Desktop-Musikproduktions-App für macOS. Dieses Handbuch ist nach Funktionen in 18 thematische Kapitel gegliedert: Jede Funktion hat eine eigene Seite mit detaillierten Unterabschnitten und Screenshots der Oberfläche, die Sie Schritt für Schritt – erst das eine, dann das andere – durch jede Aktion führen.</p>
       <div class="hero-tags">
         <span>Melodiespuren · Klavierrollen-Editor</span>
         <span>Drum-Spuren · Step-Sequenzer</span>
+        <span>Audiospuren &amp; Aufnahme</span>
         <span>Gesang &amp; Songtext</span>
+        <span>Ausdruck, Rhythmuswerkzeuge &amp; Arpeggiator</span>
+        <span>Arrangement, Clips, Markierungen &amp; Tempo Map</span>
         <span>Mixer · EQ / Kompression / Sends / Busse</span>
         <span>Automationskurven</span>
-        <span>Aufnahme &amp; Quantisierung</span>
-        <span>MIDI · WAV-Export</span>
+        <span>Klänge · Sampler · Inspector</span>
+        <span>MIDI · WAV- / MP3- / Stems-Export · Mastering</span>
       </div>
     </section>
 
     <figure class="shot hero-figure">
-      <img src="../images/interface-overview.png" alt="Überblick über das FarisMC-Hauptfenster mit 9 nummerierten Markierungen">
-      <figcaption><b>Hauptfenster im Überblick</b>: Die 9 Nummern im Bild stehen der Reihe nach für die Menüleiste, die Hauptwerkzeugleiste, die Spurenliste, die Editor-Titelzeile, den Klavierrollen-Arbeitsbereich, die Velocity-Leiste, die Songtext-Karte, das virtuelle Klavier / die Drum-Pads sowie die Statusleiste und den Ausgangspegel (Details siehe „Oberfläche &amp; Schnellstart“).</figcaption>
+      <img src="../images/interface-overview.png" alt="Überblick über das FarisMC-Hauptfenster mit 10 nummerierten Markierungen">
+      <figcaption><b>Hauptfenster im Überblick</b>: Die 10 Nummern im Bild stehen der Reihe nach für die Menüleiste, die Hauptwerkzeugleiste, die Spurenliste, die Editor-Titelzeile, den Klavierrollen-Arbeitsbereich, die Velocity-Leiste, die Songtext-Karte, das virtuelle Klavier / die Drum-Pads, die Statusleiste und den Ausgangspegel sowie das Inspector-Panel rechts (Details siehe „Oberfläche &amp; Schnellstart“).</figcaption>
     </figure>
 
     <div class="meta-note">
@@ -81,8 +87,9 @@
     <ol class="steps">
       <li><strong>Projekt neu anlegen oder öffnen</strong>: Beim Start von FarisMC erhalten Sie ein leeres Projekt (8 Takte, 120 BPM, zwei leere Spuren – Piano + Drums); über „File“ (Datei) → „Open…“ (Öffnen…) können Sie auch ein vorhandenes <code>.fmc</code>-Projekt oder ein Beispielprojekt öffnen.</li>
       <li><strong>Noten schreiben</strong>: Wählen Sie eine Melodiespur aus und klicken Sie im Klavierrollen-Editor auf eine leere Stelle, um eine Note hinzuzufügen; wählen Sie eine Drum-Spur aus und klicken Sie im Step-Sequenzer auf ein Feld, um einen Schlag hinzuzufügen.</li>
-      <li><strong>Anhören und anpassen</strong>: Drücken Sie die <kbd>Leertaste</kbd> zum Abspielen, wechseln Sie den Klang, ziehen Sie an Lautstärke / Panorama, stellen Sie Delay oder Reverb ein und wechseln Sie bei Bedarf in den Mixer, um EQ, Kompression und Master-Limiter anzupassen.</li>
-      <li><strong>Speichern und exportieren</strong>: Drücken Sie <kbd>⌘S</kbd>, um das Projekt als <code>.fmc</code> zu speichern; im Menü „File“ (Datei) können Sie WAV-Audio oder MIDI-Dateien exportieren.</li>
+      <li><strong>Anhören und anpassen</strong>: Drücken Sie die <kbd>Leertaste</kbd> zum Abspielen, wechseln Sie den Klang, ziehen Sie an Lautstärke / Panorama, stellen Sie Delay oder Reverb ein, stimmen Sie das Instrument im Inspector-Panel rechts fein ab und wechseln Sie bei Bedarf in den Mixer, um EQ, Kompression und Master-Limiter anzupassen.</li>
+      <li><strong>Weitere Stimmen hinzufügen</strong>: Nehmen Sie Audio mit „Tracks → Record Audio…“ auf, binden Sie Dateien über „File → Import Audio…“ ein, formen Sie das Stück mit Clips, Abschnittsmarkierungen und der Tempo-Map in der Arrangement-Ansicht und schärfen Sie Rhythmus, Akkorde und Melodien mit „Tracks → Rhythm &amp; Quantize Tools…“, dem Akkord-Editor, dem Arpeggiator und Scale Lock.</li>
+      <li><strong>Speichern und exportieren</strong>: Drücken Sie <kbd>⌘S</kbd>, um das Projekt als <code>.fmc</code> zu speichern („File → Collect Files and Save As…“ bündelt auch Audiodateien); drücken Sie <kbd>⌘E</kbd>, um den Audioexport zu öffnen und WAV, MP3 oder Stems zu schreiben – optional nach Einrichten des Masterings über „File → Mastering…“.</li>
     </ol>
 
     <h2>Nach Funktionen durchsuchen</h2>
@@ -91,11 +98,11 @@
     <div class="card-grid">
       <a class="card" href="guide/overview.html">
         <h3><span class="num">01</span>Oberfläche &amp; Schnellstart</h3>
-        <p>Die 9 Hauptbereiche, die Menüleiste sowie die Maus- und Tastaturkonventionen kennenlernen und in 5 Minuten Ihr erstes Musikstück fertigstellen.</p>
+        <p>Die 10 Hauptbereiche der Oberfläche (einschließlich Inspector-Panel), die Menüleiste sowie die Maus- und Tastaturkonventionen kennenlernen und in 5 Minuten Ihr erstes Musikstück fertigstellen.</p>
       </a>
       <a class="card" href="guide/projects.html">
         <h3><span class="num">02</span>Projektverwaltung</h3>
-        <p>Neu, Öffnen, Speichern, Zuletzt geöffnet, Projekteinstellungen, Importieren und Zusammenführen, automatisches Speichern und Absturzwiederherstellung.</p>
+        <p>Neu, Öffnen, Speichern, Zuletzt geöffnet, Projekteinstellungen, Importieren und Zusammenführen, Sammeln der Audiodateien in einem Projektordner, automatisches Speichern und Absturzwiederherstellung.</p>
       </a>
     </div>
 
@@ -103,11 +110,11 @@
     <div class="card-grid">
       <a class="card" href="guide/tracks.html">
         <h3><span class="num">03</span>Spurverwaltung</h3>
-        <p>Melodie- / Drum-Spuren hinzufügen, umbenennen, Klang, Lautstärke und Panorama, Stummschalten und Solo, Kopieren, Verschieben und Löschen.</p>
+        <p>Melodie-, Drum-, Audio- und Bus-Spuren; umbenennen, Klang wählen, Lautstärke und Panorama, Stummschalten und Solo, Duplizieren, Verschieben und Löschen.</p>
       </a>
       <a class="card" href="guide/piano-roll.html">
         <h3><span class="num">04</span>Klavierrollen-Editor (Melodiespuren)</h3>
-        <p>Noten erstellen, verschieben und ihre Länge ändern; Mehrfachauswahl, Rahmenauswahl, Velocity-Leiste, Zwischenablage, Zoom und Kontextmenüs.</p>
+        <p>Noten erstellen, verschieben und ihre Länge ändern; Mehrfachauswahl, Rahmenauswahl, Velocity-Leiste, Pitch-Bend- und Modulationsspuren, Zwischenablage, Zoom und Kontextmenü.</p>
       </a>
       <a class="card" href="guide/drum-machine.html">
         <h3><span class="num">05</span>Step-Sequenzer (Drum-Spuren)</h3>
@@ -119,56 +126,68 @@
       </a>
       <a class="card" href="guide/recording.html">
         <h3><span class="num">07</span>Aufnahme &amp; Quantisierung</h3>
-        <p>Mit R die Aufnahme starten, das Spiel auf dem virtuellen Klavier in eine Melodiespur aufnehmen und optional auf 1/16 quantisieren.</p>
+        <p>Mit R die Aufnahme starten, das Spiel auf dem virtuellen Klavier in eine Melodiespur aufnehmen und optional auf 1/16 quantisieren; ein externes MIDI-Keyboard nimmt außerdem Pitch Bend und Modulation auf.</p>
+      </a>
+      <a class="card" href="guide/audio.html">
+        <h3><span class="num">08</span>Audiospuren &amp; Aufnahme</h3>
+        <p>Audiospuren hinzufügen, per Mikrofon aufnehmen, Audio importieren und Clips in der Zeitleiste bearbeiten: Kürzen, Fades, Verstärkung, Tonhöhe, Time Stretch, BPM-Anpassung und die Audiodateien beim Projekt halten.</p>
       </a>
       <a class="card" href="guide/lyrics.html">
-        <h3><span class="num">08</span>Gesang &amp; Songtext</h3>
+        <h3><span class="num">09</span>Gesang &amp; Songtext</h3>
         <p>Songtext-Panel, Takt-für-Takt-Bearbeitungsdialog, Hintergrundgesang, zusammengesetzter Gesang, Takt-für-Takt-Übersetzungen sowie LRC-Import und -Export.</p>
+      </a>
+      <a class="card" href="guide/performance.html">
+        <h3><span class="num">10</span>Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</h3>
+        <p>Pitch-Bend- und Modulationsspuren, Ausdruck mit einem MIDI-Keyboard aufnehmen, Rhythmus- &amp; Quantisierungswerkzeuge (Quantisieren, Swing, Groove, Humanize), der Arpeggiator, Akkord-Editor und Scale Lock.</p>
+      </a>
+      <a class="card" href="guide/arrange.html">
+        <h3><span class="num">11</span>Arrangement, Clips, Markierungen &amp; Tempo Map</h3>
+        <p>Arrangement-Ansicht, Clips (Verschieben, Kopieren, Kürzen, Loopen, Teilen), Taktbereichsauswahl und Struktur-Operationen, Abschnittsmarkierungen, das Markers-Fenster sowie die Tempo- &amp; Taktart-Map.</p>
       </a>
     </div>
 
     <p class="group-title">Klang &amp; Ausgabe</p>
     <div class="card-grid">
       <a class="card" href="guide/transport.html">
-        <h3><span class="num">09</span>Wiedergabe, Loop &amp; Metronom</h3>
+        <h3><span class="num">12</span>Wiedergabe, Loop &amp; Metronom</h3>
         <p>Abspielen / Pause / Stopp, zum Anfang springen, Loop-Bereich, Metronom, Tempo und Taktart.</p>
       </a>
       <a class="card" href="guide/instruments.html">
-        <h3><span class="num">10</span>Klänge, Effekte &amp; Erweiterungen</h3>
-        <p>Überblick über 34 integrierte Klänge, spurinterne Effekte (Delay / Reverb) sowie Installation und Deinstallation von Erweiterungspaketen für externe Gesangsstimmen.</p>
+        <h3><span class="num">13</span>Klänge, Effekte &amp; Erweiterungen</h3>
+        <p>Alle 61 integrierten Klänge in aufklappbaren Kategorien plus der Sampler, das Inspector-Panel (Synth-Parameter, Arpeggiator, Scale Lock, Sampler), spurinterne Effekte (Delay / Reverb) sowie Gesangs-Erweiterungen mit der Neural-Voice-Runtime.</p>
       </a>
       <a class="card" href="guide/mixer.html">
-        <h3><span class="num">11</span>Mixer: EQ, Kompression, Busse &amp; Sends</h3>
-        <p>Kanalzüge, 3-Band-EQ, Kompression und Sidechain, Effekt-Sends und Return-Spuren, Bus-Gruppen, Master-Limiter und Pegelanzeigen.</p>
+        <h3><span class="num">14</span>Mixer: EQ, Kompression, Busse &amp; Sends</h3>
+        <p>Kanalzüge, 3-Band-EQ, Kompression und Sidechain, Effekt-Sends und Return-Spuren, Bus-Gruppen, der Master-Kanalzug und Pegelanzeigen.</p>
       </a>
       <a class="card" href="guide/automation.html">
-        <h3><span class="num">12</span>Automationskurven</h3>
+        <h3><span class="num">15</span>Automationskurven</h3>
         <p>Kurven für Lautstärke, Panorama, EQ-Verstärkung, Kompressor-Schwellenwert, Effekt-Nass/Trocken und Master-Lautstärke zeichnen; lineare / Hold-Interpolation, Einrasten und Rückgängig.</p>
       </a>
       <a class="card" href="guide/midi.html">
-        <h3><span class="num">13</span>MIDI-Import, -Export &amp; externes Keyboard</h3>
-        <p>SMF-Dateien exportieren, .mid-Dateien als Spuren importieren und ein externes MIDI-Keyboard zum Spielen und Aufnehmen aktivieren.</p>
+        <h3><span class="num">16</span>MIDI-Import, -Export &amp; externes Keyboard</h3>
+        <p>SMF-Dateien exportieren (mit Tempo-Map, Taktartwechseln und Abschnittsmarkierungen), .mid-Dateien als Spuren importieren und ein externes MIDI-Keyboard zum Spielen und Aufnehmen von Ausdruck aktivieren.</p>
       </a>
       <a class="card" href="guide/export.html">
-        <h3><span class="num">14</span>WAV-Export</h3>
-        <p>Das gesamte Stück oder nur den Loop-Bereich exportieren und eine 44.1 kHz · 16-Bit- · Stereo-WAV-Datei erzeugen.</p>
+        <h3><span class="num">17</span>Audioexport, Stems &amp; Mastering</h3>
+        <p>WAV (16 / 24 Bit, 32-Bit-Float; 44,1 / 48 / 96 kHz), MP3 (320 kbps mit externem Encoder), Stems pro Spur und die Mastering-Kette (EQ, Bus-Kompressor, Brickwall-Limiter, Loudness-Ziel) – mit Analyse von Spitzenpegel, True Peak und Lautheit vor dem Export.</p>
       </a>
     </div>
 
     <p class="group-title">Einstellungen &amp; Referenz</p>
     <div class="card-grid">
       <a class="card" href="guide/appearance.html">
-        <h3><span class="num">15</span>Darstellung, Sprache &amp; Tastenkürzel</h3>
-        <p>Dunkles / helles / systemabhängiges Design, sechs Oberflächensprachen (简体中文 / English / العربية / Deutsch / Français / Español; Arabisch rechts nach links), Sprachwahl beim ersten Start und über „Ansicht → Sprache“, Velocity-Leiste an/aus, Tastenkürzel-Übersicht und Info.</p>
+        <h3><span class="num">18</span>Darstellung, Sprache &amp; Tastenkürzel</h3>
+        <p>Dunkles / helles / systemabhängiges Design, sechs Oberflächensprachen (简体中文 / English / العربية / Deutsch / Français / Español; Arabisch rechts nach links), Sprachwahl beim ersten Start und über „Ansicht → Sprache“, Anzeige-Optionen für Spuren, gruppierte Tastenkürzel-Übersicht und Info.</p>
       </a>
       <a class="card" href="guide/overview.html#menus">
         <h3><span class="num">Anhang</span>Menüleiste im Überblick</h3>
-        <p>Eine Übersichtstabelle aller Funktionszugänge der 7 Menüs File, Edit, Play, Tracks, View, MIDI und Help.</p>
+        <p>Eine vollständige Übersicht aller Einträge der 8 Menüs: File / Edit / Play / Tracks / Arrange / View / MIDI Input / Help.</p>
       </a>
     </div>
 
     <div class="site-foot">
-      FarisMC Benutzerhandbuch · Gültig für FarisMC v0.6.0 (macOS) · Screenshots in englischer Oberfläche · Quellcode und Fehlerberichte:
+      FarisMC Benutzerhandbuch · Gültig für FarisMC v1.2.3 (macOS) · Screenshots in englischer Oberfläche · Quellcode und Fehlerberichte:
       <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">github.com/Kboushi/farismc</a>
     </div>
   </main>

@@ -38,22 +38,25 @@
       <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
       <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
       <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="audio.html">Audio Tracks &amp; Recording</a>
       <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <a href="performance.html">Expression, Rhythm Tools &amp; Chords</a>
+      <a href="arrange.html">Arrangement, Clips, Markers &amp; Tempo Map</a>
       <p class="group">Sound &amp; Output</p>
       <a href="transport.html">Playback, Loop &amp; Metronome</a>
       <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
       <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
       <a href="automation.html">Automation Curves</a>
       <a class="active" href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
-      <a href="export.html">Export WAV</a>
+      <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Docs Home</a> / MIDI Import, Export &amp; External Keyboard</p>
+<p class="crumb"><a href="../index.html">Docs Home</a> / MIDI Import, Export &amp; External Keyboard</p>
     <h1>MIDI Import, Export &amp; External Keyboard</h1>
-    <p class="lead">MIDI is the universal “sheet music” shared between music programs: it records each note's pitch, position, length, and velocity, plus tempo, time signature, and instrument numbers, but it does not record sound itself. FarisMC can <strong>export the entire project as a <code>.mid</code> file</strong>, and can also <strong>import <code>.mid</code> / <code>.midi</code> files as tracks</strong>; once you connect a USB MIDI keyboard, you can also use real keys to <strong>play, record, and trigger drum pads</strong>. This chapter is organized into three parts: “Export → Import → External Keyboard”.</p>
+    <p class="lead">MIDI is the universal “sheet music” shared between music programs: it records each note's pitch, position, length, and velocity, plus tempo, time signature, and instrument numbers, but it does not record sound itself. FarisMC can <strong>export the entire project as a <code>.mid</code> file</strong> (together with the tempo map, time-signature changes and section markers), and can also <strong>import <code>.mid</code> / <code>.midi</code> files as tracks</strong>; once you connect a USB MIDI keyboard, you can also use real keys to <strong>play, record (notes, pitch bend and modulation) and trigger drum pads</strong>. This chapter is organized into three parts: “Export → Import → External Keyboard”.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -65,7 +68,7 @@
 
     <h3>1.1 Steps to export</h3>
     <ol class="steps">
-      <li>Make sure the current project holds exactly what you want to export (the export includes <strong>all tracks in the current project</strong>, not just the selected track).</li>
+      <li>Make sure the current project holds exactly what you want to export: the export includes <strong>all tracks in the current project</strong> (not just the selected track), the tempo &amp; time-signature map and the section markers. Audio tracks are written as empty tracks (MIDI cannot hold audio), and the arpeggiator is not applied.</li>
       <li>Open the menu <strong>File → Export MIDI…</strong>.</li>
       <li>In the save dialog, confirm the location and file name. The dialog title is “Export MIDI”, the default file name is “<em>Project Title</em>.mid” (for example <code>Lemon Flavor (Original).mid</code>), and the file type is “MIDI File (*.mid *.midi)”. If you leave the file name without an extension, FarisMC adds <code>.mid</code> automatically.</li>
       <li>Click <strong>Save</strong>. On success, the status bar shows “Exported MIDI: <em>name</em> (<em>N</em> tracks)” and a box titled “MIDI Export Complete” appears, containing the export path, format, track count, and resolution, for example:</li>
@@ -84,31 +87,32 @@
     <p>If writing fails (for example, when the destination folder is not writable), an error box titled “MIDI Export Failed” appears with the message “Cannot export MIDI: <em>error</em>”.</p>
 
     <figure class="shot w-300 center">
-      <img src="../images/menu-file.png" alt="English UI File menu: New, Open…, Import Project (Merge Tracks)…, Save, Save As…, Recent Files, and below the separator Export WAV (⌘E), Export MIDI…, Import MIDI…, Settings…, Quit">
-      <figcaption><b>Figure 13-1</b>　The File menu: below the separator come “Export WAV (⌘E)”, “Export MIDI…”, and “Import MIDI…” in that order; section 1 of this chapter uses Export MIDI…, and section 2 uses Import MIDI…</figcaption>
+      <img src="../images/menu-file.png" alt="English UI File menu: New, Open…, Import Project (Merge Tracks)…, Save, Save As…, Recent Files, Example Projects, Import Extension Pack…, Download Neural Voice Runtime…, and below the separator Export Audio (⌘E), Export MIDI…, Import MIDI…, Import Audio…, Mastering…, Collect Files and Save As…, Settings…, Quit">
+      <figcaption><b>Figure 16-1</b>　The File menu: below the separator come “Export Audio (⌘E)”, “Export MIDI…”, “Import MIDI…”, “Import Audio…”, then “Mastering…”, “Collect Files and Save As…”, “Settings…” and “Quit”; section 1 of this chapter uses Export MIDI…, and section 2 uses Import MIDI…</figcaption>
     </figure>
 
     <h3>1.2 What gets exported</h3>
-    <p>The exported <code>.mid</code> file consists of “1 tempo track + 1 track chunk per track”. The tempo track is always placed first in the file and stores only the time signature and tempo; as a result, when you open the file in other software you will see “number of project tracks + 1” tracks, while the <code>tracks</code> value in the dialog is still the project's own track count.</p>
+    <p>The exported <code>.mid</code> file consists of “1 tempo track + 1 track chunk per track”. The tempo track is always placed first in the file and stores the time-signature map, the tempo map and the section markers; as a result, when you open the file in other software you will see “number of project tracks + 1” tracks, while the <code>tracks</code> value in the dialog is still the project's own track count.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Item</th><th>Rule</th></tr></thead>
         <tbody>
           <tr><td>File format</td><td>SMF Type 1 (multi-track format), 480 PPQ resolution; each event encodes its time delta as a variable-length quantity (VLQ).</td></tr>
-          <tr><td>Tempo (BPM)</td><td>Writes a Set Tempo meta event to the tempo track (microseconds per beat = 60,000,000 ÷ BPM), preserving the current BPM value.</td></tr>
-          <tr><td>Time signature</td><td>Writes a Time Signature meta event to the tempo track using the project's current time signature (FarisMC supports 4/4, 3/4, 2/4, 5/4, 6/4).</td></tr>
-          <tr><td>Tracks</td><td>Every project track (both melody tracks and drum tracks) generates one MIDI track chunk. Buses (Bus) and return tracks (Return) are for mixing and are not exported.</td></tr>
+          <tr><td>Tempo map</td><td>Writes one Set Tempo meta event for every node of the <a href="arrange.html#tempo">tempo map</a> (microseconds per beat = 60,000,000 ÷ BPM): the base tempo at bar 1 plus every tempo change added in Arrange → Tempo &amp; meter map…, each at its own position in ticks.</td></tr>
+          <tr><td>Time-signature map</td><td>Writes one Time Signature meta event for every node of the time-signature map: the base time signature at bar 1 plus every later change, placed at the bar where it starts (FarisMC supports 4/4, 3/4, 2/4, 5/4, 6/4).</td></tr>
+          <tr><td>Section markers</td><td>Every <a href="arrange.html#sections">section marker</a> is written to the tempo track as a Marker meta event at the bar where it starts, using its display name (e.g. “Verse 1”, “Chorus”, or the default label of its kind). Chord symbols from the Chord Editor are not written.</td></tr>
+          <tr><td>Tracks</td><td>Every project track (melody, drum and audio tracks) generates one MIDI track chunk, in track-list order. Buses (Bus) and return tracks (Return) are for mixing and are not exported. Audio tracks are kept as slots: their chunk holds only the track name and a default Program Change, with no notes.</td></tr>
           <tr><td>Track names</td><td>The track name is written as a Track Name meta event (UTF-8, up to 127 bytes), for example <code>Vocal</code>, <code>Drums · Rap Beat</code>.</td></tr>
-          <tr><td>Channel assignment</td><td>One channel per track: melody tracks use channels 1–9 and 11–16 in list order (channel 10 is skipped; if there are more than 15 melody tracks it wraps around from the start); drum tracks always use <strong>channel 10</strong> (the GM percussion channel).</td></tr>
-          <tr><td>Instruments</td><td>Melody tracks write one Program Change at the start of the track, with the GM program number matching the track's current instrument (for example, Electric Piano maps to 4); drum tracks do not write a Program Change.</td></tr>
-          <tr><td>Notes</td><td>Each note is written as a Note On (velocity preserved, 1–127) and a matching Note Off; start and end points are converted to ticks as “beats × 480”, and extremely short notes last at least 1 tick.</td></tr>
-          <tr><td>Not written</td><td>Volume, pan, mute / solo, EQ, compressor, sidechain, effects and sends, bus routing, automation curves, lyrics and lyric translations, the metronome toggle, and the loop region.</td></tr>
+          <tr><td>Channel assignment</td><td>One channel per track: melody tracks (and audio tracks) use channels 1–9 and 11–16 in list order (channel 10 is skipped; if there are more than 15 such tracks it wraps around from the start); drum tracks always use <strong>channel 10</strong> (the GM percussion channel).</td></tr>
+          <tr><td>Instruments</td><td>Melody tracks write one Program Change at the start of the track, with the GM program number matching the track's current instrument (for example, Electric Piano maps to 4; the Sampler falls back to program 0, Acoustic Grand Piano); drum tracks do not write a Program Change.</td></tr>
+          <tr><td>Notes</td><td>Each note is written as a Note On (velocity preserved, 1–127) and a matching Note Off; start and end points are converted to ticks as “beats × 480”, and extremely short notes last at least 1 tick. Clips are expanded first, so a clip with loop repeats is written as many times as it plays in the Arrangement (see <a href="arrange.html#clips">Clips</a>). The arpeggiator is <strong>not</strong> applied: the notes as written in the piano roll (the original chords) are exported, not the arpeggiated output you hear.</td></tr>
+          <tr><td>Not written</td><td>Audio clips and recorded audio, volume, pan, mute / solo, EQ, compressor, sidechain, effects and sends, bus routing, automation curves, pitch bend / modulation / aftertouch / CC controller curves, the arpeggiator and Scale Lock output, chord symbols, lyrics and lyric translations, the metronome toggle, and the loop region.</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="note">
-      <span class="tag">Note</span>MIDI only records “note events”. Volume faders, EQ, compression, effects, sends, buses, and <a href="automation.html">automation curves</a> are not written to <code>.mid</code>, and neither are lyrics; so the exported MIDI will sound different when played in other software than it does in FarisMC. To keep the complete mix, export <a href="export.html">WAV audio</a> instead. Also, nothing can be exported when the project has no tracks; you will see “No tracks in the project — cannot export MIDI”. The default project always has at least 1 track, so you will rarely run into this.
+      <span class="tag">Note</span>MIDI only records “note events”. Volume faders, EQ, compression, effects, sends, buses, and <a href="automation.html">automation curves</a> are not written to <code>.mid</code>, and neither are lyrics; so the exported MIDI will sound different when played in other software than it does in FarisMC. To keep the complete mix, export <a href="export.html">audio</a> (WAV, MP3 or stems) instead. Controller curves (pitch bend / modulation) also stay in FarisMC: only notes, the tempo map, the time-signature map and section markers travel to other software. Also, nothing can be exported when the project has no tracks; you will see “No tracks in the project — cannot export MIDI”. The default project always has at least 1 track, so you will rarely run into this.
     </div>
 
     <h2 id="import">2. Importing MIDI</h2>
@@ -177,12 +181,12 @@
       <li>Open FarisMC. External MIDI input is <strong>on by default</strong>; the last toggle state is remembered and restored automatically on the next launch.</li>
       <li>Click <strong>MIDI</strong> in the menu bar and make sure “Enable External MIDI Input” is <strong>checked</strong>. The gray line at the bottom of the menu shows the detected device names: “External MIDI devices: <em>names</em>”; when there are no devices it shows “No MIDI input devices detected”.</li>
       <li>If the device was just plugged in, FarisMC detects it automatically and shows “MIDI input connected: <em>names</em>” in the status bar. If no device name appears in the menu, click “Refresh MIDI Devices” to scan again; when the refresh succeeds the status bar shows “MIDI devices refreshed: <em>names</em>”, and when no devices are found it shows “No MIDI input devices detected”.</li>
-      <li>In the track list, click to select a <strong>melody track</strong> (such as Piano Lead or Vocal), then press the keys on the external keyboard to hear the current instrument; the matching keys on the virtual piano light up in sync (see Figure 13-3).</li>
+      <li>In the track list, click to select a <strong>melody track</strong> (such as Piano Lead or Vocal), then press the keys on the external keyboard to hear the current instrument; the matching keys on the virtual piano light up in sync (see Figure 16-3).</li>
     </ol>
 
     <figure class="shot w-300 center">
       <img src="../images/menu-midi.png" alt="English UI MIDI menu: Enable External MIDI Input (checked), Refresh MIDI Devices, and below the separator the gray No MIDI input devices detected">
-      <figcaption><b>Figure 13-2</b>　The MIDI menu: the first item, “Enable External MIDI Input”, has a checkbox; the second item, “Refresh MIDI Devices”, is clickable only while input is enabled; the “No MIDI input devices detected” line below the separator is a gray, read-only status line (no device was connected in the screenshot environment)</figcaption>
+      <figcaption><b>Figure 16-2</b>　The MIDI menu: the first item, “Enable External MIDI Input”, has a checkbox; the second item, “Refresh MIDI Devices”, is clickable only while input is enabled; the “No MIDI input devices detected” line below the separator is a gray, read-only status line (no device was connected in the screenshot environment)</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -198,15 +202,15 @@
 
     <h3>3.2 Playing, recording, and triggering drum pads with an external keyboard</h3>
     <ul class="checks">
-      <li><strong>When a melody track is selected</strong>: each key you press on the external keyboard (Note On) presses the matching key on the virtual piano and plays its note, using the real velocity sent by the keyboard (1–127); when you release the key (Note Off), the key lifts. After you press <kbd>R</kbd> to start recording, playing on the external keyboard is recorded into the current melody track with its real velocity (it uses the same recording flow as the computer keyboard and mouse; see <a href="recording.html#ext">Recording &amp; Quantize</a>).</li>
-      <li><strong>When a drum track is selected</strong>: keys on the external keyboard whose pitch falls within the 24 drum pad keys trigger the corresponding pads (for example, the Kick maps to MIDI 36 / C2 and the Snare to 38 / D2); pitches that are not on a pad key are ignored. Drum pads are one-shot: releasing the key does not trigger anything extra.</li>
-      <li>The external keyboard only handles the two message types <strong>Note On / Note Off</strong>: pitch bend wheel, modulation wheel, control changes (CC), aftertouch, Program Change, SysEx, and so on are all ignored.</li>
+      <li><strong>When a melody track is selected</strong>: each key you press on the external keyboard (Note On) presses the matching key on the virtual piano and plays its note, using the real velocity sent by the keyboard (1–127); when you release the key (Note Off), the key lifts. After you press <kbd>R</kbd> to start recording, playing on the external keyboard is recorded into the current melody track with its real velocity (it uses the same recording flow as the computer keyboard and mouse; see <a href="recording.html#ext">Recording &amp; Quantize</a>). While recording you can also move the pitch wheel, the mod wheel (CC1), press aftertouch or turn other controllers — they are captured together with the notes into the track's pitch bend, modulation, aftertouch and CC curves (see <a href="performance.html#record-expr">Expression · Recording expression from an external MIDI keyboard</a>).</li>
+      <li><strong>When a drum track is selected</strong>: keys on the external keyboard whose pitch falls within the 24 drum pad keys trigger the corresponding pads (for example, the Kick maps to MIDI 36 / C2 and the Snare to 38 / D2); pitches that are not on a pad key are ignored. Drum pads are one-shot: releasing the key does not trigger anything extra. Pitch bend, modulation and other controllers are not recorded on drum or audio tracks.</li>
+      <li>For live playing, the external keyboard uses <strong>Note On / Note Off</strong> only: moving the pitch wheel or mod wheel while just playing (not recording) does not change the sound in real time. Pitch bend, the mod wheel (CC1), channel aftertouch and other control changes (CC) are captured <strong>while recording</strong> and take effect from then on during playback; Program Change, SysEx and MIDI clock messages are ignored, and MIDI input never changes the track's instrument.</li>
       <li>While input is on, keys on the external keyboard act on the <strong>currently selected track</strong>: switching tracks switches what you are playing, with no need to reconnect or refresh devices.</li>
     </ul>
 
     <figure class="shot w-720">
       <img src="../images/keyboard-piano.png" alt="Virtual Piano screenshot: the header shows Instrument: Electric Piano · C3 – C5 · Keys A W S E D F T G Y H U J K · Z / X to change octave, and the C3, D3, and G3 keys are pressed in blue">
-      <figcaption><b>Figure 13-3</b>　Virtual Piano: when you press keys on an external MIDI keyboard, the matching keys light up blue, just as when playing with the computer keyboard or mouse (in the figure, C3, D3, and G3 are pressed). The header's <code>Instrument: Electric Piano</code> shows the current melody track's instrument; <code>C3 – C5</code> and <code>Keys A W S E D F T G Y H U J K</code> are the range and key hints for computer keyboard playing — an external MIDI keyboard is not limited to this range</figcaption>
+      <figcaption><b>Figure 16-3</b>　Virtual Piano: when you press keys on an external MIDI keyboard, the matching keys light up blue, just as when playing with the computer keyboard or mouse (in the figure, C3, D3, and G3 are pressed). The header's <code>Instrument: Electric Piano</code> shows the current melody track's instrument; <code>C3 – C5</code> and <code>Keys A W S E D F T G Y H U J K</code> are the range and key hints for computer keyboard playing — an external MIDI keyboard is not limited to this range</figcaption>
     </figure>
 
     <div class="tip">
@@ -218,11 +222,16 @@
       <table>
         <thead><tr><th>Symptom / Question</th><th>Cause and Solution</th></tr></thead>
         <tbody>
-          <tr><td>The exported MIDI sounds different in other software than it does in FarisMC</td><td>Expected: a <code>.mid</code> file contains only notes, instrument numbers, tempo, and time signature — not volume, EQ, compression, effects, sends, buses, or automation. To keep the same sound, export <a href="export.html">WAV</a> instead.</td></tr>
+          <tr><td>The exported MIDI sounds different in other software than it does in FarisMC</td><td>Expected: a <code>.mid</code> file contains only notes, instrument numbers, the tempo map, the time-signature map and section markers — not audio, volume, EQ, compression, effects, sends, buses, automation, controller curves (pitch bend / modulation) or the arpeggiator output. To keep the same sound, export <a href="export.html">audio</a> (WAV, MP3 or stems) instead.</td></tr>
           <tr><td>You see “No tracks in the project — cannot export MIDI”</td><td>The project has no tracks at all. Add at least one track, then export again.</td></tr>
           <tr><td>Opened in other software, there is 1 more track than the dialog reported</td><td>The first chunk in the file is the “tempo track”, which stores only tempo and time signature — this is part of the standard SMF Type 1 structure; the track count in the dialog is the project's own track count.</td></tr>
+          <tr><td>An audio track appears as an empty track in the exported MIDI</td><td>MIDI cannot hold audio. Each audio track still gets a track chunk (name plus a default Program Change, with a channel assigned like a melody track) so the track order matches the project, but it contains no notes; the audio itself exists only in FarisMC and in exported WAV / MP3 files.</td></tr>
+          <tr><td>Does the arpeggiator output get exported to MIDI?</td><td>No. MIDI export writes the notes as they sit in the piano roll: a chord you entered by hand or with the Chord Editor is written as that chord, and the arpeggiator (and Scale Lock) only shapes audio playback and audio export. Clips with loop repeats are expanded first, so what you hear in the Arrangement is what gets written.</td></tr>
+          <tr><td>The tempo changes, time signatures or markers in the .mid file are not imported</td><td>MIDI import reads only the first Set Tempo and the first supported time signature, and ignores Marker meta events and any later tempo / time-signature changes. After importing into an empty project, rebuild them in Arrange → Tempo &amp; meter map… and the Markers window (see <a href="arrange.html#tempo">Tempo map</a> and <a href="arrange.html#markers">Markers window</a>).</td></tr>
+          <tr><td>Can I record the pitch wheel / mod wheel from my MIDI keyboard?</td><td>Yes, while recording a melody track: press <kbd>R</kbd>, play notes and move the wheel or press aftertouch. Pitch bend → the track's pitch bend curve (±2 semitones), mod wheel (CC1) → the modulation curve (0–127), channel aftertouch → the aftertouch curve, other controllers (e.g. CC7, CC11, CC74) → stored per controller number (up to 16 controllers per track). The curves are applied on playback and in audio export, are saved with the project, and are not written to MIDI export.</td></tr>
+          <tr><td>Moving the wheels on my MIDI keyboard while playing does nothing</td><td>Live wheel / aftertouch movement is not applied in real time. It is captured only while recording (<kbd>R</kbd>) on a melody track, and takes effect from then on during playback.</td></tr>
           <tr><td>Why don't the exported melody tracks use channel 10?</td><td>Channel 10 is the GM percussion channel and is reserved for drum tracks; melody tracks use the other 15 channels in order (wrapping around when there are more than 15).</td></tr>
-          <tr><td>After importing, the instruments differ from the original file</td><td>FarisMC maps GM program numbers to the closest built-in instrument (see <a href="instruments.html">Instruments, Effects &amp; Extensions</a> for the 34 built-in instruments), so they cannot match one to one. After importing, simply select an instrument again from the instrument drop-down in the track card.</td></tr>
+          <tr><td>After importing, the instruments differ from the original file</td><td>FarisMC maps GM program numbers to the closest built-in instrument (see <a href="instruments.html">Instruments, Effects &amp; Extensions</a> for the 61 built-in instruments and the Sampler), so they cannot match one to one. After importing, simply select an instrument again from the instrument drop-down in the track card.</td></tr>
           <tr><td>After importing, the tempo / time signature did not change</td><td>The file's tempo and time signature are adopted only when importing into the <strong>empty default project</strong>; when appending, the current project's values are kept (the status bar tells you so). If you want to use the file's own tempo / time signature, create a new project first and then import.</td></tr>
           <tr><td>There are fewer tracks after importing than in the file</td><td>Several MIDI tracks that share the same channel are merged into one; channels without notes are ignored; if the current project has fewer than 16 free slots, only the first tracks are imported (the status bar states how many were skipped).</td></tr>
           <tr><td>The status bar says “N out-of-range or unknown notes ignored”</td><td>Melody notes fell outside C1–C7 (MIDI 24–96), or channel 10 contained pitches that do not belong to FarisMC's 24 drum pad keys. Those notes are not imported; all other notes are.</td></tr>
@@ -235,11 +244,11 @@
       </table>
     </div>
 
-    <nav class="pager">
+<nav class="pager">
       <a class="prev" href="automation.html"><span class="lbl">← Previous</span><span class="ttl">Automation Curves</span></a>
-      <a class="next" href="export.html"><span class="lbl">Next →</span><span class="ttl">Export WAV</span></a>
+      <a class="next" href="export.html"><span class="lbl">Next →</span><span class="ttl">Export Audio, Stems &amp; Mastering</span></a>
     </nav>
-    <div class="site-foot">FarisMC User Guide · Applies to FarisMC v0.6.0 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.3 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

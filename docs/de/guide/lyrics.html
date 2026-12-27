@@ -38,20 +38,23 @@
       <a href="drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
       <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
       <a href="recording.html">Aufnahme &amp; Quantisierung</a>
+      <a href="audio.html">Audiospuren &amp; Aufnahme</a>
       <a class="active" href="lyrics.html">Gesang &amp; Songtext</a>
+      <a href="performance.html">Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</a>
+      <a href="arrange.html">Arrangement, Clips, Markierungen &amp; Tempo Map</a>
       <p class="group">Klang &amp; Ausgabe</p>
       <a href="transport.html">Wiedergabe, Loop &amp; Metronom</a>
       <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
       <a href="mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
       <a href="automation.html">Automationskurven</a>
       <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
-      <a href="export.html">WAV-Export</a>
+      <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
     </nav>
   </aside>
   <main class="content">
-    <p class="crumb"><a href="../index.html">Dokumentation</a> / Gesang &amp; Songtext</p>
+<p class="crumb"><a href="../index.html">Dokumentation</a> / Gesang &amp; Songtext</p>
     <h1>Gesang &amp; Songtext</h1>
     <p class="lead">Der Gesang in FarisMC wird von „Gesangsklängen“ auf Melodiespuren nach Noten gesungen: <strong>Eine Note singt eine Silbe</strong>. Der Songtext wird in der zeitlichen Reihenfolge der Noten eingetragen; unterstützt werden Hintergrundstimmen (in Klammern), zusammengesetzter Gesang (gestapelte Noten oder weitere Melodiespuren im selben Takt), taktweise Übersetzungen sowie Import und Export synchronisierter Songtexte im Standard- und Enhanced-LRC-Format. Dieses Kapitel erläutert die Songtext-Karte, den Bearbeitungsdialog, die Regeln zum Ausfüllen, die Prüfhinweise und den gesamten Umgang mit LRC.</p>
 
@@ -77,11 +80,11 @@
     <p>Sobald Sie einen Gesangsklang gewählt und den Songtext eingegeben haben, starten Sie die Wiedergabe zum Probehören oder <a href="export.html">exportieren direkt eine WAV-Datei</a> mit Gesang.</p>
 
     <h2 id="panel">2. Songtext-Karte (Lyrics Panel)</h2>
-    <p>Ist eine beliebige <strong>Melodiespur</strong> ausgewählt, erscheint unterhalb des Bearbeitungsbereichs und links neben dem virtuellen Keyboard eine dauerhaft sichtbare Songtext-Karte (bei ausgewählter Drum-Spur ist sie ausgeblendet). Beim Abspielen oder Verschieben des Abspielkopfs aktualisiert sich die Karte in Echtzeit passend zum aktuellen Takt.</p>
+    <p>Ist eine beliebige <strong>Melodiespur</strong> ausgewählt, erscheint unterhalb des Bearbeitungsbereichs und links neben dem virtuellen Keyboard eine dauerhaft sichtbare Songtext-Karte (bei ausgewählter Drum- oder Audiospur ist sie ausgeblendet). Beim Abspielen oder Verschieben des Abspielkopfs aktualisiert sich die Karte in Echtzeit passend zum aktuellen Takt.</p>
 
     <figure class="shot w-520">
       <img src="../../images/lyrics-panel.png" alt="Songtext-Karte">
-      <figcaption><b>Abbildung 8-1</b>　Songtext-Karte: oben die Kennzeichnung „Lyrics“ und die Statuszeile „Bar 4 · 78/78 words · 18 backing“, rechts die Schaltfläche „Edit Lyrics…“; in der Mitte nacheinander die vorherige Zeile, die aktuelle Hauptgesangszeile (blau hervorgehoben), der Hintergrundgesang (hellblau, kursiv), die Übersetzung und die nächste Zeile; der linke Akzentbalken und die Taktfortschrittslinie unten laufen mit der Wiedergabe mit</figcaption>
+      <figcaption><b>Abbildung 9-1</b>　Songtext-Karte: oben die Kennzeichnung „Lyrics“ und die Statuszeile „Bar 4 · 78/78 words · 18 backing“, rechts die Schaltfläche „Edit Lyrics…“; in der Mitte nacheinander die vorherige Zeile, die aktuelle Hauptgesangszeile (blau hervorgehoben), der Hintergrundgesang (hellblau, kursiv), die Übersetzung und die nächste Zeile; der linke Akzentbalken und die Taktfortschrittslinie unten laufen mit der Wiedergabe mit</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -142,7 +145,7 @@
 
     <figure class="shot w-820">
       <img src="../../images/lyrics-dialog.png" alt="Dialog Edit Lyrics (alles ausgerichtet)">
-      <figcaption><b>Abbildung 8-2</b>　Dialog „Edit Lyrics — Vocal“ (Beispielprojekt, alles ausgerichtet): oben die Statistik „“Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05“ und die Schaltflächen „Import LRC…“ und „Export LRC…“; Tabellenspalten Bar / Time / Notes / Lyrics / Translation / Play; unten der Status „✓ All aligned: 78 / 78 syllables filled“</figcaption>
+      <figcaption><b>Abbildung 9-2</b>　Dialog „Edit Lyrics — Vocal“ (Beispielprojekt, alles ausgerichtet): oben die Statistik „“Vocal” · 78 notes · 24 bars · 88 BPM · Length 01:05“ und die Schaltflächen „Import LRC…“ und „Export LRC…“; Tabellenspalten Bar / Time / Notes / Lyrics / Translation / Play; unten der Status „✓ All aligned: 78 / 78 syllables filled“</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -189,7 +192,7 @@
 
     <figure class="shot">
       <img src="../../images/lyrics-notes.png" alt="Anzeige des Songtexts an den Noten">
-      <figcaption><b>Abbildung 8-3</b>　Klavierrolle nach Eingabe des Songtexts: Jede Note zeigt ihre eigene Silbe (z. B. Rain / on / your / coat); <code>(ooh)</code> erscheint kursiv und blass als Hintergrundgesang</figcaption>
+      <figcaption><b>Abbildung 9-3</b>　Klavierrolle nach Eingabe des Songtexts: Jede Note zeigt ihre eigene Silbe (z. B. Rain / on / your / coat); <code>(ooh)</code> erscheint kursiv und blass als Hintergrundgesang</figcaption>
     </figure>
 
     <h2 id="validation">6. Silbenprüfung und Hinweise</h2>
@@ -197,7 +200,7 @@
 
     <figure class="shot w-820">
       <img src="../../images/lyrics-dialog-validation.png" alt="Songtext-Bearbeitungsdialog (Prüfhinweis bei nicht passender Silbenanzahl)">
-      <figcaption><b>Abbildung 8-4</b>　Prüfbeispiel: Takt 4 hat 1 Silbe zu wenig (bernsteinfarbener Rahmen, Zähler 3/4, Hinweis „1 syllable(s) short: unfilled notes hum “ah”“); Takt 5 hat 1 Silbe zu viel (roter Rahmen, Zähler 5/4, Hinweis „1 extra syllable(s): extras are ignored when saving“); Zusammenfassung unten „⚠ bar 4: 1 syllable(s) short; bar 5: 1 extra syllable(s) (unfilled notes hum “ah”; extras are ignored)“</figcaption>
+      <figcaption><b>Abbildung 9-4</b>　Prüfbeispiel: Takt 4 hat 1 Silbe zu wenig (bernsteinfarbener Rahmen, Zähler 3/4, Hinweis „1 syllable(s) short: unfilled notes hum “ah”“); Takt 5 hat 1 Silbe zu viel (roter Rahmen, Zähler 5/4, Hinweis „1 extra syllable(s): extras are ignored when saving“); Zusammenfassung unten „⚠ bar 4: 1 syllable(s) short; bar 5: 1 extra syllable(s) (unfilled notes hum “ah”; extras are ignored)“</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -245,7 +248,7 @@
 
     <figure class="shot w-520">
       <img src="../../images/lyrics-panel-compound.png" alt="Songtext-Karte mit zusammengesetztem Gesang">
-      <figcaption><b>Abbildung 8-5</b>　Beispiel für zusammengesetzten Gesang (Takt 17 des Beispielprojekts): Der aktuelle Takt enthält den Hintergrundgesang „(ooh)“, die Übersetzung „Auf Wiedersehen.“, und darunter zeigt „Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる“ die im selben Takt überlagerte Rap-Stimme</figcaption>
+      <figcaption><b>Abbildung 9-5</b>　Beispiel für zusammengesetzten Gesang (Takt 17 des Beispielprojekts): Der aktuelle Takt enthält den Hintergrundgesang „(ooh)“, die Übersetzung „Auf Wiedersehen.“, und darunter zeigt „Layered “Rap · Male Vocal”: ぼくのきおくにきみがすんでる“ die im selben Takt überlagerte Rap-Stimme</figcaption>
     </figure>
 
     <p>So erstellen Sie einen zusammengesetzten Gesang:</p>
@@ -317,17 +320,17 @@
           <tr><td>Warum ist der Hintergrundgesang nicht leiser?</td><td>Prüfen Sie, ob die Klammern paarweise gesetzt und vom unterstützten Typ sind: <code>()</code>, <code>（）</code>, <code>[]</code>, <code>【】</code>, und ob zwischen Klammern und Text kein Leerzeichen steht, z. B. <code>(ooh)</code>.</td></tr>
           <tr><td>Der Dialog listet nur einen Teil der Takte auf?</td><td>Der Songtext-Dialog listet nur <strong>Takte mit Noten</strong>. Leere Takte brauchen keinen Text; hat die gesamte Spur keine Noten, lässt sich der Dialog nicht öffnen.</td></tr>
           <tr><td>Warum erscheint eine gespeicherte Übersetzung unter einem anderen Takt?</td><td>Enthält der aktuelle Takt keine eigene Übersetzung, wird weiter die letzte vorherige Übersetzung angezeigt, bis der nächste Hauptgesangstext auftritt. Soll der Takt eine eigene Übersetzung zeigen, tragen Sie sie einfach direkt in diesem Takt ein.</td></tr>
-          <tr><td>Nach dem Spurwechsel hat sich die Songtext-Karte geändert?</td><td>Wählen Sie eine Melodiespur ohne Gesangsklang und ohne Songtext aus, zeigt die Karte automatisch den Songtext einer anderen Spur mit Songtext im Projekt (Statuszeile mit „Lyrics from …“); bei ausgewählter Drum-Spur ist die Karte ausgeblendet.</td></tr>
+          <tr><td>Nach dem Spurwechsel hat sich die Songtext-Karte geändert?</td><td>Wählen Sie eine Melodiespur ohne Gesangsklang und ohne Songtext aus, zeigt die Karte automatisch den Songtext einer anderen Spur mit Songtext im Projekt (Statuszeile mit „Lyrics from …“); bei ausgewählter Drum- oder Audiospur ist die Karte ausgeblendet.</td></tr>
           <tr><td>Nach dem LRC-Import ist die zeitliche Ausrichtung leicht verschoben?</td><td>Die Zeitcodes der LRC-Zeilen werden mit dem aktuellen Projekttempo in Takte umgerechnet; weichen Tempo oder Taktmaß vom Original des LRC ab, prüfen und korrigieren Sie den Songtext bitte Takt für Takt von Hand.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <nav class="pager">
-      <a class="prev" href="recording.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Aufnahme &amp; Quantisierung</span></a>
-      <a class="next" href="transport.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Wiedergabe, Loop &amp; Metronom</span></a>
+<nav class="pager">
+      <a class="prev" href="audio.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Audiospuren &amp; Aufnahme</span></a>
+      <a class="next" href="performance.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</span></a>
     </nav>
-    <div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v0.6.0 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.2.3 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

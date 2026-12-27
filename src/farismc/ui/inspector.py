@@ -6,10 +6,12 @@ import os
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
-    QComboBox,
     QDoubleSpinBox,
     QGridLayout,
+    QHBoxLayout,
     QLabel,
+    QListWidget,
+    QListWidgetItem,
     QPushButton,
     QScrollArea,
     QSpinBox,
@@ -20,6 +22,7 @@ from PySide6.QtWidgets import (
 from .. import performance, synth
 from ..i18n import t
 from ..model import Project, Track, instrument_display_name
+from .widgets import ComboBox
 
 PARAM_LABELS: dict[str, str] = {
     "attack": "起音 Attack",
@@ -49,15 +52,22 @@ class InspectorPanel(QWidget):
     scaleChanged = Signal(dict)
     samplerChanged = Signal(dict)
     sampleLoadRequested = Signal()
+    pluginInstrumentChanged = Signal(str)
+    pluginEffectAddRequested = Signal()
+    pluginEffectEditRequested = Signal(int)
+    pluginEffectRemoveRequested = Signal(int)
+    pluginEffectToggled = Signal(int, bool)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.project: Project | None = None
         self.track: Track | None = None
         self._loading = False
+        self._plugin_loading = False
+        self._instrument_plugins: list[dict] = []
         self.setObjectName("InspectorPanel")
         self.setMinimumWidth(204)
-        self.setMaximumWidth(244)
+        self.setMaximumWidth(380)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
@@ -113,6 +123,36 @@ class InspectorPanel(QWidget):
         self.reset_btn.clicked.connect(self._reset_synth_params)
         root.addWidget(self.reset_btn)
 
+        # ---------- 插件（AU / VST3） ----------
+        self._plugin_title = QLabel(t("乐器插件"))
+        self._plugin_title.setStyleSheet("font-weight: 600;")
+        root.addWidget(self._plugin_title)
+        self.plugin_instrument_combo = ComboBox(self)
+        self.plugin_instrument_combo.setToolTip(t("用 AU / VST3 乐器插件替代内置合成器（插件在隔离的子进程中运行）"))
+        self.plugin_instrument_combo.currentIndexChanged.connect(self._emit_plugin_instrument)
+        root.addWidget(self.plugin_instrument_combo)
+        self._fx_title = QLabel(t("插入效果"))
+        self._fx_title.setStyleSheet("font-weight: 600;")
+        root.addWidget(self._fx_title)
+        self.plugin_effect_list = QListWidget(self)
+        self.plugin_effect_list.setMaximumHeight(92)
+        self.plugin_effect_list.itemChanged.connect(self._on_effect_item_changed)
+        self.plugin_effect_list.currentRowChanged.connect(lambda *_: self._update_effect_buttons())
+        root.addWidget(self.plugin_effect_list)
+        fx_row = QHBoxLayout()
+        fx_row.setSpacing(4)
+        self.plugin_add_btn = QPushButton(t("添加…"))
+        self.plugin_add_btn.setToolTip(t("为当前轨道添加 AU / VST3 插入效果插件"))
+        self.plugin_add_btn.clicked.connect(self.pluginEffectAddRequested.emit)
+        self.plugin_edit_btn = QPushButton(t("参数…"))
+        self.plugin_edit_btn.clicked.connect(self._emit_edit_effect)
+        self.plugin_remove_btn = QPushButton(t("移除"))
+        self.plugin_remove_btn.clicked.connect(self._emit_remove_effect)
+        fx_row.addWidget(self.plugin_add_btn)
+        fx_row.addWidget(self.plugin_edit_btn)
+        fx_row.addWidget(self.plugin_remove_btn)
+        root.addLayout(fx_row)
+
         # ---------- 琶音器 ----------
         self._arp_title = QLabel(t("琶音器"))
         self._arp_title.setStyleSheet("font-weight: 600;")
@@ -124,14 +164,14 @@ class InspectorPanel(QWidget):
         self.arp_enabled.toggled.connect(self._emit_arp)
         arp_grid.addWidget(self.arp_enabled, 0, 0, 1, 2)
         self._arp_mode_label = QLabel(t("模式"))
-        self.arp_mode = QComboBox(self)
+        self.arp_mode = ComboBox(self)
         for key, label in performance.ARP_MODES:
             self.arp_mode.addItem(t(label), key)
         self.arp_mode.currentIndexChanged.connect(self._emit_arp)
         arp_grid.addWidget(self._arp_mode_label, 1, 0)
         arp_grid.addWidget(self.arp_mode, 1, 1)
         self._arp_rate_label = QLabel(t("步长"))
-        self.arp_rate = QComboBox(self)
+        self.arp_rate = ComboBox(self)
         for label, beats in performance.ARP_RATES:
             self.arp_rate.addItem(label, float(beats))
         self.arp_rate.currentIndexChanged.connect(self._emit_arp)
@@ -165,14 +205,14 @@ class InspectorPanel(QWidget):
         self.scale_enabled.toggled.connect(self._emit_scale)
         scale_grid.addWidget(self.scale_enabled, 0, 0, 1, 2)
         self._scale_root_label = QLabel(t("主音"))
-        self.scale_root = QComboBox(self)
+        self.scale_root = ComboBox(self)
         for i, name in enumerate(performance.NOTE_NAMES):
             self.scale_root.addItem(name, i)
         self.scale_root.currentIndexChanged.connect(self._emit_scale)
         scale_grid.addWidget(self._scale_root_label, 1, 0)
         scale_grid.addWidget(self.scale_root, 1, 1)
         self._scale_mode_label = QLabel(t("音阶"))
-        self.scale_mode = QComboBox(self)
+        self.scale_mode = ComboBox(self)
         for key, label, _iv in performance.SCALE_MODES:
             self.scale_mode.addItem(t(label), key)
         self.scale_mode.currentIndexChanged.connect(self._emit_scale)
@@ -257,6 +297,7 @@ class InspectorPanel(QWidget):
             track = self.track
             if track is None:
                 self._track_label.setText(t("未选中轨道"))
+                self._refresh_plugins(None)
                 return
             name = instrument_display_name(track.instrument)
             self._track_label.setText(f"{track.name} · {t(name)}")
@@ -295,8 +336,53 @@ class InspectorPanel(QWidget):
             self.sampler_loop_enabled.setChecked(bool(getattr(sampler, "loop_enabled", False)))
             self.sampler_loop_start.setValue(float(getattr(sampler, "loop_start", 0.0)))
             self.sampler_loop_end.setValue(float(getattr(sampler, "loop_end", 0.0)))
+            self._refresh_plugins(track)
         finally:
             self._loading = False
+
+    def set_plugin_choices(self, instruments: list[dict]) -> None:
+        """设置可选乐器插件列表（来自插件管理器扫描结果）。"""
+        self._instrument_plugins = list(instruments or [])
+        self.refresh()
+
+    def _refresh_plugins(self, track: Track | None) -> None:
+        self._plugin_loading = True
+        try:
+            self.plugin_instrument_combo.clear()
+            self.plugin_instrument_combo.addItem(t("内置合成器"), "")
+            seen: set[str] = set()
+            for entry in self._instrument_plugins:
+                pid = str(entry.get("id") or "")
+                if not pid or pid in seen:
+                    continue
+                seen.add(pid)
+                name = entry.get("name") or pid
+                self.plugin_instrument_combo.addItem(f"{name} ({str(entry.get('format', 'au')).upper()})", pid)
+            slot = getattr(track, "plugin_instrument", None) if (track is not None and track.kind == "melody") else None
+            if slot is not None and slot.plugin_id not in seen:
+                name = slot.name or slot.plugin_id
+                self.plugin_instrument_combo.addItem(f"{name} ({str(slot.format).upper()})", slot.plugin_id)
+            current_id = slot.plugin_id if slot is not None else ""
+            idx = self.plugin_instrument_combo.findData(current_id)
+            self.plugin_instrument_combo.setCurrentIndex(idx if idx >= 0 else 0)
+            melody = track is not None and track.kind == "melody"
+            self._plugin_title.setVisible(melody)
+            self.plugin_instrument_combo.setVisible(melody)
+            self.plugin_effect_list.clear()
+            slots = list(getattr(track, "plugin_effects", None) or []) if track is not None else []
+            for i, fx in enumerate(slots):
+                name = fx.name or fx.plugin_id
+                item = QListWidgetItem(f"{name} ({str(fx.format).upper()})")
+                item.setToolTip(fx.plugin_id)
+                item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsUserCheckable)
+                item.setCheckState(Qt.CheckState.Checked if fx.enabled else Qt.CheckState.Unchecked)
+                item.setData(Qt.ItemDataRole.UserRole, i)
+                self.plugin_effect_list.addItem(item)
+            if self.plugin_effect_list.count() > 0:
+                self.plugin_effect_list.setCurrentRow(0)
+        finally:
+            self._plugin_loading = False
+        self._update_effect_buttons()
 
     # ------------------------------------------------------------------ 信号发射
     def synth_params(self) -> dict[str, float]:
@@ -306,6 +392,34 @@ class InspectorPanel(QWidget):
         if self._loading:
             return
         self.synthParamsChanged.emit(self.synth_params())
+
+    def _emit_plugin_instrument(self, *_args) -> None:
+        if self._loading or self._plugin_loading:
+            return
+        self.pluginInstrumentChanged.emit(str(self.plugin_instrument_combo.currentData() or ""))
+
+    def _on_effect_item_changed(self, item: QListWidgetItem) -> None:
+        if self._loading or self._plugin_loading:
+            return
+        index = item.data(Qt.ItemDataRole.UserRole)
+        if isinstance(index, int):
+            self.pluginEffectToggled.emit(index, item.checkState() == Qt.CheckState.Checked)
+
+    def _emit_edit_effect(self) -> None:
+        row = self.plugin_effect_list.currentRow()
+        if row >= 0:
+            self.pluginEffectEditRequested.emit(int(row))
+
+    def _emit_remove_effect(self) -> None:
+        row = self.plugin_effect_list.currentRow()
+        if row >= 0:
+            self.pluginEffectRemoveRequested.emit(int(row))
+
+    def _update_effect_buttons(self) -> None:
+        row = self.plugin_effect_list.currentRow()
+        has = row >= 0
+        self.plugin_edit_btn.setEnabled(has)
+        self.plugin_remove_btn.setEnabled(has)
 
     def _reset_synth_params(self) -> None:
         self._loading = True
@@ -377,4 +491,11 @@ class InspectorPanel(QWidget):
         self.sampler_loop_enabled.setText(t("启用循环"))
         self._sampler_loop_start_label.setText(t("循环起点"))
         self._sampler_loop_end_label.setText(t("循环终点"))
+        self._plugin_title.setText(t("乐器插件"))
+        self.plugin_instrument_combo.setToolTip(t("用 AU / VST3 乐器插件替代内置合成器（插件在隔离的子进程中运行）"))
+        self._fx_title.setText(t("插入效果"))
+        self.plugin_add_btn.setText(t("添加…"))
+        self.plugin_add_btn.setToolTip(t("为当前轨道添加 AU / VST3 插入效果插件"))
+        self.plugin_edit_btn.setText(t("参数…"))
+        self.plugin_remove_btn.setText(t("移除"))
         self.refresh()

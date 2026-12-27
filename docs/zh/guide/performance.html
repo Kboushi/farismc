@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>表情、节奏工具与和弦 · FarisMC 操作文档</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="../index.html">首页</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/performance.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="performance.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/performance.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/performance.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/performance.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/performance.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="projects.html">工程管理</a>
+      <p class="group">编辑与创作</p>
+      <a href="tracks.html">轨道管理</a>
+      <a href="piano-roll.html">钢琴卷帘（旋律轨）</a>
+      <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
+      <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
+      <a href="recording.html">录音与量化</a>
+      <a href="audio.html">音频轨与录音</a>
+      <a href="lyrics.html">人声与歌词编排</a>
+      <a class="active" href="performance.html">表情、节奏工具与和弦</a>
+      <a href="arrange.html">编排、片段、标记与速度映射</a>
+      <p class="group">声音与输出</p>
+      <a href="transport.html">播放、循环与节拍器</a>
+      <a href="instruments.html">音色、效果与扩展</a>
+      <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
+      <a href="automation.html">自动化曲线</a>
+      <a href="midi.html">MIDI 导入、导出与外接键盘</a>
+      <a href="export.html">导出音频、分轨与母带</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">文档首页</a> / 表情、节奏工具与和弦</p>
+    <h1>表情、节奏工具与和弦</h1>
+    <p class="lead">只有音符还称不上真正的演奏。本章介绍能让旋律轨听起来像被「演奏」而不是被「敲入」的工具：钢琴卷帘中的<strong>弯音与调制控制车道</strong>、<strong>节奏与量化工具（Rhythm &amp; Quantize Tools）</strong>对话框（量化、摇摆、律动模板与人性化）、用于逐小节标记和铺写和弦的<strong>和弦编辑器（Chord Editor）</strong>，以及检查器（Inspector）中的<strong>琶音器（Arpeggiator）</strong>与<strong>音阶锁定（Scale Lock）</strong>。本章所有功能都作用于旋律轨，并随工程一起保存。</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>本章截图为英文界面，正文以「中文（English）」对照说明。点击截图可放大。</span>
+    </div>
+
+    <h2 id="lanes">1. 控制车道：弯音与调制</h2>
+    <p>在钢琴卷帘网格下方，除了力度条之外，FarisMC 还可以显示两条可选的控制器车道：<strong>弯音（Pitch Bend）</strong>车道与<strong>调制（Modulation）</strong>车道。两条车道默认隐藏，在「视图（View）」菜单中切换；开 / 关状态在下次打开应用时会被记住。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>菜单项（视图菜单）</th><th>车道标签</th><th>范围</th><th>编辑内容</th></tr></thead>
+        <tbody>
+          <tr><td>Show Pitch Bend Lane</td><td>Pitch Bend</td><td>−2.00 至 +2.00 个半音（中线 = 不弯音）</td><td>选中音符时：该音符自己的弯音曲线，相对于音符起点绘制并限制在音符长度内。未选中音符时：轨道范围的弯音曲线。</td></tr>
+          <tr><td>Show Modulation Lane</td><td>Modulation</td><td>0 至 127（CC1，中线 = 64）</td><td>轨道范围的调制曲线（MIDI CC1）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>车道按 <strong>Pitch Bend</strong> 在前、<strong>Modulation</strong> 在后的顺序叠放在力度条下方。每条车道都显示一条虚线中线；当其中包含控制点时，还会显示带圆形控制点的彩色曲线。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>控制器车道中的鼠标操作</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td>左键单击空白处</td><td>在点击的高度添加一个控制点；时间吸附到钢琴卷帘的吸附网格（1/16 音符 = 0.25 拍）。</td></tr>
+          <tr><td>拖动控制点</td><td>同时在时间（吸附）和数值上移动它；曲线实时重绘。</td></tr>
+          <tr><td>在顶部或底部附近向上 / 向下拖动</td><td>数值被限制在车道范围内（弯音 ±2 个半音，调制 0–127）。</td></tr>
+          <tr><td>右键单击控制点 → Delete Control Point</td><td>从曲线中删除该点。</td></tr>
+          <tr><td><kbd>⌘Z</kbd> / <kbd>⇧⌘Z</kbd></td><td>像其他音符编辑一样撤销 / 重做上一步车道编辑。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <span class="tag">小技巧</span>如果只想弯曲某一个音符（吉他式的滑入或长音上的布鲁斯上滑），先单击选中该音符，再在弯音车道中绘制——车道会切换到该音符自己的曲线，并且只显示从音符起点到终点的部分。单击钢琴卷帘空白处取消选择，车道即恢复为轨道范围的曲线。调制车道始终是轨道范围的。
+    </div>
+    <p>控制器曲线随轨道保存在工程文件中。在钢琴卷帘中复制、剪切和粘贴音符时，每个音符自己的弯音与调制点会随之保留；撤销或重做时曲线也一并处理。鼓组轨与音频轨没有控制器车道。</p>
+
+    <h2 id="expression">2. 表情在播放中的效果</h2>
+    <p>渲染时，控制器曲线会作用到每个音符的波形上，用于播放以及各种音频导出。曲线为空时没有任何变化，因此没有表情的轨道渲染结果与之前完全一致。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>曲线</th><th>对声音的影响</th></tr></thead>
+        <tbody>
+          <tr><td>弯音（优先使用音符曲线，否则使用轨道曲线）</td><td>在弯曲的音符周围于 −2 至 +2 个半音之间平滑地改变音高，并对音符波形重采样，因此长弯音不会改变音符长度。</td></tr>
+          <tr><td>调制（CC1，优先使用音符曲线，否则使用轨道曲线）</td><td>颤音：满调制时音高以 5.5 Hz 摆动 ±0.35 个半音，并带轻微的震音（最多音量的 15%）。</td></tr>
+          <tr><td>通道触后（Channel aftertouch）</td><td>较浅的颤音（满压力时以 5.5 Hz 摆动 ±0.18 个半音；不能在车道中绘制，只能从外接 MIDI 键盘录制，见第 3 节）。</td></tr>
+          <tr><td>CC7（通道音量）与 CC11（表情）</td><td>把音符音量乘以曲线值 ÷ 127（127 = 满电平，0 = 静音）。</td></tr>
+          <tr><td>CC74（音色 / 明亮度）</td><td>按比例衰减 700 Hz 以上的声音成分，使音符变暗；127 表示不改变音符。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">说明</span>这些曲线是 FarisMC 的轨道数据，而不是实时旋钮：它们在播放和导出时渲染进音频，MIDI 文件导出不会写出它们（见 <a href="midi.html">MIDI 导入、导出与外接键盘</a>）。
+    </div>
+
+    <h2 id="record-expr">3. 从外接 MIDI 键盘录制表情</h2>
+    <p>如果您的 MIDI 键盘有弯音轮、调制轮或触后，可以在录制音符的同时录下表情。</p>
+    <ol class="steps">
+      <li>打开 <strong>MIDI Input → Enable External MIDI Input</strong>，并确认设备已被检测到（见 <a href="midi.html">MIDI 导入、导出与外接键盘</a>）。</li>
+      <li>选中一条旋律轨，像往常一样按 <kbd>R</kbd> 开始录音。</li>
+      <li>录音时弹奏音符，并移动弯音轮、调制轮（CC1）、通道触后或任意其他控制器。</li>
+      <li>按 <kbd>R</kbd> 或 <kbd>Space</kbd> 停止录音。音符照常添加到轨道中，捕获到的控制器动作会合并到轨道曲线中：
+        <ul>
+          <li>弯音轮 → Pitch Bend 车道（轨道弯音曲线，满量程 ±2 个半音）；</li>
+          <li>调制轮（CC1）→ Modulation 车道（轨道调制曲线，0–127）；</li>
+          <li>通道触后 → 轨道的触后曲线；</li>
+          <li>其他控制器（例如 CC7、CC11、CC74）→ 按控制器编号存储在轨道的 CC 曲线中（每条轨道最多 16 种控制器）。</li>
+        </ul>
+      </li>
+      <li>新控制点会与已有的曲线点合并并按时间排序；这次录音作为单步撤销提交，因此一次 <kbd>⌘Z</kbd> 会同时移除本次录下的音符和表情。</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">小技巧</span>即使只动了轮子而没有弹任何音符，控制器曲线仍会合并，这次录音也仍可撤销。打开 Pitch Bend 或 Modulation 车道即可查看捕获了什么，并通过拖动控制点进行微调。
+    </div>
+
+    <h2 id="rhythm">4. 节奏与量化工具（量化、摇摆、律动、人性化）</h2>
+    <p><strong>轨道（Tracks）→ 节奏与量化工具…（Rhythm &amp; Quantize Tools…）</strong> 会打开一个对话框，一次完成对所选旋律轨时间与力度的塑造。对话框共有五组——范围（Scope）、量化（Quantize）、摇摆（Swing）、人性化（Humanize）与律动模板（Groove Template）——每组只有在勾选其启用框时才生效。</p>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-rhythm-tools.png" alt="节奏与量化工具对话框">
+      <figcaption><b>图 10-1</b>　「Rhythm &amp; Quantize Tools」对话框：Scope（已选 Whole Track，Start Bar 1 / End Bar 24 禁用）、Quantize（1/16，100%）、Swing（1/8，60.0%，100%）、Humanize（0.020 拍，10，8%）、Groove Template（8th Swing 60%，100%）以及 Apply / Cancel 按钮</figcaption>
+    </figure>
+
+    <h3>范围（影响哪些小节）</h3>
+    <ul class="checks">
+      <li><strong>Whole Track</strong>——默认勾选；处理整条旋律轨，此时 Start Bar / End Bar 数值框禁用。</li>
+      <li>取消勾选则只处理一个小节范围：设置 <strong>Start Bar</strong> 与 <strong>End Bar</strong>（从 1 开始，位于工程的小节总数内）。</li>
+      <li>如果在打开对话框之前已在编排视图中选择了小节范围，Whole Track 会取消勾选，Start Bar / End Bar 会预填该范围。</li>
+      <li>起点位于范围内的音符会被处理；范围之外的音符保持不变。</li>
+    </ul>
+
+    <h3>量化</h3>
+    <ul class="checks">
+      <li><strong>Enable Quantize</strong>——为本次处理启用量化。</li>
+      <li><strong>Grid</strong>——1/4、1/8、1/16（默认）或 1/32；网格即四分、八分、十六分或三十二分音符。</li>
+      <li><strong>Strength</strong>——0–100%（默认 100%）。每个音符的起点按此百分比向最近的网格线移动：100% 精确吸附到网格，50% 移动一半，0% 不做任何事。</li>
+    </ul>
+
+    <h3>摇摆</h3>
+    <ul class="checks">
+      <li><strong>Enable Swing</strong>——启用摇摆。</li>
+      <li><strong>Grid</strong>——1/8（默认）或 1/16：以哪种音符时值构成摇摆对。</li>
+      <li><strong>Swing Amount</strong>——50.0–75.0%（默认 60.0%）。50% 为平直；每一对中的弱拍音符被推迟到该拍与下一对之间的这个位置，因此 60% 是柔和的摇摆，66% 以上是 shuffle 感。</li>
+      <li><strong>Strength</strong>——0–100%（默认 100%）：应用多少延迟。已经在拍点上的音符不会被移动。</li>
+    </ul>
+
+    <h3>人性化</h3>
+    <ul class="checks">
+      <li><strong>Enable Humanize</strong>——启用人性化。</li>
+      <li><strong>Timing Offset</strong>——0–0.25 拍（默认 0.020 拍）：每个音符的起点在 ±该值范围内随机偏移（不会早于第 0 拍）。</li>
+      <li><strong>Velocity Offset</strong>——0–40（默认 10）：每个音符的力度在 ±该值范围内随机增减一个整数（保持在 1 到 127 之间）。</li>
+      <li><strong>Length Offset</strong>——0–50%（默认 8%）：每个音符的长度按 ±该百分比范围内的随机系数缩放（最短 0.05 拍）。</li>
+    </ul>
+
+    <h3>律动模板</h3>
+    <ul class="checks">
+      <li><strong>Enable Groove</strong>——启用律动处理。</li>
+      <li><strong>Template</strong>——内置的律动感，或你自己提取的模板（默认 8th Swing 60%）：
+        <ul>
+          <li><strong>Straight 8th</strong>——均匀的八分音符（无偏移）。</li>
+          <li><strong>8th Swing 60%</strong>——弱拍八分音符推迟一个八分音符的 20%，且略轻。</li>
+          <li><strong>8th Shuffle 66%</strong>——弱拍八分音符推迟为三连音 shuffle，更轻。</li>
+          <li><strong>16th Shuffle</strong>——十六分音符呈 shuffle 形态，弱拍步更轻。</li>
+          <li><strong>Laid Back 16th</strong>——十六分音符逐渐偏晚，弱拍步更轻。</li>
+          <li><strong>Push 16th</strong>——十六分音符偏早，略响。</li>
+        </ul>
+      </li>
+      <li><strong>Strength</strong>——0–100%（默认 100%）：同时缩放模板的时间偏移与力度偏移。</li>
+      <li><strong>Extract Groove from Notes</strong>——分析所选范围内当前轨道的音符，对每个十六分音符的时间与力度偏差求平均，并把结果作为 <strong>“Extracted: {track name}”</strong> 添加到 Template 列表（同时会选中它并勾选 Enable Groove）。提取模板的 Timing Offset / Velocity Offset 数值显示在按钮下方。这样可以复制一条律动轨道的感觉到旋律轨上。按钮下方的提示为「Use a built-in template or extract one from the current track」。</li>
+    </ul>
+
+    <h3>应用工具</h3>
+    <ol class="steps">
+      <li>在轨道列表中选中旋律轨（如果选中的是鼓组轨、音频轨或未选中任何轨道，状态栏会提示「Select a melody track first」且不打开对话框）。</li>
+      <li>打开 <strong>轨道（Tracks）→ 节奏与量化工具…（Rhythm &amp; Quantize Tools…）</strong>，勾选需要的工具，设置范围与参数，然后点击 <strong>Apply</strong>（或 <strong>Cancel</strong> 放弃）。</li>
+      <li>工具按固定顺序运行：<strong>量化 → 摇摆 → 律动 → 人性化（Quantize → Swing → Groove → Humanize）</strong>。整次处理是单步撤销。</li>
+      <li>状态栏会确认：「Rhythm tools: adjusted {count} notes (undoable)」；如果没有任何变化，则提示「Rhythm tools: no notes to adjust」。</li>
+    </ol>
+    <div class="note">
+      <span class="tag">说明</span>先用 Quantize 收紧时间，再用 Swing / Groove 找回律动感；同时启用 Humanize 与 Quantize 会得到紧致但自然的结果，因为 Quantize 先把音符拉直，Humanize 再添加小的随机偏移。用一次 <kbd>⌘Z</kbd> 即可撤销整次处理并尝试不同数值。
+    </div>
+
+    <h2 id="arp">5. 琶音器</h2>
+    <p>每条旋律轨都有自己的琶音器，位于<strong>检查器（Inspector）</strong>面板中（见 <a href="instruments.html#inspector">音色、效果与扩展</a>）。它在播放和导出时把按下的和弦展开为流动的琶音，而不会改变你画下的音符。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>控件</th><th>取值</th><th>行为</th></tr></thead>
+        <tbody>
+          <tr><td>Enable Arpeggiator</td><td>关 / 开</td><td>默认关闭。开启时状态栏会确认「Arpeggiator: on」/「Arpeggiator: off」。</td></tr>
+          <tr><td>Mode</td><td>Up、Down、Up / Down、Random、As Played</td><td>Up（默认）从最低音向上播放和弦；Down 从最高音向下；Up / Down 先向上再向下，不重复最高和最低音；Random 随机选音；As Played 保持和弦音在轨道中出现的顺序。当 Octave Range 大于 1 时，Up / Down / Random 会在每个八度重复和弦。</td></tr>
+          <tr><td>Rate</td><td>1/8、1/16（默认）、1/32</td><td>琶音步之间的时间间隔：半拍、四分之一拍或八分之一拍。</td></tr>
+          <tr><td>Gate</td><td>0.05–1.00（默认 0.80）</td><td>每一步的长度占 Rate 的比例：1.00 使音符相连，较小的值在步与步之间留出空隙。</td></tr>
+          <tr><td>Octave Range</td><td>1–4（默认 1）</td><td>音型跨越多少个八度；每增加一个八度，就把和弦在高一个八度处再加一遍。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>和弦的识别方式：起点彼此相差不超过 0.05 拍的音符组成一组；包含两个或更多不同音高的一组视为和弦，任何持续至少一个 Rate 的音符也会被展开。每个被展开的组在原音符的持续时间内每步播放一个音，使用和弦的平均力度。单个音符在 Octave Range 为 1 且时值短于 Rate 时保持原样。原音符仍保留在钢琴卷帘中并参与 MIDI 导出；只有播放、音频导出和分轨能听到琶音效果。Random 模式对每个和弦使用固定种子，因此播放和每次导出听起来完全一致。琶音器设置随工程保存，并可像其他编辑一样撤销。</p>
+    <div class="tip">
+      <span class="tag">小技巧</span>在钢琴卷帘中画一个长和弦（所有音符同时开始并持续一小节或更久），启用琶音器并设置 Rate 1/16、Gate 0.8，再试试 Up / Down 与 Octave Range 2——无需多写一个音符就能得到经典的流动钢琴琶音。如果想把琶音写成真实的音符（例如逐个编辑每一步），请关闭琶音器并手动写出音型。
+    </div>
+
+    <h2 id="chords">6. 和弦编辑器</h2>
+    <p><strong>轨道（Tracks）→ 和弦编辑器…（Chord Editor…）</strong> 会打开一个逐小节处理和声的对话框：它可以预览任意和弦、把该和弦作为音符写入当前小节，还可以为小节标记随工程保存的和弦符号。</p>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/dialog-chord-editor.png" alt="和弦编辑器对话框">
+      <figcaption><b>图 10-2</b>　和弦编辑器：Bar 8、Root Note C、Chord Type Dominant 7，符号 C7 及音高 C4 E4 G4 A#4，当前小节标记 G7，和弦进行 5: C · 6: Am7 · 7: Fmaj7 · 8: G7，替换音符复选框以及四个操作按钮</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>元素</th><th>英文界面</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>小节</td><td>Bar</td><td>从 1 开始的小节编号，预填播放头所在的小节。</td></tr>
+          <tr><td>根音</td><td>Root Note</td><td>C、C#、D、D#、E、F、F#、G、G#、A、A#、B。</td></tr>
+          <tr><td>和弦类型</td><td>Chord Type</td><td>17 种和弦类型之一（见下表）；默认 Dominant 7。</td></tr>
+          <tr><td>大号符号</td><td>例如 C7</td><td>由 Root Note + Chord Type 构成的和弦名称，随修改实时更新。</td></tr>
+          <tr><td>音高预览</td><td>例如 C4 E4 G4 A#4</td><td>将要写入的音符，位于第 4 八度。</td></tr>
+          <tr><td>当前小节和弦</td><td>Current bar chord: G7</td><td>所选小节已保存的标记，或「No chord marked for this bar yet」。</td></tr>
+          <tr><td>和弦进行</td><td>Chord progression: 5: C  6: Am7  7: Fmaj7  8: G7</td><td>工程中所有和弦标记，按小节顺序排列（没有任何小节被标记时隐藏）。</td></tr>
+          <tr><td>替换选项</td><td>Replace notes in the current bar when laying down a chord</td><td>默认勾选。铺写和弦时，先移除该小节中已有的音符；取消勾选则把和弦叠加在其上。</td></tr>
+          <tr><td>Lay Chord into Current Bar</td><td>Lay Chord into Current Bar</td><td>把和弦写入所选旋律轨的当前小节。当前轨道不是旋律轨时禁用。</td></tr>
+          <tr><td>Mark Current Bar</td><td>Mark Current Bar</td><td>把该和弦符号保存为小节的标记，不改动任何音符。</td></tr>
+          <tr><td>Clear Bar Marker</td><td>Clear Bar Marker</td><td>移除该小节的标记。</td></tr>
+          <tr><td>Close</td><td>Close</td><td>关闭对话框；已经做出的修改会保留。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>和弦类型</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>和弦类型</th><th>符号后缀</th><th>以 C 为例</th><th>和弦类型</th><th>符号后缀</th><th>以 C 为例</th></tr></thead>
+        <tbody>
+          <tr><td>Major</td><td>（无）</td><td>C</td><td>Major 7</td><td>maj7</td><td>Cmaj7</td></tr>
+          <tr><td>Minor</td><td>m</td><td>Cm</td><td>Minor 7</td><td>m7</td><td>Cm7</td></tr>
+          <tr><td>Diminished</td><td>dim</td><td>Cdim</td><td>Half-diminished 7</td><td>m7b5</td><td>Cm7b5</td></tr>
+          <tr><td>Augmented</td><td>aug</td><td>Caug</td><td>Diminished 7</td><td>dim7</td><td>Cdim7</td></tr>
+          <tr><td>Sus2</td><td>sus2</td><td>Csus2</td><td>Add 9</td><td>add9</td><td>Cadd9</td></tr>
+          <tr><td>Sus4</td><td>sus4</td><td>Csus4</td><td>Minor 9</td><td>m9</td><td>Cm9</td></tr>
+          <tr><td>Major 6</td><td>6</td><td>C6</td><td>Dominant 9</td><td>9</td><td>C9</td></tr>
+          <tr><td>Minor 6</td><td>m6</td><td>Cm6</td><td>7sus4</td><td>7sus4</td><td>C7sus4</td></tr>
+          <tr><td>Dominant 7</td><td>7</td><td>C7</td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>铺写和弦</h3>
+    <ol class="steps">
+      <li>打开一条旋律轨，然后选择 <strong>轨道（Tracks）→ 和弦编辑器…（Chord Editor…）</strong>。</li>
+      <li>设置 <strong>Bar</strong>、<strong>Root Note</strong> 与 <strong>Chord Type</strong>；检查大号符号和音高预览。</li>
+      <li>保持勾选「Replace notes in the current bar when laying down a chord」以覆盖该小节已有音符，或取消勾选把和弦叠加其上。</li>
+      <li>点击 <strong>Lay Chord into Current Bar</strong>。和弦写入时每个音符都在<strong>第 4 八度</strong>、<strong>力度 90</strong>，且每个音符持续<strong>整整一小节</strong>。状态栏显示「Layed chord {symbol} into bar {bar} ({count} notes, undoable)」。</li>
+      <li>无需关闭对话框即可连续铺写多个小节——这是为新歌快速勾勒和弦进行的便捷方法。</li>
+    </ol>
+
+    <h3>标记和弦</h3>
+    <ol class="steps">
+      <li>设置 Bar、Root Note 与 Chord Type，然后点击 <strong>Mark Current Bar</strong>。状态栏显示「Chord marker: bar {bar} {symbol}」，标记会出现在「Current bar chord」以及和弦进行行中。</li>
+      <li>要修改标记，选择新的和弦并再次点击 Mark Current Bar。要移除标记，点击 <strong>Clear Bar Marker</strong>（「Cleared chord marker for bar {bar}」；如果该小节没有标记，则提示「This bar has no chord marker yet」）。</li>
+      <li>标记保存在工程文件中，可撤销，且仅作参考——它们不会创建音符，也不会写入导出的 MIDI 文件。</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">小技巧</span>标记非常适合作为创作笔记（「这一小节是 G7」）以及之后写贝斯线或旋律时的参考。只有在需要真实音符时才铺写和弦：在旋律轨上铺写和弦后，可以用节奏与量化工具添加摇摆或人性化，或用琶音器把它变成流动的音型。
+    </div>
+
+    <h2 id="scale">7. 音阶锁定</h2>
+    <p>每条旋律轨在检查器中还有一个<strong>音阶锁定（Scale Lock）</strong>分区（见 <a href="instruments.html#inspector">音色、效果与扩展</a>）。它是按调写作时的视觉辅助，而不是限制。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>控件</th><th>取值</th><th>行为</th></tr></thead>
+        <tbody>
+          <tr><td>Enable Scale Lock</td><td>关 / 开</td><td>默认关闭。切换后钢琴卷帘立即更新；状态栏显示「Scale lock updated」。</td></tr>
+          <tr><td>Root</td><td>C（默认）至 B</td><td>音阶的主音。</td></tr>
+          <tr><td>Scale</td><td>Major（默认）、Minor、Pentatonic、Harmonic Minor、Dorian、Mixolydian、Blues</td><td>应用在主音之上的音阶模式。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>开启音阶锁定后，钢琴卷帘中落在所选音阶之外的行会变暗，使音阶内的音符更醒目。它不会阻止任何操作：你仍然可以画任意音符，已有音符不会被移动或删除，播放、导出与 MIDI 导出也不受影响。该设置按轨道保存、可撤销，并且只在你编辑它时才改变。</p>
+    <div class="note">
+      <span class="tag">说明</span>可以把音阶锁定与和弦编辑器配合使用：用同一调的和弦标记你的进行，为旋律轨开启音阶锁定，钢琴卷帘就会引导你找到契合的音符。
+    </div>
+
+    <h2 id="faq">8. 常见问题</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>问题 / 现象</th><th>解答</th></tr></thead>
+        <tbody>
+          <tr><td>看不到弯音或调制车道。</td><td>两条车道默认隐藏。用「视图 → 显示弯音控制车道 / 显示调制控制车道（View → Show Pitch Bend Lane / Show Modulation Lane）」打开；选择会在下次启动时保留。</td></tr>
+          <tr><td>为什么弯音车道缩小到只对应一个音符？</td><td>当前选中了某个音符，因此车道编辑的是该音符自己的弯音曲线（从音符起点到终点）。单击钢琴卷帘空白区域取消选择，即可恢复轨道范围的曲线。</td></tr>
+          <tr><td>我移动了控制器点，但按 Delete 无法删除。</td><td>右键单击该点并选择 Delete Control Point。钢琴卷帘中的 Delete / Backspace 只会删除选中的音符。</td></tr>
+          <tr><td>打开节奏与量化工具或和弦编辑器的铺设操作时出现「Select a melody track first」。</td><td>当前选中的是鼓组轨或音频轨（或没有选中轨道）。请在轨道列表中选中旋律轨。</td></tr>
+          <tr><td>节奏工具没有改变我的音符。</td><td>状态栏显示「Rhythm tools: no notes to adjust」。请检查所选小节范围内是否确实有音符、是否至少勾选了一个工具，以及 Strength / Swing Amount / 偏移量是否为零（Swing Amount 50% 表示平直）。</td></tr>
+          <tr><td>提取的律动模板保存在哪里？</td><td>它只被添加到当前打开的对话框的 Template 列表中（仅本次会话），名称为「Extracted: {track name}」；若要把效果保留到轨道上，请在同一对话框中点击 Apply。内置模板始终可用。</td></tr>
+          <tr><td>琶音器会改变我的音符吗？</td><td>不会。它只在播放和导出时把和弦展开为琶音；钢琴卷帘、工程文件和 MIDI 导出仍保留原始和弦。关闭它即可恢复原来的持续和弦。</td></tr>
+          <tr><td>我的琶音在播放时听起来随机，但每次都一样。</td><td>这是有意设计的：Random 模式对每个和弦使用固定种子，因此播放、WAV 导出和分轨始终生成相同的音型。</td></tr>
+          <tr><td>和弦标记会导出到 MIDI 吗？</td><td>不会。标记仅作为参考保存在工程中；MIDI 导出写入的是音符（以及来自「Markers」窗口的编排标记），而不是和弦符号。</td></tr>
+          <tr><td>音阶锁定会阻止我输入「错误」的音符吗？</td><td>不会。它只是把音阶外的行变暗作为引导；你可以放置任意音符，播放与导出不受影响。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<nav class="pager">
+      <a class="prev" href="lyrics.html"><span class="lbl">← 上一章</span><span class="ttl">人声与歌词编排</span></a>
+      <a class="next" href="arrange.html"><span class="lbl">下一章 →</span><span class="ttl">编排、片段、标记与速度映射</span></a>
+    </nav>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

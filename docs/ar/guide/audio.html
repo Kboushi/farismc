@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مسارات الصوت والتسجيل · دليل FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="إظهار/إخفاء القائمة">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">دليل الاستخدام</span></a>
+  <nav class="topnav">
+    <a href="../index.html">الرئيسية</a>
+    <details class="lang-menu">
+      <summary lang="ar">العربية</summary>
+      <div class="lang-list">
+        <a href="../../guide/audio.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/audio.html" hreflang="zh" lang="zh">简体中文</a>
+        <a class="on" href="audio.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/audio.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/audio.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/audio.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">البدء</p>
+      <a href="overview.html">نظرة عامة على الواجهة والبدء السريع</a>
+      <a href="projects.html">إدارة المشاريع</a>
+      <p class="group">التحرير والإنشاء</p>
+      <a href="tracks.html">إدارة المسارات</a>
+      <a href="piano-roll.html">بيانو رول (المسارات اللحنية)</a>
+      <a href="drum-machine.html">مُسلسِل الخطوات (مسارات الطبول)</a>
+      <a href="keyboard.html">البيانو الافتراضي ولوحات الطبول ولوحة مفاتيح الحاسوب</a>
+      <a href="recording.html">التسجيل والتكميم</a>
+      <a class="active" href="audio.html">مسارات الصوت والتسجيل</a>
+      <a href="lyrics.html">الغناء والكلمات</a>
+      <a href="performance.html">التعبير وأدوات الإيقاع والكوردات</a>
+      <a href="arrange.html">التوزيع والمقاطع والعلامات وخريطة السرعة</a>
+      <p class="group">الصوت والإخراج</p>
+      <a href="transport.html">التشغيل والتكرار وبندول الإيقاع</a>
+      <a href="instruments.html">الأصوات والمؤثرات والإضافات</a>
+      <a href="mixer.html">المازج: إيكولايزر، ضغط، ناقلات (Bus) وإرسالات</a>
+      <a href="automation.html">منحنيات الأتمتة</a>
+      <a href="midi.html">استيراد وتصدير MIDI ولوحة المفاتيح الخارجية</a>
+      <a href="export.html">تصدير الصوت والمقاطع والماستر</a>
+      <p class="group">الإعدادات والمراجع</p>
+      <a href="appearance.html">المظهر واللغة والاختصارات</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">التوثيق</a> / مسارات الصوت والتسجيل</p>
+    <h1>مسارات الصوت والتسجيل</h1>
+    <p class="lead">إلى جانب الأصوات المدمجة في المسارات اللحنية ومسارات الطبول، يستطيع FarisMC تشغيل صوت حقيقي: <strong>المسارات الصوتية</strong> تحمل مقاطع ذات موجة صوتية تسجّلها من الميكروفون أو تستوردها من WAV / AIFF (أو FLAC / MP3 مع فكّ ترميزها عبر <code>pedalboard</code> المضمَّن). ويمكن نقل المقاطع الصوتية وقصّها وتقسيمها وإضافة التلاشي والربح وطبقة الصوت (±12 نصف نغمة) والتمديد الزمني بـ WSOLA، إما بشكل مستقل أو بمطابقة تلقائية مع BPM المشروع. يشرح هذا الفصل كيفية إضافة مسار صوتي واستيراد الصوت وتسجيله وترتيب المقاطع على الخط الزمني وتحرير خصائص المقطع والحفاظ على قابلية نقل الملفات الصوتية مع المشروع.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>تعرض لقطات هذا الفصل الواجهة الإنجليزية؛ وأسماء الواجهة في النص مطابقة لما يظهر في اللقطات. انقر على أي لقطة لتكبيرها.</span>
+    </div>
+
+    <h2 id="what">1. ما هو المسار الصوتي؟</h2>
+    <p>المسار الصوتي نوع ثالث من المسارات إلى جانب المسارات اللحنية ومسارات الطبول. لا يستخدم صوتًا ولا نوتات، بل يشغّل <strong>مقاطع صوتية</strong> تشير إلى ملفات صوتية على القرص. وعند تحديد مسار صوتي تتحوّل منطقة التحرير إلى الخط الزمني للمسار الصوتي، وتختفي لوحة المفاتيح الافتراضية ومُسلسِل الخطوات ولوحة الكلمات لأنها لا تنطبق على الصوت.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المنطقة</th><th>الواجهة الإنجليزية</th><th>الشرح</th></tr></thead>
+        <tbody>
+          <tr><td>شارة بطاقة المسار</td><td>Audio</td><td>تظهر على الجانب الأيمن من رأس المسار. وتقرأ القائمة المنسدلة للأصوات «Audio» وتكون مقفلة (فالمسارات الصوتية بلا صوت).</td></tr>
+          <tr><td>مستوى الصوت الافتراضي</td><td>80%</td><td>تبدأ المسارات الصوتية الجديدة بمستوى صوت 80% وتوزيع صوتي (Pan) في الوسط؛ ويعمل الكتم / العزل (M / S) والتوزيع الصوتي والمؤثر والإرسالات والتوجيه إلى الناقل والإيكولايزر والضاغط والأتمتة تمامًا كما في بقية المسارات.</td></tr>
+          <tr><td>عنوان المحرر</td><td>Audio track · Audio 1   Double-click a clip to edit properties, drag to move, drag edges to trim, right-click to split / delete</td><td>عنوان التوزيع أعلى الخط الزمني للمسار الصوتي، ويليه تذكير من سطر واحد بإيماءات الفأرة.</td></tr>
+          <tr><td>حدّ المسارات</td><td>At most 16 tracks</td><td>تُحتسب المسارات الصوتية ضمن الحد نفسه: 16 مسارًا لكل مشروع، مثل المسارات اللحنية ومسارات الطبول.</td></tr>
+          <tr><td>التشغيل والتصدير</td><td>—</td><td>تُعالَج المقاطع الصوتية عبر مستوى صوت المسار والتوزيع الصوتي والإيكولايزر والضاغط والمؤثر والإرسالات والأتمتة، وتظهر في تصدير WAV / MP3 وفي المقاطع المستقلة (stems) وفي التحليل قبل التصدير.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="add">2. إضافة مسار صوتي</h2>
+    <ul class="checks">
+      <li><strong>قائمة المسارات</strong>: <strong>Tracks → Add Audio Track</strong>. يُضاف مسار جديد باسم «Audio 1» ثم «Audio 2»… ويُحدَّد تلقائيًا.</li>
+      <li><strong>لوحة المسارات</strong>: انقر <strong>+ Add Track</strong> أسفل قائمة المسارات واختر <strong>Audio track (record / import audio)</strong> (ويمكنك أيضًا فتح هذه القائمة من منطقة Tracks → Add Melody Track؛ وتلميح الزر هو «Add a melody, drum or audio track (up to 16)»).</li>
+      <li><strong>تلقائيًا</strong>: ينشئ <strong>File → Import Audio…</strong> و<strong>Tracks → Record Audio…</strong> مسارًا صوتيًا لك عندما لا يكون المسار المحدد حاليًا مسارًا صوتيًا. وإذا بلغ المشروع 16 مسارًا، يعرض شريط الحالة «At most 16 tracks are allowed; cannot create a new audio track».</li>
+    </ul>
+    <div class="tip">
+      <span class="tag">حيلة</span>إذا كان في مشروعك مسار صوتي أصلًا، فحدّده أولًا قبل الاستيراد أو التسجيل — عندئذ يُضاف المقطع إلى ذلك المسار عند موضع مؤشر التشغيل بدل إنشاء مسار جديد.
+    </div>
+
+    <h2 id="import">3. استيراد الصوت</h2>
+    <ol class="steps">
+      <li>انقل مؤشر التشغيل إلى حيث يجب أن يبدأ المقطع (يوضع المقطع دائمًا عند موضع مؤشر التشغيل، ويُقيَّد بحيث تبقى 1/4 ضربة على الأقل داخل الأغنية).</li>
+      <li>اختر <strong>File → Import Audio…</strong> (التلميح: «Import WAV / AIFF / FLAC / MP3 into an audio track (creates one automatically if the current track is not an audio track)»).</li>
+      <li>اختر ملفًا صوتيًا. WAV وAIFF / AIF مدعومان مدمجين؛ أما FLAC وMP3 فيُفكّ ترميزهما عبر <code>pedalboard</code> المضمَّن دون تثبيت إضافي.</li>
+      <li>ينشئ FarisMC مقطعًا صوتيًا على المسار الصوتي: اسم المقطع هو اسم الملف دون امتداد (60 حرفًا كحد أقصى)، وطوله هو مدة الملف محوَّلة إلى ضربات بالسرعة الحالية (مثلًا 6 ثوانٍ عند 88 BPM ≈ 8.8 ضربة). وإذا امتد المقطع بعد آخر مقطع، فيتوسّع المشروع تلقائيًا (حتى 64 مقطعًا).</li>
+      <li>يُحدَّد المقطع ويعرض شريط الحالة «Imported audio “<em>name</em>” (<em>N</em> beats, undoable)» — اضغط <kbd>⌘Z</kbd> للتراجع عن الاستيراد.</li>
+    </ol>
+    <div class="warn">
+      <span class="tag">تنبيه</span>إذا لم ينجح الاستيراد، تظهر نافذة بعنوان «Audio import failed» بإحدى هذه الرسائل:
+      <ul>
+        <li>«Audio file not found: <em>path</em>» — الملف المحدد لم يعد موجودًا.</li>
+        <li>«Unsupported audio format: <em>ext</em> (supported: WAV / AIFF / FLAC / MP3)» — اختر إحدى الصيغ المدعومة.</li>
+        <li>«Cannot read audio file: <em>error</em>» — الملف تالف أو يتعذّر فكّ ترميزه (FLAC / MP3 يستخدمان مفكّك <code>pedalboard</code> المضمَّن).</li>
+      </ul>
+    </div>
+
+    <h2 id="record">4. تسجيل الصوت</h2>
+    <p>اختر <strong>Tracks → Record Audio…</strong> لفتح لوحة «Record Audio». ويوقف التسجيل التشغيل إن كان يعمل. ويمكنك تسجيل الميكروفون مباشرةً في المشروع مع الاستماع إلى بقية الأغنية كمرجع.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>عنصر التحكم (الواجهة الإنجليزية)</th><th>الشرح</th></tr></thead>
+        <tbody>
+          <tr><td>Input device:</td><td>تسرد أجهزة إدخال الصوت المتاحة؛ وأول عنصر هو «(System Default)». وعند عدم وجود أي جهاز يعرض الحقل «No audio input device detected» ولا يمكن التسجيل.</td></tr>
+          <tr><td>Channels:</td><td>«Mono (1 channel)» أو «Stereo (2 channels)».</td></tr>
+          <tr><td>Sample rate:</td><td>44100 Hz أو 48000 Hz. وتُحفظ التسجيلات دائمًا بصيغة WAV بدقة 24-bit.</td></tr>
+          <tr><td>Monitoring:</td><td>«Input monitoring: send input straight to output while recording» — اسمع الإدخال أثناء التسجيل. التلميح: «Monitoring has latency; wear headphones to avoid the microphone picking up the speakers and causing feedback».</td></tr>
+          <tr><td>Reference playback:</td><td>«Play the project as a reference while recording (from the playhead)» — يشغّل المشروع من مؤشر التشغيل كي تعزف معه (متاح عندما يحتوي المشروع على مسارات).</td></tr>
+          <tr><td>Level meter and status</td><td>شريط مستوى إدخال حيّ؛ وتقرأ الحالة «Not recorded» و«Recording… <em>0.0</em> s»، وبعد الإيقاف «Recorded <em>dur</em> s (<em>sr</em> Hz · Mono/Stereo)».</td></tr>
+          <tr><td>Buttons</td><td>«Start Recording» / «Stop Recording»، ثم «Use Recording» (قبول) أو «Cancel» (إهمال التسجيل).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol class="steps">
+      <li>حدّد المسار الصوتي الذي تريد التسجيل فيه (أو أي مسار آخر — عندئذ يضيف التسجيل مسارًا صوتيًا جديدًا تلقائيًا باسم «Audio <em>N</em>»).</li>
+      <li>افتح <strong>Tracks → Record Audio…</strong>، واختر جهاز الإدخال والقنوات ومعدل أخذ العينات، وحدّد اختياريًا المراقبة (Monitoring) (استخدم سماعات الرأس) أو تشغيل المرجع (Reference playback).</li>
+      <li>انقر <strong>Start Recording</strong>. في المرة الأولى يطلب macOS إذن الميكروفون — انقر «Allow». وإذا كنت قد رفضته سابقًا، فافتح System Settings → Privacy &amp; Security → Microphone وفعّل FarisMC هناك ثم سجّل مجددًا.</li>
+      <li>اعزف أو غنِّ؛ وأوقف التسجيل بـ <strong>Stop Recording</strong>. ويمكنك الاستماع إليه مع تشغيل المرجع وإعادة التسجيل قبل القبول.</li>
+      <li>انقر <strong>Use Recording</strong>. يُحفظ التسجيل بصيغة WAV بدقة 24-bit، ويُضاف مقطعًا صوتيًا عند موضع مؤشر التشغيل على المسار الصوتي (ويتوسّع المشروع تلقائيًا عند الحاجة)، ويُمنح اسمًا فريدًا مثل «Recording 1». شريط الحالة: «Added recording “<em>name</em>” to the audio track (<em>dur</em> s, undoable)».</li>
+    </ol>
+    <div class="note">
+      <span class="tag">ملاحظة</span>تُكتب الملفات المسجّلة في مجلد <code>audio/</code> بجوار ملف المشروع باسم <code>recording-YYYYMMDD-HHMMSS.wav</code> (وتُضاف لاحقة رقمية إذا كان الاسم موجودًا). وإذا لم يُحفظ المشروع بعد، فتُحفظ التسجيلات في <code>~/Library/Application Support/FarisMC/recordings/</code>؛ واستخدم <strong>File → Collect Files and Save As…</strong> (القسم 8) لتضمينها مع المشروع لاحقًا.
+    </div>
+    <div class="warn">
+      <span class="tag">تنبيه</span>تظهر أخطاء التسجيل في نافذة بعنوان «Cannot record»:
+      <ul>
+        <li>«No audio input device is available in this environment; cannot record» — وصّل ميكروفونًا أو واجهة صوت ثم أعد فتح اللوحة.</li>
+        <li>«Recording failed: <em>error</em>» — لم يبدأ مسار الإدخال؛ تحقّق من الجهاز ومعدل أخذ العينات المحدد.</li>
+        <li>«No audio data was recorded» — لم يُلتقط شيء؛ سجّل لحظة على الأقل قبل النقر على Stop Recording.</li>
+      </ul>
+      وإذا تعذّرت كتابة ملف WAV، يعرض مربع بعنوان «Failed to Save Recording» الرسالة «Cannot save recording file: <em>error</em>».
+    </div>
+
+    <h2 id="arrange">5. ترتيب المقاطع الصوتية على الخط الزمني</h2>
+    <p>على المسار الصوتي يعرض المحرر مسارًا واحدًا مع معاينة للموجة الصوتية لكل مقطع. وتعمل الإيماءات التالية مباشرةً على الخط الزمني:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الإجراء</th><th>الطريقة</th><th>النتيجة / شريط الحالة</th></tr></thead>
+        <tbody>
+          <tr><td>تحديد</td><td>انقر على مقطع.</td><td>«Audio clip “<em>name</em>”: starts at bar <em>N</em> · length <em>B</em> beats».</td></tr>
+          <tr><td>نقل</td><td>اسحب جسم المقطع يمينًا / يسارًا.</td><td>تُحاذى البداية بخطوات 1/4 ضربة داخل الأغنية؛ «Audio clip moved to bar <em>N</em> (undoable)».</td></tr>
+          <tr><td>قصّ النهاية</td><td>اسحب الحافة اليمنى.</td><td>لا يمكن للنهاية أن تتجاوز ما يسمح به ما تبقّى من الصوت الأصلي؛ «Audio clip trimmed to end of bar <em>N</em> (undoable)».</td></tr>
+          <tr><td>قصّ البداية</td><td>اسحب الحافة اليسرى.</td><td>تتحرّك البداية ويُعدَّل <strong>Start offset</strong> كي لا يقفز الصوت؛ «Audio clip start trimmed to bar <em>N</em> (undoable)».</td></tr>
+          <tr><td>نسخ</td><td>انقر بزر الفأرة الأيمن → <strong>Duplicate clip</strong>.</td><td>السحب مع Option لا ينسخ المقاطع الصوتية. وتُوضع النسخة مباشرةً بعد المقطع: «Audio clip copied to bar <em>N</em> (undoable)»؛ وإذا لم تتوفر مساحة: «No space after the clip to place a copy».</td></tr>
+          <tr><td>حذف</td><td>حدّد المقطع واضغط <kbd>Delete</kbd> / <kbd>Backspace</kbd>، أو انقر بزر الفأرة الأيمن → <strong>Delete clip</strong>.</td><td>«Audio clip deleted (undoable)»؛ ولا يُحذف ملف الصوت نفسه من القرص.</td></tr>
+          <tr><td>إلغاء التحديد</td><td>اضغط <kbd>Esc</kbd>.</td><td>—</td></tr>
+          <tr><td>تحرير الخصائص</td><td>انقر نقرًا مزدوجًا على المقطع، أو انقر بزر الفأرة الأيمن → <strong>Open properties…</strong>.</td><td>يفتح نافذة «Audio clip — <em>name</em>» (القسم 6).</td></tr>
+          <tr><td>تقسيم</td><td>انقر بزر الفأرة الأيمن عند موضع التقسيم → <strong>Split at click</strong>.</td><td>يبقي 1/4 ضربة على الأقل في كل جانب (وإلا يُعطَّل العنصر ويقول شريط الحالة «Cannot split here: keep at least 1/4 beat from the clip edges»). ويستمر الجزء الأيمن من المصدر نفسه مع تقدّم موضعه (offset) ويحتفظ بالتلاشي للخروج ويبدأ دون تلاشٍ للدخول. «Audio clip split here (undoable)».</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>يمكن للمقاطع أن تتراكب أو تتلامس؛ وتُدمج جميع المقاطع في المسار معًا. والمقطع المكتوم يعرض وسم «Muted» ويُتجاوز أثناء التشغيل والتصدير والتحليل.</p>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-audio-clip.png" alt="نافذة خصائص المقطع الصوتي: اسم المقطع وموضع البداية والطول وموضع بداية المصدر والربح والتلاشي والطبقة والتمديد الزمني واتّباع BPM المشروع وخانة الكتم وسطر معلومات">
+      <figcaption><b>الشكل 8-1</b>　نافذة «Audio clip — Piano Intro»: اسم المقطع، والبداية / الطول بالضربات، وموضع بداية المصدر بالثواني، والربح بالـ dB، والتلاشي للدخول / للخروج بالضربات، والطبقة بالنصف نغمة (semitones)، والتمديد الزمني، و«Follow project BPM» وخانة الكتم؛ ويعرض سطر المعلومات «Effective stretch ×1.00 · clip plays 5.45 s · uses 5.45 s of source audio (6.00 s total)» و«Gain -3.0 dB · pitch +2.0 semitones»</figcaption>
+    </figure>
+
+    <h2 id="props">6. نافذة خصائص المقطع</h2>
+    <p>النقر المزدوج على مقطع (أو بزر الفأرة الأيمن → <strong>Open properties…</strong>) يفتح «Audio clip — <em>name</em>». ويُطبَّق كل تغيير على المقطع عند النقر على <strong>OK</strong>؛ ثم يعرض شريط الحالة «Audio clip properties updated (undoable)». أما <strong>Cancel</strong> فيُهمل التغييرات.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الحقل (الواجهة الإنجليزية)</th><th>النطاق / الافتراضي</th><th>الشرح</th></tr></thead>
+        <tbody>
+          <tr><td>Clip name:</td><td>60 حرفًا كحد أقصى</td><td>التسمية المرسومة على المقطع في الخط الزمني وفي عرض التوزيع.</td></tr>
+          <tr><td>Start position:</td><td>ضربات</td><td>حيث يبدأ المقطع على الخط الزمني (بالضربات، ومحاذى إلى 1/4 ضربة).</td></tr>
+          <tr><td>Length:</td><td>ضربات</td><td>مدة استمرار المقطع؛ ويحدّها الصوت الأصلي المتبقي بعد موضع البداية وطول الأغنية.</td></tr>
+          <tr><td>Start offset (source audio):</td><td>ثوانٍ</td><td>إلى أي مدى داخل ملف الصوت الأصلي يبدأ المقطع — يتيح تخطّي المقدمة الصامتة لتسجيل دون تحرير الملف.</td></tr>
+          <tr><td>Gain:</td><td>dB، من −36 إلى +24</td><td>ربح المقطع المطبَّق فوق مستوى صوت المسار.</td></tr>
+          <tr><td>Fades: Fade in / Fade out</td><td>ضربات، من 0 إلى طول المقطع</td><td>تلاشٍ خطي للدخول عند بداية المقطع وتلاشٍ للخروج عند نهايته، لتفادي الطقطقة والانقطاع المفاجئ بعد القصّ.</td></tr>
+          <tr><td>Pitch:</td><td>±12 نصف نغمة</td><td>ينقل المقطع دون تغيير طوله (يُعوَّض تغيّر الطبقة بالتمديد الزمني).</td></tr>
+          <tr><td>Time stretch:</td><td>×0.5 إلى ×2.0</td><td>يُبطئ (عامل أصغر، أطول) أو يُسرّع (عامل أكبر، أقصر) الصوت الأصلي دون تغيير الطبقة (WSOLA).</td></tr>
+          <tr><td>Follow project BPM (source tempo: <em>N</em> BPM)</td><td>سرعة المصدر 20–400 BPM</td><td>عند تحديده يتبع المقطع سرعة المشروع: يصبح التمديد الفعّال <em>Time stretch × source tempo ÷ project BPM</em> (مقيَّدًا بـ ×0.25–×4.0)، فيبقى اللوب المسجَّل بسرعة أخرى موزونًا.</td></tr>
+          <tr><td>Mute this clip (excluded from playback and export)</td><td>تشغيل / إيقاف</td><td>يكتم هذا المقطع فقط؛ ويستمر المسار ومقاطعه الأخرى في التشغيل.</td></tr>
+          <tr><td>Info line</td><td>—</td><td>مثال: «Effective stretch ×1.00 · clip plays 5.45 s · uses 5.45 s of source audio (6.00 s total)» و«Gain -3.0 dB · pitch +2.0 semitones»؛ وعند استخدام الطبقة أو التمديد أو Follow BPM يضيف «Pitch and time stretch (WSOLA) are applied during rendering; long clips may take a few seconds.»</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="stretch">7. الطبقة والتمديد الزمني واتّباع BPM</h2>
+    <ul class="checks">
+      <li><strong>الطبقة والسرعة مستقلتان.</strong> تغيّر الطبقة المقطع بوحدات النصف نغمة (±12) مع بقاء طول المقطع؛ أما التمديد الزمني فيغيّر سرعة التشغيل (وبالتالي مقدار الصوت الأصلي الذي يستهلكه المقطع) مع الحفاظ على الطبقة.</li>
+      <li><strong>طول المقطع هو المرجع.</strong> يشغّل الخط الزمني المقطع دائمًا وفق <em>Length</em>؛ والتمديد يغيّر فقط مقدار ما يُستخدم من ملف المصدر داخل ذلك الطول. وإذا صار المقطع أطول من المصدر الممدَّد فسيكون الوقت المتبقي صامتًا.</li>
+      <li><strong>Follow BPM</strong> أسهل طريقة لمطابقة اللوبات: حدّد «Follow project BPM» وأدخل السرعة الأصلية للوب؛ وعند تغيير السرعة لاحقًا في خريطة السرعة يتمدّد المقطع تبعًا لذلك (ضمن حدّ ×0.25–×4.0).</li>
+      <li><strong>تكلفة المعالجة</strong>: تُعالَج إزاحة الطبقة وتمديد WSOLA أثناء الإنتاج؛ وتُخزَّن النتيجة مؤقتًا لكل ملف، فيُعاد استخدامها في التشغيل والتصدير والتحليل. وقد تستغرق المقاطع الطويلة جدًا بضع ثوانٍ في المرة الأولى.</li>
+    </ul>
+
+    <h2 id="files">8. الملفات الصوتية ونقل المشروع</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الموضوع</th><th>السلوك</th></tr></thead>
+        <tbody>
+          <tr><td>مكان تخزين الصوت</td><td>تشير المقاطع الصوتية إلى ملف الصوت؛ ولا تُضمّنه في مشروع <code>.fmc</code>. ويُحفظ المسار الواقع داخل مجلد المشروع نسبيًا إلى ملف <code>.fmc</code> (مثل <code>audio/piano-intro.wav</code>)، أما المسارات الأخرى فتُحفظ مسارات مطلقة.</td></tr>
+          <tr><td>الحفظ والحفظ التلقائي</td><td>الحفظ العادي والحفظ التلقائي يكتبان ملف المشروع فقط ولا ينسخان الصوت أبدًا. أما التسجيلات الجديدة فتُكتب تلقائيًا في مجلد <code>audio/</code> الخاص بالمشروع.</td></tr>
+          <tr><td>نقل المشروع</td><td>انقل ملف <code>.fmc</code> مع مجلد <code>audio/</code> (ومجلد <code>samples/</code> إن كنت تستخدم صوت السامبلر) للحفاظ على صلاحية المسارات النسبية.</td></tr>
+          <tr><td>الملفات المفقودة عند الفتح</td><td>إذا تعذّر العثور على ملف صوتي عند فتح المشروع، تسأل نافذة بعنوان «Audio File Not Found»: «Audio file not found: <em>path</em> — Locate this file now?» مع <strong>Locate…</strong> (اختر الملف في نافذة «Locate Audio File»؛ وعندئذ يعرض شريط الحالة «Relocated <em>N</em> audio clips») أو <strong>Skip</strong>. وتبقى المقاطع المتخطّاة على الخط الزمني وتُرسم بعبارة «Audio file missing»؛ وتظل صامتة حتى تعيد ربطها.</td></tr>
+          <tr><td>تجميع كل الملفات</td><td><strong>File → Collect Files and Save As…</strong> يطلب مجلد وجهة، وينسخ كل ملف صوتي مُشار إليه إلى <code>audio/</code> (وعيّنات السامبلر إلى <code>samples/</code>) داخله، ويعيد كتابة المسارات كمسارات نسبية، ويحفظ <code>&lt;project title&gt;.fmc</code> هناك. شريط الحالة: «Collected <em>N</em> audio files and saved as <em>name</em>». وعند الفشل: «Collect Files Failed» / «Cannot collect files: <em>error</em>» أو «Audio file not found: <em>path</em>».</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="faq">9. الأسئلة الشائعة</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>السؤال / العارض</th><th>الإجابة</th></tr></thead>
+        <tbody>
+          <tr><td>لا أسمع المقطع الصوتي.</td><td>تحقّق من مستوى صوت المسار ومستوى الصوت الرئيسي، ومن كتم المسار أو المقطع (M / «Mute this clip»)، ومن وجود مسار آخر معزول (Solo)، ومن ظهور «Audio file missing» على المقطع.</td></tr>
+          <tr><td>لماذا اختفت لوحة المفاتيح الافتراضية؟</td><td>المسار الصوتي محدد. فالمسارات الصوتية بلا صوت — حدّد مسارًا لحنيًا لتعود بيانو رول والمفاتيح الافتراضية ولوحة الكلمات.</td></tr>
+          <tr><td>فشل استيراد MP3 أو FLAC.</td><td>قد يكون الملف تالفًا أو يستخدم ترميزًا غير مدعوم؛ يُفكّ ترميز FLAC / MP3 عبر <code>pedalboard</code> المضمَّن. جرّب تحويل الملف إلى WAV أو AIFF.</td></tr>
+          <tr><td>هل يمكنني نسخ مقطع صوتي بالسحب مع Option؟</td><td>لا — تكرار السحب مع Option مخصّص لمقاطع المسارات اللحنية والطبول. استخدم النقر بزر الفأرة الأيمن → <strong>Duplicate clip</strong>، الذي يضع نسخة مباشرة بعد المقطع.</td></tr>
+          <tr><td>أين تُحفظ تسجيلاتي؟</td><td>في مجلد <code>audio/</code> بجوار المشروع باسم <code>recording-YYYYMMDD-HHMMSS.wav</code>؛ وللمشاريع غير المحفوظة في <code>~/Library/Application Support/FarisMC/recordings/</code>. واستخدم <strong>Collect Files and Save As…</strong> لجمعها.</td></tr>
+          <tr><td>تغيّر طول المقطع بعد تغييري السرعة.</td><td>فقط المقاطع المحدَّدة «Follow project BPM» تتبع السرعة (يتغيّر تمديدها الفعّال، فيستخدم الطول الموسيقي نفسه قدرًا أكبر أو أصغر من الصوت الأصلي). أزل التحديد لإبقاء المقطع ثابتًا.</td></tr>
+          <tr><td>هل تتضمّن المقاطع المستقلة (stems) المسارات الصوتية؟</td><td>نعم — كل مسار مسموع، بما في ذلك المسارات الصوتية، يحصل على ملف WAV مستقل؛ راجع <a href="export.html">تصدير الصوت والمقاطع والماستر</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<nav class="pager">
+      <a class="prev" href="recording.html"><span class="lbl">→ الفصل السابق</span><span class="ttl">التسجيل والتكميم</span></a>
+      <a class="next" href="lyrics.html"><span class="lbl">الفصل التالي ←</span><span class="ttl">الغناء والكلمات</span></a>
+    </nav>
+<div class="site-foot">دليل FarisMC · ينطبق على FarisMC v1.2.3 · لقطات الشاشة بواجهة إنجليزية</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

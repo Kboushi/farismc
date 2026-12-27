@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ausdruck, Rhythmuswerkzeuge &amp; Akkorde · FarisMC Benutzerhandbuch</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Navigation umschalten">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Benutzerhandbuch</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Startseite</a>
+    <details class="lang-menu">
+      <summary lang="de">Deutsch</summary>
+      <div class="lang-list">
+        <a href="../../guide/performance.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/performance.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/performance.html" hreflang="ar" lang="ar">العربية</a>
+        <a class="on" href="performance.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/performance.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/performance.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Erste Schritte</p>
+      <a href="overview.html">Oberfläche &amp; Schnellstart</a>
+      <a href="projects.html">Projektverwaltung</a>
+      <p class="group">Bearbeiten &amp; Erstellen</p>
+      <a href="tracks.html">Spurverwaltung</a>
+      <a href="piano-roll.html">Klavierrollen-Editor (Melodiespuren)</a>
+      <a href="drum-machine.html">Step-Sequenzer (Drum-Spuren)</a>
+      <a href="keyboard.html">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</a>
+      <a href="recording.html">Aufnahme &amp; Quantisierung</a>
+      <a href="audio.html">Audiospuren &amp; Aufnahme</a>
+      <a href="lyrics.html">Gesang &amp; Songtext</a>
+      <a class="active" href="performance.html">Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</a>
+      <a href="arrange.html">Arrangement, Clips, Markierungen &amp; Tempo Map</a>
+      <p class="group">Klang &amp; Ausgabe</p>
+      <a href="transport.html">Wiedergabe, Loop &amp; Metronom</a>
+      <a href="instruments.html">Klänge, Effekte &amp; Erweiterungen</a>
+      <a href="mixer.html">Mixer: EQ, Kompression, Busse &amp; Sends</a>
+      <a href="automation.html">Automationskurven</a>
+      <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>
+      <a href="export.html">Audioexport, Stems &amp; Mastering</a>
+      <p class="group">Einstellungen &amp; Referenz</p>
+      <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Dokumentation</a> / Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</p>
+    <h1>Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</h1>
+    <p class="lead">Noten allein machen noch keine Performance aus. Dieses Kapitel behandelt die Werkzeuge, die eine Melodiespur gespielt statt getippt klingen lassen: die <strong>Controller-Spuren für Pitch Bend und Modulation</strong> im Klavierrollen-Editor, den Dialog <strong>Rhythm &amp; Quantize Tools</strong> (Quantize, Swing, Groove-Templates und Humanize), den <strong>Chord Editor</strong> zum Markieren und Einspielen von Akkorden Takt für Takt sowie die Bereiche <strong>Arpeggiator</strong> und <strong>Scale Lock</strong> im Inspector. Alles hier wirkt auf Melodiespuren und wird mit dem Projekt gespeichert.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Die Screenshots in diesem Kapitel zeigen die englische Oberfläche; die Bezeichnungen im Text entsprechen den Screenshots. Klicken Sie auf ein Bild, um es zu vergrößern.</span>
+    </div>
+
+    <h2 id="lanes">1. Controller-Spuren: Pitch Bend &amp; Modulation</h2>
+    <p>Unterhalb des Klavierrollen-Rasters kann FarisMC zusätzlich zum Velocity-Bereich zwei optionale Controller-Spuren anzeigen: eine <strong>Pitch Bend</strong>-Spur und eine <strong>Modulation</strong>-Spur. Beide sind standardmäßig ausgeblendet und werden im Menü View umgeschaltet; ihr Ein-/Aus-Zustand wird beim nächsten Start der App wiederhergestellt.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Menüpunkt (View-Menü)</th><th>Spur-Bezeichnung</th><th>Bereich</th><th>Was sie bearbeitet</th></tr></thead>
+        <tbody>
+          <tr><td>Show Pitch Bend Lane</td><td>Pitch Bend</td><td>−2.00 bis +2.00 Halbtöne (Mittellinie = keine Biegung)</td><td>Mit ausgewählter Note: die eigene Biegungskurve dieser Note, gezeichnet relativ zum Notenbeginn und begrenzt auf die Notenlänge. Ohne ausgewählte Note: die spurweite Biegungskurve.</td></tr>
+          <tr><td>Show Modulation Lane</td><td>Modulation</td><td>0 bis 127 (CC1, Mittellinie = 64)</td><td>Die spurweite Modulationskurve (MIDI CC1).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Die Spuren sind unterhalb des Velocity-Bereichs gestapelt, in der Reihenfolge <strong>Pitch Bend</strong>, dann <strong>Modulation</strong>. Jede Spur zeigt eine gestrichelte Mittellinie und, wenn sie Punkte enthält, eine farbige Kurve mit runden Kontrollpunkten.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Mausgeste in einer Controller-Spur</th><th>Ergebnis</th></tr></thead>
+        <tbody>
+          <tr><td>Linksklick auf eine leere Stelle</td><td>Fügt einen Kontrollpunkt in der angeklickten Höhe hinzu; die Zeit rastet auf das Raster des Klavierrollen-Editors ein (1/16-Note = 0,25 Schlag).</td></tr>
+          <tr><td>Kontrollpunkt ziehen</td><td>Verschiebt ihn in Zeit (gerastet) und Wert; die Kurve wird live neu gezeichnet.</td></tr>
+          <tr><td>Nahe oben oder unten nach oben / unten ziehen</td><td>Der Wert wird auf den Bereich der Spur begrenzt (±2 Halbtöne bei Pitch Bend, 0–127 bei Modulation).</td></tr>
+          <tr><td>Rechtsklick auf einen Kontrollpunkt → Delete Control Point</td><td>Entfernt diesen Punkt aus der Kurve.</td></tr>
+          <tr><td><kbd>⌘Z</kbd> / <kbd>⇧⌘Z</kbd></td><td>Die letzte Bearbeitung der Spur rückgängig machen / wiederholen, wie jede Notenbearbeitung.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <span class="tag">Tipp</span>Um nur eine einzelne Note zu biegen (ein Gitarren-Scoop oder ein bluesiges Anheben einer gehaltenen Note), klicken Sie die Note an, sodass sie ausgewählt ist, und zeichnen Sie dann in der Pitch-Bend-Spur – die Spur wechselt zur eigenen Kurve dieser Note und zeigt nur von Notenbeginn bis Notenende. Klicken Sie in einen leeren Bereich des Klavierrollen-Editors, um die Auswahl aufzuheben; die Spur kehrt zur spurweiten Kurve zurück. Die Modulationsspur ist immer spurweit.
+    </div>
+    <p>Controller-Kurven werden in der Projektdatei mit der Spur gespeichert. Beim Kopieren, Ausschneiden und Einfügen von Noten im Klavierrollen-Editor wandern die eigenen Bend- und Modulationspunkte jeder Note mit, und die Kurven werden beim Rückgängigmachen / Wiederholen einbezogen. Drum- und Audiospuren haben keine Controller-Spuren.</p>
+
+    <h2 id="expression">2. Wie Ausdruck bei der Wiedergabe klingt</h2>
+    <p>Controller-Kurven werden beim Rendern auf die Wellenform jeder Note angewendet, für die Wiedergabe und für jede Art von Audioexport. Ist eine Kurve leer, ändert sich nichts – Spuren ohne Ausdruck werden also genau wie zuvor gerendert.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Kurve</th><th>Wirkung auf den Klang</th></tr></thead>
+        <tbody>
+          <tr><td>Pitch bend (zuerst Notenkurve, sonst Spurkurve)</td><td>Verschiebt die Tonhöhe um die gebogene Note herum sanft zwischen −2 und +2 Halbtönen und resampelt die Wellenform der Note, sodass lange Biegungen die Notenlänge nicht ändern.</td></tr>
+          <tr><td>Modulation (CC1, zuerst Notenkurve, sonst Spurkurve)</td><td>Vibrato: Bei voller Modulation schwankt die Tonhöhe um ±0,35 Halbtöne mit 5,5 Hz, dazu ein leichtes Tremolo (bis 15 % der Lautstärke).</td></tr>
+          <tr><td>Channel aftertouch</td><td>Ein flacheres Vibrato (±0,18 Halbtöne mit 5,5 Hz bei vollem Druck; in den Spuren nicht zeichenbar, nur von einem externen MIDI-Keyboard aufnehmbar, siehe Abschnitt 3).</td></tr>
+          <tr><td>CC7 (Channel Volume) und CC11 (Expression)</td><td>Multiplizieren die Lautstärke der Note mit dem Kurvenwert ÷ 127 (127 = voller Pegel, 0 = still).</td></tr>
+          <tr><td>CC74 (Timbre / Brightness)</td><td>Dunkelt die Note ab, indem der Anteil des Klangs über 700 Hz skaliert wird; 127 lässt die Note unverändert.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="tag">Hinweis</span>Diese Kurven sind FarisMC-Spurendaten, keine Live-Regler: Sie werden bei Wiedergabe und Export in das Audio gerendert, und der MIDI-Dateiexport schreibt sie nicht mit (siehe <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>).
+    </div>
+
+    <h2 id="record-expr">3. Ausdruck von einem externen MIDI-Keyboard aufnehmen</h2>
+    <p>Haben Sie ein MIDI-Keyboard mit Pitch-Wheel, Mod-Wheel oder Aftertouch, können Sie Ausdruck zusammen mit den Noten aufnehmen.</p>
+    <ol class="steps">
+      <li>Schalten Sie <strong>MIDI Input → Enable External MIDI Input</strong> ein und stellen Sie sicher, dass Ihr Gerät erkannt wird (siehe <a href="midi.html">MIDI-Import, -Export &amp; externes Keyboard</a>).</li>
+      <li>Wählen Sie eine Melodiespur und drücken Sie <kbd>R</kbd>, um wie gewohnt mit der Aufnahme zu beginnen.</li>
+      <li>Spielen Sie während der Aufnahme Noten und bewegen Sie das Pitch-Wheel, das Mod-Wheel (CC1), den Channel-Aftertouch oder einen anderen Controller.</li>
+      <li>Beenden Sie die Aufnahme mit <kbd>R</kbd> oder <kbd>Leertaste</kbd>. Die Noten werden wie gewohnt zur Spur hinzugefügt, und die erfassten Controller-Bewegungen werden in die Kurven der Spur eingefügt:
+        <ul>
+          <li>Pitch-Wheel → Pitch-Bend-Spur (spurweite Biegungskurve, ±2 Halbtöne Vollausschlag);</li>
+          <li>Mod-Wheel (CC1) → Modulationsspur (spurweite Modulationskurve, 0–127);</li>
+          <li>Channel-Aftertouch → die Aftertouch-Kurve der Spur;</li>
+          <li>andere Controller (z. B. CC7, CC11, CC74) → pro Controllernummer in den CC-Kurven der Spur gespeichert (bis zu 16 verschiedene Controller pro Spur).</li>
+        </ul>
+      </li>
+      <li>Die neuen Punkte werden mit bereits vorhandenen Kurvenpunkten zusammengeführt und nach Zeit sortiert; die Aufnahme wird als ein einziger Undo-Schritt übernommen, sodass ein <kbd>⌘Z</kbd> sowohl die Noten als auch ihren Ausdruck aus dieser Aufnahme entfernt.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Tipp</span>Haben Sie nur das Rad bewegt und keine Noten gespielt, werden die Controller-Kurven trotzdem zusammengeführt, und die Aufnahme ist weiterhin widerrufbar. Öffnen Sie die Pitch-Bend- oder Modulationsspur, um zu sehen, was erfasst wurde, und justieren Sie es durch Ziehen von Punkten nach.
+    </div>
+
+    <h2 id="rhythm">4. Rhythmus- &amp; Quantisierungswerkzeuge (Quantize, Swing, Groove, Humanize)</h2>
+    <p><strong>Tracks → Rhythm &amp; Quantize Tools…</strong> öffnet einen Dialog, der Timing und Dynamik der ausgewählten Melodiespur in einem Durchgang formt. Der Dialog hat fünf Gruppen – Scope, Quantize, Swing, Humanize und Groove Template –, und jede Gruppe wird nur angewendet, wenn ihr Aktivierungskästchen angehakt ist.</p>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-rhythm-tools.png" alt="Dialog Rhythm &amp; Quantize Tools">
+      <figcaption><b>Abbildung 10-1</b>　Der Dialog Rhythm &amp; Quantize Tools: Scope (Whole Track gewählt, Start Bar 1 / End Bar 24 deaktiviert), Quantize (1/16, 100%), Swing (1/8, 60.0%, 100%), Humanize (0.020 beats, 10, 8%), Groove Template (8th Swing 60%, 100%) sowie die Schaltflächen Apply / Cancel</figcaption>
+    </figure>
+
+    <h3>Scope (welche Takte betroffen sind)</h3>
+    <ul class="checks">
+      <li><strong>Whole Track</strong> – standardmäßig angehakt; die gesamte Melodiespur wird bearbeitet, und die Drehfelder Start Bar / End Bar sind deaktiviert.</li>
+      <li>Heben Sie den Haken auf, um nur einen Taktbereich zu bearbeiten: Stellen Sie <strong>Start Bar</strong> und <strong>End Bar</strong> ein (1-basiert, innerhalb der Taktanzahl des Projekts).</li>
+      <li>Hatten Sie vor dem Öffnen des Dialogs in der Arrangement-Ansicht einen Taktbereich ausgewählt, ist Whole Track aus, und Start Bar / End Bar sind mit diesem Bereich vorbelegt.</li>
+      <li>Noten, die innerhalb des Bereichs beginnen, werden bearbeitet; Noten außerhalb bleiben unverändert.</li>
+    </ul>
+
+    <h3>Quantize</h3>
+    <ul class="checks">
+      <li><strong>Enable Quantize</strong> – schaltet die Quantisierung für diesen Durchgang ein.</li>
+      <li><strong>Grid</strong> – 1/4, 1/8, 1/16 (Standard) oder 1/32; das Raster ist eine Viertel-, Achtel-, Sechzehntel- oder Zweiunddreißigstelnote.</li>
+      <li><strong>Strength</strong> – 0–100 % (Standard 100 %). Der Anfang jeder Note wandert um diesen Prozentsatz zur nächsten Rasterlinie: 100 % rastet genau ein, 50 % verschiebt ihn auf die Hälfte des Wegs, 0 % bewirkt nichts.</li>
+    </ul>
+
+    <h3>Swing</h3>
+    <ul class="checks">
+      <li><strong>Enable Swing</strong> – schaltet Swing ein.</li>
+      <li><strong>Grid</strong> – 1/8 (Standard) oder 1/16: welcher Notenwert die Swing-Paare bildet.</li>
+      <li><strong>Swing Amount</strong> – 50.0–75.0 % (Standard 60.0 %). 50 % ist gerade; die Offbeat-Note jedes Paars wird auf diese Position zwischen dem Schlag und dem nächsten Paar verzögert – 60 % ist ein sanfter Swing, 66 %+ ein Shuffle.</li>
+      <li><strong>Strength</strong> – 0–100 % (Standard 100 %): wie viel dieser Verzögerung angewendet wird. Noten, die bereits auf dem Schlag liegen, werden nicht verschoben.</li>
+    </ul>
+
+    <h3>Humanize</h3>
+    <ul class="checks">
+      <li><strong>Enable Humanize</strong> – schaltet die Humanisierung ein.</li>
+      <li><strong>Timing Offset</strong> – 0–0.25 Schläge (Standard 0.020 Schläge): Der Anfang jeder Note wird um einen Zufallswert innerhalb ±dieses Werts verschoben (nie vor Schlag 0).</li>
+      <li><strong>Velocity Offset</strong> – 0–40 (Standard 10): Die Anschlagstärke jeder Note wird um eine Zufallszahl innerhalb ±dieses Werts geändert (bleibt zwischen 1 und 127).</li>
+      <li><strong>Length Offset</strong> – 0–50 % (Standard 8 %): Die Länge jeder Note wird um einen Zufallsfaktor innerhalb ±dieses Prozentsatzes skaliert (Mindestlänge 0.05 Schläge).</li>
+    </ul>
+
+    <h3>Groove Template</h3>
+    <ul class="checks">
+      <li><strong>Enable Groove</strong> – schaltet die Groove-Verarbeitung ein.</li>
+      <li><strong>Template</strong> – ein eingebautes Feel oder ein selbst extrahiertes Template (Standard 8th Swing 60%):
+        <ul>
+          <li><strong>Straight 8th</strong> – gleichmäßige Achtel (kein Offset).</li>
+          <li><strong>8th Swing 60%</strong> – Offbeat-Achtel um 20 % einer Achtel nach hinten geschoben, etwas leiser.</li>
+          <li><strong>8th Shuffle 66%</strong> – Offbeat-Achtel bis zu einem Triolen-Shuffle nach hinten geschoben, leiser.</li>
+          <li><strong>16th Shuffle</strong> – Sechzehntel in einem Shuffle-Muster, leiser auf den Offbeat-Schritten.</li>
+          <li><strong>Laid Back 16th</strong> – Sechzehntel zunehmend später mit leiserem Offbeat-Schritt.</li>
+          <li><strong>Push 16th</strong> – Sechzehntel früher, etwas lauter.</li>
+        </ul>
+      </li>
+      <li><strong>Strength</strong> – 0–100 % (Standard 100 %): skaliert sowohl die Timing- als auch die Velocity-Offsets des Templates.</li>
+      <li><strong>Extract Groove from Notes</strong> – analysiert die Noten der aktuellen Spur innerhalb des gewählten Scope, mittelt die Timing- und Velocity-Abweichung jedes Sechzehntels und fügt das Ergebnis unter dem Namen <strong>„Extracted: {track name}“</strong> in die Template-Liste ein (es wird auch ausgewählt und Enable Groove angehakt). Die Werte Timing Offset / Velocity Offset des extrahierten Templates werden unter der Schaltfläche angezeigt. So übertragen Sie das Feel einer Groove-Spur auf eine Melodiespur. Der Hinweis unter der Schaltfläche lautet „Use a built-in template or extract one from the current track“ (Eingebautes Template verwenden oder eines aus der aktuellen Spur extrahieren).</li>
+    </ul>
+
+    <h3>Werkzeuge anwenden</h3>
+    <ol class="steps">
+      <li>Wählen Sie die Melodiespur in der Spurenliste aus (ist eine Drum-Spur, Audiospur oder nichts ausgewählt, meldet die Statusleiste „Select a melody track first“ (Wählen Sie zuerst eine Melodiespur aus), und es öffnet sich kein Dialog).</li>
+      <li>Öffnen Sie <strong>Tracks → Rhythm &amp; Quantize Tools…</strong>, haken Sie die gewünschten Werkzeuge an, stellen Sie Scope und Parameter ein und klicken Sie auf <strong>Apply</strong> (oder <strong>Cancel</strong> zum Verwerfen).</li>
+      <li>Die Werkzeuge laufen in einer festen Reihenfolge: <strong>Quantize → Swing → Groove → Humanize</strong>. Der gesamte Durchgang ist ein einziger Undo-Schritt.</li>
+      <li>Die Statusleiste bestätigt: „Rhythm tools: adjusted {count} notes (undoable)“ (Rhythmuswerkzeuge: {count} Noten angepasst, widerrufbar) oder, wenn sich nichts geändert hat, „Rhythm tools: no notes to adjust“ (Rhythmuswerkzeuge: keine Noten anzupassen).</li>
+    </ol>
+    <div class="note">
+      <span class="tag">Hinweis</span>Verwenden Sie zuerst Quantize, um das Timing zu straffen, und danach Swing / Groove, um wieder Feel hinzuzufügen; Humanize zusammen mit Quantize einzuschalten ergibt ein straffes, aber menschliches Ergebnis, weil Quantize die Noten geradezieht und Humanize anschließend kleine zufällige Offsets addiert. Mit einem <kbd>⌘Z</kbd> machen Sie den ganzen Durchgang rückgängig und versuchen andere Werte.
+    </div>
+
+    <h2 id="arp">5. Arpeggiator</h2>
+    <p>Jede Melodiespur hat ihren eigenen Arpeggiator, der sich im <strong>Inspector</strong>-Panel befindet (siehe <a href="instruments.html#inspector">Klänge, Effekte &amp; Erweiterungen</a>). Er verwandelt gehaltene Akkorde bei der Wiedergabe und beim Export in laufende Arpeggios, ohne die von Ihnen gezeichneten Noten zu verändern.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bedienelement</th><th>Werte</th><th>Verhalten</th></tr></thead>
+        <tbody>
+          <tr><td>Enable Arpeggiator</td><td>Off / On</td><td>Standardmäßig aus. Ist er an, bestätigt die Statusleiste „Arpeggiator: on“ / „Arpeggiator: off“.</td></tr>
+          <tr><td>Mode</td><td>Up, Down, Up / Down, Random, As Played</td><td>Up (Standard) spielt den Akkord vom tiefsten Ton aufwärts; Down vom höchsten abwärts; Up / Down geht auf und ab, ohne den obersten und untersten Ton zu wiederholen; Random wählt Noten zufällig; As Played behält die Reihenfolge, in der die Akkordtöne in der Spur vorkommen. Ist Octave Range größer als 1, wiederholen Up / Down / Random den Akkord über jede Oktave.</td></tr>
+          <tr><td>Rate</td><td>1/8, 1/16 (Standard), 1/32</td><td>Die Zeit zwischen den Arpeggio-Schritten: ein halber Schlag, ein Viertelschlag oder ein Achtelschlag.</td></tr>
+          <tr><td>Gate</td><td>0.05–1.00 (Standard 0.80)</td><td>Länge jedes Schritts als Bruchteil der Rate: 1.00 lässt die Noten aneinanderstoßen, kleinere Werte lassen eine Lücke zwischen den Schritten.</td></tr>
+          <tr><td>Octave Range</td><td>1–4 (Standard 1)</td><td>Über wie viele Oktaven sich das Muster erstreckt; jede zusätzliche Oktave fügt den Akkord eine Oktave höher hinzu.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>So werden Akkorde erkannt: Noten, die innerhalb von 0,05 Schlägen voneinander beginnen, bilden eine Gruppe; eine Gruppe mit zwei oder mehr verschiedenen Tonhöhen ist ein Akkord, und auch jede Note, die mindestens eine Rate lang ist, wird erweitert. Jede erweiterte Gruppe spielt für die Dauer der Originalnoten einen Ton pro Schritt mit der durchschnittlichen Anschlagstärke des Akkords. Eine einzelne Note mit Octave Range 1 und einer kürzeren Dauer als die Rate bleibt genau so, wie sie ist. Die Originalnoten bleiben im Klavierrollen-Editor und im MIDI-Export erhalten; nur Wiedergabe, Audioexport und Stems hören das arpeggierte Ergebnis. Der Random-Modus verwendet einen festen Seed pro Akkord, sodass Wiedergabe und jeder Export identisch klingen. Die Arpeggiator-Einstellungen werden mit dem Projekt gespeichert und sind wie andere Bearbeitungen widerrufbar.</p>
+    <div class="tip">
+      <span class="tag">Tipp</span>Zeichnen Sie einen langen Akkord im Klavierrollen-Editor (alle Noten beginnen zusammen und dauern einen Takt oder länger), schalten Sie den Arpeggiator mit Rate 1/16 und Gate 0.8 ein und probieren Sie Up / Down mit Octave Range 2 – Sie erhalten ein klassisches rollendes Klavier-Arpeggio, ohne eine einzige zusätzliche Note zu schreiben. Möchten Sie das Arpeggio als echte Noten ausgeschrieben haben (z. B. um jeden Schritt zu bearbeiten), schalten Sie den Arpeggiator aus und übertragen Sie das Muster von Hand.
+    </div>
+
+    <h2 id="chords">6. Akkorde-Editor</h2>
+    <p><strong>Tracks → Chord Editor…</strong> öffnet einen Dialog für die Arbeit mit Harmonien Takt für Takt: Er zeigt eine Vorschau jedes Akkords, kann diesen Akkord als Noten in den aktuellen Takt schreiben und Takte mit Akkordsymbolen markieren, die mit dem Projekt gespeichert werden.</p>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/dialog-chord-editor.png" alt="Dialog Chord Editor">
+      <figcaption><b>Abbildung 10-2</b>　Der Chord Editor: Bar 8, Root Note C, Chord Type Dominant 7, Symbol C7 mit Tönen C4 E4 G4 A#4, die Markierung des aktuellen Takts G7, die Akkordfolge 5: C · 6: Am7 · 7: Fmaj7 · 8: G7, das Kontrollkästchen für Ersetzen und die vier Aktions-Schaltflächen</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Element</th><th>Englische Oberfläche</th><th>Erklärung</th></tr></thead>
+        <tbody>
+          <tr><td>Takt</td><td>Bar</td><td>1-basierte Taktnummer, vorbelegt mit dem Takt an der Abspielposition.</td></tr>
+          <tr><td>Grundton</td><td>Root Note</td><td>C, C#, D, D#, E, F, F#, G, G#, A, A#, B.</td></tr>
+          <tr><td>Akkordtyp</td><td>Chord Type</td><td>Einer von 17 Akkordtypen (Tabelle unten); Standard Dominant 7.</td></tr>
+          <tr><td>Großes Symbol</td><td>z. B. C7</td><td>Der Akkordname aus Root Note + Chord Type, aktualisiert sich, während Sie ändern.</td></tr>
+          <tr><td>Tonhöhenvorschau</td><td>z. B. C4 E4 G4 A#4</td><td>Die Noten, die geschrieben werden, in Oktave 4.</td></tr>
+          <tr><td>Akkord des aktuellen Takts</td><td>Current bar chord: G7</td><td>Die für den gewählten Takt bereits gespeicherte Markierung oder „No chord marked for this bar yet“ (Für diesen Takt noch kein Akkord markiert).</td></tr>
+          <tr><td>Akkordfolge</td><td>Chord progression: 5: C  6: Am7  7: Fmaj7  8: G7</td><td>Alle Akkordmarkierungen im Projekt in Taktfolge (ausgeblendet, wenn kein Takt markiert ist).</td></tr>
+          <tr><td>Option zum Ersetzen</td><td>Replace notes in the current bar when laying down a chord</td><td>Standardmäßig angehakt. Beim Einspielen eines Akkords werden vorhandene Noten, die in diesem Takt beginnen, zuerst entfernt; heben Sie den Haken auf, um den Akkord darüberzulegen.</td></tr>
+          <tr><td>Lay Chord into Current Bar</td><td>Lay Chord into Current Bar</td><td>Schreibt den Akkord in den aktuellen Takt der ausgewählten Melodiespur. Deaktiviert, wenn die aktuelle Spur keine Melodiespur ist.</td></tr>
+          <tr><td>Mark Current Bar</td><td>Mark Current Bar</td><td>Speichert dieses Akkordsymbol als Markierung für den Takt, ohne Noten anzufassen.</td></tr>
+          <tr><td>Clear Bar Marker</td><td>Clear Bar Marker</td><td>Entfernt die Markierung aus dem Takt.</td></tr>
+          <tr><td>Close</td><td>Close</td><td>Schließt den Dialog; bereits gemachte Änderungen bleiben erhalten.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Akkordtypen</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Chord Type</th><th>Symbol-Suffix</th><th>Beispiel auf C</th><th>Chord Type</th><th>Symbol-Suffix</th><th>Beispiel auf C</th></tr></thead>
+        <tbody>
+          <tr><td>Major</td><td>(none)</td><td>C</td><td>Major 7</td><td>maj7</td><td>Cmaj7</td></tr>
+          <tr><td>Minor</td><td>m</td><td>Cm</td><td>Minor 7</td><td>m7</td><td>Cm7</td></tr>
+          <tr><td>Diminished</td><td>dim</td><td>Cdim</td><td>Half-diminished 7</td><td>m7b5</td><td>Cm7b5</td></tr>
+          <tr><td>Augmented</td><td>aug</td><td>Caug</td><td>Diminished 7</td><td>dim7</td><td>Cdim7</td></tr>
+          <tr><td>Sus2</td><td>sus2</td><td>Csus2</td><td>Add 9</td><td>add9</td><td>Cadd9</td></tr>
+          <tr><td>Sus4</td><td>sus4</td><td>Csus4</td><td>Minor 9</td><td>m9</td><td>Cm9</td></tr>
+          <tr><td>Major 6</td><td>6</td><td>C6</td><td>Dominant 9</td><td>9</td><td>C9</td></tr>
+          <tr><td>Minor 6</td><td>m6</td><td>Cm6</td><td>7sus4</td><td>7sus4</td><td>C7sus4</td></tr>
+          <tr><td>Dominant 7</td><td>7</td><td>C7</td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Akkord einspielen</h3>
+    <ol class="steps">
+      <li>Öffnen Sie eine Melodiespur und wählen Sie dann <strong>Tracks → Chord Editor…</strong>.</li>
+      <li>Stellen Sie <strong>Bar</strong>, <strong>Root Note</strong> und <strong>Chord Type</strong> ein; prüfen Sie das große Symbol und die Tonhöhenvorschau.</li>
+      <li>Lassen Sie „Replace notes in the current bar when laying down a chord“ angehakt, um die vorhandenen Noten des Takts zu überschreiben, oder heben Sie den Haken auf, um den Akkord darüberzuschichten.</li>
+      <li>Klicken Sie auf <strong>Lay Chord into Current Bar</strong>. Der Akkord wird mit jeder Note in <strong>Oktave 4</strong>, <strong>Anschlagstärke 90</strong> und einer Dauer von einem <strong>ganzen Takt</strong> pro Note geschrieben. Die Statusleiste zeigt „Layed chord {symbol} into bar {bar} ({count} notes, undoable)“ (Akkord {symbol} in Takt {bar} eingespielt, {count} Noten, widerrufbar).</li>
+      <li>Sie können mehrere Takte hintereinander einspielen, ohne den Dialog zu schließen – so skizzieren Sie schnell eine Akkordfolge für ein neues Lied.</li>
+    </ol>
+
+    <h3>Akkorde markieren</h3>
+    <ol class="steps">
+      <li>Stellen Sie Bar, Root Note und Chord Type ein und klicken Sie auf <strong>Mark Current Bar</strong>. Die Statusleiste zeigt „Chord marker: bar {bar} {symbol}“ (Akkordmarkierung: Takt {bar} {symbol}), und die Markierung erscheint unter „Current bar chord“ und in der Akkordfolgen-Zeile.</li>
+      <li>Um eine Markierung zu ändern, wählen Sie den neuen Akkord und klicken erneut auf Mark Current Bar. Zum Entfernen klicken Sie auf <strong>Clear Bar Marker</strong> („Cleared chord marker for bar {bar}“ (Akkordmarkierung für Takt {bar} gelöscht); hat der Takt keine Markierung, erhalten Sie „This bar has no chord marker yet“ (Dieser Takt hat noch keine Akkordmarkierung)).</li>
+      <li>Markierungen werden in der Projektdatei gespeichert, sind widerrufbar und rein informativ – sie erzeugen keine Noten und werden nicht in exportierte MIDI-Dateien geschrieben.</li>
+    </ol>
+    <div class="tip">
+      <span class="tag">Tipp</span>Markierungen eignen sich ideal für Songwriting-Notizen („Dieser Takt ist G7“) und als Referenz, wenn Sie später Basslinien oder Melodien schreiben. Spielen Sie den Akkord nur ein, wenn Sie tatsächliche Noten möchten: Spielen Sie einen Akkord auf einer Melodiespur ein, verwenden Sie dann die Rhythm &amp; Quantize Tools für Swing oder Humanize oder den Arpeggiator, um ein rollendes Muster daraus zu machen.
+    </div>
+
+    <h2 id="scale">7. Scale Lock</h2>
+    <p>Jede Melodiespur hat außerdem einen Bereich <strong>Scale Lock</strong> im Inspector (siehe <a href="instruments.html#inspector">Klänge, Effekte &amp; Erweiterungen</a>). Er ist eine visuelle Hilfe zum Schreiben in einer Tonart, keine Einschränkung.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bedienelement</th><th>Werte</th><th>Verhalten</th></tr></thead>
+        <tbody>
+          <tr><td>Enable Scale Lock</td><td>Off / On</td><td>Standardmäßig aus. Das Umschalten aktualisiert den Klavierrollen-Editor sofort; die Statusleiste zeigt „Scale lock updated“ (Tonart-Sperre aktualisiert).</td></tr>
+          <tr><td>Root</td><td>C (Standard) bis B</td><td>Die Tonika der Tonleiter.</td></tr>
+          <tr><td>Scale</td><td>Major (Standard), Minor, Pentatonic, Harmonic Minor, Dorian, Mixolydian, Blues</td><td>Das über den Grundton gelegte Tonleitermuster.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Ist Scale Lock eingeschaltet, werden Zeilen des Klavierrollen-Editors, die außerhalb der gewählten Tonleiter liegen, abgedunkelt, damit die passenden Noten hervortreten. Nichts wird blockiert: Sie können weiterhin jede Note zeichnen, vorhandene Noten werden nicht verschoben oder entfernt, und Wiedergabe, Export und MIDI-Export sind nicht betroffen. Die Einstellung wird pro Spur gespeichert, ist widerrufbar und ändert sich nur, wenn Sie sie bearbeiten.</p>
+    <div class="note">
+      <span class="tag">Hinweis</span>Verwenden Sie Scale Lock zusammen mit dem Chord Editor: Markieren Sie Ihre Akkordfolge mit Akkorden aus derselben Tonart, schalten Sie Scale Lock für die Melodiespur ein, und der Klavierrollen-Editor weist Ihnen die passenden Noten.
+    </div>
+
+    <h2 id="faq">8. Häufige Fragen</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Frage / Symptom</th><th>Antwort</th></tr></thead>
+        <tbody>
+          <tr><td>Ich sehe die Pitch-Bend- oder Modulationsspur nicht.</td><td>Beide Spuren sind standardmäßig ausgeblendet. Schalten Sie sie mit View → Show Pitch Bend Lane / Show Modulation Lane ein; die Wahl bleibt bis zum nächsten Start gespeichert.</td></tr>
+          <tr><td>Warum ist die Pitch-Bend-Spur auf eine einzelne Note geschrumpft?</td><td>Es ist eine Note ausgewählt, daher bearbeitet die Spur die eigene Biegungskurve dieser Note (von Notenbeginn bis Notenende). Klicken Sie in einen leeren Bereich des Klavierrollen-Editors, um die Auswahl aufzuheben und die spurweite Kurve zurückzubekommen.</td></tr>
+          <tr><td>Ich habe einen Controller-Punkt verschoben, kann ihn aber nicht mit Delete löschen.</td><td>Klicken Sie mit der rechten Maustaste auf den Punkt und wählen Sie Delete Control Point. Delete / Backspace im Klavierrollen-Editor löscht nur ausgewählte Noten.</td></tr>
+          <tr><td>„Select a melody track first“ erscheint, wenn ich Rhythm &amp; Quantize Tools oder die Einspiel-Aktion des Chord Editor öffne.</td><td>Die aktuell ausgewählte Spur ist eine Drum- oder Audiospur (oder es gibt keine). Wählen Sie in der Spurenliste eine Melodiespur aus.</td></tr>
+          <tr><td>Die Rhythmuswerkzeuge haben meine Noten unverändert gelassen.</td><td>Die Statusleiste meldet „Rhythm tools: no notes to adjust“. Prüfen Sie, ob der gewählte Taktbereich tatsächlich Noten enthält, ob mindestens ein Werkzeug angehakt ist und ob Strength / Swing Amount / Offsets nicht null sind (Swing Amount 50 % bedeutet gerade).</td></tr>
+          <tr><td>Wo wird das extrahierte Groove-Template gespeichert?</td><td>Es wird nur für diese Sitzung in die Template-Liste des geöffneten Dialogs eingefügt und „Extracted: {track name}“ genannt; um seine Wirkung auf die Spur zu übernehmen, klicken Sie im selben Dialog auf Apply. Eingebaute Templates sind immer verfügbar.</td></tr>
+          <tr><td>Ändert der Arpeggiator meine Noten?</td><td>Nein. Er erweitert Akkorde bei Wiedergabe und Export zu Arpeggios; der Klavierrollen-Editor, die Projektdatei und der MIDI-Export behalten die ursprünglichen Akkorde. Schalten Sie ihn aus, um die ursprünglichen gehaltenen Akkorde zurückzubekommen.</td></tr>
+          <tr><td>Mein Arpeggio klingt zufällig, aber jedes Mal identisch.</td><td>Das ist beabsichtigt: Der Random-Modus verwendet einen festen Seed pro Akkord, sodass Wiedergabe, WAV-Export und Stems stets dasselbe Muster erzeugen.</td></tr>
+          <tr><td>Werden Akkordmarkierungen in MIDI exportiert?</td><td>Nein. Markierungen werden nur als Referenz im Projekt gespeichert; der MIDI-Export schreibt Noten (und aus dem Markers-Fenster Arrangement-Markierungen), keine Akkordsymbole.</td></tr>
+          <tr><td>Verhindert Scale Lock, dass ich „falsche“ Noten eingebe?</td><td>Nein. Es dunkelt nur Zeilen außerhalb der Tonleiter als Hilfe ab; Sie können jede Note setzen, und Wiedergabe und Export bleiben unbeeinflusst.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<nav class="pager">
+      <a class="prev" href="lyrics.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Gesang &amp; Songtext</span></a>
+      <a class="next" href="arrange.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Arrangement, Clips, Markierungen &amp; Tempo Map</span></a>
+    </nav>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.2.3 · Screenshots in englischer Oberfläche</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

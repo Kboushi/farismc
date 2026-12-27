@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrangement, clips, marqueurs &amp; carte de tempo · Guide FarisMC</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Afficher/masquer la navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">Guide d'utilisation</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Accueil</a>
+    <details class="lang-menu">
+      <summary lang="fr">Français</summary>
+      <div class="lang-list">
+        <a href="../../guide/arrange.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guide/arrange.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/arrange.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/arrange.html" hreflang="de" lang="de">Deutsch</a>
+        <a class="on" href="arrange.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/arrange.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Démarrage</p>
+      <a href="overview.html">Présentation de l'interface &amp; démarrage rapide</a>
+      <a href="projects.html">Gestion des projets</a>
+      <p class="group">Édition &amp; création</p>
+      <a href="tracks.html">Gestion des pistes</a>
+      <a href="piano-roll.html">Piano roll (pistes mélodiques)</a>
+      <a href="drum-machine.html">Séquenceur pas-à-pas (pistes batterie)</a>
+      <a href="keyboard.html">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</a>
+      <a href="recording.html">Enregistrement &amp; quantification</a>
+      <a href="audio.html">Pistes audio &amp; enregistrement</a>
+      <a href="lyrics.html">Voix &amp; paroles</a>
+      <a href="performance.html">Expression, outils rythmiques &amp; accords</a>
+      <a class="active" href="arrange.html">Arrangement, clips, marqueurs &amp; carte de tempo</a>
+      <p class="group">Son &amp; sortie</p>
+      <a href="transport.html">Lecture, boucle &amp; métronome</a>
+      <a href="instruments.html">Instruments, effets &amp; extensions</a>
+      <a href="mixer.html">Mixeur : EQ, compression, bus &amp; envois</a>
+      <a href="automation.html">Courbes d'automatisation</a>
+      <a href="midi.html">Import, export MIDI &amp; clavier externe</a>
+      <a href="export.html">Export audio, stems &amp; mastering</a>
+      <p class="group">Paramètres &amp; référence</p>
+      <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Documentation</a> / Arrangement, clips, marqueurs &amp; carte de tempo</p>
+    <h1>Arrangement, clips, marqueurs &amp; carte de tempo</h1>
+    <p class="lead">La vue <strong>Arrangement</strong> est une timeline vue d'oiseau de tout le morceau : chaque piste sur une ligne, chaque mesure sur une colonne. Vous pouvez y organiser les notes en <strong>extraits</strong>, les déplacer, les copier, les rogner et les boucler, sélectionner une <strong>plage de mesures</strong> pour copier, coller, insérer, supprimer, déplacer, doubler ou réduire de moitié des sections entières du morceau, placer des <strong>marqueurs de section</strong> colorés (couplet / refrain / pont…) et sauter ou boucler entre eux, et modifier une <strong>carte de tempo et de signature rythmique</strong> multipoint.</p>
+
+    <div class="meta-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Les captures de ce chapitre utilisent l'interface anglaise ; les noms d'interface cités dans le texte correspondent aux captures. Cliquez sur une capture pour l'agrandir.</span>
+    </div>
+
+    <h2 id="opening">1. Ouvrir la vue Arrangement</h2>
+    <p>La vue Arrangement remplace le piano roll / la grille batterie au centre de la fenêtre, tandis que la liste des pistes à gauche, la barre des paroles et le clavier virtuel restent à leur place. Basculez-la de l'une des façons suivantes :</p>
+    <ul class="checks">
+      <li>Cliquez sur le bouton <strong>Arrange</strong> (icône de grille à quatre carrés) de la barre d'outils.</li>
+      <li>Choisissez <strong>Arrange → Arrange</strong> ou <strong>View → Arrange</strong> (l'élément de menu est une case à cocher).</li>
+    </ul>
+    <p>Arrange, Mixer et Automation sont des modes d'édition mutuellement exclusifs : activer l'un désactive les autres. La ligne de titre propre à la vue Arrangement indique <strong>Arrangement · 7 tracks · 24 bars</strong> et le coin supérieur droit de l'éditeur affiche toujours <strong>Snap 1/16</strong> avec les boutons de dézoom / zoom ; <kbd>⌘=</kbd> / <kbd>⌘-</kbd> (View → Zoom In / Out Timeline) et <kbd>Ctrl</kbd>+molette zooment horizontalement la timeline, <kbd>Shift</kbd>+molette fait défiler latéralement et la molette de la souris fait défiler les lignes de pistes verticalement.</p>
+
+    <figure class="shot w-820 center">
+      <img src="../../images/arrangement-view.png" alt="Vue Arrangement avec sept pistes, des extraits, les marqueurs de section Verse 1, Chorus et Bridge, et les mesures 7 à 10 sélectionnées dans la règle">
+      <figcaption><b>Figure 11-1</b>　La vue Arrangement. La règle des mesures en haut porte les marqueurs de section (Verse 1, Chorus, Bridge) ; chaque piste est une ligne avec ses extraits colorés et les aperçus des notes (les pistes audio affichent des formes d'onde à la place). Les mesures 7–10 sont sélectionnées dans la règle ; l'en-tête porte les boutons Add section…, Markers… et Tempo &amp; meter….</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Partie de la fenêtre</th><th>Ce qu'elle affiche / fait</th></tr></thead>
+        <tbody>
+          <tr><td>Cellule d'angle (en haut à gauche, au-dessus des noms de pistes)</td><td>Affiche <strong>Bars · {count} tracks</strong> (ou <strong>No Tracks</strong> lorsque le projet est vide).</td></tr>
+          <tr><td>Règle des mesures (bande supérieure)</td><td>Les numéros de mesure de 1 à la fin du morceau, les drapeaux colorés des marqueurs de section et le repère blanc de la tête de lecture. Cliquez pour déplacer la tête de lecture sur cette mesure ; faites glisser pour sélectionner une plage de mesures (voir section 3). Double-cliquez dans une zone vide pour ajouter un marqueur de section ; double-cliquez sur un marqueur pour le modifier ; clic droit pour Add section marker…, Edit section…, Markers… et Tempo &amp; meter map….</td></tr>
+          <tr><td>Colonne des noms de pistes (à gauche)</td><td>Un point coloré et le nom de la piste pour chaque ligne. Cliquez sur un nom ou n'importe où sur une ligne pour faire de cette piste la piste courante (la liste des pistes et le panneau Inspector suivent la sélection).</td></tr>
+          <tr><td>Lignes de pistes (zone de dessin)</td><td>Une ligne par piste, dans l'ordre de la liste des pistes. Les pistes mélodiques et batterie affichent leurs extraits avec un aperçu miniature des notes qu'ils contiennent ; les pistes audio affichent des blocs d'extrait bleu-vert avec une forme d'onde. Cliquez dans une zone vide d'une ligne pour effacer la sélection d'extrait et déplacer la tête de lecture sur cette mesure.</td></tr>
+          <tr><td>Ligne de la tête de lecture</td><td>La ligne verticale traverse chaque ligne à la position de lecture actuelle, ce qui permet d'aligner la tête de lecture sur une mesure, un extrait ou un marqueur avant une opération de structure.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="clips">2. Extraits sur les pistes mélodiques et batterie</h2>
+    <p>Un <strong>extrait</strong> (clip) est un bloc rectangulaire sur une ligne de piste qui possède les notes comprises dans sa plage temporelle. Lorsque vous ouvrez un projet plus ancien (ou une piste que vous n'avez modifiée que dans le piano roll), chaque suite continue de mesures contenant des notes est affichée comme un <strong>extrait implicite</strong> — l'étiquette indique <strong>Clip 1</strong>, <strong>Clip 2</strong>, etc. La première fois que vous cliquez, faites glisser ou faites un clic droit sur l'un de ces blocs, FarisMC transforme les extraits implicites de la piste en vrais extraits enregistrés (la barre d'état indique par exemple <em>Organized the notes of “Vocal” into 1 clip(s)</em>). À partir de là, les extraits sont enregistrés dans le projet et c'est eux qui jouent : les notes à l'intérieur des extraits sont jouées (répétées si l'extrait boucle), plus les notes libres situées en dehors de tout extrait. Les notes et les extraits restent entièrement modifiables dans le piano roll / séquenceur pas-à-pas comme avant — les deux vues montrent les mêmes données.</p>
+    <p>Chaque piste a son propre cycle de couleurs pour les extraits, afin que les pistes voisines se distinguent facilement. Les extraits sans nom sont étiquetés <strong>Clip 1</strong>, <strong>Clip 2</strong>… ; un extrait bouclé ajoute un nombre de répétitions tel que <strong>×3</strong> à son étiquette et dessine de fins séparateurs à chaque répétition.</p>
+
+    <h3>Gestes de la souris sur un extrait</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Geste</th><th>Résultat</th></tr></thead>
+        <tbody>
+          <tr><td>Cliquer sur un extrait</td><td>Le sélectionne (bordure en surbrillance) et sélectionne sa piste. La barre d'état affiche par exemple <em>Clip “Clip 1”: starts at bar 3 · length 8 beats</em>, avec <em>· looped ×4 (every 2 beats)</em> ajouté pour un extrait bouclé.</td></tr>
+          <tr><td>Faire glisser le corps de l'extrait</td><td>Déplace l'extrait et ses notes horizontalement. Les extraits mélodiques et batterie s'alignent sur des <strong>mesures entières</strong> — impossible de déposer un extrait entre deux mesures, et il s'arrête à la dernière mesure où il tient encore dans le morceau. État : <em>Clip moved to bar {bar} (undoable)</em>.</td></tr>
+          <tr><td><kbd>Option</kbd>-glisser le corps de l'extrait</td><td>Déplace une <strong>copie</strong> à l'emplacement cible et laisse l'original en place (<em>Clip copied to bar {bar} (undoable)</em>). Si l'extrait source boucle, la copie est développée en notes simples pour chaque répétition. Non disponible pour les extraits audio.</td></tr>
+          <tr><td>Faire glisser le bord droit (à quelques pixels de la bordure)</td><td>Rogne la fin de l'extrait, en s'alignant sur les lignes de mesure et sans jamais faire moins d'une mesure. Les notes qui commencent après la nouvelle fin sont supprimées ; celles qui traversent la nouvelle fin sont raccourcies. État : <em>Clip trimmed to the end of bar {bar} (undoable)</em>.</td></tr>
+          <tr><td>Faire glisser le bord gauche</td><td>Rogne le début de l'extrait, en s'alignant sur les lignes de mesure : les notes de la région coupée sont supprimées et la mesure de départ de l'extrait se décale vers la droite. État : <em>Clip start trimmed to bar {bar} (undoable)</em>. Un extrait bouclé ne peut pas être rogné par la gauche — faire glisser son bord gauche déplace l'extrait ; retirez d'abord la boucle si vous devez rogner le début.</td></tr>
+          <tr><td>Double-cliquer sur un extrait</td><td>Quitte le mode Arrangement, sélectionne la piste, bascule vers la <strong>vue Edit</strong> (piano roll ou séquenceur pas-à-pas) et place la tête de lecture sur la mesure de départ de l'extrait. État : <em>Jumped to bar {bar} to edit “{track name}”</em>.</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Supprime l'extrait sélectionné <strong>avec les notes qu'il contient</strong> (<em>Deleted clip and {count} note(s) (undoable)</em>).</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Efface la sélection d'extrait et toute sélection de plage de mesures.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Menu contextuel des extraits (clic droit sur un extrait mélodique / batterie)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Élément de menu</th><th>Ce qu'il fait</th></tr></thead>
+        <tbody>
+          <tr><td>Rename…</td><td>Demande <strong>Rename clip</strong> / <strong>Clip name (leave blank for default)</strong>. Les noms sont limités à 40 caractères ; videz le champ pour revenir au nom par défaut <em>Clip {n}</em>. Le nom est aussi affiché dans l'en-tête du piano roll et dans les marqueurs de l'export MIDI le cas échéant.</td></tr>
+          <tr><td>Change color</td><td>Fait passer l'extrait successivement par sa couleur de piste par défaut puis par la palette de 8 couleurs d'extraits, en revenant à la couleur par défaut. État : <em>Clip color updated</em>.</td></tr>
+          <tr><td>Loop repeat…</td><td>Demande <strong>Loop repeat</strong> / <strong>Loop length (beats): clip content repeats at this length across the whole clip</strong> (0.25 jusqu'à la durée propre de l'extrait, deux décimales ; une mesure par défaut). Les <strong>N premiers temps</strong> de l'extrait sont ensuite répétés bout à bout jusqu'à la fin de l'extrait. Exemple : un extrait de 8 temps avec une longueur de boucle de 2 joue ses deux premiers temps quatre fois. État : <em>Clip loop repeat: once every 2 beats (undoable)</em>.</td></tr>
+          <tr><td>Remove loop</td><td>Activé uniquement lorsque l'extrait boucle : le redevient un extrait simple qui joue ses propres notes une seule fois (<em>Clip loop removed (undoable)</em>).</td></tr>
+          <tr><td>Duplicate clip</td><td>Place une copie directement après l'extrait (à la limite de mesure suivante). S'il n'y a pas de place avant la fin du morceau, la barre d'état indique <em>No space after the clip to place a copy</em>. Un extrait bouclé est copié avec ses répétitions développées en notes simples.</td></tr>
+          <tr><td>Delete clip</td><td>Comme appuyer sur <kbd>Delete</kbd> : supprime l'extrait et ses notes.</td></tr>
+          <tr><td>Jump to edit view</td><td>Comme un double-clic sur l'extrait : ouvre le piano roll / séquenceur pas-à-pas sur la mesure de départ de l'extrait.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip">
+      <span class="tag">Astuce</span>Boucler un extrait est le moyen le plus rapide de répéter une boucle de batterie d'une mesure ou un hook de deux temps sur un bloc plus long : dessinez les notes une fois, étirez l'extrait à la longueur voulue (ou laissez-le), puis clic droit → Loop repeat… et saisissez la longueur du motif. Modifier les notes du premier cycle modifie toutes les répétitions ; utilisez Duplicate clip (ou <kbd>Option</kbd>-glisser) lorsque vous voulez une copie indépendante.
+    </div>
+
+    <h3>Extraits audio dans la vue Arrangement</h3>
+    <p>Les pistes audio affichent leurs extraits sous forme de blocs bleu-vert avec une forme d'onde (les extraits en sourdine ou dont le fichier est manquant sont gris et étiquetés <strong>Audio file missing</strong>) ; cette vue ne gère que leur placement et leur rognage. Les détails de l'enregistrement, du découpage, des fondus, de l'étirement et des propriétés d'extrait se trouvent dans <a href="audio.html">Pistes audio &amp; enregistrement</a>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Geste / élément de menu (extrait audio)</th><th>Résultat</th></tr></thead>
+        <tbody>
+          <tr><td>Faire glisser le corps de l'extrait</td><td>Déplace l'extrait en s'alignant sur des pas de <strong>¼ de temps</strong> (pas sur des mesures entières) et borné à la durée du morceau. État : <em>Audio clip moved to bar {bar} (undoable)</em>. <kbd>Option</kbd>-glisser ne copie pas les extraits audio — utilisez Duplicate clip.</td></tr>
+          <tr><td>Faire glisser le bord droit</td><td>Rogne la fin par pas de ¼ de temps, sans jamais faire moins de ¼ de temps ni dépasser la fin de l'audio source (<em>Audio clip trimmed to end of bar {bar} (undoable)</em>).</td></tr>
+          <tr><td>Faire glisser le bord gauche</td><td>Rogne le début par pas de ¼ de temps ; vous ne pouvez pas dépasser le début même de l'audio source (<em>Audio clip start trimmed to bar {bar} (undoable)</em>).</td></tr>
+          <tr><td>Double-clic</td><td>Ouvre la boîte de propriétés de l'extrait audio (comme clic droit → Open properties…).</td></tr>
+          <tr><td>Split at click</td><td>Activé lorsque vous faites un clic droit à au moins ¼ de temps des deux bords de l'extrait : scinde l'extrait à cet endroit (aligné sur ¼ de temps) en deux extraits.</td></tr>
+          <tr><td>Duplicate clip / Delete clip</td><td>Copie l'extrait juste après lui-même (<em>Audio clip copied to bar {bar} (undoable)</em>) ou le supprime (<em>Audio clip deleted (undoable)</em>). Le fichier audio lui-même n'est jamais supprimé. <kbd>Delete</kbd> / <kbd>Backspace</kbd> suppriment aussi l'extrait audio sélectionné.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="structure">3. Sélection de plage de mesures et opérations de structure</h2>
+    <p>De nombreuses opérations d'arrangement travaillent sur une <strong>plage de mesures</strong> sélectionnée dans la règle. Appuyez sur un numéro de mesure dans la règle supérieure et faites glisser vers la gauche ou la droite : les mesures sont ombrées, la tête de lecture saute sur la première mesure de la plage et la barre d'état indique <em>Selected bars 3–6 (4 bars)</em>. <kbd>Esc</kbd> ou un simple clic sur la règle efface la plage. Les opérations sur les extraits et celles sur les plages de mesures sont indépendantes.</p>
+    <p>Les commandes de structure se trouvent dans le menu <strong>Arrange</strong> :</p>
+
+    <figure class="shot w-300 center">
+      <img src="../../images/menu-arrange.png" alt="Menu Arrange : Arrange, Add section marker, Markers, Tempo &amp; meter map, Copy selected bars ⇧⌘C, Paste bars ⇧⌘V, Insert empty bars, Delete selected bars, Move selected bars to playhead, Double structure, Halve structure">
+      <figcaption><b>Figure 11-2</b>　Le menu Arrange. Les trois premières commandes ouvrent les outils de marqueurs de section et de tempo ; les autres agissent sur la plage de mesures sélectionnée dans la règle.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Commande</th><th>Ce qu'elle fait</th><th>Message d'état / de refus</th></tr></thead>
+        <tbody>
+          <tr><td>Copy selected bars <kbd>⇧⌘C</kbd></td><td>Copie les mesures sélectionnées de <strong>toutes les pistes liées</strong> dans un presse-papiers de structure : notes, extraits (noms, couleurs et boucles ; un extrait coupé par la limite de la plage est rogné et sa boucle est abandonnée), extraits audio avec leurs rognages et fondus, automatisation des pistes et automatisation master, marqueurs de section, nœuds de tempo et nœuds de signature rythmique. Il s'agit d'un presse-papiers interne distinct — votre presse-papiers système n'est pas touché.</td><td><em>Copied bars 3–6 (4 bars, all tracks)</em></td></tr>
+          <tr><td>Paste bars <kbd>⇧⌘V</kbd></td><td>Insère les mesures copiées comme nouvelles mesures, en décalant plus loin tout ce qui suit la mesure cible. Si une plage de mesures est sélectionnée, la copie est insérée juste après elle ; sinon, elle est insérée à la mesure de la tête de lecture. Le presse-papiers reste disponible, ce qui permet de coller plusieurs fois le même bloc.</td><td><em>Pasted 4 bar(s) at bar 7 (all tracks linked, undoable)</em> ; erreurs : <em>Structure clipboard is empty: select the bars to copy in the arrangement view first</em> ou <em>Cannot paste: exceeds the maximum bars or the tempo / meter node limit</em></td></tr>
+          <tr><td>Insert empty bars</td><td>Insère une mesure vide avant la sélection (tout ce qui se trouve à cette mesure ou après se décale d'une mesure) — pratique pour ajouter une respiration avant un refrain.</td><td><em>Inserted 1 empty bar before bar 3 (all tracks linked, undoable)</em> ; erreur à 64 mesures : <em>Cannot insert: exceeds maximum bars (64)</em></td></tr>
+          <tr><td>Delete selected bars</td><td>Retire les mesures sélectionnées et ramène le contenu suivant vers l'avant.</td><td><em>Deleted bars 3–6 (all tracks linked, undoable)</em> ; erreur : <em>Cannot delete: at least 1 bars must remain</em></td></tr>
+          <tr><td>Move selected bars to playhead</td><td>Coupe le bloc sélectionné (toutes les pistes) et le réinsère pour qu'il commence à la mesure située sous la tête de lecture. Cliquez d'abord sur la mesure de destination dans la règle ou dans une ligne vide pour y déplacer la tête de lecture. La tête de lecture ne doit pas se trouver dans la plage sélectionnée.</td><td><em>Moved bars 3–6 to bar 12 (all tracks linked, undoable)</em> ; erreurs : <em>Target is inside the selection: move the playhead to the target bar first</em> / <em>Cannot move the selected bars</em></td></tr>
+          <tr><td>Double structure</td><td>Duplique tout le morceau après lui-même : 24 mesures deviennent 48 mesures au contenu identique (la seconde moitié reprend l'original tel quel, si bien que les changements de tempo et de section sont aussi répétés).</td><td><em>Structure doubled: 24 → 48 bars (undoable)</em> ; erreur : <em>Cannot double structure: exceeds maximum bars (64)</em></td></tr>
+          <tr><td>Halve structure</td><td>Réduit le morceau à sa première moitié — pour un nombre impair de mesures, la mesure supplémentaire est conservée (25 → 13 mesures). Les notes, extraits, extraits audio, automatisations et marqueurs au-delà de la coupe sont supprimés avec les mesures.</td><td><em>Structure shortened: 24 → 12 bars (undoable)</em> ; erreur : <em>Bar count is already at the minimum; cannot shorten</em></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Toutes les commandes de structure nécessitent une plage de mesures ; sans elle, la barre d'état indique <em>First drag on the bar ruler at the top of the arrangement view to select a bar range</em>. Chaque commande est une seule étape d'annulation (<kbd>⌘Z</kbd> restaure tout le morceau), s'applique à toutes les pistes à la fois, rogne les notes / extraits qui dépassent la nouvelle fin du morceau et borne la plage de boucle. La sélection de plage de mesures est effacée après coller, insérer, supprimer, déplacer, doubler et diviser par deux (Copy la conserve). La durée du morceau peut être comprise entre 1 et 64 mesures.</p>
+
+    <h2 id="sections">4. Marqueurs de section</h2>
+    <p>Les marqueurs de section étiquettent la structure du morceau (couplet, refrain, pont, …) sur la règle sous forme de drapeaux colorés et servent à sauter, boucler et comme marqueurs MIDI. Il existe six types de section, chacun avec sa propre couleur : <strong>Verse</strong>, <strong>Chorus</strong>, <strong>Bridge</strong>, <strong>Interlude</strong>, <strong>Outro</strong> et <strong>Custom</strong>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Comment ajouter un marqueur</th><th>Mesure de départ</th></tr></thead>
+        <tbody>
+          <tr><td>Arrange → Add section marker… (ou le bouton <strong>Add section…</strong> de l'en-tête)</td><td>La mesure située sous la tête de lecture.</td></tr>
+          <tr><td>Double-cliquer dans une zone vide de la règle des mesures</td><td>La mesure sur laquelle vous avez double-cliqué.</td></tr>
+          <tr><td>Double-cliquer dans une zone vide d'une ligne de piste</td><td>La mesure sur laquelle vous avez double-cliqué.</td></tr>
+          <tr><td>Clic droit sur la règle → Add section marker…</td><td>La mesure sur laquelle vous avez fait clic droit.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-section.png" alt="Boîte de dialogue Add section marker avec Start bar, Section type réglé sur Chorus et un champ Name avec le texte indicatif Leave blank to use the section type name">
+      <figcaption><b>Figure 11-3</b>　La boîte de dialogue de marqueur de section. Laisser Name vide utilise le nom du type de section lui-même (ici « Chorus »).</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Champ</th><th>Signification</th></tr></thead>
+        <tbody>
+          <tr><td>Start bar</td><td>La mesure sur laquelle la section commence (de 1 à la durée actuelle du morceau).</td></tr>
+          <tr><td>Section type</td><td>Verse, Chorus, Bridge, Interlude, Outro ou Custom. Définit la couleur du drapeau et le nom par défaut.</td></tr>
+          <tr><td>Name</td><td>Étiquette facultative de 40 caractères au maximum ; le texte indicatif indique <strong>Leave blank to use the section type name</strong>. Si le champ est laissé vide, le marqueur affiche le nom du type.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="checks">
+      <li>Si la mesure choisie possède déjà un marqueur de section, les nouvelles valeurs le remplacent au lieu de créer un second marqueur sur la même mesure.</li>
+      <li>Après validation, le marqueur apparaît dans la règle et la barre d'état affiche <em>Section “Chorus” added (bar 7)</em>.</li>
+      <li>Un simple clic sur un drapeau de marqueur déplace la tête de lecture au début de cette section. Double-cliquez dessus (ou clic droit sur la règle → Edit section…) pour rouvrir la même boîte, intitulée <strong>Edit section marker</strong>, et modifier sa mesure, son type ou son nom — les modifications sont annulables (<em>Section updated (undoable)</em>).</li>
+      <li>Les marqueurs ne peuvent pas être déplacés par glisser dans la règle dans cette version ; pour en décaler un, modifiez sa Start bar ou utilisez Move Up / Move Down dans la fenêtre Markers (une mesure par clic, en échangeant avec un marqueur déjà présent sur la mesure cible).</li>
+      <li>Une section couvre sa propre mesure jusqu'à la section suivante (ou la fin du morceau) — cette étendue est celle que boucle <strong>Set as loop range</strong>.</li>
+      <li>Les marqueurs sont enregistrés dans le fichier de projet et voyagent avec <strong>Copy selected bars / Paste bars</strong>. Ils ne sont pas écrits par l'export MIDI simple, sauf si vous utilisez <strong>Export MIDI with markers…</strong> (voir <a href="midi.html">Import, export MIDI &amp; clavier externe</a>).</li>
+    </ul>
+
+    <h2 id="markers">5. La fenêtre Markers</h2>
+    <p>Ouvrez-la depuis <strong>Arrange → Markers…</strong>, le bouton <strong>Markers…</strong> de l'en-tête, ou clic droit sur la règle → Markers…. Elle liste tous les marqueurs de section du morceau, triés par mesure, afin de sauter, renommer, réordonner, boucler, supprimer ou exporter sans les chercher le long de la règle.</p>
+
+    <figure class="shot w-520 center">
+      <img src="../../images/dialog-markers.png" alt="Fenêtre Markers listant Bar 1 · Verse 1 · Verse, Bar 7 · Chorus · Chorus, Bar 8 · Bridge · Bridge avec les boutons Jump, Rename, Move Up, Move Down, Set as loop range, Delete, Add, Export MIDI with markers et Close">
+      <figcaption><b>Figure 11-4</b>　La fenêtre Markers. Chaque ligne indique <em>Bar {bar} · {name} · {type}</em> ; les boutons en dessous agissent sur la ligne sélectionnée.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bouton</th><th>Action</th><th>Message d'état</th></tr></thead>
+        <tbody>
+          <tr><td>Jump (ou double-clic sur une ligne)</td><td>Déplace la tête de lecture sur la mesure de la section.</td><td><em>Jumped to section “Chorus” (bar 7)</em></td></tr>
+          <tr><td>Rename…</td><td>Demande <strong>Rename section</strong> / <strong>Name</strong>. Vider le nom fait réafficher le nom du type pour le marqueur.</td><td><em>Section renamed (undoable)</em></td></tr>
+          <tr><td>Move Up / Move Down</td><td>Déplace le marqueur d'une mesure plus tôt / plus tard. Si un autre marqueur occupe déjà la mesure cible, les deux échangent leur place, afin que l'ordre de la liste reste cohérent.</td><td><em>Section moved to bar {bar} (undoable)</em></td></tr>
+          <tr><td>Set as loop range</td><td>Règle la région de boucle sur l'étendue de cette section (de sa mesure à la mesure de la section suivante, ou à la fin du morceau) et active la lecture en boucle.</td><td><em>Loop range set to section “Chorus”: bars 7–12</em></td></tr>
+          <tr><td>Delete</td><td>Retire le marqueur (la musique elle-même n'est pas touchée).</td><td><em>Section deleted (undoable)</em></td></tr>
+          <tr><td>Add…</td><td>Ouvre la boîte de dialogue Add section marker sur la mesure actuelle de la tête de lecture.</td><td>—</td></tr>
+          <tr><td>Export MIDI with markers…</td><td>Ouvre la boîte d'export MIDI et écrit les marqueurs de section comme événements de marqueur MIDI à côté des notes.</td><td>Voir <a href="midi.html">Import, export MIDI &amp; clavier externe</a></td></tr>
+          <tr><td>Close</td><td>Ferme la fenêtre ; les modifications sont déjà appliquées et annulables.</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Jump, Rename, Move Up/Down, Set as loop range et Delete sont désactivés lorsqu'aucune ligne n'est sélectionnée. La liste se met immédiatement à jour après chaque modification, et toutes les éditions de cette fenêtre peuvent être annulées avec <kbd>⌘Z</kbd>.</p>
+
+    <h2 id="tempo">6. Carte de tempo et de signature rythmique</h2>
+    <p>Par défaut, un morceau possède un seul tempo et une seule signature rythmique. La carte de tempo et de mesure permet d'ajouter jusqu'à <strong>8 changements de tempo</strong> (40–240 BPM) et jusqu'à <strong>8 changements de signature rythmique</strong> à n'importe quelle mesure — par exemple une intro lente qui accélère au refrain, ou une mesure à 3/4 avant le pont. Ouvrez la boîte depuis <strong>Arrange → Tempo &amp; meter map…</strong>, le bouton <strong>Tempo &amp; meter…</strong> de l'en-tête, ou clic droit sur la règle des mesures → Tempo &amp; meter map….</p>
+
+    <figure class="shot w-720 center">
+      <img src="../../images/dialog-tempo-map.png" alt="Boîte de dialogue Tempo &amp; time-signature map avec un tableau de tempo (Start bar, BPM) et un tableau de signature rythmique (Start bar, Time Signature), des boutons d'ajout / suppression de nœuds, une aide explicative et OK / Cancel">
+      <figcaption><b>Figure 11-5</b>　La boîte de dialogue Tempo &amp; time-signature map. Les nœuds de tempo sont listés en haut, les nœuds de signature rythmique en dessous ; le premier nœud de chaque tableau est fixé à la mesure 1.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Partie de la boîte de dialogue</th><th>Détails</th></tr></thead>
+        <tbody>
+          <tr><td>Carte de tempo (40–240 BPM, jusqu'à 8 nœuds)</td><td>Tableau avec les colonnes <strong>Start bar</strong> et <strong>BPM</strong>. La première ligne est fixée à la mesure 1 et définit le tempo de base (la même valeur que le champ BPM de la barre d'outils). <strong>Add tempo node</strong> crée une nouvelle ligne : par défaut à la mesure après le dernier nœud, avec le BPM du dernier nœud — modifiez ensuite sa mesure de départ et son BPM. <strong>Remove tempo node</strong> supprime la ligne en surbrillance ; la ligne de la mesure 1 ne peut pas être supprimée.</td></tr>
+          <tr><td>Carte de signature rythmique (par mesure, jusqu'à 8 nœuds de changement)</td><td>Tableau avec les colonnes <strong>Start bar</strong> et <strong>Time Signature</strong>. Les signatures disponibles sont 4/4, 3/4, 2/4, 5/4 et 6/4. La ligne de la mesure 1 est fixée à la signature de base du projet ; <strong>Add meter node</strong> / <strong>Remove meter node</strong> fonctionnent comme les boutons de tempo.</td></tr>
+          <tr><td>Ligne d'aide</td><td><em>Time conversion is piecewise-integrated from beats to seconds; all tracks, WAV export and MIDI export use this tempo and meter map.</em> (la conversion du temps est intégrée par morceaux des temps vers les secondes ; toutes les pistes, l'export WAV et l'export MIDI utilisent cette carte de tempo et de mesure).</td></tr>
+          <tr><td>OK / Cancel</td><td>OK applique la carte au morceau et ferme la boîte ; Cancel abandonne les modifications.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Lorsque la carte est appliquée, chaque éditeur et l'affichage de la position en mesures se rafraîchissent, et la barre d'état confirme <em>Tempo &amp; meter map updated: 88 → 110 BPM (undoable)</em> (un seul tempo affiche uniquement cette valeur). Toute la mise à jour de la carte est une seule étape d'annulation. Effet de la carte sur le reste de l'application :</p>
+    <ul class="checks">
+      <li><strong>La lecture et la tête de lecture</strong> suivent les changements de tempo temps par temps : une même mesure dure plus longtemps dans une section à 60 BPM que dans une section à 120 BPM.</li>
+      <li><strong>Les conversions basées sur le temps</strong> — affichage en secondes, cadence de la boucle, durée de l'export audio, chronologie de l'export MIDI, durées des extraits audio et étirement — sont intégrées par morceaux des temps vers les secondes à travers les nœuds de tempo, si bien qu'un changement de tempo modifie la durée des mesures qui le suivent.</li>
+      <li><strong>Les changements de signature rythmique</strong> modifient le nombre de temps que contient chaque mesure à partir de cette mesure ; la règle, la numérotation des mesures et les calculs de durée de mesure de chaque éditeur suivent la carte.</li>
+      <li>Le champ <strong>BPM</strong> de la barre d'outils modifie le nœud de tempo de la mesure 1 ; le champ de signature rythmique de la barre d'outils modifie la signature effective au début du morceau. Tous deux conservent leur comportement habituel pour les morceaux sans nœuds supplémentaires.</li>
+      <li>Les projets enregistrés avec un seul tempo se comportent exactement comme avant — la carte se réduit à un nœud à la mesure 1. Si deux nœuds de la boîte se retrouvent sur la même mesure de départ à l'application, le dernier l'emporte ; les mesures de départ au-delà de la fin du morceau sont ramenées à la fin du morceau.</li>
+      <li>Les marqueurs d'accords, les extraits, les sections et les cartes de tempo / mesure sont tous stockés dans le fichier de projet ; les changements de tempo et de mesure sont aussi pris en compte par l'export MIDI et l'export audio (voir <a href="export.html">Export audio, stems &amp; mastering</a>).</li>
+    </ul>
+
+    <div class="tip">
+      <span class="tag">Astuce</span>Pour mettre en place rapidement un arrangement classique : ajoutez un <strong>Verse</strong> à la mesure 1, un <strong>Chorus</strong> là où commence l'accroche et un <strong>Bridge</strong> avant le dernier refrain. Cliquez ensuite sur Chorus dans la fenêtre Markers et appuyez sur <strong>Set as loop range</strong> pour l'écouter, utilisez <strong>Copy selected bars</strong> / <strong>Paste bars</strong> pour répéter le refrain plus tard, et <strong>Double structure</strong> lorsque vous voulez transformer une idée de 8 mesures en un morceau de 16 mesures à retravailler. Chaque étape est annulable.
+    </div>
+
+    <h2 id="faq">7. Questions fréquentes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question / symptôme</th><th>Réponse</th></tr></thead>
+        <tbody>
+          <tr><td>Pourquoi le glisser d'un extrait saute-t-il de mesure en mesure au lieu de se déplacer en douceur ?</td><td>Les extraits mélodiques et batterie sont basés sur les mesures : ils s'alignent sur des mesures entières pour rester calés sur la grille. Seuls les extraits audio se déplacent librement par pas de ¼ de temps.</td></tr>
+          <tr><td>Option-glisser sur un extrait audio ne crée pas de copie.</td><td>Les extraits audio ne sont pas dupliqués par Option-glisser dans la vue Arrangement. Clic droit → Duplicate clip place une copie directement après l'extrait (ou utilisez Copier / Coller dans les propriétés de l'extrait audio).</td></tr>
+          <tr><td>J'ai rogné le bord gauche d'un extrait, mais il s'est simplement déplacé.</td><td>L'extrait boucle, son bord gauche est donc une poignée de déplacement. Utilisez d'abord Remove loop, rognez le début, puis rétablissez la boucle avec Loop repeat….</td></tr>
+          <tr><td>Supprimer un extrait a supprimé mes notes !</td><td>Un extrait possède les notes qu'il contient. <kbd>Delete</kbd> et Delete clip suppriment l'extrait et ses notes ensemble ; appuyez sur <kbd>⌘Z</kbd> pour annuler, et utilisez <strong>Clip loop</strong> / <strong>Duplicate clip</strong> lorsque vous voulez conserver le motif.</td></tr>
+          <tr><td>« First drag on the bar ruler at the top of the arrangement view to select a bar range » apparaît.</td><td>Copy / Paste / Insert / Delete / Move / Double / Halve nécessitent une sélection de plage de mesures. Faites d'abord glisser le long des numéros de mesure dans la règle supérieure ; les mesures sélectionnées sont ombrées et la barre d'état affiche leur plage.</td></tr>
+          <tr><td>« Cannot paste: exceeds the maximum bars or the tempo / meter node limit » apparaît.</td><td>Coller les mesures copiées rendrait le morceau plus long que 64 mesures, ou porterait le nombre de nœuds de tempo / changements de signature rythmique au-delà de la limite de 8. Supprimez d'abord quelques mesures, ou raccourcissez la plage copiée.</td></tr>
+          <tr><td>« Target is inside the selection: move the playhead to the target bar first » apparaît.</td><td>Move selected bars to playhead nécessite une destination en dehors de la plage sélectionnée. Cliquez sur une mesure de la règle (ou une zone vide d'une ligne) en dehors de la sélection, puis relancez la commande.</td></tr>
+          <tr><td>Que copie exactement Copy selected bars ?</td><td>Toutes les pistes liées : notes et extraits, extraits audio (avec leurs rognages / fondus / points de coupe), automatisation par piste, automatisation master, marqueurs de section, nœuds de tempo et nœuds de signature rythmique des mesures sélectionnées. Le presse-papiers système n'est pas touché, et ce contenu est conservé jusqu'à la fermeture de l'application.</td></tr>
+          <tr><td>Pourquoi Halve structure a-t-il conservé une mesure de plus que prévu ?</td><td>Le morceau ne devient jamais plus court que la première moitié arrondie à l'entier supérieur : 25 mesures deviennent 13 (plafond de 25 ÷ 2), afin de préserver la mesure à cheval sur le milieu. Utilisez Delete selected bars si vous avez besoin d'une longueur exacte.</td></tr>
+          <tr><td>Puis-je faire glisser un marqueur de section vers une autre mesure ?</td><td>Pas directement dans la règle. Double-cliquez sur le marqueur (ou clic droit sur la règle → Edit section…) et modifiez sa Start bar, ou utilisez Move Up / Move Down dans la fenêtre Markers pour le décaler d'une mesure par clic.</td></tr>
+          <tr><td>J'ai modifié la carte de tempo — pourquoi les durées de mon export audio changent-elles ?</td><td>L'export audio et le minutage des extraits / positions sont calculés en secondes à partir de la carte de tempo. Une section plus lente allonge les mesures qu'elle contient, si bien que le WAV / MP3 exporté est plus long lui aussi. Utilisez le champ BPM de la barre d'outils ou la boîte de la carte pour rétablir le tempo d'origine (l'annulation <kbd>⌘Z</kbd> fonctionne aussi).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<nav class="pager">
+      <a class="prev" href="performance.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Expression, outils rythmiques &amp; accords</span></a>
+      <a class="next" href="transport.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Lecture, boucle &amp; métronome</span></a>
+    </nav>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.2.3 · Captures d'écran en interface anglaise</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>
