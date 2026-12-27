@@ -118,6 +118,7 @@ The script uses PyInstaller to build a standalone `dist/FarisMC.app` (bundling P
 - **Bezier automation:** the **Automation** editor's **Interpolation** combo adds **Bezier** with two draggable control handles per segment; playback and export follow the same cubic curve, and handles stay attached when points are added, moved or deleted.
 - **Low-latency monitoring:** enable **Input monitoring** in **Record Audio…** and choose a **Monitor buffer** of **Low latency (16 ms)** (default), **Standard (32 ms)** or **Stable (64 ms)**; input runs in 128-frame blocks through a bounded jitter buffer with a click-free 64-frame fade-in and live resampling when device and project sample rates differ.
 - **Oversampled export:** the export dialog adds **Oversampling** (Off / 2× / 4×) for WAV, stems and pre-export analysis — the mix is upsampled for true-peak limiting and returned with an anti-aliased FFT resampler for cleaner highs; disabled for MP3.
+- **Natural per-note variation (v1.3.1):** the Inspector's **Instrument Parameters** group adds **Natural** (0–100 %, default 0 % = off) — a deterministic per-note variation of pitch (a few cents), level (±1–3 dB), brightness, ring length and a touch of pluck / attack noise, so repeated notes on guzheng, pipa, piano, guitar and other instruments no longer sound identical; stored per track with the project.
 
 ## Keyboard shortcuts
 

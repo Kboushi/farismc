@@ -36,6 +36,7 @@ PARAM_LABELS: dict[str, str] = {
     "vibrato": "颤音 Vibrato",
     "vibrato_rate": "颤音速率 Vibrato Rate",
     "mix": "干湿比 Mix",
+    "natural": "自然变化 Natural",
 }
 _PARAM_STEPS: dict[str, tuple[float, int, str]] = {
     "attack": (0.01, 2, " s"),
@@ -49,6 +50,7 @@ _PARAM_STEPS: dict[str, tuple[float, int, str]] = {
     "vibrato": (1.0, 0, " ct"),
     "vibrato_rate": (0.1, 1, " Hz"),
     "mix": (0.01, 2, ""),
+    "natural": (5.0, 0, " %"),
 }
 
 

@@ -51,7 +51,7 @@
       <a href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
-      <a href="new-features.html">Novedades v1.0–v1.3.0</a>
+      <a href="new-features.html">Novedades v1.0–v1.3.1</a>
     </nav>
   </aside>
   <main class="content">
@@ -225,7 +225,7 @@
       <table>
         <thead><tr><th>Grupo del Inspector</th><th>Qué controla</th><th>Dónde se oye el resultado</th><th>Detalles</th></tr></thead>
         <tbody>
-          <tr><td>Instrument Parameters</td><td>Once controles macro de envolvente y timbre: Attack, Decay, Sustain, Release, Cutoff, Resonance, Detune, Tone, Vibrato, Vibrato Rate, Mix</td><td>Reproducción, prueba de teclas / notas, audio y stems exportados</td><td><a href="#synth-params">parámetros de instrumento</a> más abajo</td></tr>
+          <tr><td>Instrument Parameters</td><td>Doce controles macro de envolvente, timbre y variación natural: Attack, Decay, Sustain, Release, Cutoff, Resonance, Detune, Tone, Vibrato, Vibrato Rate, Mix, Natural</td><td>Reproducción, prueba de teclas / notas, audio y stems exportados</td><td><a href="#synth-params">parámetros de instrumento</a> más abajo</td></tr>
           <tr><td>Arpeggiator</td><td>Convierte los acordes en arpegios en movimiento (Up / Down / Up / Down / Random / As Played)</td><td>Reproducción, audio y stems exportados; tus notas y la exportación MIDI conservan los acordes originales</td><td><a href="performance.html#arp">arpegiador</a></td></tr>
           <tr><td>Scale Lock</td><td>Atenúa en el piano roll las filas que quedan fuera de la tonalidad elegida</td><td>Solo guía visual en el piano roll: nunca bloquea ni cambia las notas</td><td><a href="performance.html#scale">bloqueo de escala</a></td></tr>
           <tr><td>Sampler</td><td>Carga una muestra WAV / AIFF y ajusta su nota raíz, rango de teclas y bucle</td><td>Reproducción, audio y stems exportados</td><td><a href="#sampler">Sampler</a> más abajo</td></tr>
@@ -233,8 +233,8 @@
       </table>
     </div>
 
-    <h3 id="synth-params">6.1 Parámetros de instrumento (Attack, Decay, Sustain, Release, Cutoff, Resonance, Detune, Tone, Vibrato, Vibrato Rate, Mix)</h3>
-    <p>Los once cuadros numéricos del grupo <strong>Instrument Parameters</strong> dan forma al sonido del instrumento de la pista, tanto en los instrumentos integrados como en los de extensiones y en el Sampler. Cada cuadro tiene flechas arriba / abajo; también puedes escribir un valor y pulsar <kbd>Return</kbd>. La velocidad de las notas también matiza ligeramente el timbre: las notas suaves suenan más oscuras y las fuertes más brillantes.</p>
+    <h3 id="synth-params">6.1 Parámetros de instrumento (Attack, Decay, Sustain, Release, Cutoff, Resonance, Detune, Tone, Vibrato, Vibrato Rate, Mix, Natural)</h3>
+    <p>Los doce cuadros numéricos del grupo <strong>Instrument Parameters</strong> dan forma al sonido del instrumento de la pista, tanto en los instrumentos integrados como en los de extensiones y en el Sampler. Cada cuadro tiene flechas arriba / abajo; también puedes escribir un valor y pulsar <kbd>Return</kbd>. La velocidad de las notas también matiza ligeramente el timbre: las notas suaves suenan más oscuras y las fuertes más brillantes.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Control</th><th>Rango</th><th>Predeterminado</th><th>Qué hace</th></tr></thead>
@@ -250,12 +250,13 @@
           <tr><td>Vibrato</td><td>0–50 ct</td><td>0 ct</td><td>Profundidad del vibrato de tono en cents. El vibrato entra 0.12 s después del inicio de la nota (a lo largo de 0.22 s), para que el ataque siga afinado.</td></tr>
           <tr><td>Vibrato Rate</td><td>3.0–9.0 Hz</td><td>5.5 Hz</td><td>Velocidad del vibrato en ciclos por segundo (se usa cuando Vibrato es mayor que 0).</td></tr>
           <tr><td>Mix</td><td>0.00–1.00</td><td>1.00</td><td>Equilibrio entre el sonido original (0.00) y la señal filtrada / desafinada (1.00).</td></tr>
+          <tr><td>Natural</td><td>0–100 %</td><td>0 %</td><td>Variación natural por nota, derivada de forma determinista de la posición, la altura y la velocidad de cada nota: ligera deriva de tono, nivel, brillo, duración del resonar y un toque de ruido de pulsación / ataque, para que las notas repetidas ya no suenen idénticas. 0 % = apagado; en torno a 50–70 % da una sensación de interpretación humana.</td></tr>
         </tbody>
       </table>
     </div>
     <ul class="checks">
       <li>Todos los valores predeterminados son <strong>neutros</strong>: con todos los cuadros en su valor predeterminado el instrumento suena exactamente igual que antes (sin filtrado, sin desafinado y sin envolvente adicional).</li>
-      <li><strong>Reset Synth Parameters</strong> (el botón situado justo debajo de los once cuadros) devuelve los once valores a sus valores predeterminados con un clic.</li>
+      <li><strong>Reset Synth Parameters</strong> (el botón situado justo debajo de los doce cuadros) devuelve los doce valores a sus valores predeterminados con un clic.</li>
       <li>Los parámetros se guardan por pista en el proyecto y viajan con la pista (duplicar, deshacer / rehacer, guardar / volver a abrir).</li>
     </ul>
     <div class="tip">
@@ -402,7 +403,7 @@ cp extensions/macos_voice.py extensions/sing_voice.py extensions/neural_voice.py
       <a class="prev" href="transport.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Reproducción, bucle y metrónomo</span></a>
       <a class="next" href="mixer.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Mezclador: EQ, compresión, buses y envíos</span></a>
     </nav>
-<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.0 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.1 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

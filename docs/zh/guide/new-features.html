@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>新功能指南（v1.0–v1.3.0） · FarisMC 操作文档</title>
+<title>新功能指南（v1.0–v1.3.1） · FarisMC 操作文档</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -51,12 +51,12 @@
       <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
-      <a class="active" href="new-features.html">新功能指南（v1.0–v1.3.0）</a>
+      <a class="active" href="new-features.html">新功能指南（v1.0–v1.3.1）</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">文档首页</a> / 新功能指南（v1.0–v1.3.0）</p>
-    <h1>新功能指南（v1.0–v1.3.0）</h1>
+<p class="crumb"><a href="../index.html">文档首页</a> / 新功能指南（v1.0–v1.3.1）</p>
+    <h1>新功能指南（v1.0–v1.3.1）</h1>
     <p class="lead">本章汇总 FarisMC 自 v0.9.0 以来的全部新增功能——从 v1.0 的插件宿主、素材库与同步工具，到 v1.1 的声明式扩展包，再到 v1.2–v1.3.0 的音频分析、录音噪音处理、乐句级自然歌声与步进鼓机框选，以及 v1.2.4 的极简录音面板、木吉他、音色宏与音频波形编辑——给出准确的菜单路径与分步操作，并链接到对应的详细章节。最后一节汇总最新的专业升级：图形化速度渐变、自动化缓入缓出、插件延迟补偿、TPDF 抖动、母带参考匹配与更厚实的内置音色。第二轮专业升级还带来多 Take 录制与 Take 拼接、贝塞尔自动化曲线、可选缓冲的低延迟监听，以及过采样的 WAV / 分轨导出。</p>
     
 <h2 id="plugins">1. 插件宿主：AU 与 VST3（v1.0）</h2>
@@ -186,7 +186,15 @@
 <li>导出对话框新增<strong>过采样</strong>下拉框：<strong>关闭（原始采样率）</strong>、<strong>2× 过采样（更平滑的高频）</strong>或<strong>4× 过采样（最高精度）</strong>。它作用于 WAV 导出、分轨导出与导出前分析，MP3 下禁用（外置编码器固定按 44.1 kHz 编码）。</li>
 <li>限幅与降采样前会先把混音升频到 2× / 4×，让砖墙限幅器抓住采样间真峰值，再用抗混叠 FFT 重采样还原；导出会更慢一些，但高频更干净，减少混叠与削波。</li>
 </ul>
-<h2 id="faq">11. 常见问题</h2>
+<h2 id="natural">11. v1.3.1：逐音自然变化 Natural</h2>
+<p>v1.3.1 新增第十二个乐器参数宏，让每个音符都有属于自己的自然变化，重复的旋律不再一模一样——对古筝、琵琶、钢琴、吉他这类拨弦 / 击弦音色尤其明显。</p>
+<h3>自然变化 Natural 宏</h3>
+<ul class="checks">
+<li>选中旋律轨，在检查器 <strong>Instrument Parameters</strong> 组最下方找到<strong>自然变化 Natural</strong>；范围 0–100 %，默认 0 %（完全中性，与旧版本渲染结果一致）。</li>
+<li>渲染时按每个音符的起点、音高与力度确定性地生成变化：几音分的微失谐、约 ±1–3 dB 的音量起伏、明暗倾斜、余音衰减长短，拨弦 / 击弦类音色还会带一点起音噪声。同一音符每次渲染结果一致，不同音符（及重复音）各有各的味道。</li>
+<li>大约 40–70 % 接近真人演奏的手感，越高色彩变化越明显。数值随轨道保存在工程中；<strong>Reset Synth Parameters</strong> 会把它和其他宏一起恢复默认。</li>
+</ul>
+<h2 id="faq">12. 常见问题</h2>
 <div class="table-wrap">
 <table><thead><tr><th>问题</th><th>解答</th></tr></thead><tbody><tr><td>插件管理找不到插件</td><td>确认 AU / VST3 插件已安装在系统或用户的默认插件目录，然后点「重新扫描」。被停用的条目可在同一列表中重新启用。</td></tr><tr><td>其他软件看不到 FarisMC Out</td><td>先启用 <strong>MIDI → 虚拟 MIDI 输出端口（FarisMC Out）</strong>；该端口只在 FarisMC 运行时存在。</td></tr><tr><td>我分享了扩展包，但对方没有 Python</td><td>这正是声明式扩展包的意义：<code>pack.json</code> v2 搭配 <code>samples</code> 或 <code>onnx-tts</code> 不需要 Python。旧版 Python 扩展包仍可安装，但会给出提示。</td></tr><tr><td>音频分析耗时较长</td><td>它在后台线程计算，窗口保持可响应。可以先只做 2 轨分离或单个标签页的扒谱；更改选项前已应用的结果不会被丢弃。</td></tr><tr><td>降噪后声音发闷</td><td>降低降噪强度或改用「乐器」预设；改动选项后可再点「一键优化」，并用「▶ 去除的噪音」检查残差。</td></tr><tr><td>鼓机里 Shift+拖动没反应</td><td>请先按住 Shift 再在空白区域或格子上按下鼠标。普通拖动仍然是连续涂抹鼓点，与以前一致。</td></tr></tbody></table>
 </div>
@@ -195,7 +203,7 @@
       <a class="prev" href="appearance.html"><span class="lbl">← 上一章</span><span class="ttl">外观、语言与快捷键</span></a>
       <a class="next" href="../index.html"><span class="lbl">回到首页 →</span><span class="ttl">文档首页</span></a>
     </nav>
-<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.0 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.1 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

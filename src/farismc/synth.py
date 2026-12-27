@@ -30,6 +30,7 @@ SYNTH_PARAM_SPECS: list[tuple[str, float, float, float]] = [
     ("vibrato", 0.0, 50.0, 0.0),
     ("vibrato_rate", 3.0, 9.0, 5.5),
     ("mix", 0.0, 1.0, 1.0),
+    ("natural", 0.0, 100.0, 0.0),
 ]
 SYNTH_PARAM_DEFAULTS: dict[str, float] = {name: default for name, _lo, _hi, default in SYNTH_PARAM_SPECS}
 SYNTH_PARAM_RANGES: dict[str, tuple[float, float]] = {name: (lo, hi) for name, lo, hi, _d in SYNTH_PARAM_SPECS}
@@ -1900,15 +1901,72 @@ def _choir_render(pitch: int, hold_s: float, rel_s: float, vowel: str, *,
 _MELODIC_CACHE_LIMIT = 512
 _melodic_cache: dict[tuple, np.ndarray] = {}
 
+# 自然变化（Natural）宏里会额外加随机起音噪声的拨弦 / 击弦类音色
+_NATURAL_PLUCK_INSTRUMENTS: frozenset[str] = frozenset({
+    "guzheng", "pipa", "sitar", "guitar", "harp", "pizzicato", "harpsichord", "pluck", "clavinet",
+    "kalimba", "piano", "epiano", "bell", "marimba", "xylophone", "glockenspiel", "tubular_bells",
+    "celesta", "music_box", "steel_drum", "vibraphone", "timpani",
+})
+
+
+def _apply_natural_variation(wave: np.ndarray, natural: float, seed: int, instrument: str) -> np.ndarray:
+    """逐音自然变化：由 seed 确定性地生成微失谐、音量、明暗、余音长度，拨弦 / 击弦类再加起音噪声。
+    natural 为 0–100 的百分比，幅度随它线性放大；0 时原样返回。"""
+    amt = _clamp(float(natural) / 100.0, 0.0, 1.0)
+    arr = np.asarray(wave, dtype=np.float64)
+    if amt <= 1e-6 or arr.size == 0:
+        return arr
+    rng = np.random.default_rng(int(seed) & 0xFFFFFFFF)
+    n = arr.size
+    cents = float(rng.uniform(-1.0, 1.0)) * (1.5 + 7.5 * amt)
+    if abs(cents) > 1e-3:
+        arr = _resample_linear(arr, 2.0 ** (cents / 1200.0))
+    arr = arr * (10.0 ** (float(rng.uniform(-1.0, 1.0)) * (0.8 + 2.2 * amt) / 20.0))
+    arr = _apply_tilt(arr, float(rng.uniform(-1.0, 1.0)) * (0.03 + 0.12 * amt))
+    sigma = float(rng.uniform(-1.0, 1.0)) * 0.25 * amt
+    if n > 16 and abs(sigma) > 1e-6:
+        t = np.arange(n, dtype=np.float64) / float(SAMPLE_RATE)
+        arr = arr * np.exp(-sigma * t)
+    if instrument in _NATURAL_PLUCK_INSTRUMENTS and n > 64:
+        peak = float(np.max(np.abs(arr))) or 1.0
+        amp = float(rng.uniform(0.0, 1.0)) * (0.02 + 0.07 * amt) * peak
+        noise = _hp_noise(n, int(rng.integers(0, 1 << 30)), order=2)
+        nz_peak = float(np.max(np.abs(noise))) or 1.0
+        tau = 0.002 + 0.005 * float(rng.uniform(0.0, 1.0))
+        t = np.arange(n, dtype=np.float64) / float(SAMPLE_RATE)
+        arr = arr + amp * (noise / nz_peak) * np.exp(-t / tau)
+    return arr
+
 
 def render_melodic(instrument: str, pitch: int, duration_s: float, velocity: int,
-                   params: dict | None = None) -> np.ndarray:
+                   params: dict | None = None, seed: int | None = None) -> np.ndarray:
     """渲染一个旋律音（含释放尾音），返回单声道 float32。外接扩展音色由扩展渲染，失败回退电钢琴。
     params 为可选乐器宏参数（Attack / Decay / Sustain / Release / Cutoff / Resonance / Detune /
-    Tone / Vibrato / Vibrato Rate / Mix）；力度还会影响音色明暗（越响越亮、越轻越暖）。
-    参数为空或全为默认值时走基础渲染与缓存。"""
-    clean_params = sanitize_synth_params(params)
+    Tone / Vibrato / Vibrato Rate / Mix / Natural）；力度还会影响音色明暗（越响越亮、越轻越暖）。
+    seed 配合 Natural 使用：同一音符（同一 seed）每次渲染结果一致，不同 seed 得到不同的微失谐、
+    音量、明暗、余音长度与起音噪声。参数为空或全为默认值时走基础渲染与缓存。"""
+    clean_all = sanitize_synth_params(params)
+    natural = float(clean_all.get("natural", 0.0))
+    clean_params = {k: v for k, v in clean_all.items() if k != "natural"}
     params_key = _params_cache_key(clean_params)
+    if natural > 1e-6 and seed is not None:
+        vkey = (instrument, int(pitch), round(max(0.03, float(duration_s)), 4), int(velocity),
+                params_key, round(natural, 4), int(seed) & 0xFFFFFFFF)
+        cached_v = _melodic_cache.get(vkey)
+        if cached_v is not None:
+            return cached_v
+        base = render_melodic(instrument, pitch, duration_s, velocity, params=clean_params, seed=None)
+        if base.size == 0:
+            return base
+        varied = _apply_natural_variation(np.asarray(base, dtype=np.float64), natural, int(seed), instrument)
+        peak = float(np.max(np.abs(varied))) if varied.size else 0.0
+        if peak > 0.98:
+            varied *= 0.98 / peak
+        out = np.asarray(varied, dtype=np.float32)
+        if len(_melodic_cache) >= _MELODIC_CACHE_LIMIT:
+            _melodic_cache.clear()
+        _melodic_cache[vkey] = out
+        return out
     if instrument not in _BUILDERS:
         key = ("ext", instrument, int(pitch), round(max(0.03, float(duration_s)), 4), int(velocity), params_key)
         cached = _melodic_cache.get(key)

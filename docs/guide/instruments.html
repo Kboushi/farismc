@@ -51,7 +51,7 @@
       <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
-      <a href="new-features.html">What's New in v1.0–v1.3.0</a>
+      <a href="new-features.html">What's New in v1.0–v1.3.1</a>
     </nav>
   </aside>
   <main class="content">
@@ -225,7 +225,7 @@
       <table>
         <thead><tr><th>Group in the Inspector</th><th>What it controls</th><th>Where the result is heard</th><th>Details</th></tr></thead>
         <tbody>
-          <tr><td>Instrument Parameters</td><td>Eleven macro controls for envelope and timbre: Attack, Decay, Sustain, Release, Cutoff, Resonance, Detune, Tone, Vibrato, Vibrato Rate, Mix</td><td>Playback, key / note auditioning, exported audio and stems</td><td><a href="#synth-params">Instrument Parameters</a> below</td></tr>
+          <tr><td>Instrument Parameters</td><td>Twelve macro controls for envelope, timbre and natural variation: Attack, Decay, Sustain, Release, Cutoff, Resonance, Detune, Tone, Vibrato, Vibrato Rate, Mix, Natural</td><td>Playback, key / note auditioning, exported audio and stems</td><td><a href="#synth-params">Instrument Parameters</a> below</td></tr>
           <tr><td>Arpeggiator</td><td>Turns chords into running arpeggios (Up / Down / Up / Down / Random / As Played)</td><td>Playback, exported audio and stems; your notes and the MIDI export keep the original chords</td><td><a href="performance.html#arp">Arpeggiator</a></td></tr>
           <tr><td>Scale Lock</td><td>Shades piano-roll rows that fall outside the chosen key</td><td>Visual guide in the piano roll only — never blocks or changes notes</td><td><a href="performance.html#scale">Scale Lock</a></td></tr>
           <tr><td>Sampler</td><td>Loads a WAV / AIFF sample and sets its root note, key range and loop</td><td>Playback, exported audio and stems</td><td><a href="#sampler">Sampler</a> below</td></tr>
@@ -233,8 +233,8 @@
       </table>
     </div>
 
-    <h3 id="synth-params">6.1 Instrument Parameters (Attack, Decay, Sustain, Release, Cutoff, Resonance, Detune, Tone, Vibrato, Vibrato Rate, Mix)</h3>
-    <p>The eleven spin boxes in the <strong>Instrument Parameters</strong> group shape the sound of the track's instrument — built-in instruments, extension instruments and the Sampler alike. Each box has up / down arrows; you can also type a value and press <kbd>Return</kbd>. Note velocity also subtly brightens the timbre: softer notes sound darker and louder notes brighter.</p>
+    <h3 id="synth-params">6.1 Instrument Parameters (Attack, Decay, Sustain, Release, Cutoff, Resonance, Detune, Tone, Vibrato, Vibrato Rate, Mix, Natural)</h3>
+    <p>The twelve spin boxes in the <strong>Instrument Parameters</strong> group shape the sound of the track's instrument — built-in instruments, extension instruments and the Sampler alike. Each box has up / down arrows; you can also type a value and press <kbd>Return</kbd>. Note velocity also subtly brightens the timbre: softer notes sound darker and louder notes brighter.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Control</th><th>Range</th><th>Default</th><th>What it does</th></tr></thead>
@@ -250,12 +250,13 @@
           <tr><td>Vibrato</td><td>0–50 ct</td><td>0 ct</td><td>Pitch-vibrato depth in cents. The vibrato fades in 0.12 s after the note starts (over 0.22 s), so the attack stays in tune.</td></tr>
           <tr><td>Vibrato Rate</td><td>3.0–9.0 Hz</td><td>5.5 Hz</td><td>Speed of the vibrato in cycles per second (used when Vibrato is above 0).</td></tr>
           <tr><td>Mix</td><td>0.00–1.00</td><td>1.00</td><td>Balance between the original sound (0.00) and the filtered / detuned signal (1.00).</td></tr>
+          <tr><td>Natural</td><td>0–100 %</td><td>0 %</td><td>Per-note natural variation, derived deterministically from each note's position, pitch and velocity: tiny pitch drift, level, brightness, ring length and a touch of pluck / attack noise, so repeated notes no longer sound identical. 0 % = off; around 50–70 % gives a hand-played feel.</td></tr>
         </tbody>
       </table>
     </div>
     <ul class="checks">
       <li>All defaults are <strong>neutral</strong>: with every box at its default value the instrument sounds exactly as it did before (no filtering, no detune, no extra envelope).</li>
-      <li><strong>Reset Synth Parameters</strong> (the button directly below the eleven boxes) puts all eleven values back to their defaults in one click.</li>
+      <li><strong>Reset Synth Parameters</strong> (the button directly below the twelve boxes) puts all twelve values back to their defaults in one click.</li>
       <li>The parameters are stored per track in the project and travel with the track (duplicate, undo / redo, save / reopen).</li>
     </ul>
     <div class="tip">
@@ -402,7 +403,7 @@ cp extensions/macos_voice.py extensions/sing_voice.py extensions/neural_voice.py
       <a class="prev" href="transport.html"><span class="lbl">← Previous</span><span class="ttl">Playback, Loop &amp; Metronome</span></a>
       <a class="next" href="mixer.html"><span class="lbl">Next →</span><span class="ttl">Mixer: EQ, Compression, Buses &amp; Sends</span></a>
     </nav>
-<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.0 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.1 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

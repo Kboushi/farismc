@@ -118,6 +118,7 @@ Das Skript verwendet PyInstaller, um eine eigenständige `dist/FarisMC.app` zu e
 - **Bezier-Automation:** Die **Interpolation** im **Automatisierung**-Editor bietet **Bezier** mit zwei ziehbaren Steuerpunkten pro Abschnitt; Wiedergabe und Export nutzen dieselbe kubische Kurve, und die Steuerpunkte bleiben beim Hinzufügen, Verschieben oder Löschen von Punkten erhalten.
 - **Monitoring mit geringer Latenz:** Aktiviere in **Audio aufnehmen…** die **Eingangsüberwachung** und wähle den **Monitoring-Puffer**: **Geringe Latenz (16 ms)** (Standard), **Standard (32 ms)** oder **Stabil (64 ms)**; der Eingang läuft in 128-Frame-Blöcken durch einen begrenzten Jitter-Puffer mit knacksfreiem 64-Frame-Einblenden, und bei abweichender Geräte-Abtastrate wird das Monitoring in Echtzeit weich umgerechnet.
 - **Export mit Überabtastung:** Der Exportdialog ergänzt **Überabtastung** (Aus / 2× / 4×) für WAV-, Stem-Export und Analyse vor dem Export — der Mix wird für True-Peak-Begrenzung hochabgetastet und mit einem anti-aliasenden FFT-Resampler zurückgerechnet, für sauberere Höhen; für MP3 deaktiviert.
+- **Natürliche Variation pro Note (v1.3.1):** Die Gruppe **Instrument Parameters** im Inspector erhält den Regler **Natural** (0–100 %, Standard 0 % = aus) – eine deterministische Variation pro Note bei Tonhöhe (einige Cents), Pegel (±1–3 dB), Helligkeit, Ausklangdauer und etwas Anschlagsrauschen, sodass wiederholte Noten bei Guzheng, Pipa, Klavier, Gitarre und anderen Instrumenten nicht mehr identisch klingen; wird pro Spur im Projekt gespeichert.
 
 ## Tastenkürzel
 

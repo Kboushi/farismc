@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Neuerungen in v1.0–v1.3.0 · FarisMC Benutzerhandbuch</title>
+<title>Neuerungen in v1.0–v1.3.1 · FarisMC Benutzerhandbuch</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -51,12 +51,12 @@
       <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
-      <a class="active" href="new-features.html">Neuerungen in v1.0–v1.3.0</a>
+      <a class="active" href="new-features.html">Neuerungen in v1.0–v1.3.1</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">Dokumentation</a> / Neuerungen in v1.0–v1.3.0</p>
-    <h1>Neuerungen in v1.0–v1.3.0</h1>
+<p class="crumb"><a href="../index.html">Dokumentation</a> / Neuerungen in v1.0–v1.3.1</p>
+    <h1>Neuerungen in v1.0–v1.3.1</h1>
     <p class="lead">Dieses Kapitel bündelt alle Funktionen, die seit v0.9.0 zu FarisMC hinzugekommen sind — vom Plugin-Host, der Asset-Bibliothek und den Sync-Werkzeugen in v1.0 über deklarative Erweiterungspakete (v1.1) bis zu Audioanalyse, Rauschunterdrückung bei Aufnahmen, natürlichem Gesang auf Phrasenebene und der Rahmenauswahl im Drum-Grid in v1.2–v1.2.3 sowie dem minimalistischen Aufnahmepanel, Akustikgitarre, Klangreglern und der Audioclip-Wellenformbearbeitung in v1.2.4 — mit genauen Menüpfaden und Schritt-für-Schritt-Anleitungen. Der letzte Abschnitt fasst das aktuelle Profi-Upgrade zusammen: sichtbare Tempo-Ramps, weiche Automation, Plugin-Latenzausgleich, TPDF-Dither, Mastering-Referenzabgleich und reichere eingebaute Klänge. Eine zweite Welle des Profi-Upgrades ergänzt Take-Comping mit mehreren Takes, Bezier-Automationskurven, Monitoring mit geringer Latenz und wählbaren Puffern sowie WAV- und Stem-Export mit Überabtastung.</p>
     
 <h2 id="plugins">1. Plugin-Host: Audio Units &amp; VST3 (v1.0)</h2>
@@ -186,7 +186,15 @@
 <li>Der Exportdialog ergänzt eine Auswahl <strong>Überabtastung</strong>: <strong>Aus (Original-Abtastrate)</strong>, <strong>2× Überabtastung (glattere Höhen)</strong> oder <strong>4× Überabtastung (höchste Präzision)</strong>. Sie gilt für WAV-Export, Stem-Export und die Analyse vor dem Export und ist für MP3 deaktiviert (der externe Encoder arbeitet immer mit 44,1 kHz).</li>
 <li>Vor Begrenzung und Rückabtastung wird der Mix 2× oder 4× hochabgetastet, damit der Brickwall-Limiter Inter-Sample-True-Peaks erfasst, und danach mit einem anti-aliasenden FFT-Resampler zurückgerechnet; der Export dauert länger, hohe Frequenzen bleiben aber sauberer und vermeiden Aliasing und Clipping.</li>
 </ul>
-<h2 id="faq">11. Häufige Fragen</h2>
+<h2 id="natural">11. v1.3.1: Natürliche Variation pro Note</h2>
+<p>v1.3.1 ergänzt einen zwölften Instrument-Parameter, der jeder Note ihre eigene natürliche Variation gibt, sodass wiederholte Noten nicht mehr identisch klingen – besonders hörbar bei gezupften und angeschlagenen Instrumenten wie Guzheng, Pipa, Klavier und Gitarre.</p>
+<h3>Der Natural-Regler</h3>
+<ul class="checks">
+<li>Wähle eine Melodiespur und finde <strong>Natural</strong> unten in der Gruppe <strong>Instrument Parameters</strong> im Inspector; der Bereich ist 0–100 %, Standard 0 % (völlig neutral, identisch zu früheren Versionen).</li>
+<li>Beim Rendern erhält jede Note eine deterministische Variation aus Position, Tonhöhe und Anschlagstärke: einige Cents Tonhöhenabweichung, etwa ±1–3 dB Pegel, Klangfarbe-Neigung, Ausklangdauer sowie etwas Anschlagsrauschen bei gezupften / angeschlagenen Klängen. Dieselbe Note klingt immer gleich, verschiedene (und wiederholte) Noten bekommen jeweils eigenen Charakter.</li>
+<li>Etwa 40–70 % wirkt wie von Hand gespielt; höhere Werte sind farbiger. Der Wert wird pro Spur im Projekt gespeichert, und <strong>Reset Synth Parameters</strong> setzt ihn zusammen mit den anderen Reglern auf 0 % zurück.</li>
+</ul>
+<h2 id="faq">12. Häufige Fragen</h2>
 <div class="table-wrap">
 <table><thead><tr><th>Frage</th><th>Antwort</th></tr></thead><tbody><tr><td>Der Plugin-Manager findet keine Plugins</td><td>Stelle sicher, dass AU- / VST3-Plugins in den üblichen System- oder Benutzerordnern installiert sind, und klicke Neu scannen. Deaktivierte Einträge lassen sich in derselben Liste wieder aktivieren.</td></tr><tr><td>Mein Gerät sieht FarisMC Out nicht</td><td>Zuerst <strong>MIDI → Virtueller MIDI-Ausgangsport (FarisMC Out)</strong> aktivieren; der Port existiert nur, solange FarisMC läuft.</td></tr><tr><td>Ich teile ein Paket, aber der Empfänger hat kein Python</td><td>Genau dafür gibt es deklarative Pakete: <code>pack.json</code> v2 mit <code>samples</code> oder <code>onnx-tts</code> braucht kein Python. Alte Python-Pakete installieren weiterhin, mit Warnung.</td></tr><tr><td>Die Audioanalyse dauert lange</td><td>Sie rechnet im Hintergrund und das Fenster bleibt bedienbar. Beginne mit 2-Stem-Trennung oder einem einzelnen Transkriptions-Tab; vor Optionswechsel übernommene Ergebnisse werden nicht verworfen.</td></tr><tr><td>Die Rauschunterdrückung macht meine Stimme dumpf</td><td>Reduktionsmenge verringern oder das Preset Instrument probieren; nach Optionsänderungen erneut Auto-optimieren und die Vergleichsansicht mit ▶ Entferntes Rauschen prüfen.</td></tr><tr><td>Shift+Ziehen im Drum-Grid tut nichts</td><td>Shift vor dem Drücken der Maustaste auf leerer Fläche oder einer Zelle halten. Normales Ziehen malt weiterhin Hits wie bisher.</td></tr></tbody></table>
 </div>
@@ -195,7 +203,7 @@
       <a class="prev" href="appearance.html"><span class="lbl">← Zurück</span><span class="ttl">Darstellung, Sprache &amp; Tastenkürzel</span></a>
       <a class="next" href="../index.html"><span class="lbl">Zur Startseite →</span><span class="ttl">Dokumentation</span></a>
     </nav>
-<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.0 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.1 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

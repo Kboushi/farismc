@@ -51,7 +51,7 @@
       <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
-      <a href="new-features.html">新功能指南（v1.0–v1.3.0）</a>
+      <a href="new-features.html">新功能指南（v1.0–v1.3.1）</a>
     </nav>
   </aside>
   <main class="content">
@@ -225,7 +225,7 @@
       <table>
         <thead><tr><th>检查器中的组</th><th>控制内容</th><th>在哪里听到效果</th><th>详见</th></tr></thead>
         <tbody>
-          <tr><td>Instrument Parameters</td><td>包络与音色的十一个宏控件：Attack、Decay、Sustain、Release、Cutoff、Resonance、Detune、Tone、Vibrato、Vibrato Rate、Mix</td><td>播放、按键 / 音符试听、导出的音频与分轨</td><td>下方<a href="#synth-params">音色参数</a></td></tr>
+          <tr><td>Instrument Parameters</td><td>包络、音色与自然变化的十二个宏控件：Attack、Decay、Sustain、Release、Cutoff、Resonance、Detune、Tone、Vibrato、Vibrato Rate、Mix、Natural</td><td>播放、按键 / 音符试听、导出的音频与分轨</td><td>下方<a href="#synth-params">音色参数</a></td></tr>
           <tr><td>Arpeggiator</td><td>把和弦变成连续琶音（Up / Down / Up / Down / Random / As Played）</td><td>播放、导出的音频与分轨；你的音符与 MIDI 导出仍保持原来的和弦</td><td><a href="performance.html#arp">琶音器</a></td></tr>
           <tr><td>Scale Lock</td><td>把不在所选调内的钢琴卷帘行置灰</td><td>仅是钢琴卷帘中的视觉提示——绝不会阻止或改动音符</td><td><a href="performance.html#scale">音阶锁（Scale Lock）</a></td></tr>
           <tr><td>Sampler</td><td>加载 WAV / AIFF 采样并设置其根音、键位范围与循环</td><td>播放、导出的音频与分轨</td><td>下方<a href="#sampler">采样器</a></td></tr>
@@ -233,8 +233,8 @@
       </table>
     </div>
 
-    <h3 id="synth-params">6.1 音色参数（Attack、Decay、Sustain、Release、Cutoff、Resonance、Detune、Tone、Vibrato、Vibrato Rate、Mix）</h3>
-    <p><strong>Instrument Parameters</strong> 组中的十一个数值框塑造轨道音色的声音——内置音色、扩展音色与采样器都一样。每个框都有上下箭头；也可以直接输入数值后按 <kbd>Return</kbd>。音符力度也会轻微改变明暗：较轻的音符更暗，较重的音符更明亮。</p>
+    <h3 id="synth-params">6.1 音色参数（Attack、Decay、Sustain、Release、Cutoff、Resonance、Detune、Tone、Vibrato、Vibrato Rate、Mix、Natural）</h3>
+    <p><strong>Instrument Parameters</strong> 组中的十二个数值框塑造轨道音色的声音——内置音色、扩展音色与采样器都一样。每个框都有上下箭头；也可以直接输入数值后按 <kbd>Return</kbd>。音符力度也会轻微改变明暗：较轻的音符更暗，较重的音符更明亮。</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>控件</th><th>范围</th><th>默认值</th><th>作用</th></tr></thead>
@@ -250,12 +250,13 @@
           <tr><td>Vibrato</td><td>0–50 ct</td><td>0 ct</td><td>音高颤音深度（音分）。颤音在音符开始 0.12 秒后渐入（过渡 0.22 秒），因此起音保持准音。</td></tr>
           <tr><td>Vibrato Rate</td><td>3.0–9.0 Hz</td><td>5.5 Hz</td><td>颤音速度（每秒周期数，仅在 Vibrato 大于 0 时生效）。</td></tr>
           <tr><td>Mix</td><td>0.00–1.00</td><td>1.00</td><td>原始声音（0.00）与滤波 / 失谐信号（1.00）之间的比例。</td></tr>
+          <tr><td>Natural</td><td>0–100 %</td><td>0 %</td><td>逐音自然变化：依据每个音符的起点、音高与力度确定性地生成细微的音高漂移、音量、明暗、余音长度和一点拨弦 / 起音噪声，重复的音符不再一模一样。0 % = 关闭；50–70 % 左右接近真人演奏的手感。</td></tr>
         </tbody>
       </table>
     </div>
     <ul class="checks">
-      <li>所有默认值都是<strong>中性</strong>的：十一个框都保持默认值时，音色听感与之前完全一致（没有滤波、没有失谐、没有额外包络）。</li>
-      <li><strong>Reset Synth Parameters</strong>（十一个框正下方的按钮）一键把十一个值恢复默认。</li>
+      <li>所有默认值都是<strong>中性</strong>的：十二个框都保持默认值时，音色听感与之前完全一致（没有滤波、没有失谐、没有额外包络）。</li>
+      <li><strong>Reset Synth Parameters</strong>（十二个框正下方的按钮）一键把十二个值恢复默认。</li>
       <li>参数按轨道保存在工程中，随轨道一起走（复制、撤销 / 重做、保存 / 重新打开）。</li>
     </ul>
     <div class="tip">
@@ -402,7 +403,7 @@ cp extensions/macos_voice.py extensions/sing_voice.py extensions/neural_voice.py
       <a class="prev" href="transport.html"><span class="lbl">← 上一章</span><span class="ttl">播放、循环与节拍器</span></a>
       <a class="next" href="mixer.html"><span class="lbl">下一章 →</span><span class="ttl">混音台：均衡、压缩、总线与发送</span></a>
     </nav>
-<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.0 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.1 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

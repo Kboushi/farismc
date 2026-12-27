@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import zlib
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 
@@ -468,6 +469,12 @@ def _load_sampler_source(project: Project, track: Track) -> tuple[np.ndarray, in
     return result
 
 
+def _note_variation_seed(note) -> int:
+    """Natural 宏的逐音种子：由音符起点 / 音高 / 力度派生，同一音符每次渲染结果一致。"""
+    key = f"{float(note.start):.4f}|{int(note.pitch)}|{int(note.velocity)}"
+    return zlib.crc32(key.encode("ascii"))
+
+
 def _controller_points(note_points, track_points, note, relative: bool) -> list[list[float]]:
     if note_points:
         return [[float(note.start) + float(p[0]), float(p[1])] for p in note_points]
@@ -756,7 +763,8 @@ def _render_track_mono(
                                                 legato_in=lin, legato_out=lout, pos_offset_s=pos_off,
                                                 params=synth_params)
             else:
-                mono = synth.render_melodic(track.instrument, note.pitch, dur_s, note.velocity, params=synth_params)
+                mono = synth.render_melodic(track.instrument, note.pitch, dur_s, note.velocity, params=synth_params,
+                                            seed=_note_variation_seed(note))
         if mono.size == 0:
             continue
         note_frame = frames_for_beat(project, note.start)

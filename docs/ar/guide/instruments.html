@@ -51,7 +51,7 @@
       <a href="export.html">تصدير الصوت والمقاطع والماستر</a>
       <p class="group">الإعدادات والمراجع</p>
       <a href="appearance.html">المظهر واللغة والاختصارات</a>
-      <a href="new-features.html">الجديد في v1.0–v1.3.0</a>
+      <a href="new-features.html">الجديد في v1.0–v1.3.1</a>
     </nav>
   </aside>
   <main class="content">
@@ -225,7 +225,7 @@
       <table>
         <thead><tr><th>المجموعة في لوحة المفتش</th><th>ما الذي تتحكم فيه</th><th>أين تُسمع النتيجة</th><th>التفاصيل</th></tr></thead>
         <tbody>
-          <tr><td>معاملات الصوت (Instrument Parameters)</td><td>أحد عشر عنصر تحكم كليًا للغلاف الصوتي والجرس: Attack وDecay وSustain وRelease وCutoff وResonance وDetune وTone وVibrato وVibrato Rate وMix</td><td>التشغيل، والاستماع للمفاتيح / النوتات، والصوت المصدَّر وstems</td><td><a href="#synth-params">معاملات الصوت</a> أدناه</td></tr>
+          <tr><td>معاملات الصوت (Instrument Parameters)</td><td>اثنا عشر عنصر تحكم كليًا للغلاف الصوتي والجرس والتنويع الطبيعي: Attack وDecay وSustain وRelease وCutoff وResonance وDetune وTone وVibrato وVibrato Rate وMix وNatural</td><td>التشغيل، والاستماع للمفاتيح / النوتات، والصوت المصدَّر وstems</td><td><a href="#synth-params">معاملات الصوت</a> أدناه</td></tr>
           <tr><td>الأربيجياتور (Arpeggiator)</td><td>يحوّل الكوردات إلى أربيجيات متدفقة (Up / Down / Up / Down / Random / As Played)</td><td>التشغيل والصوت المصدَّر وstems؛ أما نوتاتك وتصدير MIDI فيحتفظان بالكوردات الأصلية</td><td><a href="performance.html#arp">الأربيجياتور</a></td></tr>
           <tr><td>قفل السلّم (Scale Lock)</td><td>يُظلِّل صفوف بيانو رول الواقعة خارج السلّم المختار</td><td>دليل بصري في بيانو رول فقط — لا يمنع النوتات ولا يغيّرها أبدًا</td><td><a href="performance.html#scale">قفل السلّم</a></td></tr>
           <tr><td>السامبلر (Sampler)</td><td>يحمّل عيّنة WAV / AIFF ويضبط طبقتها الأصلية ونطاق مفاتيحها وحلقتها</td><td>التشغيل والصوت المصدَّر وstems</td><td><a href="#sampler">السامبلر</a> أدناه</td></tr>
@@ -233,8 +233,8 @@
       </table>
     </div>
 
-    <h3 id="synth-params">6.1 معاملات الصوت (Attack وDecay وSustain وRelease وCutoff وResonance وDetune وTone وVibrato وVibrato Rate وMix)</h3>
-    <p>تشكّل الصناديق الرقمية الأحد عشر في مجموعة <strong>Instrument Parameters (معاملات الصوت)</strong> صوت آلة المسار — سواء كانت آلة مدمجة أو آلة إضافة أو السامبلر. ولكل صندوق سهمان للأعلى والأسفل؛ ويمكنك أيضاً كتابة قيمة والضغط على <kbd>Return</kbd>. كما تؤثر سرعة النوتة أيضاً في الجرس بشكل طفيف: النوتات الأخف أغمق والأقوى أكثر إشراقًا.</p>
+    <h3 id="synth-params">6.1 معاملات الصوت (Attack وDecay وSustain وRelease وCutoff وResonance وDetune وTone وVibrato وVibrato Rate وMix وNatural)</h3>
+    <p>تشكّل الصناديق الرقمية الاثنا عشر في مجموعة <strong>Instrument Parameters (معاملات الصوت)</strong> صوت آلة المسار — سواء كانت آلة مدمجة أو آلة إضافة أو السامبلر. ولكل صندوق سهمان للأعلى والأسفل؛ ويمكنك أيضاً كتابة قيمة والضغط على <kbd>Return</kbd>. كما تؤثر سرعة النوتة أيضاً في الجرس بشكل طفيف: النوتات الأخف أغمق والأقوى أكثر إشراقًا.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>عنصر التحكم</th><th>المدى</th><th>الافتراضي</th><th>وظيفته</th></tr></thead>
@@ -250,12 +250,13 @@
           <tr><td>Vibrato</td><td>0–50 ct</td><td>0 ct</td><td>عمق اهتزاز الطبقة بالسنت. يبدأ الاهتزاز بالظهور بعد 0.12 ثانية من بدء النوتة (خلال 0.22 ثانية)، فيبقى الهجوم موزونًا.</td></tr>
           <tr><td>Vibrato Rate</td><td>3.0–9.0 Hz</td><td>5.5 Hz</td><td>سرعة الاهتزاز بالدورات في الثانية (تُستخدم عندما تكون قيمة Vibrato أكبر من 0).</td></tr>
           <tr><td>Mix</td><td>0.00–1.00</td><td>1.00</td><td>التوازن بين الصوت الأصلي (0.00) والإشارة المفلترة / المُزاحة (1.00).</td></tr>
+          <tr><td>Natural</td><td>0–100 %</td><td>0 %</td><td>تنويع طبيعي لكل نوتة، يُشتق حتميًا من موضع كل نوتة وطبقتها وقوتها: انزياح طفيف في الطبقة ومستوى الصوت والسطوع وطول الرنين مع لمسة من ضوضاء النقر / البداية، فلا تعود النوتات المكررة متطابقة. 0 % = إيقاف؛ وحوالي 50–70 % يمنح إحساسًا بالعزف البشري.</td></tr>
         </tbody>
       </table>
     </div>
     <ul class="checks">
       <li>جميع القيم الافتراضية <strong>محايدة</strong>: فعندما يكون كل صندوق على قيمته الافتراضية يبدو الصوت مطابقًا تمامًا لما كان عليه من قبل (بلا ترشيح ولا إزاحة طبقة ولا غلاف إضافي).</li>
-      <li><strong>Reset Synth Parameters (إعادة ضبط معاملات المُولِّد)</strong> (الزر الواقع مباشرة أسفل الصناديق الأحد عشر) يعيد القيم الإحدى عشرة كلها إلى افتراضياتها بنقرة واحدة.</li>
+      <li><strong>Reset Synth Parameters (إعادة ضبط معاملات المُولِّد)</strong> (الزر الواقع مباشرة أسفل الصناديق الاثنا عشر) يعيد القيم الاثنتي عشرة كلها إلى افتراضياتها بنقرة واحدة.</li>
       <li>تُخزَّن المعاملات لكل مسار في المشروع وتنتقل مع المسار (التكرار، والتراجع / الإعادة، والحفظ / إعادة الفتح).</li>
     </ul>
     <div class="tip">
@@ -401,7 +402,7 @@ cp extensions/macos_voice.py extensions/sing_voice.py extensions/neural_voice.py
       <a class="prev" href="transport.html"><span class="lbl">→ الفصل السابق</span><span class="ttl">التشغيل والتكرار وبندول الإيقاع</span></a>
       <a class="next" href="mixer.html"><span class="lbl">الفصل التالي ←</span><span class="ttl">المازج: إيكولايزر، ضغط، ناقلات (Bus) وإرسالات</span></a>
     </nav>
-<div class="site-foot">دليل FarisMC · ينطبق على FarisMC v1.3.0 · لقطات الشاشة بواجهة إنجليزية</div>
+<div class="site-foot">دليل FarisMC · ينطبق على FarisMC v1.3.1 · لقطات الشاشة بواجهة إنجليزية</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>
