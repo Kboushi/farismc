@@ -1254,9 +1254,9 @@ class MainWindow(QMainWindow):
         self.act_bars_paste.setShortcut(QKeySequence("Ctrl+Shift+V"))
         self.act_bars_paste.setToolTip(t("把复制的小节粘贴到所选范围之后或播放头位置（所有轨道联动，可撤销）"))
         self.act_bars_paste.triggered.connect(self.paste_bar_range)
-        self.act_bars_insert = QAction(t("插入空白小节"), self)
-        self.act_bars_insert.setToolTip(t("在所选小节前插入空白小节（所有轨道联动，可撤销）"))
-        self.act_bars_insert.triggered.connect(self.insert_bars_at_range)
+        self.act_bars_insert = QAction(t("添加空白小节"), self)
+        self.act_bars_insert.setToolTip(t("弹窗选择在任意小节前/后添加空白小节及数量（所有轨道联动，可撤销）"))
+        self.act_bars_insert.triggered.connect(self.quick_add_bar)
         self.act_bars_delete = QAction(t("删除所选小节"), self)
         self.act_bars_delete.setToolTip(t("删除选中的小节范围（所有轨道联动，可撤销）"))
         self.act_bars_delete.triggered.connect(self.delete_bar_range)
@@ -1759,8 +1759,8 @@ class MainWindow(QMainWindow):
         self.act_bars_copy.setToolTip(t("复制编排视图中选中的小节范围（所有轨道联动）"))
         self.act_bars_paste.setText(t("粘贴小节"))
         self.act_bars_paste.setToolTip(t("把复制的小节粘贴到所选范围之后或播放头位置（所有轨道联动，可撤销）"))
-        self.act_bars_insert.setText(t("插入空白小节"))
-        self.act_bars_insert.setToolTip(t("在所选小节前插入空白小节（所有轨道联动，可撤销）"))
+        self.act_bars_insert.setText(t("添加空白小节"))
+        self.act_bars_insert.setToolTip(t("弹窗选择在任意小节前/后添加空白小节及数量（所有轨道联动，可撤销）"))
         self.act_bars_delete.setText(t("删除所选小节"))
         self.act_bars_delete.setToolTip(t("删除选中的小节范围（所有轨道联动，可撤销）"))
         self.act_bars_move.setText(t("移动所选小节到播放头"))
@@ -6801,10 +6801,10 @@ class MainWindow(QMainWindow):
         self.apply_tempo_map(dlg.tempo_values_with_ramps(), dlg.sig_values())
 
     # ---------------- 结构操作（小节区间） ----------------
-    def _after_song_structure_change(self, status: str, keep_range: tuple[int, int] | None = None) -> None:
+    def _after_song_structure_change(self, status: str) -> None:
         self.project.trim_notes()
         self.project.clamp_loop()
-        self._arrange_range = keep_range
+        self._arrange_range = None
         self._syncing = True
         try:
             self._sync_controls_from_project()
@@ -6846,40 +6846,37 @@ class MainWindow(QMainWindow):
         return True
 
     def quick_add_bar(self) -> bool:
-        """快速插入空白小节：已选小节时直接插在选区前，否则弹窗选择位置与数量。"""
-        if self._arrange_range is not None:
-            return self.insert_bars_at_range()
         if self.project.bars >= MAX_BARS:
             self._set_status(t("无法插入：已超过最大小节数（{max} 小节）", max=MAX_BARS))
             return False
-        initial_bar = self.project.bar_at_beat(self.playhead_beats)
-        dlg = InsertBarsDialog(self.project, initial_bar, self)
+        dlg = InsertBarsDialog(self.project, self.project.bars, "after", self)
         if dlg.exec() != QDialog.DialogCode.Accepted:
             return False
+        direction = dlg._direction()
+        ref_bar = int(dlg.bar_spin.value())
         at_bar, count = dlg.values()
-        return self._insert_blank_bars(at_bar, count)
+        return self._insert_blank_bars(at_bar, count, before_bar=ref_bar if direction == "before" else 0)
 
-    def insert_bars_at_range(self) -> bool:
-        rng = self._require_arrange_range()
-        if rng is None:
-            return False
-        return self._insert_blank_bars(rng[0], 1)
-
-    def _insert_blank_bars(self, at_bar: int, count: int) -> bool:
+    def _insert_blank_bars(self, at_bar: int, count: int, before_bar: int = 0) -> bool:
         at_bar = max(0, min(int(at_bar), self.project.bars))
         count = max(1, int(count))
         old_bars = self.project.bars
         if old_bars + count > MAX_BARS or not self.project.insert_bars(at_bar, count):
             self._set_status(t("无法插入：已超过最大小节数（{max} 小节）", max=MAX_BARS))
             return False
-        keep = (at_bar, at_bar + count)
-        if at_bar >= old_bars:
-            status = t("已在工程末尾追加 {count} 个空白小节（可撤销）", count=count)
-        elif count == 1:
-            status = t("已在第 {bar} 小节前插入 1 个空白小节（所有轨道联动，可撤销）", bar=at_bar + 1)
+        if before_bar:
+            status = t(
+                "已在第 {bar} 小节前添加 {count} 个空白小节（所有轨道联动，可撤销）",
+                bar=before_bar, count=count,
+            )
+        elif at_bar >= old_bars:
+            status = t("已在工程末尾添加 {count} 个空白小节（可撤销）", count=count)
         else:
-            status = t("已在第 {bar} 小节前插入 {count} 个空白小节（所有轨道联动，可撤销）", bar=at_bar + 1, count=count)
-        self._after_song_structure_change(status, keep_range=keep)
+            status = t(
+                "已在第 {bar} 小节后添加 {count} 个空白小节（所有轨道联动，可撤销）",
+                bar=at_bar, count=count,
+            )
+        self._after_song_structure_change(status)
         return True
 
     def delete_bar_range(self) -> bool:

@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 
 from PySide6.QtCore import QEvent, QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QMenu, QScrollBar, QStyle, QWidget
 
 from ..i18n import t
@@ -352,16 +352,31 @@ class DrumGrid(QWidget):
                 in_bar = step in bar_start_set
                 beat_start = step % 4 == 0
                 if active:
-                    fill = dark_color if beat_start else base_color
-                    p.setPen(QPen(QColor(theme.PANEL_BG), 1))
-                    p.setBrush(fill)
-                    p.drawRoundedRect(rect, 5, 5)
-                    p.setPen(QPen(QColor(255, 255, 255, 200), 1))
-                    p.drawLine(rect.left() + 4, rect.center().y(), rect.right() - 4, rect.center().y())
-                    if note in self._selected:
+                    selected = note in self._selected
+                    if selected:
+                        sel_bg = QColor(theme.NOTE_SELECTED_BG)
+                        p.setPen(QPen(QColor(theme.NOTE_SELECTED_BORDER), 2.5))
+                        p.setBrush(sel_bg)
+                        p.drawRoundedRect(rect, 5, 5)
+                        glyph = QColor(theme.NOTE_SELECTED_BORDER) if sel_bg.lightness() > 150 else QColor(255, 255, 255)
+                        path = QPainterPath()
+                        cx, cy = rect.center().x(), rect.center().y()
+                        path.moveTo(cx - 5.0, cy + 0.5)
+                        path.lineTo(cx - 1.5, cy + 4.0)
+                        path.lineTo(cx + 5.5, cy - 4.0)
+                        check_pen = QPen(glyph, 2.4)
+                        check_pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+                        check_pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+                        p.setPen(check_pen)
                         p.setBrush(Qt.BrushStyle.NoBrush)
-                        p.setPen(QPen(QColor(theme.NOTE_SELECTED_BORDER), 2))
-                        p.drawRoundedRect(rect.adjusted(1.0, 1.0, -1.0, -1.0), 5, 5)
+                        p.drawPath(path)
+                    else:
+                        fill = dark_color if beat_start else base_color
+                        p.setPen(QPen(QColor(theme.PANEL_BG), 1))
+                        p.setBrush(fill)
+                        p.drawRoundedRect(rect, 5, 5)
+                        p.setPen(QPen(QColor(255, 255, 255, 200), 1))
+                        p.drawLine(rect.left() + 4, rect.center().y(), rect.right() - 4, rect.center().y())
                 else:
                     if in_bar:
                         p.setPen(QPen(QColor(theme.DRUM_CELL_OFF_BAR_BORDER), 1))
@@ -395,9 +410,9 @@ class DrumGrid(QWidget):
         if d is not None and d["mode"] == "marquee":
             mx0, mx1 = sorted((d["x0"], d["x1"]))
             my0, my1 = sorted((d["y0"], d["y1"]))
-            p.setPen(QPen(QColor(theme.MARQUEE_BORDER), 1, Qt.PenStyle.DashLine))
+            p.setPen(QPen(QColor(theme.MARQUEE_BORDER), 2, Qt.PenStyle.DashLine))
             fill = QColor(theme.MARQUEE_FILL)
-            fill.setAlpha(40)
+            fill.setAlpha(70)
             p.setBrush(fill)
             p.drawRect(QRectF(mx0, my0, mx1 - mx0, my1 - my0))
         # 播放头（内容区）

@@ -1045,8 +1045,14 @@ class ArrangementCanvas(QWidget):
                 return
             if button == Qt.MouseButton.LeftButton:
                 anchor = self.x_to_bar(x)
-                self.sel_range = (anchor, anchor + 1)
-                self._drag = {"mode": "range", "anchor": anchor, "cur": anchor}
+                rng = self.sel_range
+                was_selected = rng is not None and rng[0] <= anchor < rng[1]
+                self._drag = {
+                    "mode": "range", "anchor": anchor, "cur": anchor,
+                    "moved": False, "toggle": was_selected,
+                }
+                if not was_selected:
+                    self.sel_range = (anchor, anchor + 1)
                 self.seekRequested.emit(p.bar_start_beat(anchor))
                 self.update()
             return
@@ -1182,6 +1188,7 @@ class ArrangementCanvas(QWidget):
             cur = self.x_to_bar(pos.x())
             if cur != drag["cur"]:
                 drag["cur"] = cur
+                drag["moved"] = True
                 a = drag["anchor"]
                 self.sel_range = (min(a, cur), max(a, cur) + 1)
                 self.update()
@@ -1329,6 +1336,11 @@ class ArrangementCanvas(QWidget):
             self.update()
             return
         if mode == "range":
+            if drag.get("toggle") and not drag.get("moved"):
+                self.sel_range = None
+                self.barRangeCleared.emit()
+                self.update()
+                return
             a = drag["anchor"]
             cur = drag.get("cur", a)
             s, e = min(a, cur), max(a, cur) + 1
@@ -1521,8 +1533,7 @@ class ArrangementView(QWidget):
         self.hint.setObjectName("arrangeHint")
         self.hint.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         h.addWidget(self.hint, 1)
-        self._bar_selection: tuple[int, int] | None = None
-        self.btn_add_bar = QPushButton(t("＋ 插入小节"))
+        self.btn_add_bar = QPushButton(t("＋ 添加小节"))
         self.btn_add_bar.setObjectName("arrangeAddBarBtn")
         self.btn_add_bar.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         h.addWidget(self.btn_add_bar)
@@ -1573,24 +1584,10 @@ class ArrangementView(QWidget):
 
     def set_selection_range(self, start_bar: int | None, end_bar: int | None = None) -> None:
         self.canvas.set_selection_range(start_bar, end_bar)
-        if start_bar is None or end_bar is None:
-            self._bar_selection = None
-        else:
-            self._bar_selection = (int(start_bar), int(end_bar))
-        self._update_add_bar_button()
 
     def _update_add_bar_button(self) -> None:
-        rng = self._bar_selection
-        if rng is None:
-            self.btn_add_bar.setText(t("＋ 插入小节"))
-            self.btn_add_bar.setToolTip(t(
-                "插入空白小节：先在顶部小节刻度上点选或拖动选择位置，再点此按钮；"
-                "未选择时点击可弹窗选择在第几小节前插入"
-            ))
-            return
-        bar = rng[0] + 1
-        self.btn_add_bar.setText(t("＋ 在第 {bar} 小节前插入", bar=bar))
-        self.btn_add_bar.setToolTip(t("在所选第 {bar} 小节前插入 1 个空白小节（所有轨道联动，可撤销）", bar=bar))
+        self.btn_add_bar.setText(t("＋ 添加小节"))
+        self.btn_add_bar.setToolTip(t("添加空白小节：弹窗选择在任意小节前/后添加及数量（所有轨道联动，可撤销）"))
 
     def set_playhead(self, beats: float) -> None:
         self.canvas.set_playhead(beats)
@@ -1698,29 +1695,49 @@ class SectionDialog(QDialog):
 
 
 class InsertBarsDialog(QDialog):
-    """快速插入空白小节：选择插入位置与数量。"""
+    """快速添加空白小节：选择参考小节、前后位置与数量。"""
 
-    def __init__(self, project: Project, bar: int = 0, parent: QWidget | None = None) -> None:
+    def __init__(self, project: Project, at_bar: int | None = None, direction: str = "after",
+                 parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle(t("插入空白小节"))
+        self.setWindowTitle(t("添加空白小节"))
         self.setModal(True)
-        self.setMinimumWidth(360)
+        self.setMinimumWidth(380)
         self._total_bars = int(project.bars)
+        if at_bar is None:
+            at_bar = self._total_bars
+        at_bar = max(0, min(int(at_bar), self._total_bars))
         form = QFormLayout()
         form.setHorizontalSpacing(14)
         form.setVerticalSpacing(10)
         self.bar_spin = QSpinBox()
-        self.bar_spin.setRange(1, self._total_bars + 1)
-        self.bar_spin.setValue(int(max(0, min(bar, self._total_bars - 1))) + 1)
-        self.bar_spin.setSuffix(t(" 小节前"))
+        self.bar_spin.setRange(1, max(1, self._total_bars))
+        self.bar_spin.setSuffix(t(" 小节"))
         self.bar_spin.setKeyboardTracking(False)
+        self.dir_combo = ComboBox()
+        self.dir_combo.addItem(t("在此小节前"), "before")
+        self.dir_combo.addItem(t("在此小节后"), "after")
+        if direction == "before":
+            ref_bar = min(max(1, at_bar + 1), self._total_bars)
+            self.dir_combo.setCurrentIndex(0)
+        else:
+            ref_bar = min(max(1, at_bar if at_bar > 0 else 1), self._total_bars)
+            self.dir_combo.setCurrentIndex(1)
+        self.bar_spin.setValue(ref_bar)
+        pos_row = QWidget()
+        pos_layout = QHBoxLayout(pos_row)
+        pos_layout.setContentsMargins(0, 0, 0, 0)
+        pos_layout.setSpacing(6)
+        pos_layout.addWidget(self.bar_spin)
+        pos_layout.addWidget(self.dir_combo)
+        pos_layout.addStretch(1)
         self.count_spin = QSpinBox()
         self.count_spin.setRange(1, max(1, MAX_BARS - self._total_bars))
         self.count_spin.setValue(1)
         self.count_spin.setSuffix(t(" 小节"))
         self.count_spin.setKeyboardTracking(False)
-        form.addRow(t("插入位置："), self.bar_spin)
-        form.addRow(t("插入数量："), self.count_spin)
+        form.addRow(t("添加位置："), pos_row)
+        form.addRow(t("添加数量："), self.count_spin)
         self.preview_label = QLabel()
         self.preview_label.setWordWrap(True)
         self.preview_label.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 11px;")
@@ -1736,22 +1753,33 @@ class InsertBarsDialog(QDialog):
         layout.addWidget(self.preview_label)
         layout.addWidget(buttons)
         self.bar_spin.valueChanged.connect(self._update_preview)
+        self.dir_combo.currentIndexChanged.connect(self._update_preview)
         self.count_spin.valueChanged.connect(self._update_preview)
         self._update_preview()
 
     def _update_preview(self, *_args) -> None:
         pos = int(self.bar_spin.value())
         count = int(self.count_spin.value())
-        if pos > self._total_bars:
-            self.preview_label.setText(t("将在工程末尾追加 {count} 个空白小节（可撤销）", count=count))
+        if self._direction() == "before":
+            self.preview_label.setText(t(
+                "将在第 {bar} 小节前添加 {count} 个空白小节，原有内容整体后移（可撤销）",
+                bar=pos, count=count,
+            ))
+        elif pos >= self._total_bars:
+            self.preview_label.setText(t("将在工程末尾添加 {count} 个空白小节（可撤销）", count=count))
         else:
             self.preview_label.setText(t(
-                "将在第 {bar} 小节前插入 {count} 个空白小节，所有轨道从该小节起整体后移（可撤销）",
+                "将在第 {bar} 小节后添加 {count} 个空白小节，后面的内容整体后移（可撤销）",
                 bar=pos, count=count,
             ))
 
+    def _direction(self) -> str:
+        return str(self.dir_combo.currentData() or "after")
+
     def values(self) -> tuple[int, int]:
-        return int(self.bar_spin.value()) - 1, int(self.count_spin.value())
+        bar = int(self.bar_spin.value())
+        at_bar = bar - 1 if self._direction() == "before" else bar
+        return at_bar, int(self.count_spin.value())
 
 
 class TempoCurveWidget(QWidget):
