@@ -9,7 +9,16 @@ from PySide6.QtWidgets import QMenu, QScrollBar, QStyle, QWidget
 
 from .. import performance
 from ..i18n import t
-from ..model import MIDI_MAX, MIDI_MIN, Note, Project, Track, lyric_is_background
+from ..model import (
+    MIDI_MAX,
+    MIDI_MIN,
+    Note,
+    Project,
+    Track,
+    is_valid_time_signature,
+    lyric_is_background,
+    time_signature_beat_unit,
+)
 from . import theme
 from .browser import accept_library_drag, mime_ids
 from .keyboard import note_name
@@ -506,6 +515,16 @@ class PianoRoll(QWidget):
             int(round(self.project.bar_start_beat(bar) / 0.25))
             for bar in range(self.project.bars + 1)
         }
+        beat_cells: set[int] = set()
+        for bar in range(self.project.bars):
+            sig = self.project.signature_at_bar(bar)
+            num, den = int(sig[0]), int(sig[1])
+            if not is_valid_time_signature(num, den):
+                num, den = 4, 4
+            unit = time_signature_beat_unit(num, den)
+            start = self.project.bar_start_beat(bar)
+            for k in range(num):
+                beat_cells.add(int(round((start + k * unit) / 0.25)))
         idx0 = max(0, int(self._scroll_y // ROW_H))
         idx1 = min(N_PITCHES - 1, int((self._scroll_y + vh) // ROW_H))
 
@@ -539,7 +558,7 @@ class PianoRoll(QWidget):
             if cell in bar_start_cells:
                 p.setPen(QPen(QColor(theme.GRID_BAR), 1.6))
                 p.drawLine(x, RULER_H, x, RULER_H + vh)
-            elif abs(beat - round(beat)) < 1e-9:
+            elif cell in beat_cells:
                 p.setPen(QPen(QColor(theme.GRID_BEAT), 1))
                 p.drawLine(x, RULER_H, x, RULER_H + vh)
             else:
@@ -636,8 +655,12 @@ class PianoRoll(QWidget):
                     p.drawText(x + 5, 25, f"{sig[0]}/{sig[1]}")
                     p.setFont(font)
                 prev_sig = sig
-                for b in range(1, self.project.bar_beats(bar)):
-                    bx = int(round(self._beat_to_x(beat + b)))
+                num, den = int(sig[0]), int(sig[1])
+                if not is_valid_time_signature(num, den):
+                    num, den = 4, 4
+                unit = time_signature_beat_unit(num, den)
+                for k in range(1, num):
+                    bx = int(round(self._beat_to_x(beat + k * unit)))
                     if KEYBOARD_W <= bx <= KEYBOARD_W + vw:
                         p.setPen(QPen(QColor(theme.GRID_BEAT), 1))
                         p.drawLine(bx, RULER_H - 4, bx, RULER_H)

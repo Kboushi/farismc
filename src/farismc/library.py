@@ -582,7 +582,8 @@ def project_for_item(item: dict) -> Project:
         track = Track(id=new_id(), name=t("音频"), kind=AUDIO_KIND, instrument=AUDIO_KIND, volume=0.85)
         project.tracks.append(track)
         clip = add_audio_clip(project, track, path, 0.0, name=item.get("name", ""))
-        bars = max(1, min(MAX_BARS, int(math.ceil(clip.end() / project.beats_per_bar - 1e-9))))
+        bar_beats = max(0.25, float(project.beats_per_bar))
+        bars = max(1, min(MAX_BARS, int(math.ceil(clip.end() / bar_beats - 1e-9))))
         project.bars = bars
         return project
     raise ValueError(t("不支持的素材类型"))
@@ -673,8 +674,7 @@ def insert_into_track(project: Project, track: Track, item: dict, start_beat: fl
         if was_empty and track.kind == "melody" and instrument:
             # 空白轨改用素材自带音色，插入后的听感与试听一致
             track.instrument = instrument
-    bpb = max(1, project.beats_per_bar)
-    needed = int(math.ceil(max(0.0, end) / bpb - 1e-9))
+    needed = project.bars_for_beat(max(0.0, end))
     if needed > project.bars and project.bars < MAX_BARS:
         old_bars = project.bars
         new_bars = min(MAX_BARS, max(old_bars, needed))

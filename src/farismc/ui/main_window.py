@@ -99,8 +99,13 @@ from ..model import (
     MIN_CLIP_BEATS,
     PROJECT_EXT,
     SECTION_KINDS,
+    SIG_DENOMINATORS,
+    SIG_MAX_NUMERATOR,
+    SIG_MIN_NUMERATOR,
     TIME_SIGNATURES,
     VOCAL_INSTRUMENTS,
+    is_valid_time_signature,
+    time_signature_beat_unit,
     BarRange,
     CompSettings,
     EQSettings,
@@ -835,8 +840,30 @@ class MainWindow(QMainWindow):
         self.ts_combo.setToolTip(t("拍号"))
         for num, den in TIME_SIGNATURES:
             self.ts_combo.addItem(f"{num}/{den}", (num, den))
+        self.ts_combo.addItem(t("自定义…"), None)
         self.ts_combo.currentIndexChanged.connect(self._on_ts_changed)
         tb.addWidget(self.ts_combo)
+
+        self.ts_custom_num = ShortcutSpinBox()
+        self.ts_custom_num.setRange(SIG_MIN_NUMERATOR, SIG_MAX_NUMERATOR)
+        self.ts_custom_num.setValue(4)
+        self.ts_custom_num.setFixedWidth(48)
+        self.ts_custom_num.setToolTip(t("自定义拍号的分子（1–32）"))
+        self.ts_custom_num.valueChanged.connect(self._on_ts_custom_changed)
+        self.ts_custom_num_action = tb.addWidget(self.ts_custom_num)
+        self.ts_custom_slash = QLabel("/")
+        self.ts_custom_slash.setToolTip(t("自定义拍号：分子 1–32，分母 1 / 2 / 4 / 8 / 16，如 7/8"))
+        self.ts_custom_slash_action = tb.addWidget(self.ts_custom_slash)
+        self.ts_custom_den = ComboBox()
+        self.ts_custom_den.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        for den in SIG_DENOMINATORS:
+            self.ts_custom_den.addItem(str(den), den)
+        self.ts_custom_den.setCurrentIndex(self.ts_custom_den.findData(4))
+        self.ts_custom_den.setFixedWidth(52)
+        self.ts_custom_den.setToolTip(t("自定义拍号的分母（1 / 2 / 4 / 8 / 16）"))
+        self.ts_custom_den.currentIndexChanged.connect(self._on_ts_custom_changed)
+        self.ts_custom_den_action = tb.addWidget(self.ts_custom_den)
+        self._set_ts_custom_visible(False)
 
         self.act_metronome = QAction(t("节拍器"), self)
         self.act_metronome.setCheckable(True)
@@ -873,7 +900,7 @@ class MainWindow(QMainWindow):
         tb.addSeparator()
         self.position_label = QLabel(t("位置 1:1:1"))
         self.position_label.setMinimumWidth(112)
-        self.position_label.setToolTip(t("小节 : 拍 : 十六分音符"))
+        self.position_label.setToolTip(t("小节 : 拍 : 细分"))
         tb.addWidget(self.position_label)
 
         tb.addSeparator()
@@ -1630,6 +1657,9 @@ class MainWindow(QMainWindow):
         self.act_loop.setToolTip(t("循环播放当前循环区间（L）；区间在「设置」中修改"))
         self.bpm_spin.setToolTip(t("速度：每分钟拍数（40–240）"))
         self.ts_combo.setToolTip(t("拍号"))
+        self.ts_custom_num.setToolTip(t("自定义拍号的分子（1–32）"))
+        self.ts_custom_slash.setToolTip(t("自定义拍号：分子 1–32，分母 1 / 2 / 4 / 8 / 16，如 7/8"))
+        self.ts_custom_den.setToolTip(t("自定义拍号的分母（1 / 2 / 4 / 8 / 16）"))
         self.act_metronome.setText(t("节拍器"))
         self.act_metronome.setToolTip(t("节拍器开关（M）：仅在播放时发声，不包含在导出文件中"))
         self.act_quantize.setText(t("量化 1/16"))
@@ -1640,7 +1670,7 @@ class MainWindow(QMainWindow):
         self.act_automation.setToolTip(t("自动化曲线：让音量、声像、EQ 增益、压缩阈值、效果干湿与主音量随时间变化"))
         self.act_arrange.setText(t("编排"))
         self.act_arrange.setToolTip(t("编排视图：全曲时间线总览（轨道 × 小节），管理片段、段落标记、速度映射与结构操作"))
-        self.position_label.setToolTip(t("小节 : 拍 : 十六分音符"))
+        self.position_label.setToolTip(t("小节 : 拍 : 细分"))
         self.vol_label.setText(t("总音量"))
         self.master_slider.setToolTip(t("总音量 0–100%"))
         self.act_export.setText(t("导出音频"))
@@ -2119,18 +2149,26 @@ class MainWindow(QMainWindow):
 
     def _sync_controls_from_project(self) -> None:
         p = self.project
-        widgets = (self.bpm_spin, self.ts_combo, self.master_slider, self.act_loop, self.act_metronome)
+        widgets = (
+            self.bpm_spin, self.ts_combo, self.ts_custom_num, self.ts_custom_den,
+            self.master_slider, self.act_loop, self.act_metronome,
+        )
         for w in widgets:
             w.blockSignals(True)
         try:
             self.bpm_spin.setValue(int(round(p.bpm_at_beat(0))))
-            idx = 0
+            base = [int(p.time_signature[0]), int(p.time_signature[1])]
+            idx = -1
             for i in range(self.ts_combo.count()):
                 data = self.ts_combo.itemData(i)
-                if data is not None and list(data) == list(p.time_signature):
+                if data is not None and list(data) == base:
                     idx = i
                     break
+            if idx < 0:
+                idx = self.ts_combo.count() - 1
+            self._sync_ts_custom_widgets(base)
             self.ts_combo.setCurrentIndex(idx)
+            self._set_ts_custom_visible(idx == self.ts_combo.count() - 1)
             self.master_slider.setValue(int(round(p.master_volume * 100)))
             self.mixer_panel.set_master_value(int(round(p.master_volume * 100)))
             self.mixer_panel.set_limiter(bool(p.master_limiter))
@@ -2847,13 +2885,32 @@ class MainWindow(QMainWindow):
         if self.link_sync.running and self.link_sync.enabled:
             self.link_sync.set_tempo(float(value))
 
-    def _on_ts_changed(self, _index: int) -> None:
-        if self._syncing:
+    def _set_ts_custom_visible(self, visible: bool) -> None:
+        visible = bool(visible)
+        pairs = (
+            (self.ts_custom_num_action, self.ts_custom_num),
+            (self.ts_custom_slash_action, self.ts_custom_slash),
+            (self.ts_custom_den_action, self.ts_custom_den),
+        )
+        for action, widget in pairs:
+            action.setVisible(visible)
+            widget.setVisible(visible)
+
+    def _sync_ts_custom_widgets(self, ts: list[int]) -> None:
+        blocked = (self.ts_custom_num, self.ts_custom_den)
+        states = [w.blockSignals(True) for w in blocked]
+        try:
+            self.ts_custom_num.setValue(max(SIG_MIN_NUMERATOR, min(SIG_MAX_NUMERATOR, int(ts[0]))))
+            den_idx = self.ts_custom_den.findData(int(ts[1]))
+            self.ts_custom_den.setCurrentIndex(den_idx if den_idx >= 0 else self.ts_custom_den.findData(4))
+        finally:
+            for w, state in zip(blocked, states):
+                w.blockSignals(state)
+
+    def _apply_base_signature(self, ts: list[int]) -> None:
+        if not is_valid_time_signature(ts[0], ts[1]):
             return
-        data = self.ts_combo.currentData()
-        if data is None:
-            return
-        ts = [int(data[0]), int(data[1])]
+        ts = [int(ts[0]), int(ts[1])]
         if ts == list(self.project.time_signature):
             return
         nodes = [(0, ts[0], ts[1])] + [
@@ -2863,6 +2920,25 @@ class MainWindow(QMainWindow):
             return
         self._refresh_after_song_change()
         self._commit()
+
+    def _on_ts_changed(self, _index: int) -> None:
+        if self._syncing:
+            return
+        data = self.ts_combo.currentData()
+        if data is None:
+            self._sync_ts_custom_widgets([int(self.project.time_signature[0]), int(self.project.time_signature[1])])
+            self._set_ts_custom_visible(True)
+            self._apply_base_signature([int(self.ts_custom_num.value()), int(self.ts_custom_den.currentData() or 4)])
+            return
+        ts = [int(data[0]), int(data[1])]
+        self._sync_ts_custom_widgets(ts)
+        self._set_ts_custom_visible(False)
+        self._apply_base_signature(ts)
+
+    def _on_ts_custom_changed(self, *_args) -> None:
+        if self._syncing or self.ts_combo.currentData() is not None:
+            return
+        self._apply_base_signature([int(self.ts_custom_num.value()), int(self.ts_custom_den.currentData() or 4)])
 
     def _refresh_after_song_change(self) -> None:
         self.project.trim_notes()
@@ -3247,14 +3323,23 @@ class MainWindow(QMainWindow):
             return "1:1:1"
         if beats >= p.total_beats - 1e-9:
             bar = p.bars - 1
-            beat_in_bar = max(0.0, p.bar_beats(bar) - 0.25)
+            sig = p.signature_at_bar(bar)
+            unit = time_signature_beat_unit(sig[0], sig[1])
+            beat_in_bar = max(0.0, p.bar_beats(bar) - unit / 4.0)
         else:
             bar = max(0, min(p.bar_at_beat(beats), p.bars - 1))
+            sig = p.signature_at_bar(bar)
+            unit = time_signature_beat_unit(sig[0], sig[1])
             beat_in_bar = max(0.0, beats - p.bar_start_beat(bar))
-        total_sixteenths = int(round(beat_in_bar / 0.25))
-        beat = total_sixteenths // 4 + 1
-        six = total_sixteenths % 4 + 1
-        return f"{bar + 1}:{beat}:{six}"
+        num = max(1, int(sig[0]))
+        beat_pos = beat_in_bar / max(0.25, unit)
+        beat_index = int(math.floor(beat_pos + 1e-9))
+        sub = int(round((beat_pos - beat_index) * 4.0))
+        if sub >= 4:
+            beat_index += 1
+            sub = 0
+        beat_index = max(0, min(beat_index, num - 1))
+        return f"{bar + 1}:{beat_index + 1}:{sub + 1}"
 
     def _update_position_label(self) -> None:
         self.position_label.setText(t("位置 {pos}", pos=self._format_position(self.playhead_beats)))
@@ -5034,7 +5119,7 @@ class MainWindow(QMainWindow):
             name = t("鼓点") if drum else t("扒谱")
         max_beat = max(float(n.start) + max(0.05, float(n.length)) for n in notes)
         self._ensure_bars_for_end(max_beat)
-        limit = float(self.project.bars * self.project.beats_per_bar)
+        limit = float(self.project.total_beats)
         kept: list[Note] = []
         for src in notes:
             start = max(0.0, float(src.start))
@@ -5205,7 +5290,9 @@ class MainWindow(QMainWindow):
                     start_s=float(self.project.beat_to_seconds(start_beats)),
                     end_s=float(self.project.beat_to_seconds(total_beats)),
                     bpm=float(self.project.bpm_at_beat(start_beats)),
-                    beats_per_bar=int(sig[0]) if sig else 4,
+                    beats_per_bar=float(self.project.bar_beats(self.project.bar_at_beat(start_beats))),
+                    numerator=int(sig[0]) if sig else 4,
+                    denominator=int(sig[1]) if sig and len(sig) > 1 else 4,
                 )
             except Exception:
                 self.log.exception("初始化录音对话框上下文失败")
@@ -5313,7 +5400,9 @@ class MainWindow(QMainWindow):
                     start_s=float(self.project.beat_to_seconds(float(clip.start))),
                     end_s=float(self.project.beat_to_seconds(end_beat)),
                     bpm=float(self.project.bpm_at_beat(float(clip.start))),
-                    beats_per_bar=int(sig[0]) if sig else 4,
+                    beats_per_bar=float(self.project.bar_beats(self.project.bar_at_beat(float(clip.start)))),
+                    numerator=int(sig[0]) if sig else 4,
+                    denominator=int(sig[1]) if sig and len(sig) > 1 else 4,
                 )
             except Exception:
                 self.log.exception("初始化录音对话框上下文失败")

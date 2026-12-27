@@ -29,7 +29,10 @@ from .model import (
     audio_clip_effective_stretch,
     effective_notes,
     get_lane,
+    is_valid_time_signature,
     lyric_is_background,
+    time_signature_accent_every,
+    time_signature_beat_unit,
 )
 
 SAMPLE_RATE = synth.SAMPLE_RATE
@@ -1379,18 +1382,32 @@ def _mix_metronome(
     start_frame: int,
 ) -> None:
     total_frames = len(buf)
-    first = int(np.ceil(start_beat - 1e-9))
-    last = int(np.floor(end_beat - 1e-9))
-    for beat in range(max(0, first), last + 1):
-        bar_start = project.bar_start_beat(project.bar_at_beat(beat))
-        click = synth.render_click(abs(beat - bar_start) < 1e-6)
-        offset = frames_for_beat(project, beat) - start_frame
-        if offset < 0 or offset >= total_frames:
-            continue
-        n = min(click.size, total_frames - offset)
-        seg = click[:n] * np.float32(0.5)
-        buf[offset:offset + n, 0] += seg
-        buf[offset:offset + n, 1] += seg
+    if project.bars <= 0:
+        return
+    start = max(0.0, float(start_beat))
+    end = max(start, float(end_beat))
+    bar_first = project.bar_at_beat(start)
+    bar_last = project.bar_at_beat(max(start, end - 1e-6))
+    for bar in range(bar_first, bar_last + 1):
+        sig = project.signature_at_bar(bar)
+        num, den = int(sig[0]), int(sig[1])
+        if not is_valid_time_signature(num, den):
+            num, den = 4, 4
+        unit = time_signature_beat_unit(num, den)
+        accent_every = time_signature_accent_every(num, den)
+        bar_start = project.bar_start_beat(bar)
+        for k in range(num):
+            beat = bar_start + k * unit
+            if beat < start - 1e-9 or beat > end + 1e-9:
+                continue
+            click = synth.render_click(k % accent_every == 0)
+            offset = frames_for_beat(project, beat) - start_frame
+            if offset < 0 or offset >= total_frames:
+                continue
+            n = min(click.size, total_frames - offset)
+            seg = click[:n] * np.float32(0.5)
+            buf[offset:offset + n, 0] += seg
+            buf[offset:offset + n, 1] += seg
 
 
 def _has_master_automation(project: Project) -> bool:

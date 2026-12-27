@@ -46,6 +46,9 @@ from ..model import (
     SECTION_KINDS,
     TIME_SIGNATURES,
     Project,
+    is_valid_time_signature,
+    parse_time_signature,
+    time_signature_beat_unit,
     Section,
     audio_clip_effective_stretch,
     audio_clip_left_room,
@@ -333,7 +336,7 @@ class ArrangementCanvas(QWidget):
             return self.bar_to_x(p.bars)
         bar = max(0, min(p.bar_at_beat(beat), p.bars - 1))
         bar_start = p.bar_start_beat(bar)
-        bb = max(1, p.bar_beats(bar))
+        bb = max(0.25, p.bar_beats(bar))
         frac = max(0.0, min(1.0, (beat - bar_start) / bb))
         return self.bar_to_x(bar + frac)
 
@@ -356,7 +359,7 @@ class ArrangementCanvas(QWidget):
         frac = max(0.0, min(1.0, content_bar - bar))
         if frac <= 1e-9:
             return p.bar_start_beat(bar)
-        return p.bar_start_beat(bar) + frac * p.bar_beats(bar)
+        return p.bar_start_beat(bar) + frac * max(0.25, p.bar_beats(bar))
 
     def bar_at_y(self, y: float) -> int:
         if self.project is None or y < RULER_H:
@@ -460,9 +463,11 @@ class ArrangementCanvas(QWidget):
         if self.px_per_bar >= 40:
             for bar in range(p.bars):
                 start = p.bar_start_beat(bar)
-                bb = p.bar_beats(bar)
-                for b in range(1, bb):
-                    x = self.beat_to_x(start + b)
+                sig = p.signature_at_bar(bar)
+                num, den = int(sig[0]), int(sig[1])
+                unit = time_signature_beat_unit(num, den)
+                for k in range(1, num):
+                    x = self.beat_to_x(start + k * unit)
                     if x < plot.left() or x > plot.right():
                         continue
                     painter.setPen(QPen(QColor(theme.GRID_BEAT if self.px_per_bar >= 76 else theme.GRID_FINE), 1))
@@ -470,11 +475,11 @@ class ArrangementCanvas(QWidget):
         if self.px_per_bar >= 140:
             for bar in range(p.bars):
                 start = p.bar_start_beat(bar)
-                bb = p.bar_beats(bar)
-                for b in range(bb * 2):
-                    if b % 2 == 0:
-                        continue
-                    x = self.beat_to_x(start + b * 0.5)
+                sig = p.signature_at_bar(bar)
+                num, den = int(sig[0]), int(sig[1])
+                unit = time_signature_beat_unit(num, den)
+                for k in range(num):
+                    x = self.beat_to_x(start + (k + 0.5) * unit)
                     painter.setPen(QPen(QColor(theme.GRID_FINE), 1))
                     painter.drawLine(QPointF(x, plot.top()), QPointF(x, plot.bottom()))
         # 小节范围选择高亮
@@ -604,7 +609,7 @@ class ArrangementCanvas(QWidget):
                     pen.setStyle(Qt.PenStyle.DashLine)
                     painter.setPen(pen)
                     painter.drawLine(QPointF(x, rect.top() + 2), QPointF(x, rect.bottom() - 2))
-                x += pattern * self.px_per_bar / max(1, p.bar_beats(p.bar_at_beat(clip.start))) if pattern else rect.width()
+                x += pattern * self.px_per_bar / max(0.25, p.bar_beats(p.bar_at_beat(clip.start))) if pattern else rect.width()
 
         # 音符预览
         src = clip_source_notes(track, clip)
@@ -1790,14 +1795,22 @@ class TempoCurveWidget(QWidget):
         self._points: list[tuple[float, float, str]] = []
         self._total_beats = 16.0
         self._beats_per_bar = 4.0
+        self._bar_starts: list[float] | None = None
         self.setMinimumHeight(118)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.setToolTip(t("速度曲线预览：圆点为速度节点，曲线表示节点间的速度过渡"))
 
-    def set_curve(self, points: list[tuple[float, float, str]], total_beats: float, beats_per_bar: float) -> None:
+    def set_curve(
+        self,
+        points: list[tuple[float, float, str]],
+        total_beats: float,
+        beats_per_bar: float,
+        bar_starts: list[float] | None = None,
+    ) -> None:
         self._points = sorted(points, key=lambda item: item[0])
         self._total_beats = max(1.0, float(total_beats))
-        self._beats_per_bar = max(1.0, float(beats_per_bar))
+        self._beats_per_bar = max(0.25, float(beats_per_bar))
+        self._bar_starts = [float(b) for b in bar_starts] if bar_starts else None
         self.update()
 
     def paintEvent(self, event) -> None:  # noqa: N802
@@ -1819,9 +1832,18 @@ class TempoCurveWidget(QWidget):
             painter.drawText(QRectF(rect.left() + 2, y - 12, 34, 12), Qt.AlignmentFlag.AlignLeft, f"{bpm}")
             painter.setPen(QPen(palette.mid().color(), 1, Qt.PenStyle.DotLine))
         beats_per_bar = self._beats_per_bar
-        bars = max(1, int(round(self._total_beats / beats_per_bar)))
-        for bar in range(0, bars + 1, max(1, bars // 8)):
-            x = rect.left() + bar / bars * rect.width()
+        if self._bar_starts:
+            starts = [b for b in self._bar_starts if 0.0 <= b <= self._total_beats + 1e-6]
+            bars = max(0, len(starts) - 1)
+            positions = [(idx, start) for idx, start in enumerate(starts)]
+        else:
+            bars = max(1, int(round(self._total_beats / beats_per_bar)))
+            positions = [(bar, bar * beats_per_bar) for bar in range(bars + 1)]
+        if bars <= 0:
+            positions = [(0, 0.0), (1, self._total_beats)]
+            bars = 1
+        for bar, beat in positions[::max(1, bars // 8)]:
+            x = rect.left() + max(0.0, min(1.0, beat / self._total_beats)) * rect.width()
             painter.drawLine(QPointF(x, rect.top()), QPointF(x, rect.bottom()))
             painter.setPen(QPen(palette.text().color(), 1))
             painter.drawText(QRectF(x - 12, rect.bottom() + 2, 36, 14), Qt.AlignmentFlag.AlignLeft, str(bar + 1))
@@ -1974,7 +1996,8 @@ class TempoMapDialog(QDialog):
             ramp = ramp_combo.currentData() or "hold"
             points.append((beat, float(bpm_spin.value()), str(ramp)))
         points.sort(key=lambda item: item[0])
-        self.tempo_curve.set_curve(points, p.total_beats, p.beats_per_bar)
+        bar_starts = [p.bar_start_beat(bar) for bar in range(p.bars + 1)]
+        self.tempo_curve.set_curve(points, p.total_beats, p.beats_per_bar, bar_starts)
 
     def _sync_beat_range(self, bar_spin: QSpinBox, beat_spin: QDoubleSpinBox) -> None:
         p = self.project
@@ -2040,10 +2063,17 @@ class TempoMapDialog(QDialog):
         bar_spin.setEnabled(not fixed)
         bar_spin.setToolTip(t("拍号变化从该小节开始生效"))
         combo = ComboBox()
+        combo.setEditable(True)
+        combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+        combo.setToolTip(t("可下拉选择预设，也可直接输入自定义拍号（分子 1–32，分母 1 / 2 / 4 / 8 / 16），如 7/8"))
         for num, den in TIME_SIGNATURES:
             combo.addItem(f"{num}/{den}", (num, den))
         sig_pair = [int(sig[0]), int(sig[1])]
-        combo.setCurrentIndex(TIME_SIGNATURES.index(sig_pair) if sig_pair in TIME_SIGNATURES else 0)
+        if sig_pair in TIME_SIGNATURES:
+            combo.setCurrentIndex(TIME_SIGNATURES.index(sig_pair))
+        else:
+            combo.setCurrentIndex(-1)
+            combo.setEditText(f"{sig_pair[0]}/{sig_pair[1]}")
         self.sig_table.setCellWidget(row, 0, bar_spin)
         self.sig_table.setCellWidget(row, 1, combo)
         self._sig_bars.append(bar_spin)
@@ -2094,6 +2124,8 @@ class TempoMapDialog(QDialog):
     def add_sig_node(self, bar0: int | None = None, numerator: int = 4, denominator: int = 4) -> bool:
         if len(self._sig_combos) - 1 >= MAX_SIG_NODES:
             return False
+        if not is_valid_time_signature(numerator, denominator):
+            return False
         p = self.project
         if bar0 is None:
             last = int(self._sig_bars[-1].value()) - 1 if self._sig_bars else 0
@@ -2130,8 +2162,12 @@ class TempoMapDialog(QDialog):
         p = self.project
         by_bar: dict[int, tuple[int, int]] = {}
         for i, (bar_spin, combo) in enumerate(zip(self._sig_bars, self._sig_combos)):
-            data = combo.currentData()
-            num, den = (int(data[0]), int(data[1])) if data is not None else (4, 4)
+            parsed = parse_time_signature(combo.currentText().strip())
+            if parsed is None:
+                data = combo.currentData()
+                if data is not None and is_valid_time_signature(data[0], data[1]):
+                    parsed = [int(data[0]), int(data[1])]
+            num, den = (parsed[0], parsed[1]) if parsed is not None else (4, 4)
             bar0 = 0 if i == 0 else int(bar_spin.value()) - 1
             by_bar[max(0, min(bar0, p.bars - 1))] = (num, den)
         return [(bar, sig[0], sig[1]) for bar, sig in sorted(by_bar.items())]

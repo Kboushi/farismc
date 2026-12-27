@@ -17,6 +17,8 @@ from ..model import (
     MASTER_AUTOMATION_PARAMS,
     bezier_curve_y,
     get_lane,
+    is_valid_time_signature,
+    time_signature_beat_unit,
 )
 from . import theme
 from .widgets import ComboBox
@@ -63,6 +65,8 @@ class AutomationCanvas(QWidget):
         self.selected = -1
         self._drag = -1
         self._bezier_drag: tuple[int, int] | None = None
+        self.bar_starts: list[float] | None = None
+        self.beat_marks: list[float] | None = None
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setMouseTracking(False)
         self.setMinimumHeight(160)
@@ -103,12 +107,23 @@ class AutomationCanvas(QWidget):
             result.append(list(old_map.get((id(new_pts[i]), id(new_pts[i + 1])), DEFAULT_BEZIER)))
         return result
 
-    def set_data(self, param: str, points, mode: str, total_beats: float, beziers=None) -> None:
+    def set_data(
+        self,
+        param: str,
+        points,
+        mode: str,
+        total_beats: float,
+        beziers=None,
+        bar_starts: list[float] | None = None,
+        beat_marks: list[float] | None = None,
+    ) -> None:
         self.param = param if param in AUTOMATION_SPECS else "volume"
         self.mode = mode if mode in AUTOMATION_MODES else "linear"
         self.points = [[round(float(b), 4), round(float(v), 4)] for b, v in points]
         self.beziers = self._make_beziers(beziers, max(0, len(self.points) - 1))
         self.total_beats = max(1.0, float(total_beats))
+        self.bar_starts = [float(b) for b in bar_starts] if bar_starts else None
+        self.beat_marks = [float(b) for b in beat_marks] if beat_marks is not None else None
         self.selected = -1
         self._drag = -1
         self._bezier_drag = None
@@ -427,23 +442,33 @@ class AutomationCanvas(QWidget):
                 x = r.left() + beat * px_per_beat
                 p.drawLine(QPointF(x, r.top()), QPointF(x, r.bottom()))
         p.setPen(QPen(QColor(theme.GRID_BEAT), 1.0))
-        n_beats = int(math.ceil(self.total_beats))
-        for i in range(n_beats + 1):
-            x = r.left() + i * px_per_beat
-            p.drawLine(QPointF(x, r.top()), QPointF(x, r.bottom()))
-        bar_step = 4
-        bars = max(1, int(math.ceil(self.total_beats / bar_step)))
-        label_every = max(1, int(math.ceil(34.0 / max(1.0, px_per_beat * bar_step))))
-        for b in range(bars + 1):
-            beat = b * bar_step
-            if beat > self.total_beats + 1e-6:
-                break
+        if self.beat_marks is not None:
+            for beat in self.beat_marks:
+                if beat > self.total_beats + 1e-6:
+                    continue
+                x = r.left() + max(0.0, beat) * px_per_beat
+                p.drawLine(QPointF(x, r.top()), QPointF(x, r.bottom()))
+        else:
+            n_beats = int(math.ceil(self.total_beats))
+            for i in range(n_beats + 1):
+                x = r.left() + i * px_per_beat
+                p.drawLine(QPointF(x, r.top()), QPointF(x, r.bottom()))
+        if self.bar_starts:
+            bar_positions = [b for b in self.bar_starts if -1e-9 <= b <= self.total_beats + 1e-6]
+        else:
+            bar_step = 4
+            bar_count = max(1, int(math.ceil(self.total_beats / bar_step)))
+            bar_positions = [b * bar_step for b in range(bar_count + 1) if b * bar_step <= self.total_beats + 1e-6]
+        bars = max(1, len(bar_positions) - 1)
+        avg_bar_px = r.width() / max(1, bars)
+        label_every = max(1, int(math.ceil(34.0 / max(1.0, avg_bar_px))))
+        for idx, beat in enumerate(bar_positions):
             x = r.left() + beat * px_per_beat
             p.setPen(QPen(QColor(theme.GRID_BAR), 1.0))
             p.drawLine(QPointF(x, r.top()), QPointF(x, r.bottom()))
-            if b % label_every == 0:
+            if idx % label_every == 0:
                 p.setPen(QColor(theme.TEXT_DIM))
-                p.drawText(QRectF(x - 14.0, r.bottom() + 2.0, 28.0, 16.0), Qt.AlignmentFlag.AlignCenter, str(b + 1))
+                p.drawText(QRectF(x - 14.0, r.bottom() + 2.0, 28.0, 16.0), Qt.AlignmentFlag.AlignCenter, str(idx + 1))
 
         # 横向数值网格与标签
         for i in range(5):
@@ -610,7 +635,24 @@ class AutomationEditor(QWidget):
             mode = lane.mode if lane is not None else "linear"
             beziers = [list(p) for p in lane.beziers] if lane is not None else []
             total = self.project.total_beats if self.project is not None else 32.0
-            self.canvas.set_data(self._param, points, mode, total, beziers)
+            bar_starts = None
+            beat_marks = None
+            if self.project is not None:
+                bar_starts = [self.project.bar_start_beat(b) for b in range(self.project.bars + 1)]
+                beat_marks = []
+                for b in range(self.project.bars):
+                    sig = self.project.signature_at_bar(b)
+                    num, den = int(sig[0]), int(sig[1])
+                    if not is_valid_time_signature(num, den):
+                        num, den = 4, 4
+                    unit = time_signature_beat_unit(num, den)
+                    start = self.project.bar_start_beat(b)
+                    for k in range(1, num):
+                        beat_marks.append(start + k * unit)
+            self.canvas.set_data(
+                self._param, points, mode, total, beziers,
+                bar_starts=bar_starts, beat_marks=beat_marks,
+            )
             self.canvas.set_snap(self._snap)
             self.canvas.set_playhead(self._playhead)
             self.param_combo.blockSignals(True)

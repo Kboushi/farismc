@@ -198,7 +198,74 @@ DRUM_LANES: list[tuple[int, str]] = [
     (81, "三角铁"),
 ]
 DRUM_PITCH_TO_NAME = dict(DRUM_LANES)
-TIME_SIGNATURES: list[list[int]] = [[4, 4], [3, 4], [2, 4], [5, 4], [6, 4]]
+TIME_SIGNATURES: list[list[int]] = [
+    [4, 4], [3, 4], [2, 4], [5, 4], [6, 4],
+    [6, 8], [7, 8], [9, 8], [12, 8], [2, 2],
+]
+SIG_MIN_NUMERATOR = 1
+SIG_MAX_NUMERATOR = 32
+SIG_DENOMINATORS: tuple[int, ...] = (1, 2, 4, 8, 16)
+_MIN_BAR_BEATS = 0.25
+
+
+def is_valid_time_signature(numerator: Any, denominator: Any) -> bool:
+    """判断拍号是否受支持：分子 1–32，分母 1 / 2 / 4 / 8 / 16。"""
+    if isinstance(numerator, bool) or isinstance(denominator, bool):
+        return False
+    try:
+        num = int(numerator)
+        den = int(denominator)
+        if float(numerator) != num or float(denominator) != den:
+            return False
+    except (TypeError, ValueError):
+        return False
+    return SIG_MIN_NUMERATOR <= num <= SIG_MAX_NUMERATOR and den in SIG_DENOMINATORS
+
+
+def parse_time_signature(value: Any) -> list[int] | None:
+    """把 "7/8"、(7, 8)、[7, 8] 等解析为受支持的拍号，失败返回 None。"""
+    if isinstance(value, str):
+        text = value.strip().replace("／", "/").replace(" ", "")
+        parts = text.split("/")
+        if len(parts) != 2:
+            return None
+        try:
+            num, den = int(parts[0]), int(parts[1])
+        except ValueError:
+            return None
+    elif isinstance(value, (list, tuple)) and len(value) >= 2:
+        num, den = value[0], value[1]
+    else:
+        return None
+    if not is_valid_time_signature(num, den):
+        return None
+    return [int(num), int(den)]
+
+
+def time_signature_beats(numerator: Any, denominator: Any) -> float:
+    """一小节对应的四分音符拍数（内部统一以四分音符为 1 拍）。"""
+    if not is_valid_time_signature(numerator, denominator):
+        return 4.0
+    return max(_MIN_BAR_BEATS, float(int(numerator)) * 4.0 / float(int(denominator)))
+
+
+def time_signature_beat_unit(numerator: Any, denominator: Any) -> float:
+    """拍号中一拍的时值（四分音符拍数）。"""
+    if not is_valid_time_signature(numerator, denominator):
+        return 1.0
+    return 4.0 / float(int(denominator))
+
+
+def time_signature_accent_every(numerator: Any, denominator: Any) -> int:
+    """节拍器重音间隔（按拍号分母拍数）：复拍子每 3 拍一个重音，其余每小节一个重音。"""
+    if not is_valid_time_signature(numerator, denominator):
+        return 4
+    num, den = int(numerator), int(denominator)
+    if den in (8, 16) and num >= 6 and num % 3 == 0:
+        return 3
+    return max(1, num)
+
+
 MAX_TEMPO_NODES = 8
 TEMPO_RAMPS = ("hold", "linear", "ease")
 _GAUSS8_NODES = (
@@ -1633,7 +1700,7 @@ class TimeSigNode:
             return None
         num = _as_int(data.get("numerator"), 4)
         den = _as_int(data.get("denominator"), 4)
-        if [num, den] not in TIME_SIGNATURES:
+        if not is_valid_time_signature(num, den):
             return None
         return cls(bar=min(bar, MAX_BARS - 1), numerator=num, denominator=den)
 
@@ -2651,9 +2718,9 @@ class Project:
     base_dir: str = field(default="", repr=False, compare=False)  # 工程文件所在目录（瞬态，不序列化）
 
     @property
-    def beats_per_bar(self) -> int:
+    def beats_per_bar(self) -> float:
         num, den = self.time_signature
-        return max(1, int(round(num * 4 / den)))
+        return time_signature_beats(num, den)
 
     @property
     def total_beats(self) -> float:
@@ -2663,12 +2730,12 @@ class Project:
 
     # ---------- 拍号 / 小节换算 ----------
 
-    def _sig_beats(self, sig: list[int] | tuple[int, int] | TimeSigNode) -> int:
+    def _sig_beats(self, sig: list[int] | tuple[int, int] | TimeSigNode) -> float:
         if isinstance(sig, TimeSigNode):
             num, den = sig.numerator, sig.denominator
         else:
             num, den = sig[0], sig[1]
-        return max(1, int(round(num * 4 / den)))
+        return time_signature_beats(num, den)
 
     def time_sig_nodes(self) -> list[TimeSigNode]:
         """生效的拍号节点（按小节升序，包含 0 号基准节点，去掉连续重复）。"""
@@ -2696,7 +2763,7 @@ class Project:
     def signature_at_beat(self, beat: float) -> list[int]:
         return self.signature_at_bar(self.bar_at_beat(beat))
 
-    def bar_beats(self, bar: int) -> int:
+    def bar_beats(self, bar: int) -> float:
         return self._sig_beats(self.signature_at_bar(bar))
 
     def bar_start_beat(self, bar: int) -> float:
@@ -2704,7 +2771,7 @@ class Project:
         if bar <= 0:
             return 0.0
         if not self.time_signature_map:
-            return float(bar * self.beats_per_bar)
+            return float(bar) * self.beats_per_bar
         nodes = self.time_sig_nodes()
         total = 0
         for i, node in enumerate(nodes):
@@ -2720,7 +2787,7 @@ class Project:
     def bar_at_beat(self, beat: float) -> int:
         beat = max(0.0, float(beat))
         if not self.time_signature_map:
-            bpb = max(1, self.beats_per_bar)
+            bpb = max(_MIN_BAR_BEATS, self.beats_per_bar)
             return int(_clamp(math.floor(beat / bpb + 1e-9), 0, self.bars - 1))
         lo, hi = 0, self.bars - 1
         while lo < hi:
@@ -2974,7 +3041,7 @@ class Project:
                 sig = [int(round(float(num))), int(round(float(den)))]
             except (TypeError, ValueError):
                 continue
-            if sig not in TIME_SIGNATURES or b < 0 or b >= self.bars:
+            if not is_valid_time_signature(sig[0], sig[1]) or b < 0 or b >= self.bars:
                 continue
             if b == 0:
                 base_candidate = sig
@@ -3314,7 +3381,7 @@ class Project:
             if not (0 < node.bar < self.bars):
                 continue
             sig = [node.numerator, node.denominator]
-            if sig not in TIME_SIGNATURES or sig == prev:
+            if not is_valid_time_signature(sig[0], sig[1]) or sig == prev:
                 continue
             prev = sig
             sigs.append(node)
@@ -3526,7 +3593,7 @@ class Project:
             if not (0 < node.bar < self.bars):
                 continue
             sig = [node.numerator, node.denominator]
-            if sig not in TIME_SIGNATURES or sig == prev:
+            if not is_valid_time_signature(sig[0], sig[1]) or sig == prev:
                 continue
             prev = sig
             result.append(TimeSigNode(bar=node.bar, numerator=sig[0], denominator=sig[1]))
@@ -3816,7 +3883,7 @@ class Project:
             return False
         original_bars = self.bars
         at_beat = self.bar_start_beat(at_bar)
-        delta_beats = float(count * self.beats_per_bar)
+        delta_beats = float(count) * self.beats_per_bar
         tempo_at = self.bpm_at_beat(at_beat)
         sig_after = self.signature_at_bar(at_bar) if at_bar < original_bars else None
         base = [int(self.time_signature[0]), int(self.time_signature[1])]
@@ -4201,7 +4268,7 @@ class Project:
         ts = [4, 4]
         if isinstance(ts_raw, (list, tuple)) and len(ts_raw) == 2:
             candidate = [_as_int(ts_raw[0], 4), _as_int(ts_raw[1], 4)]
-            if candidate in TIME_SIGNATURES:
+            if is_valid_time_signature(candidate[0], candidate[1]):
                 ts = candidate
         bars = int(_clamp(_as_int(data.get("bars"), DEFAULT_BARS), MIN_BARS, MAX_BARS))
         bpm = round(_clamp(_as_float(data.get("bpm"), 120.0), MIN_BPM, MAX_BPM), 2)

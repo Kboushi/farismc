@@ -8,7 +8,14 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, Q
 from PySide6.QtWidgets import QMenu, QScrollBar, QStyle, QWidget
 
 from ..i18n import t
-from ..model import DRUM_LANES, Note, Project, Track
+from ..model import (
+    DRUM_LANES,
+    Note,
+    Project,
+    Track,
+    is_valid_time_signature,
+    time_signature_beat_unit,
+)
 from . import theme
 from .browser import accept_library_drag, mime_ids
 
@@ -328,6 +335,15 @@ class DrumGrid(QWidget):
             for bar in range(self.project.bars + 1)
         ]
         bar_start_set = set(bar_starts)
+        beat_steps: set[int] = set()
+        for bar in range(self.project.bars):
+            sig = self.project.signature_at_bar(bar)
+            num, den = int(sig[0]), int(sig[1])
+            if not is_valid_time_signature(num, den):
+                num, den = 4, 4
+            unit = time_signature_beat_unit(num, den)
+            for k in range(num):
+                beat_steps.add(bar_starts[bar] + int(round(k * unit / STEP_BEATS)))
 
         # ---------- 内容区 ----------
         p.save()
@@ -350,7 +366,7 @@ class DrumGrid(QWidget):
                 note = self._note_for(lane, step)
                 active = note is not None
                 in_bar = step in bar_start_set
-                beat_start = step % 4 == 0
+                beat_start = step in beat_steps
                 if active:
                     selected = note in self._selected
                     if selected:
@@ -440,8 +456,13 @@ class DrumGrid(QWidget):
                 p.drawLine(bx, RULER_H - 7, bx, RULER_H)
                 p.setPen(QColor(theme.RULER_TEXT))
                 p.drawText(bx + 5, 16, t("第 {bar} 小节", bar=bar + 1))
-                for b in range(1, self.project.bar_beats(bar)):
-                    tx = int(round(self._step_to_x(start_step + b * int(round(1 / STEP_BEATS)))))
+                sig = self.project.signature_at_bar(bar)
+                num, den = int(sig[0]), int(sig[1])
+                if not is_valid_time_signature(num, den):
+                    num, den = 4, 4
+                unit = time_signature_beat_unit(num, den)
+                for k in range(1, num):
+                    tx = int(round(self._step_to_x(start_step + k * unit / STEP_BEATS)))
                     if self._label_w <= tx <= self._label_w + vw:
                         p.setPen(QPen(QColor(theme.GRID_BEAT), 1))
                         p.drawLine(tx, RULER_H - 4, tx, RULER_H)
@@ -617,8 +638,7 @@ class DrumGrid(QWidget):
         if cell is None:
             return
         note = self._note_for(*cell)
-        spb = self._steps_per_bar()
-        bar = cell[1] // spb if spb > 0 else 0
+        bar = self.project.bar_at_beat(cell[1] * STEP_BEATS)
         menu = QMenu(self)
         act_delete = None
         act_delete_sel = None

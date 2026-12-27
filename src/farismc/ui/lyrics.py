@@ -45,14 +45,14 @@ def ordered_notes(track: Track):
     return sorted(track.notes, key=lambda n: (n.start, n.pitch))
 
 
-def _bar_window(bar: int, beats_per_bar: int, project: Project | None) -> tuple[float, float]:
+def _bar_window(bar: int, beats_per_bar: float, project: Project | None) -> tuple[float, float]:
     if project is not None and 0 <= bar < max(1, project.bars):
         return project.bar_range_beats(bar, bar + 1)
     start = float(bar * beats_per_bar)
     return start, start + float(beats_per_bar)
 
 
-def bar_tokens(track: Track, bar: int, beats_per_bar: int, *, project: Project | None = None) -> list[str]:
+def bar_tokens(track: Track, bar: int, beats_per_bar: float, *, project: Project | None = None) -> list[str]:
     start, end = _bar_window(bar, beats_per_bar, project)
     return [
         n.lyric
@@ -61,17 +61,17 @@ def bar_tokens(track: Track, bar: int, beats_per_bar: int, *, project: Project |
     ]
 
 
-def bar_lead_tokens(track: Track, bar: int, beats_per_bar: int, *, project: Project | None = None) -> list[str]:
+def bar_lead_tokens(track: Track, bar: int, beats_per_bar: float, *, project: Project | None = None) -> list[str]:
     """该小节的主唱歌词（不含背景和声）。"""
     return [tok for tok in bar_tokens(track, bar, beats_per_bar, project=project) if not lyric_is_background(tok)]
 
 
-def bar_backing_tokens(track: Track, bar: int, beats_per_bar: int, *, project: Project | None = None) -> list[str]:
+def bar_backing_tokens(track: Track, bar: int, beats_per_bar: float, *, project: Project | None = None) -> list[str]:
     """该小节的背景和声歌词（括号包起来的音节）。"""
     return [tok for tok in bar_tokens(track, bar, beats_per_bar, project=project) if lyric_is_background(tok)]
 
 
-def bar_translation(track: Track, bar: int, beats_per_bar: int, *, project: Project | None = None) -> str:
+def bar_translation(track: Track, bar: int, beats_per_bar: float, *, project: Project | None = None) -> str:
     """该小节的翻译；当前小节没填时沿续句往前找，遇到另一句主唱歌词就停。"""
     text = (track.translation.get(str(bar)) or "").strip()
     if text:
@@ -85,7 +85,7 @@ def bar_translation(track: Track, bar: int, beats_per_bar: int, *, project: Proj
     return ""
 
 
-def compound_layers(project: Project | None, owner: Track, bar: int, beats_per_bar: int) -> list[tuple[str, list[str]]]:
+def compound_layers(project: Project | None, owner: Track, bar: int, beats_per_bar: float) -> list[tuple[str, list[str]]]:
     """同一小节里其它旋律轨同时唱的歌词（叠加的复合人声 / 背景和声层，含括号歌词）。"""
     layers: list[tuple[str, list[str]]] = []
     if project is None:
@@ -241,7 +241,7 @@ class LyricsPanel(QWidget):
             if project is not None and project.total_beats > 0:
                 clamped = min(max(0.0, beats), project.total_beats - 1e-6)
                 bar = project.bar_at_beat(clamped)
-                bb = max(1, project.bar_beats(bar))
+                bb = max(0.25, project.bar_beats(bar))
                 self._bar_fraction = max(0.0, min(1.0, (beats - project.bar_start_beat(bar)) / bb))
             else:
                 bpb = project.beats_per_bar if project is not None else 4
@@ -289,7 +289,7 @@ class LyricsPanel(QWidget):
         else:
             bar = 0
         bar = max(0, min(bar, project.bars - 1))
-        bb = max(1, project.bar_beats(bar))
+        bb = max(0.25, project.bar_beats(bar))
         self._bar_fraction = max(0.0, min(1.0, (max(0.0, self._beats) - project.bar_start_beat(bar)) / bb))
         total = len(owner.notes)
         filled = sum(1 for n in owner.notes if n.lyric)
@@ -379,7 +379,7 @@ class LyricsDialog(QDialog):
     def __init__(
         self,
         track: Track,
-        beats_per_bar: int,
+        beats_per_bar: float,
         parent: QWidget | None = None,
         *,
         project: Project | None = None,
@@ -392,7 +392,7 @@ class LyricsDialog(QDialog):
         self.setWindowTitle(t("编辑歌词 — {name}", name=track.name))
         self.resize(860, 580)
         self._track = track
-        self._bpb = max(1, int(beats_per_bar))
+        self._bpb = max(0.25, float(beats_per_bar))
         self._project = project if project is not None else getattr(parent, "project", None)
         bpm_value = bpm if bpm else getattr(self._project, "bpm", None)
         self._bpm = int(bpm_value) if bpm_value else None

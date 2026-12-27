@@ -1149,7 +1149,7 @@ def syllables_to_lrc(
     items = sorted(syllables, key=lambda s: (float(s.start_beat), float(s.start_sec)))
     if not items:
         return ""
-    bpb = max(1, int(getattr(project, "beats_per_bar", 4)))
+    bpb = max(0.25, float(getattr(project, "beats_per_bar", 4) or 4))
 
     def _sec(beat: float) -> float:
         try:
@@ -1159,7 +1159,11 @@ def syllables_to_lrc(
 
     groups: dict[int, list[Syllable]] = {}
     for s in items:
-        bar = max(0, int(math.floor(max(0.0, float(s.start_beat)) / bpb + 1e-9)))
+        beat = max(0.0, float(s.start_beat))
+        if hasattr(project, "bar_at_beat"):
+            bar = max(0, int(project.bar_at_beat(beat)))
+        else:
+            bar = max(0, int(math.floor(beat / bpb + 1e-9)))
         groups.setdefault(bar, []).append(s)
     lines: list[LyricLine] = []
     for bar in sorted(groups):

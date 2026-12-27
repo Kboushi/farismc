@@ -79,6 +79,10 @@ from ..model import (
     MASTER_RELEASE_RANGE,
     MIN_CLIP_BEATS,
     AudioTake,
+    is_valid_time_signature,
+    time_signature_accent_every,
+    time_signature_beats,
+    time_signature_beat_unit,
     CompSettings,
     EQSettings,
     Project,
@@ -1446,14 +1450,27 @@ class AudioRecordDialog(QDialog):
         start_s: float = 0.0,
         end_s: float = 0.0,
         bpm: float = 120.0,
-        beats_per_bar: int = 4,
+        beats_per_bar: float = 4,
+        numerator: int | None = None,
+        denominator: int | None = None,
     ) -> None:
         """由主窗口传入录制目标（轨道、播放头位置、工程末尾、速度、拍号）。"""
         bpm = float(bpm) if bpm and float(bpm) > 0 else 120.0
-        beats_per_bar = max(1, int(beats_per_bar or 4))
+        if numerator is not None and denominator is not None and is_valid_time_signature(numerator, denominator):
+            num, den = int(numerator), int(denominator)
+        else:
+            num, den = max(1, int(round(float(beats_per_bar or 4)))), 4
+        bar_beats = time_signature_beats(num, den)
         start_s = max(0.0, float(start_s))
         end_s = max(start_s, float(end_s or 0.0))
-        self._context = {"bpm": bpm, "beats_per_bar": beats_per_bar, "start_s": start_s, "end_s": end_s}
+        self._context = {
+            "bpm": bpm,
+            "beats_per_bar": bar_beats,
+            "numerator": num,
+            "denominator": den,
+            "start_s": start_s,
+            "end_s": end_s,
+        }
         remaining = end_s - start_s
         self._target_seconds = remaining if remaining > 0.5 else None
         name = track_name or t("音频轨")
@@ -1515,11 +1532,18 @@ class AudioRecordDialog(QDialog):
             return 12.0
         return max(4.0, float(seconds))
 
-    def _build_count_in_clicks(self, bars: int) -> tuple[np.ndarray, float, int] | None:
+    def _build_count_in_clicks(self, bars: int) -> tuple[np.ndarray, float, float] | None:
         bpm = float(self._context.get("bpm") or 120.0)
-        beats_per_bar = max(1, int(self._context.get("beats_per_bar") or 4))
+        num = int(self._context.get("numerator") or 4)
+        den = int(self._context.get("denominator") or 4)
+        if not is_valid_time_signature(num, den):
+            num, den = 4, 4
+        unit = time_signature_beat_unit(num, den)
+        accent_every = time_signature_accent_every(num, den)
+        bar_beats = time_signature_beats(num, den)
         beat_s = 60.0 / max(1.0, bpm)
-        total_beats = max(1, int(bars)) * beats_per_bar
+        bar_count = max(1, int(bars))
+        total_beats = bar_count * bar_beats
         total_s = total_beats * beat_s
         sr = int(synth.SAMPLE_RATE)
         total_frames = int(round(total_s * sr))
@@ -1528,12 +1552,14 @@ class AudioRecordDialog(QDialog):
         buf = np.zeros(total_frames, dtype=np.float32)
         accent = np.asarray(synth.render_click(True), dtype=np.float32)
         normal = np.asarray(synth.render_click(False), dtype=np.float32)
-        for b in range(total_beats):
-            click = accent if b % beats_per_bar == 0 else normal
-            pos = int(round(b * beat_s * sr))
-            n = min(len(click), total_frames - pos)
-            if n > 0:
-                buf[pos:pos + n] += click[:n]
+        for bar in range(bar_count):
+            bar_start = bar * bar_beats
+            for k in range(num):
+                click = accent if k % accent_every == 0 else normal
+                pos = int(round((bar_start + k * unit) * beat_s * sr))
+                n = min(len(click), total_frames - pos)
+                if n > 0:
+                    buf[pos:pos + n] += click[:n]
         buf = np.clip(buf, -1.0, 1.0)
         stereo = np.ascontiguousarray(np.stack([buf, buf], axis=1), dtype=np.float32)
         return stereo, total_s, total_beats
@@ -1985,7 +2011,7 @@ class AudioRecordDialog(QDialog):
                         return False
                     self._counting_in = True
                     self._count_in_seconds = float(total_s)
-                    self._count_in_total = int(total_beats)
+                    self._count_in_total = round(float(total_beats), 4)
                     self._auto_stop_triggered = False
                     self._elapsed.start()
                     self._timer.start()
@@ -3580,8 +3606,11 @@ class TakeCompDialog(QDialog):
         self.snap_combo.addItem(t("1/8 拍"), 0.5)
         self.snap_combo.addItem(t("1/4 拍"), 1.0)
         sig = project.signature_at_beat(clip.start) if hasattr(project, "signature_at_beat") else (4, 4)
-        beats_per_bar = max(1, int(sig[0]) if sig else 4)
-        self.snap_combo.addItem(t("1 小节（{n} 拍）", n=beats_per_bar), float(beats_per_bar))
+        if sig and is_valid_time_signature(sig[0], sig[1]):
+            beats_per_bar = time_signature_beats(sig[0], sig[1])
+        else:
+            beats_per_bar = 4.0
+        self.snap_combo.addItem(t("1 小节（{n} 拍）", n=f"{beats_per_bar:g}"), float(beats_per_bar))
         self.snap_combo.addItem(t("不吸附"), 0.0)
         bar.addWidget(self.snap_combo)
         bar.addStretch(1)

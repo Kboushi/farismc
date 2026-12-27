@@ -24,8 +24,8 @@ from .model import (
     MIDI_MIN,
     MIN_BARS,
     MIN_BPM,
-    TIME_SIGNATURES,
     Note,
+    is_valid_time_signature,
     Project,
     Track,
     effective_notes,
@@ -444,7 +444,7 @@ def parse_midi(data: bytes) -> MidiData:
                     num = payload[0]
                     den = 2 ** payload[1]
                     candidate = [int(num), int(den)]
-                    if candidate in TIME_SIGNATURES and time_signature == [4, 4]:
+                    if is_valid_time_signature(candidate[0], candidate[1]) and time_signature == [4, 4]:
                         time_signature = candidate
                 elif kind == 0x2F:
                     break
@@ -604,7 +604,7 @@ def midi_to_project(data: MidiData | bytes, title: str | None = None) -> tuple[P
     if not tracks:
         raise ValueError(t("MIDI 文件中没有可导入的音符"))
     ts = list(data.time_signature)
-    bpb = max(1, int(round(ts[0] * 4 / ts[1])))
+    bpb = max(0.25, float(ts[0]) * 4.0 / float(ts[1]))
     max_end = max((n.start + n.length for tr in tracks for n in tr.notes), default=0.0)
     needed = int(math.ceil(max_end / bpb - 1e-9)) if max_end > 0 else MIN_BARS
     bars = max(MIN_BARS, min(MAX_BARS, needed))
