@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's New in v1.0–v1.2.3 · FarisMC User Guide</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">User Guide</span></a>
+  <nav class="topnav">
+    <a href="../index.html">Home</a>
+    <details class="lang-menu">
+      <summary lang="en">English</summary>
+      <div class="lang-list">
+        <a class="on" href="new-features.html" hreflang="en" lang="en">English</a>
+        <a href="../zh/guide/new-features.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../ar/guide/new-features.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../de/guide/new-features.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../fr/guide/new-features.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../es/guide/new-features.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">Getting Started</p>
+      <a href="overview.html">Interface Overview &amp; Quick Start</a>
+      <a href="projects.html">Project Management</a>
+      <p class="group">Editing &amp; Creation</p>
+      <a href="tracks.html">Track Management</a>
+      <a href="piano-roll.html">Piano Roll (Melody Tracks)</a>
+      <a href="drum-machine.html">Step Sequencer (Drum Tracks)</a>
+      <a href="keyboard.html">Virtual Piano, Drum Pads &amp; Computer Keyboard</a>
+      <a href="recording.html">Recording &amp; Quantize</a>
+      <a href="audio.html">Audio Tracks &amp; Recording</a>
+      <a href="lyrics.html">Vocals &amp; Lyrics</a>
+      <a href="performance.html">Expression, Rhythm Tools &amp; Chords</a>
+      <a href="arrange.html">Arrangement, Clips, Markers &amp; Tempo Map</a>
+      <p class="group">Sound &amp; Output</p>
+      <a href="transport.html">Playback, Loop &amp; Metronome</a>
+      <a href="instruments.html">Instruments, Effects &amp; Extensions</a>
+      <a href="mixer.html">Mixer: EQ, Compression, Buses &amp; Sends</a>
+      <a href="automation.html">Automation Curves</a>
+      <a href="midi.html">MIDI Import, Export &amp; External Keyboard</a>
+      <a href="export.html">Export Audio, Stems &amp; Mastering</a>
+      <p class="group">Settings &amp; Reference</p>
+      <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
+      <a class="active" href="new-features.html">What's New in v1.0–v1.2.3</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">Docs Home</a> / What's New in v1.0–v1.2.3</p>
+    <h1>What's New in v1.0–v1.2.3</h1>
+    <p class="lead">This chapter collects every feature added to FarisMC since v0.9.0 — from the plugin host, asset library and sync tools of v1.0 through declarative extension packs (v1.1) to audio analysis, recording noise cleanup, natural phrase-level singing and the drum-grid marquee of v1.2–v1.2.3 — with the exact menu paths and step-by-step instructions. Each section links to the dedicated chapter for reference.</p>
+    
+<h2 id="plugins">1. Plugin Host: Audio Units &amp; VST3 (v1.0)</h2>
+<p>FarisMC hosts macOS <strong>Audio Units</strong> (system-native instruments and effects) and <strong>VST3</strong> plugins (scanned and loaded through the bundled <code>pedalboard</code> package). Plugins run in an isolated worker subprocess, so a plugin that crashes, is missing or has been disabled is simply bypassed and reported in the status bar — the project keeps editing, playing and saving.</p>
+<div class="table-wrap">
+<table><thead><tr><th>Menu / control</th><th>What it does</th></tr></thead><tbody><tr><td><strong>Plugins → Plugin Manager…</strong></td><td>Scan installed AU and VST3 plugins, enable or disable them, uninstall an entry from FarisMC's list only (files on disk are untouched), recover a bypassed plugin and rescan.</td></tr><tr><td>Inspector → <strong>Instrument plugin</strong></td><td>Select a melody track and choose a plugin instrument; it replaces the track's built-in synth. Choose the built-in synth again to switch back.</td></tr><tr><td><strong>Plugins → Add effect plugin…</strong></td><td>Adds an insert effect to the selected track (up to 2 per track).</td></tr><tr><td><strong>Plugins → Edit effect plugin…</strong> / inspector Parameters…</td><td>Open the plugin editor, change parameters, and save, recall or delete presets per plugin.</td></tr><tr><td>Inspector → Remove</td><td>Removes an effect plugin from the track without deleting the plugin itself.</td></tr></tbody></table>
+</div><ol class="steps"><li>Open <strong>Plugins → Plugin Manager…</strong> and let the scan finish; enable the plugins you want to use.</li><li>To use an instrument plugin, select a melody track and pick it under <strong>Instrument plugin</strong> in the inspector. Press Space to play and check the level meter.</li><li>To add an effect, select a track and choose <strong>Plugins → Add effect plugin…</strong>, then open its editor to adjust parameters and save a preset.</li><li>If a plugin is bypassed (crash, missing file, disabled), the status bar tells you which one — re-enable or rescan it, or keep working: nothing else stops.</li></ol><div class="note"><span class="tag">Note</span>With no plugins loaded the app behaves exactly as before; plugin support never blocks editing, playback or export.</div>
+    
+<h2 id="library">2. Asset Library (v1.0)</h2>
+<p>The <strong>Library</strong> tab in the left panel ships original, ready-to-use content and also lists your own imported files under <strong>My Library</strong>.</p>
+<div class="table-wrap">
+<table><thead><tr><th>Category</th><th>Built-in content</th><th>How to use</th></tr></thead><tbody><tr><td>Drum loops</td><td>9 original loops (one bar / two bars)</td><td>Audition, insert or drag onto a drum track or the drum grid; mismatched track kinds create a suitable new track automatically.</td></tr><tr><td>Chord progressions</td><td>6 progressions</td><td>Insert into a melody track or drag onto the piano roll / arrangement to create chord notes at the grid position.</td></tr><tr><td>MIDI clips</td><td>7 clips (melodies, bass lines, arpeggios)</td><td>Audition, double-click or click Insert to place in the current track; drag to the piano roll, drum grid, arrangement or track list.</td></tr><tr><td>Project templates</td><td>4 starter projects</td><td>Double-click or use <strong>New from template</strong> to start a new project from the template.</td></tr><tr><td>My Library</td><td>Your own files</td><td>Use <strong>Import assets</strong> to copy WAV / AIFF / FLAC / MP3 / MIDI / <code>.fmc</code> files into <code>~/Library/Application Support/FarisMC/library/</code>; the folder button opens it in Finder.</td></tr></tbody></table>
+</div><ol class="steps"><li>Select the <strong>Library</strong> tab on the left.</li><li>Pick a category, press the play icon to audition an item, and click <strong>Insert</strong> (or double-click) to place it at the playhead in the current track.</li><li>Or drag the item directly onto the piano roll, drum grid, arrangement view or track list — drops snap to the grid, and dropping on a different track kind creates a new track of the right type.</li><li>To add your own material, click <strong>Import assets</strong>; originals are copied, never modified.</li></ol>
+    
+<h2 id="sync">3. MIDI Clock, Virtual MIDI Port, Ableton Link &amp; Interoperability (v1.0)</h2>
+<div class="table-wrap">
+<table><thead><tr><th>Menu entry</th><th>What it does</th></tr></thead><tbody><tr><td><strong>MIDI → MIDI clock output (24 PPQ)</strong></td><td>Makes FarisMC a MIDI Clock Master: sends Start / Continue / Stop / Song Position Pointer and 24 PPQ pulses to all MIDI outputs, following playback and tempo changes.</td></tr><tr><td><strong>MIDI → Virtual MIDI output port (FarisMC Out)</strong></td><td>Creates a CoreMIDI source named FarisMC Out that other software (DAWs, sync tools) can connect to — no virtual MIDI driver needed.</td></tr><tr><td><strong>MIDI → Enable Ableton Link (beat sync)</strong></td><td>Joins a Link session through the bundled <code>aalink</code> binding and synchronizes tempo and beat phase only (no audio is transferred); the menu shows connection state, tempo and the number of other peers.</td></tr><tr><td><strong>File → Batch Export Multitrack MIDI…</strong></td><td>Writes the full-project MIDI file plus one MIDI file per track into a folder you choose.</td></tr><tr><td><strong>File → Batch Import MIDI Files…</strong></td><td>Merges several <code>.mid</code> files into the project as tracks in one step (undoable).</td></tr><tr><td><strong>File → Export DAWproject…</strong></td><td>Exports a DAWproject 1.0 package: <code>project.xml</code>, <code>metadata.xml</code> and any audio embedded under <code>audio/</code>, ready for DAWproject-aware software.</td></tr></tbody></table>
+</div><ol class="steps"><li>Click play in FarisMC and enable the clock output or Link; the target device or peer follows the tempo and transport.</li><li>For an external MIDI keyboard, use <strong>MIDI Input → Enable External MIDI Input</strong> — with a melody track selected, press <strong>R</strong> to record your live playing (not only the on-screen piano).</li><li>To move a song to another DAW, use Batch Export Multitrack MIDI… (per-track MIDI) or Export DAWproject… (project + audio).</li></ol>
+    
+<h2 id="packs">4. Declarative Extension Packs &amp; the Pack Wizard (v1.1)</h2>
+<p>Modern extension packs no longer need Python. A declarative pack is a <code>pack.json</code> (format version 2) plus WAV samples or an ONNX runtime folder. Two engines are built in:</p>
+<div class="table-wrap">
+<table><thead><tr><th>Engine</th><th>What it does</th><th>Key pack.json fields</th></tr></thead><tbody><tr><td><code>samples</code></td><td>Plays WAV samples as an instrument: maps samples by vowel (a/e/i/o/u) or by note name, transposes from the sample's root note, scales volume by velocity, loops samples to sustain long notes and limits the playable pitch range.</td><td><code>root_note</code>, vowel / name mapping, velocity scaling, loop, pitch range</td></tr><tr><td><code>onnx-tts</code></td><td>Sings lyrics through the Kokoro ONNX runtime and retunes each note with WORLD; results are cached per lyric so repeated playback is instant.</td><td>runtime folder, voice, <code>speed</code> / <code>phrase_speed</code></td></tr></tbody></table>
+</div><ol class="steps"><li>Open <strong>File → Create Extension Pack…</strong> to start the wizard.</li><li>Choose the engine (<code>samples</code> or <code>onnx-tts</code>), then fill in the metadata (name, author, version, description).</li><li>Add the content: select your WAV samples (or the runtime folder for <code>onnx-tts</code>), review the summary, and export a shareable <code>.fmcpkg</code> / <code>.zip</code>.</li><li>To install a pack, open <strong>File → Import Extension Pack…</strong> and choose the file. v2, legacy Python and mixed packs all install immediately — no restart needed.</li><li>Open a melody track and pick the new instrument at the end of the instrument list; for the neural voice runtime, <strong>File → Download Neural Voice Runtime…</strong> installs the same pack in one click.</li></ol><div class="note"><span class="tag">Note</span>Declarative packs are installed to <code>~/Library/Application Support/FarisMC/packs/&lt;id&gt;/</code>. Unsafe entries and paths are rejected or skipped, and packs that contain <code>extensions/*.py</code> show a warning about executable scripts before installing. Copyable templates live in <code>packaging/templates/</code>, and the format is documented in <code>extensions/README.md</code>. Legacy Python extensions and existing <code>manifest.json</code> / <code>extensions/**</code> / <code>examples/**</code> / <code>runtime/**</code> packs keep working unchanged.</div>
+    
+<h2 id="analysis">5. Audio Analysis: Separation, Transcription &amp; Lyric Recognition (v1.2)</h2>
+<p><strong>File → Audio Analysis…</strong> opens a fully offline window (NumPy + pyworld; nothing is uploaded) with three tabs. Choose a project audio clip or click Browse… to pick a WAV / AIFF / FLAC / MP3 file; long files compute in a background thread so the window stays responsive, and applying a result to the project is undoable.</p>
+<div class="table-wrap">
+<table><thead><tr><th>Tab</th><th>What it does</th><th>Options &amp; output</th></tr></thead><tbody><tr><td><strong>Audio Separation</strong></td><td>Separates a mix into 2 stems (vocals + accompaniment) or 4 stems (vocals / drums / bass / other).</td><td>Add the stems as aligned audio tracks at the clip start position and/or export each stem as a 24-bit WAV to a folder.</td></tr><tr><td><strong>Auto Transcription</strong></td><td>Converts a melody into a melody track, or drums into a drum track.</td><td>Melody: optional vocal separation, sensitivity, quantize 1/16 / 1/8 / 1/4 / off, pitch range, target instrument and key estimate. Drums: optional drum separation, mapped to kick / snare / hat / other lanes.</td></tr><tr><td><strong>Lyric Recognition</strong></td><td>Detects sung syllables and classifies their vowels (a / e / i / o / u) offline.</td><td>Apply as a new vocal track (melody + vowel lyrics), write onto the selected melody track, or export an Enhanced LRC file.</td></tr></tbody></table>
+</div><ol class="steps"><li>Select the source: an audio clip in the project, or Browse… for an audio file. A progress state appears while the analysis runs in the background.</li><li>On <strong>Audio Separation</strong>, choose 2 or 4 stems, tick “Add to project as new audio tracks” and/or “Also export WAVs to folder”, then apply.</li><li>On <strong>Auto Transcription</strong>, pick Melody → melody track or Drums → drum track, adjust sensitivity / quantize / pitch range, then click Apply as Track.</li><li>On <strong>Lyric Recognition</strong>, run the detection, review the syllables, then Apply as Vocal Track, Write to Selected Melody Track or Export LRC….</li><li>If you change an option or run a new analysis, stale background results are discarded, so an older run never overwrites a newer one.</li></ol>
+    
+<h2 id="noise">6. Recording Noise Cleanup (v1.2)</h2>
+<p>The <strong>Record Audio…</strong> dialog includes a <strong>Noise Processing (Recording Device)</strong> section. By default a scene preset cleans the take automatically the moment you press <strong>Stop Recording</strong>; live input monitoring stays raw so latency stays low. The processed take is saved as 24-bit WAV. (Full reference: <a href="audio.html#record-noise">Audio Tracks &amp; Recording</a>.)</p>
+<div class="table-wrap">
+<table><thead><tr><th>Scene preset</th><th>Use case</th><th>Starting settings</th></tr></thead><tbody><tr><td>Off (raw recording)</td><td>Keep the original sound untouched</td><td>Everything bypassed</td></tr><tr><td>Vocals</td><td>Singing, lead vocals, voice-over</td><td>High-pass 80 Hz · hum auto · reduction 12 dB · gate +6 dB</td></tr><tr><td>Speech</td><td>Narration, podcasts, interviews</td><td>High-pass 100 Hz · hum auto · reduction 18 dB · gate +5 dB</td></tr><tr><td>Instrument</td><td>Guitar, piano, acoustic instruments (keep tails)</td><td>High-pass 60 Hz · hum auto · reduction 8 dB · gate off</td></tr><tr><td>Ambient</td><td>Room tone, nature, field recording</td><td>High-pass 40 Hz · hum auto · reduction 6 dB · gate off</td></tr><tr><td>Strong</td><td>Noisy rooms, loud fans</td><td>High-pass 120 Hz · hum auto · reduction 24 dB · gate +6 dB</td></tr></tbody></table>
+</div><div class="table-wrap">
+<table><thead><tr><th>Simple controls</th><th>Range / notes</th></tr></thead><tbody><tr><td>Noise reduction amount</td><td>0–36 dB — more removes more steady hiss, but too much sounds dull or watery.</td></tr><tr><td><strong>Auto-Optimize</strong></td><td>Measures noise floor (dBFS), dynamic range and 50/60 Hz hum, then applies a fitting set of parameters and reprocesses immediately.</td></tr><tr><td>Noise gate (above floor)</td><td>0–24 dB above the estimated noise floor (0 = off); quietly lowers gaps between phrases.</td></tr><tr><td>High-pass filter</td><td>0–300 Hz (0 = off); removes rumble, desk vibration and plosives.</td></tr><tr><td>Hum notch</td><td>Off / Auto / 50 Hz / 60 Hz; narrow notches remove mains hum and its harmonics.</td></tr><tr><td><strong>Capture Room Noise</strong></td><td>Stay quiet for about 1.5 s to capture the room / device noise spectrum for more precise reduction; otherwise the floor is estimated from the quietest part of the take.</td></tr></tbody></table>
+</div><div class="table-wrap">
+<table><thead><tr><th>Pro mode control</th><th>Range / options</th></tr></thead><tbody><tr><td>Dry/wet mix</td><td>0–100% — blend original and processed signal.</td></tr><tr><td>Adaptive noise floor</td><td>0–100% — tracks a changing noise floor in 0.2 s steps.</td></tr><tr><td>FFT size</td><td>1024 / 2048 / 4096 — clearer transients, balanced, or finer frequency resolution.</td></tr><tr><td>Stereo link</td><td>On / off — shared gain keeps the stereo image stable; off removes more noise.</td></tr><tr><td>High-pass order</td><td>2 / 4 / 6 — zero-phase Butterworth slope 12 / 24 / 36 dB/oct.</td></tr><tr><td>Hum harmonics</td><td>1–8 — notch the fundamental plus up to 7 harmonics.</td></tr><tr><td>Noise gate</td><td>Threshold 0–24 dB above floor · ratio 1.2–10 · attack 0.5–50 ms · hold 0–300 ms · release 20–1000 ms · range 10–90 dB.</td></tr><tr><td>De-click</td><td>0–100% — replaces spikes up to 4 ms by interpolation.</td></tr><tr><td>De-ess</td><td>0–12 dB — tames sibilance around 4.5–10 kHz.</td></tr></tbody></table>
+</div><div class="table-wrap">
+<table><thead><tr><th>Compare view</th><th>What it shows</th></tr></thead><tbody><tr><td>Waveforms</td><td>Raw (grey) and Processed (accent) stacked on a shared scale.</td></tr><tr><td>▶ Raw / ▶ Processed</td><td>Audition either signal through the app's audio engine.</td></tr><tr><td>▶ Removed noise (Pro mode)</td><td>Audition the residual (raw − processed) to hear exactly what was removed.</td></tr></tbody></table>
+</div><ol class="steps"><li>Select the target audio track (or any track — a new “Audio N” track is created automatically), then open <strong>Tracks → Record Audio…</strong>.</li><li>Choose the input device, channels and sample rate; pick a scene preset (Vocals by default) and adjust the reduction; optionally click <strong>Capture Room Noise</strong>.</li><li>Press <strong>Start Recording</strong>, perform, then press <strong>Stop Recording</strong>. The take is cleaned automatically.</li><li>In the compare view, switch presets, click <strong>Auto-Optimize</strong>, expand <strong>Pro mode</strong>, or audition Raw / Processed / Removed noise until it sounds right.</li><li>Click <strong>Use Recording</strong> to add the processed 24-bit WAV clip to the audio track.</li></ol>
+    
+<h2 id="singing">7. Natural Singing for Vocal Extensions (v1.2)</h2>
+<p>The neural voice (Kokoro ONNX) and real-voice (macOS voices + WORLD) extensions now render <strong>whole phrases</strong> instead of stitching note by note, so melodies with continuous lyrics sound much more like a singer breathing through a sentence.</p>
+<div class="table-wrap">
+<table><thead><tr><th>Stage</th><th>What happens</th></tr></thead><tbody><tr><td>Phrase synthesis</td><td>A continuous lyric is synthesised once per phrase (Kokoro) or sung with the real voice, with word boundaries located from exact token timestamps or prefix DTW.</td></tr><tr><td>Salience retiming</td><td>Each word is stretched or compressed to the note durations by frame salience: vowels get more time, closures and gaps between words are compressed.</td></tr><tr><td>Expression</td><td>~60 ms Gaussian pitch glides and a soft onset fall, vibrato that fades in and out on long notes, smoothed loudness between notes, tamed high-frequency breathiness and a natural release at phrase ends.</td></tr><tr><td>Register &amp; duet</td><td>Automatic register selection keeps the phrase in the voice's comfortable range; duet timbres layer a soft choir bedding underneath.</td></tr><tr><td>Pack settings &amp; API</td><td><code>pack.json</code> supports <code>speed</code> / <code>phrase_speed</code>; the phrase-level <code>phrase_render</code> API (<code>PhraseNote</code>) lets dedicated singing models plug in.</td></tr></tbody></table>
+</div><ol class="steps"><li>Install the neural runtime with <strong>File → Download Neural Voice Runtime…</strong> (or <strong>File → Import Extension Pack…</strong> with <code>FarisMC-voice-pack-neural-runtime.zip</code>).</li><li>Open <strong>File → Example Projects → 星光回声（原创多人声）</strong> to hear the result: 16 bars at 96 BPM with neural female / male, real voice and choir vocals and a WAV export.</li><li>Or select a melody track, pick one of the neural / real voice instruments and enter continuous lyrics in the lyric editor; press Space to play.</li><li>To change the singing speed, edit <code>speed</code> / <code>phrase_speed</code> in the pack's <code>pack.json</code> and re-import the pack (the voice cache is cleared automatically).</li></ol><div class="note"><span class="tag">Tip</span>If a vocal track is silent right after installing or updating a pack, replay once — the first phrase synthesis fills the cache and later playback is instant.</div>
+    
+<h2 id="fixes">8. Fixes &amp; Improvements in v1.2.1–v1.2.3</h2>
+<div class="table-wrap">
+<table><thead><tr><th>Area</th><th>Change</th></tr></thead><tbody><tr><td>Audio analysis</td><td>Stale background results are discarded when options change or a new analysis starts, so an older run never overwrites a newer one.</td></tr><tr><td>Tempo (BPM) field</td><td>Commits the value and drops focus automatically when you click elsewhere.</td></tr><tr><td>Extension packs</td><td>Importing or reloading a pack clears the voice cache, so new sounds take effect immediately.</td></tr><tr><td>Drum machine — marquee selection</td><td>Shift+drag or Shift+click selects hits; Delete / Backspace deletes the selection; Esc clears it; right-click offers <strong>Delete Selected</strong>; copying a bar clears selections pointing at overwritten hits. See <a href="drum-machine.html">Step Sequencer</a>.</td></tr><tr><td>Compressed audio</td><td>FLAC and MP3 are decoded by the bundled <code>pedalboard</code> reader — no optional soundfile install needed.</td></tr><tr><td>Instruments</td><td>The melody instrument list now holds 61 instruments in collapsible categories (Keyboard, Synth, Strings, Woodwinds, Brass, Percussion, World, Vocal).</td></tr></tbody></table>
+</div>
+    
+<h2 id="faq">9. FAQ</h2>
+<div class="table-wrap">
+<table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Plugin Manager finds no plugins</td><td>Make sure the AU / VST3 plugins are installed in the standard system or user plugin folders, then click Rescan. Disabled entries can be re-enabled in the same list.</td></tr><tr><td>My device does not see FarisMC Out</td><td>Enable <strong>MIDI → Virtual MIDI output port (FarisMC Out)</strong> first; the port exists only while FarisMC is running.</td></tr><tr><td>I shared a pack but the receiver has no Python</td><td>That is the point of declarative packs: <code>pack.json</code> v2 with <code>samples</code> or <code>onnx-tts</code> needs no Python. Legacy Python packs still install, with a warning.</td></tr><tr><td>Audio analysis takes a long time</td><td>It runs in the background and the window stays responsive. Use a 2-stem separation or a single transcription tab first; results applied before you changed options are discarded.</td></tr><tr><td>Noise processing makes my voice dull</td><td>Lower the reduction amount or try the Instrument preset; turn Auto-Optimize back on after changing options, and check the compare view with ▶ Removed noise.</td></tr><tr><td>Shift+drag in the drum grid does nothing</td><td>Hold Shift before pressing the mouse button on an empty area or a cell. Plain drag still paints hits, as before.</td></tr></tbody></table>
+</div>
+
+<nav class="pager">
+      <a class="prev" href="appearance.html"><span class="lbl">← Previous</span><span class="ttl">Appearance, Language &amp; Shortcuts</span></a>
+      <a class="next" href="../index.html"><span class="lbl">Back to home →</span><span class="ttl">Docs Home</span></a>
+    </nav>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.2.3</div>
+  </main>
+</div>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

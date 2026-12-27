@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新功能指南（v1.0–v1.2.3） · FarisMC 操作文档</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="nav-toggle" id="navToggle" aria-label="切换目录">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">F</span> FarisMC <span class="brand-sub">操作文档</span></a>
+  <nav class="topnav">
+    <a href="../index.html">首页</a>
+    <details class="lang-menu">
+      <summary lang="zh">简体中文</summary>
+      <div class="lang-list">
+        <a href="../../guide/new-features.html" hreflang="en" lang="en">English</a>
+        <a class="on" href="new-features.html" hreflang="zh" lang="zh">简体中文</a>
+        <a href="../../ar/guide/new-features.html" hreflang="ar" lang="ar">العربية</a>
+        <a href="../../de/guide/new-features.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../fr/guide/new-features.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../es/guide/new-features.html" hreflang="es" lang="es">Español</a>
+      </div>
+    </details>
+    <a href="https://github.com/Kboushi/farismc" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <nav>
+      <p class="group">开始</p>
+      <a href="overview.html">界面总览与快速开始</a>
+      <a href="projects.html">工程管理</a>
+      <p class="group">编辑与创作</p>
+      <a href="tracks.html">轨道管理</a>
+      <a href="piano-roll.html">钢琴卷帘（旋律轨）</a>
+      <a href="drum-machine.html">步进鼓机（鼓组轨）</a>
+      <a href="keyboard.html">虚拟键盘、鼓垫与电脑键盘</a>
+      <a href="recording.html">录音与量化</a>
+      <a href="audio.html">音频轨与录音</a>
+      <a href="lyrics.html">人声与歌词编排</a>
+      <a href="performance.html">表情、节奏工具与和弦</a>
+      <a href="arrange.html">编排、片段、标记与速度映射</a>
+      <p class="group">声音与输出</p>
+      <a href="transport.html">播放、循环与节拍器</a>
+      <a href="instruments.html">音色、效果与扩展</a>
+      <a href="mixer.html">混音台：均衡、压缩、总线与发送</a>
+      <a href="automation.html">自动化曲线</a>
+      <a href="midi.html">MIDI 导入、导出与外接键盘</a>
+      <a href="export.html">导出音频、分轨与母带</a>
+      <p class="group">设置与参考</p>
+      <a href="appearance.html">外观、语言与快捷键</a>
+      <a class="active" href="new-features.html">新功能指南（v1.0–v1.2.3）</a>
+    </nav>
+  </aside>
+  <main class="content">
+<p class="crumb"><a href="../index.html">文档首页</a> / 新功能指南（v1.0–v1.2.3）</p>
+    <h1>新功能指南（v1.0–v1.2.3）</h1>
+    <p class="lead">本章汇总 FarisMC 自 v0.9.0 以来的全部新增功能——从 v1.0 的插件宿主、素材库与同步工具，到 v1.1 的声明式扩展包，再到 v1.2–v1.2.3 的音频分析、录音噪音处理、乐句级自然歌声与步进鼓机框选——给出准确的菜单路径与分步操作，并链接到对应的详细章节。</p>
+    
+<h2 id="plugins">1. 插件宿主：AU 与 VST3（v1.0）</h2>
+<p>FarisMC 支持 macOS 原生 <strong>Audio Unit</strong>（系统自带的乐器与效果）与 <strong>VST3</strong> 插件（通过内置 <code>pedalboard</code> 扫描与加载）。插件运行在隔离的工作子进程中：某个插件崩溃、缺失或被停用时只会旁通该插件并在状态栏提示，工程仍可继续编辑、播放与保存。</p>
+<div class="table-wrap">
+<table><thead><tr><th>菜单 / 控件</th><th>作用</th></tr></thead><tbody><tr><td><strong>插件 → 插件管理…</strong></td><td>扫描已安装的 AU 和 VST3 插件；启用或停用；只从 FarisMC 列表中卸载（不删除磁盘上的插件文件）；恢复被旁通的插件；重新扫描。</td></tr><tr><td>检查器 → <strong>乐器插件</strong></td><td>选中旋律轨后选择插件乐器，替代该轨的内置合成器；改回内置合成器即可切回。</td></tr><tr><td><strong>插件 → 添加效果插件…</strong></td><td>为所选轨道添加插入效果（每轨最多 2 个）。</td></tr><tr><td><strong>插件 → 编辑效果插件…</strong> / 检查器 Parameters…</td><td>打开插件编辑器修改参数，并按插件保存、调用或删除预设。</td></tr><tr><td>检查器 → Remove</td><td>从轨道移除效果插件，不会删除插件本身。</td></tr></tbody></table>
+</div><ol class="steps"><li>打开 <strong>插件 → 插件管理…</strong>，等待扫描完成，启用要用的插件。</li><li>使用乐器插件：选中旋律轨，在检查器的<strong>乐器插件</strong>中选择它，按空格播放并观察电平表。</li><li>添加效果：选中轨道后点 <strong>插件 → 添加效果插件…</strong>，再打开编辑器调整参数并保存预设。</li><li>若插件被旁通（崩溃、缺少文件或被停用），状态栏会指出是哪一个——重新启用或重新扫描即可，其他功能不受影响。</li></ol><div class="note"><span class="tag">说明</span>没有加载任何插件时，应用行为与以前完全一致；插件支持不会阻塞编辑、播放或导出。</div>
+    
+<h2 id="library">2. 素材库（v1.0）</h2>
+<p>左侧面板的<strong>素材库</strong>标签内置原创、开箱即用的内容，并把你自己导入的文件列在<strong>我的素材</strong>下。</p>
+<div class="table-wrap">
+<table><thead><tr><th>分类</th><th>内置内容</th><th>用法</th></tr></thead><tbody><tr><td>鼓循环</td><td>9 个原创循环（一小节 / 两小节）</td><td>试听、插入或拖到鼓组轨 / 鼓机格子；拖到不匹配的轨道类型会自动新建合适的轨道。</td></tr><tr><td>和弦进行</td><td>6 条进行</td><td>插入旋律轨，或拖到钢琴卷帘 / 编排视图，按网格位置生成和弦音符。</td></tr><tr><td>MIDI 片段</td><td>7 个片段（旋律、贝斯线、琶音）</td><td>试听、双击或点「插入」放入当前轨道；也可拖到钢琴卷帘、鼓机、编排视图或轨道列表。</td></tr><tr><td>工程模板</td><td>4 个起始模板</td><td>双击，或使用<strong>从模板新建</strong>从模板开始新工程。</td></tr><tr><td>我的素材</td><td>你自己的文件</td><td>用<strong>导入素材</strong>把 WAV / AIFF / FLAC / MP3 / MIDI / <code>.fmc</code> 复制到 <code>~/Library/Application Support/FarisMC/library/</code>；文件夹按钮可在访达中打开该目录。</td></tr></tbody></table>
+</div><ol class="steps"><li>选中左侧的<strong>素材库</strong>标签。</li><li>选择分类，点播放图标试听，再点<strong>插入</strong>（或双击）把它放到当前轨道的播放头位置。</li><li>也可以直接把素材拖到钢琴卷帘、鼓机、编排视图或轨道列表——落点吸附网格；拖到不同类型轨道时会自动新建合适类型的新轨道。</li><li>要加入自己的素材，点<strong>导入素材</strong>；原文件只会被复制，不会被修改。</li></ol>
+    
+<h2 id="sync">3. MIDI 时钟、虚拟 MIDI 端口、Ableton Link 与工程互操作（v1.0）</h2>
+<div class="table-wrap">
+<table><thead><tr><th>菜单项</th><th>作用</th></tr></thead><tbody><tr><td><strong>MIDI → MIDI 时钟输出（24 PPQ）</strong></td><td>让 FarisMC 成为 MIDI 时钟主机：随播放与速度变化向所有 MIDI 输出发送 Start / Continue / Stop / Song Position Pointer 与 24 PPQ 脉冲。</td></tr><tr><td><strong>MIDI → 虚拟 MIDI 输出端口（FarisMC Out）</strong></td><td>创建名为 FarisMC Out 的 CoreMIDI 源，供其他软件（DAW、同步工具）连接，无需安装虚拟 MIDI 驱动。</td></tr><tr><td><strong>MIDI → 启用 Ableton Link（节拍同步）</strong></td><td>通过内置 <code>aalink</code> 加入 Link 会话，只同步速度与节拍相位（不传音频）；菜单显示连接状态、速度与参与者数量。</td></tr><tr><td><strong>文件 → 批量导出多轨 MIDI…</strong></td><td>把整首工程 MIDI 和每轨一个 MIDI 文件写入指定文件夹。</td></tr><tr><td><strong>文件 → 批量导入 MIDI 文件…</strong></td><td>一次把多个 <code>.mid</code> 文件合并导入为轨道（可撤销）。</td></tr><tr><td><strong>文件 → 导出 DAWproject…</strong></td><td>导出 DAWproject 1.0 工程包：<code>project.xml</code>、<code>metadata.xml</code> 以及位于 <code>audio/</code> 下的音频，可被支持 DAWproject 的软件打开。</td></tr></tbody></table>
+</div><ol class="steps"><li>在 FarisMC 中点击播放并启用时钟输出或 Link，目标设备或参与者会跟随速度与走带。</li><li>外接 MIDI 键盘：在 <strong>MIDI 输入 → 启用外接 MIDI 输入</strong> 中开启；选中旋律轨后按 <strong>R</strong> 即可实时录音（不只用屏幕钢琴）。</li><li>要把歌曲移到其他 DAW，使用「批量导出多轨 MIDI…」（每轨 MIDI）或「导出 DAWproject…」（工程 + 音频）。</li></ol>
+    
+<h2 id="packs">4. 声明式扩展包与制作向导（v1.1）</h2>
+<p>现代扩展包不再需要编写 Python：一个 <code>pack.json</code>（格式版本 2）加上 WAV 采样或 ONNX 运行库目录即可。内置两个引擎：</p>
+<div class="table-wrap">
+<table><thead><tr><th>引擎</th><th>作用</th><th>pack.json 关键字段</th></tr></thead><tbody><tr><td><code>samples</code></td><td>把 WAV 采样当作乐器播放：可按元音（a/e/i/o/u）或音名映射，按采样根音移调，按力度缩放音量，可循环延长长音，并限制可演奏音域。</td><td><code>root_note</code>、元音 / 名字映射、力度缩放、循环、音域范围</td></tr><tr><td><code>onnx-tts</code></td><td>通过 Kokoro ONNX 运行库把歌词唱出来，并用 WORLD 为每个音符调音；结果按歌词缓存，重复播放即时响应。</td><td>运行库目录、音色、<code>speed</code> / <code>phrase_speed</code></td></tr></tbody></table>
+</div><ol class="steps"><li>打开 <strong>文件 → 制作扩展包…</strong> 启动向导。</li><li>选择引擎（<code>samples</code> 或 <code>onnx-tts</code>），填写元信息（名称、作者、版本、说明）。</li><li>添加内容：选择 WAV 采样（<code>onnx-tts</code> 则选择运行库目录），核对摘要后导出可分享的 <code>.fmcpkg</code> / <code>.zip</code>。</li><li>安装扩展包：打开 <strong>文件 → 导入扩展包…</strong> 并选择文件。v2、旧版 Python 与混合扩展包都会立即生效，无需重启。</li><li>打开旋律轨，在音色列表末尾选择新音色；神经人声运行库可直接用 <strong>文件 → 下载神经人声运行库…</strong> 一键安装同一个包。</li></ol><div class="note"><span class="tag">说明</span>声明式包安装到 <code>~/Library/Application Support/FarisMC/packs/&lt;id&gt;/</code>。不安全条目与路径会被拒绝或跳过；包含 <code>extensions/*.py</code> 的包在安装前会提示其中的可执行脚本。可复制模板在 <code>packaging/templates/</code>，格式说明见 <code>extensions/README.md</code>。旧版 Python 扩展与现有 <code>manifest.json</code> / <code>extensions/**</code> / <code>examples/**</code> / <code>runtime/**</code> 包保持完全兼容。</div>
+    
+<h2 id="analysis">5. 音频分析：音频分离、自动扒谱与歌词识别（v1.2）</h2>
+<p><strong>文件 → 音频分析…</strong> 打开完全离线的窗口（NumPy + pyworld，不联网、不上传音频），内含三个标签页。源音频可选工程中的音频片段，也可点「浏览…」选择 WAV / AIFF / FLAC / MP3 文件；较长的音频在后台线程计算，窗口保持可响应，结果应用到工程可撤销。</p>
+<div class="table-wrap">
+<table><thead><tr><th>标签页</th><th>作用</th><th>选项与输出</th></tr></thead><tbody><tr><td><strong>音频分离</strong></td><td>把混音分为 2 轨（人声 + 伴奏）或 4 轨（人声 / 鼓 / 贝斯 / 其他）。</td><td>可在片段起始位置添加对齐的音频轨，和 / 或把各分轨导出为 24-bit WAV 到文件夹。</td></tr><tr><td><strong>自动扒谱</strong></td><td>把旋律转为旋律轨，或把鼓点转为鼓轨。</td><td>旋律：可选先分离人声、灵敏度、量化 1/16 / 1/8 / 1/4 / 不量化、音域、目标音色并估算调性。鼓点：可选先分离鼓，映射为底鼓 / 军鼓 / 踩镲 / 其他。</td></tr><tr><td><strong>歌词识别</strong></td><td>离线检测演唱的音节并分类元音（a / e / i / o / u）。</td><td>应用为新建人声轨（旋律 + 元音歌词）、写入当前选中的旋律轨，或导出 Enhanced LRC 文件。</td></tr></tbody></table>
+</div><ol class="steps"><li>选择源音频：工程中的音频片段，或点「浏览…」选择音频文件。后台分析时会显示进度状态。</li><li>在<strong>音频分离</strong>中选择 2 轨或 4 轨，勾选「添加到工程为新音频轨」和 / 或「同时导出 WAV 到文件夹」，然后应用。</li><li>在<strong>自动扒谱</strong>中选择「旋律 → 旋律轨」或「鼓点 → 鼓轨」，调整灵敏度 / 量化 / 音域后点「应用为轨道」。</li><li>在<strong>歌词识别</strong>中运行检测、检查音节，然后「应用为人声轨」「写入所选旋律轨」或「导出 LRC…」。</li><li>更改选项或开始新的分析时，过期的后台结果会被丢弃，旧分析不会覆盖新结果。</li></ol>
+    
+<h2 id="noise">6. 录音噪音处理（v1.2）</h2>
+<p>「录制音频…」对话框内置<strong>噪音处理（录音设备）</strong>区域。默认情况下点击 <strong>Stop Recording</strong> 的瞬间就会按场景预设自动处理这次录音；实时输入监听保持原始信号以维持低延迟；处理后的录音保存为 24-bit WAV。（完整参考见 <a href="audio.html#record-noise">音频轨与录音</a>。）</p>
+<div class="table-wrap">
+<table><thead><tr><th>场景预设</th><th>适用场景</th><th>默认参数</th></tr></thead><tbody><tr><td>关闭（原始录音）</td><td>保留未经处理的原声</td><td>全部旁路</td></tr><tr><td>人声</td><td>唱歌、主唱、配音</td><td>高通 80 Hz · 哼声 自动 · 降噪 12 dB · 噪声门 +6 dB</td></tr><tr><td>语音</td><td>旁白、播客、访谈</td><td>高通 100 Hz · 哼声 自动 · 降噪 18 dB · 噪声门 +5 dB</td></tr><tr><td>乐器</td><td>吉他、钢琴、原声乐器（保留尾音）</td><td>高通 60 Hz · 哼声 自动 · 降噪 8 dB · 噪声门 关闭</td></tr><tr><td>环境</td><td>环境声、自然声、实地录音</td><td>高通 40 Hz · 哼声 自动 · 降噪 6 dB · 噪声门 关闭</td></tr><tr><td>强力</td><td>嘈杂房间、风扇噪声很大</td><td>高通 120 Hz · 哼声 自动 · 降噪 24 dB · 噪声门 +6 dB</td></tr></tbody></table>
+</div><div class="table-wrap">
+<table><thead><tr><th>简洁模式控件</th><th>范围 / 说明</th></tr></thead><tbody><tr><td>降噪强度</td><td>0–36 dB——数值越大去除的稳定嘶声越多，过大则声音发闷或出现水声。</td></tr><tr><td><strong>一键优化</strong></td><td>测量底噪（dBFS）、动态范围与 50/60 Hz 哼声，自动套用合适参数并立即重新处理。</td></tr><tr><td>噪声门（高于底噪）</td><td>高于估计底噪 0–24 dB（0 = 关闭），压低句子间隙里的底噪。</td></tr><tr><td>高通滤波</td><td>0–300 Hz（0 = 关闭），切除空调、桌面震动与喷麦低频。</td></tr><tr><td>电源哼声消除</td><td>不启用 / 自动 / 50 Hz / 60 Hz，窄带陷波去除电源哼声及其谐波。</td></tr><tr><td><strong>采集环境底噪</strong></td><td>保持安静约 1.5 秒，采集房间 / 设备底噪谱以获得更精准的降噪；不采集时从最安静的片段自动估计。</td></tr></tbody></table>
+</div><div class="table-wrap">
+<table><thead><tr><th>专业模式控件</th><th>范围 / 选项</th></tr></thead><tbody><tr><td>干湿混合</td><td>0–100%，混合原始与处理后信号。</td></tr><tr><td>自适应底噪</td><td>0–100%，以 0.2 秒为单位跟踪变化的底噪。</td></tr><tr><td>谱分析窗（FFT）</td><td>1024 / 2048 / 4096——瞬态更清晰、均衡、或频率分辨更细。</td></tr><tr><td>立体声联动</td><td>开 / 关——联动增益保持声像稳定；关闭可降噪更多。</td></tr><tr><td>高通阶数</td><td>2 / 4 / 6 阶——零相位 Butterworth，斜率 12 / 24 / 36 dB/oct。</td></tr><tr><td>哼声谐波次数</td><td>1–8——陷波基频以及最多 7 个谐波。</td></tr><tr><td>噪声门参数</td><td>门限高于底噪 0–24 dB · 比例 1.2–10 · 启动 0.5–50 ms · 保持 0–300 ms · 释放 20–1000 ms · 范围 10–90 dB。</td></tr><tr><td>去咔哒</td><td>0–100%，用插值替换不超过 4 ms 的尖峰。</td></tr><tr><td>去齿音</td><td>0–12 dB，压低 4.5–10 kHz 附近的齿音。</td></tr></tbody></table>
+</div><div class="table-wrap">
+<table><thead><tr><th>对比视图</th><th>作用</th></tr></thead><tbody><tr><td>波形对比</td><td>共享刻度的<strong>原始</strong>（灰色）与<strong>降噪后</strong>（强调色）波形。</td></tr><tr><td>▶ 原声 / ▶ 降噪后</td><td>通过应用的音频引擎试听任一信号。</td></tr><tr><td>▶ 去除的噪音（仅专业模式）</td><td>试听残差（原声 − 降噪后），确认处理究竟去掉了什么。</td></tr></tbody></table>
+</div><ol class="steps"><li>选中目标音频轨（或任意轨道——录音时会自动新建「Audio N」音频轨），然后打开 <strong>轨道 → 录制音频…</strong>。</li><li>选择输入设备、声道与采样率；选择场景预设（默认「人声」）并调整降噪强度；可按需点<strong>采集环境底噪</strong>。</li><li>点击 <strong>Start Recording</strong> 开始演唱或演奏，再点 <strong>Stop Recording</strong>，录音会自动处理。</li><li>在对比视图中切换预设、点<strong>一键优化</strong>、展开<strong>专业模式</strong>，并试听原始 / 降噪后 / 去除的噪音，直到满意。</li><li>点击 <strong>Use Recording</strong>，处理后的 24-bit WAV 片段会添加到音频轨。</li></ol>
+    
+<h2 id="singing">7. 自然歌声合成（v1.2）</h2>
+<p>神经人声（Kokoro ONNX）与真人语音（macOS 系统语音 + WORLD）扩展现在按<strong>整句乐句</strong>合成，不再逐音拼接，连续歌词的旋律听起来更像歌手在一句里自然换气。</p>
+<div class="table-wrap">
+<table><thead><tr><th>阶段</th><th>做了什么</th></tr></thead><tbody><tr><td>整句合成</td><td>连续歌词按乐句整句合成一次（Kokoro）或用真人语音演唱，并通过精确词时间戳或前缀 DTW 定位词边界。</td></tr><tr><td>显著度重定时</td><td>按帧显著度把每个词拉伸或压缩到音符时值：元音获得更多时值，闭塞与词间空洞被压缩。</td></tr><tr><td>表现力</td><td>约 60 ms 高斯滑音与起音下滑、长音渐入渐出的颤音、音符间平滑响度、高频非周期成分整形与句尾自然释放。</td></tr><tr><td>声区与合唱</td><td>自动声区把整句移到舒适音域；合唱音色叠加柔和合唱铺底。</td></tr><tr><td>包设置与 API</td><td><code>pack.json</code> 支持 <code>speed</code> / <code>phrase_speed</code>；乐句级 <code>phrase_render</code> API（<code>PhraseNote</code>）可接入专用歌声模型。</td></tr></tbody></table>
+</div><ol class="steps"><li>用 <strong>文件 → 下载神经人声运行库…</strong> 安装神经人声运行库（或用 <strong>文件 → 导入扩展包…</strong> 导入 <code>FarisMC-voice-pack-neural-runtime.zip</code>）。</li><li>打开 <strong>文件 → 示例工程 → 星光回声（原创多人声）</strong> 试听效果：16 小节、96 BPM，包含神经女声 / 男声、真人女声与合唱，并附 WAV 导出。</li><li>也可以选中旋律轨，选择神经 / 真人语音音色，在歌词编辑器中输入连续歌词，按空格播放。</li><li>要调整演唱速度，修改扩展包 <code>pack.json</code> 中的 <code>speed</code> / <code>phrase_speed</code> 后重新导入扩展包（音色缓存会自动清除）。</li></ol><div class="note"><span class="tag">提示</span>安装或更新扩展包后若人声轨暂时无声，重新播放一次即可——首次整句合成会填充缓存，之后播放即时响应。</div>
+    
+<h2 id="fixes">8. v1.2.1–v1.2.3 的修复与改进</h2>
+<div class="table-wrap">
+<table><thead><tr><th>方面</th><th>改动</th></tr></thead><tbody><tr><td>音频分析</td><td>更改选项或开始新的分析时丢弃过期的后台结果，旧分析不会覆盖新结果。</td></tr><tr><td>速度（BPM）输入框</td><td>点击其他位置时自动提交数值并失焦。</td></tr><tr><td>扩展包</td><td>导入或重新加载扩展包后清除音色缓存，新声音立即生效。</td></tr><tr><td>步进鼓机——框选</td><td>Shift+拖动或 Shift+单击加选鼓点；Delete / Backspace 批量删除所选；Esc 清除选择；右键提供<strong>删除所选</strong>；复制小节时清理指向被覆盖鼓点的选择。详见 <a href="drum-machine.html">步进鼓机</a>。</td></tr><tr><td>压缩音频</td><td>FLAC 与 MP3 由内置 <code>pedalboard</code> 解码，无需再安装可选的 soundfile。</td></tr><tr><td>音色</td><td>旋律音色扩展为 61 种，按类别折叠显示（键盘、合成器、弦乐、木管、铜管、打击乐、民族乐器与人声）。</td></tr></tbody></table>
+</div>
+    
+<h2 id="faq">9. 常见问题</h2>
+<div class="table-wrap">
+<table><thead><tr><th>问题</th><th>解答</th></tr></thead><tbody><tr><td>插件管理找不到插件</td><td>确认 AU / VST3 插件已安装在系统或用户的默认插件目录，然后点「重新扫描」。被停用的条目可在同一列表中重新启用。</td></tr><tr><td>其他软件看不到 FarisMC Out</td><td>先启用 <strong>MIDI → 虚拟 MIDI 输出端口（FarisMC Out）</strong>；该端口只在 FarisMC 运行时存在。</td></tr><tr><td>我分享了扩展包，但对方没有 Python</td><td>这正是声明式扩展包的意义：<code>pack.json</code> v2 搭配 <code>samples</code> 或 <code>onnx-tts</code> 不需要 Python。旧版 Python 扩展包仍可安装，但会给出提示。</td></tr><tr><td>音频分析耗时较长</td><td>它在后台线程计算，窗口保持可响应。可以先只做 2 轨分离或单个标签页的扒谱；更改选项前已应用的结果不会被丢弃。</td></tr><tr><td>降噪后声音发闷</td><td>降低降噪强度或改用「乐器」预设；改动选项后可再点「一键优化」，并用「▶ 去除的噪音」检查残差。</td></tr><tr><td>鼓机里 Shift+拖动没反应</td><td>请先按住 Shift 再在空白区域或格子上按下鼠标。普通拖动仍然是连续涂抹鼓点，与以前一致。</td></tr></tbody></table>
+</div>
+
+<nav class="pager">
+      <a class="prev" href="appearance.html"><span class="lbl">← 上一章</span><span class="ttl">外观、语言与快捷键</span></a>
+      <a class="next" href="../index.html"><span class="lbl">回到首页 →</span><span class="ttl">文档首页</span></a>
+    </nav>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.2.3 · 截图使用英文界面</div>
+  </main>
+</div>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>
