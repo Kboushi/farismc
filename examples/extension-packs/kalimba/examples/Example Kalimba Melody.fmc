@@ -1,0 +1,184 @@
+{
+  "format": "farismc-project",
+  "version": 6,
+  "title": "Example Kalimba Melody",
+  "bpm": 100.0,
+  "time_signature": [
+    4,
+    4
+  ],
+  "bars": 4,
+  "loop": {
+    "enabled": false,
+    "start_bar": 0,
+    "end_bar": 8
+  },
+  "master_volume": 0.8,
+  "metronome": false,
+  "tracks": [
+    {
+      "id": "kalimba",
+      "name": "Kalimba",
+      "kind": "melody",
+      "instrument": "example-kalimba",
+      "volume": 0.8,
+      "pan": 0.0,
+      "mute": false,
+      "solo": false,
+      "effect": "reverb",
+      "notes": [
+        {
+          "pitch": 60,
+          "start": 0.0,
+          "length": 0.5,
+          "velocity": 96
+        },
+        {
+          "pitch": 64,
+          "start": 0.5,
+          "length": 0.5,
+          "velocity": 92
+        },
+        {
+          "pitch": 67,
+          "start": 1.0,
+          "length": 0.5,
+          "velocity": 100
+        },
+        {
+          "pitch": 72,
+          "start": 1.5,
+          "length": 1.0,
+          "velocity": 110
+        },
+        {
+          "pitch": 67,
+          "start": 2.5,
+          "length": 0.5,
+          "velocity": 94
+        },
+        {
+          "pitch": 64,
+          "start": 3.0,
+          "length": 0.5,
+          "velocity": 90
+        },
+        {
+          "pitch": 62,
+          "start": 3.5,
+          "length": 0.5,
+          "velocity": 92
+        },
+        {
+          "pitch": 64,
+          "start": 4.0,
+          "length": 0.5,
+          "velocity": 94
+        },
+        {
+          "pitch": 67,
+          "start": 4.5,
+          "length": 0.5,
+          "velocity": 100
+        },
+        {
+          "pitch": 69,
+          "start": 5.0,
+          "length": 1.0,
+          "velocity": 108
+        },
+        {
+          "pitch": 67,
+          "start": 6.0,
+          "length": 0.5,
+          "velocity": 96
+        },
+        {
+          "pitch": 64,
+          "start": 6.5,
+          "length": 0.5,
+          "velocity": 92
+        },
+        {
+          "pitch": 60,
+          "start": 7.0,
+          "length": 0.5,
+          "velocity": 90
+        },
+        {
+          "pitch": 62,
+          "start": 7.5,
+          "length": 0.5,
+          "velocity": 94
+        },
+        {
+          "pitch": 60,
+          "start": 8.0,
+          "length": 0.5,
+          "velocity": 92
+        },
+        {
+          "pitch": 65,
+          "start": 8.5,
+          "length": 0.5,
+          "velocity": 96
+        },
+        {
+          "pitch": 69,
+          "start": 9.0,
+          "length": 0.5,
+          "velocity": 102
+        },
+        {
+          "pitch": 72,
+          "start": 9.5,
+          "length": 1.0,
+          "velocity": 112
+        },
+        {
+          "pitch": 69,
+          "start": 10.5,
+          "length": 0.5,
+          "velocity": 98
+        },
+        {
+          "pitch": 65,
+          "start": 11.0,
+          "length": 0.5,
+          "velocity": 92
+        },
+        {
+          "pitch": 67,
+          "start": 11.5,
+          "length": 0.5,
+          "velocity": 96
+        },
+        {
+          "pitch": 64,
+          "start": 12.0,
+          "length": 0.5,
+          "velocity": 94
+        },
+        {
+          "pitch": 67,
+          "start": 12.5,
+          "length": 0.5,
+          "velocity": 98
+        },
+        {
+          "pitch": 62,
+          "start": 13.0,
+          "length": 1.0,
+          "velocity": 96
+        },
+        {
+          "pitch": 60,
+          "start": 14.0,
+          "length": 2.0,
+          "velocity": 104
+        }
+      ],
+      "effect_mix": 0.35
+    }
+  ]
+}

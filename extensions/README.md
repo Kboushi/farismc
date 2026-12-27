@@ -91,6 +91,7 @@ extensions/*.py        # 可选：同时携带旧版脚本扩展
 ### 自己制作扩展包
 
 - **应用内打包向导（推荐）**：「文件 → 制作扩展包…」：选择引擎（采样音色 / ONNX 语音模型）→ 填名称、标识、版本 → 添加 WAV 采样或选择包含 `kokoro_helper.py / model.onnx / voices.bin` 的文件夹 → 点击「打包…」导出 `.fmcpkg` / `.zip`，默认勾选「打包后立即导入」。生成的文件可以直接发给别人，对方用「文件 → 导入扩展包…」安装。
+- **完整示例**：`examples/extension-packs/` 提供两个可直接导入的示例包——单采样非人声乐器 `example-kalimba`（`kalimba/`）和按元音 `a/e/i/o/u` 选采样的 `example-sample-voice`（`sample-voice/`），都带原创合成的 WAV 采样、示例工程 `.fmc`、可编辑的 `pack.json` 以及打包好的 `packs/*.fmcpkg`，详见其中的 `README.md`；修改后可用 `uv run python packaging/build_extension_examples.py` 重新生成采样、示例工程和扩展包。
 - **手动 / 模板**：照着 `packaging/templates/samples-voice/pack.json` 或 `packaging/templates/onnx-tts/pack.json` 修改后，把 `pack.json` 和素材一起压缩成 zip（`pack.json` 在 zip 根目录）。`onnx-tts` 包可以把已有的 `runtimes/neural` 放进 `runtime/<runtime>/`，或先让用户安装运行库再只发配置。
 - 代码里构建：`farismc.voice_packs.create_samples_pack_zip(...)` / `create_onnx_tts_pack_zip(...)`。
 

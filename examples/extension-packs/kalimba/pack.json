@@ -1,0 +1,19 @@
+{
+  "format": 2,
+  "id": "example-kalimba",
+  "name": "Example Kalimba",
+  "version": "1.0.0",
+  "description": "Original synthesized kalimba pluck (single sample, non-vocal instrument).",
+  "license": "CC0-1.0",
+  "instruments": [
+    {
+      "key": "example-kalimba",
+      "label": "Example Kalimba",
+      "vocal": false,
+      "engine": "samples",
+      "samples": "samples/kalimba.wav",
+      "root_note": 60,
+      "loop": false
+    }
+  ]
+}

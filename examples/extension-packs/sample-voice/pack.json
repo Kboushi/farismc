@@ -1,0 +1,27 @@
+{
+  "format": 2,
+  "id": "example-sample-voice",
+  "name": "Example Sample Voice",
+  "version": "1.0.0",
+  "description": "Original synthesized vowel samples (a/e/i/o/u) pitched by the samples engine.",
+  "license": "CC0-1.0",
+  "instruments": [
+    {
+      "key": "example-sample-voice-voice",
+      "label": "Example Sample Voice",
+      "vocal": true,
+      "engine": "samples",
+      "samples": {
+        "a": "samples/a.wav",
+        "e": "samples/e.wav",
+        "i": "samples/i.wav",
+        "o": "samples/o.wav",
+        "u": "samples/u.wav"
+      },
+      "root_note": 60,
+      "loop": true,
+      "loop_start": 0.030578,
+      "loop_end": 0.214046
+    }
+  ]
+}
