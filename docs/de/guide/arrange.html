@@ -51,7 +51,7 @@
       <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
-      <a href="new-features.html">Neuerungen in v1.0–v1.3.6</a>
+      <a href="new-features.html">Neuerungen in v1.0–v1.3.7</a>
     </nav>
   </aside>
   <main class="content">
@@ -252,7 +252,7 @@
         <thead><tr><th>Teil des Dialogs</th><th>Details</th></tr></thead>
         <tbody>
           <tr><td>Tempo-Map (40–240 BPM, bis 8 Knoten, schlaggenaue Positionen)</td><td>Tabelle mit den Spalten <strong>Start position</strong>, <strong>BPM</strong> und <strong>Transition to next</strong>. <strong>Start position</strong> kombiniert ein Taktfeld mit einem Schlagfeld (0,01-Schlag-Genauigkeit, Schritt 0,25 Schlag, begrenzt auf die Taktlänge), sodass ein Knoten auf jedem Schlag innerhalb des Takts beginnen kann; die erste Zeile ist bei Takt 1, Schlag 0 festgelegt und bestimmt das Grundtempo (derselbe Wert wie das BPM-Feld der Symbolleiste). <strong>Add tempo node</strong> legt eine neue Zeile an: standardmäßig einen Takt nach dem letzten Knoten (innerhalb des Lieds begrenzt), mit dessen BPM – bearbeiten Sie dann Startposition und BPM. <strong>Remove tempo node</strong> löscht die markierte Zeile; die Takt-1-Zeile kann nicht entfernt werden.</td></tr>
-          <tr><td>Taktart-Map (nach Takt, bis 8 Wechselknoten)</td><td>Tabelle mit den Spalten <strong>Start bar</strong> und <strong>Time Signature</strong>. Verfügbar sind 4/4, 3/4, 2/4, 5/4 und 6/4. Die Takt-1-Zeile ist auf die Grundtaktart des Projekts festgelegt; <strong>Add meter node</strong> / <strong>Remove meter node</strong> funktionieren wie die Tempo-Schaltflächen.</td></tr>
+          <tr><td>Taktart-Map (nach Takt, bis 8 Wechselknoten)</td><td>Tabelle mit den Spalten <strong>Start bar</strong> und <strong>Time Signature</strong>. Das Auswahlfeld ist editierbar: Wählen Sie eine Voreinstellung (4/4, 3/4, 2/4, 5/4, 6/4, 6/8, 7/8, 9/8, 12/8, 2/2) oder tippen Sie eine gültige Taktart ein (Zähler 1–32, Nenner 1 / 2 / 4 / 8 / 16, zum Beispiel 7/8 oder 5/16). Die Takt-1-Zeile ist auf die Grundtaktart des Projekts festgelegt; <strong>Add meter node</strong> / <strong>Remove meter node</strong> funktionieren wie die Tempo-Schaltflächen. Ein Takt dauert Zähler × 4 / Nenner Viertelschläge (6/8 = 3, 7/8 = 3,5, 2/2 = 4); Raster, Linealstriche, Metronom-Akzente, Aufnahme-Einzähler und Positionsanzeige verwenden alle den Nenner-Schlag (4 / Nenner Viertelschläge). In zusammengesetzten x/8- und x/16-Taktarten mit Zähler ≥ 6 und durch 3 teilbar (6/8, 9/8, 12/8) betont das Metronom jeden dritten Nenner-Schlag; andere Taktarten wie 3/4, 5/4, 7/8 und 2/2 betonen nur den Taktanfang.</td></tr>
           <tr><td>Hinweiszeile</td><td><em>Time conversion is piecewise-integrated from beats to seconds; tempo nodes can sit on any beat inside a bar, and all tracks, WAV export and MIDI export use this tempo and meter map.</em> (Die Zeitumrechnung wird stückweise von Schlägen in Sekunden integriert; alle Spuren, der WAV-Export und der MIDI-Export verwenden diese Tempo- und Taktart-Map.)</td></tr>
           <tr><td>OK / Cancel</td><td>OK wendet die Map auf das Lied an und schließt den Dialog; Cancel verwirft die Bearbeitungen.</td></tr>
         </tbody>
@@ -262,8 +262,8 @@
     <ul class="checks">
       <li><strong>Wiedergabe und Abspielkopf</strong> folgen den Tempowechseln Schlag für Schlag: Derselbe Takt dauert in einem 60-BPM-Abschnitt länger als in einem 120-BPM-Abschnitt.</li>
       <li><strong>Zeitbasierte Umrechnungen</strong> – Sekundenanzeige, Loop-Timing, Audiolänge beim Export, MIDI-Export-Timing, Längen und Dehnung von Audioclips – werden stückweise über die Tempo-Knoten von Schlägen in Sekunden integriert; ein Tempowechsel ändert also, wie lange die Takte danach dauern.</li>
-      <li><strong>Taktartwechsel</strong> ändern ab diesem Takt, wie viele Schläge jeder Takt enthält; Lineal, Taktnummerierung und Taktlängen-Rechnung in jedem Editor folgen der Map.</li>
-      <li>Das <strong>BPM</strong>-Feld der Symbolleiste bearbeitet den Tempo-Knoten bei Takt 1; das Taktart-Feld der Symbolleiste bearbeitet die effektive Taktart am Liedanfang. Beide behalten ihr bisheriges Verhalten für Lieder ohne zusätzliche Knoten.</li>
+      <li><strong>Taktartwechsel</strong> ändern ab diesem Takt entsprechend Zähler und Nenner, wie viele Viertelschläge jeder Takt enthält; Linealstriche, Taktnummerierung, Rasterlinien, Taktlängen-Rechnung und Bearbeitung in jedem Editor folgen der Map.</li>
+      <li>Das <strong>BPM</strong>-Feld der Symbolleiste bearbeitet den Tempo-Knoten bei Takt 1; die Taktart-Auswahl der Symbolleiste bearbeitet die effektive Taktart am Liedanfang – wählen Sie eine Voreinstellung oder <strong>Benutzerdefiniert…</strong>, um Zähler (1–32) und Nenner (1 / 2 / 4 / 8 / 16) festzulegen. Beide wirken sofort und sind widerrufbar.</li>
       <li>Projekte mit einem einzigen Tempo verhalten sich genau wie zuvor – die Map ist dann einfach ein Knoten bei Takt 1. Landen beim Anwenden zwei Knoten im Dialog auf derselben Startposition, gewinnt der letzte; Positionen über das Liedende hinaus werden auf das Lied begrenzt.</li>
       <li>Akkordmarkierungen, Clips, Abschnitte und die Tempo-/Taktart-Maps werden alle in der Projektdatei gespeichert; Tempo- und Taktartwechsel werden auch vom MIDI-Export und Audioexport berücksichtigt (siehe <a href="export.html">Audioexport, Stems &amp; Mastering</a>).</li>
     </ul>
@@ -296,7 +296,7 @@
       <a class="prev" href="performance.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Ausdruck, Rhythmuswerkzeuge &amp; Akkorde</span></a>
       <a class="next" href="transport.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Wiedergabe, Loop &amp; Metronom</span></a>
     </nav>
-<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.6 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.7 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

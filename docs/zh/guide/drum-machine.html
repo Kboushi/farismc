@@ -51,13 +51,13 @@
       <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
-      <a href="new-features.html">新功能指南（v1.0–v1.3.6）</a>
+      <a href="new-features.html">新功能指南（v1.0–v1.3.7）</a>
     </nav>
   </aside>
   <main class="content">
 <p class="crumb"><a href="../index.html">文档首页</a> / 步进鼓机（鼓组轨）</p>
     <h1>步进鼓机（鼓组轨）</h1>
-    <p class="lead">步进鼓机（Step Sequencer）用来编写鼓组轨的节奏：纵轴是 24 种鼓件，横轴是每小节 16 个十六分音符步进格。你只需点击格子即可打上或取消鼓点，按住拖动可以连续涂抹，右键还能把整个小节的节奏一键复制到其他小节。</p>
+    <p class="lead">步进鼓机（Step Sequencer）用来编写鼓组轨的节奏：纵轴是 24 种鼓件，横轴是每小节的步进格（4/4 为 16 个十六分音符格，其他拍号为「分子 × 16 / 分母」格）。你只需点击格子即可打上或取消鼓点，按住拖动可以连续涂抹，右键还能把整个小节的节奏一键复制到其他小节。</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -85,7 +85,7 @@
           <tr><td>标尺</td><td>Bar 17、Bar 18…</td><td>顶部标尺按小节标示位置。点击或拖动标尺可移动播放头。</td></tr>
           <tr><td>角落标签</td><td>Drum \ Bar</td><td>提示行是鼓件、列是小节。</td></tr>
           <tr><td>鼓件名称列</td><td>Kick、Snare、Closed Hat…</td><td>每行一种鼓件，右侧 #1–#24 为行序号。点击名称可试听该鼓件（力度 110）。</td></tr>
-          <tr><td>步进格</td><td>—</td><td>每小节 16 格（每格 1/16 音符）。亮起的彩色格子表示该位置有鼓点；不同鼓件有不同颜色。</td></tr>
+          <tr><td>步进格</td><td>—</td><td>每小节有「分子 × 16 / 分母」格（4/4 为 16 格、3/4 与 6/8 为 12 格、7/8 为 14 格；每格 1/16 音符）。亮起的彩色格子表示该位置有鼓点；不同鼓件有不同颜色。</td></tr>
           <tr><td>吸附下拉框</td><td>Snap 1/16</td><td>与钢琴卷帘共用，但步进鼓机的格子固定为 1/16，不受该选项影响。</td></tr>
           <tr><td>底部鼓垫</td><td>Drum Pads</td><td>24 个鼓垫，与鼓件一一对应，可用电脑键盘或鼠标触发，详见 <a href="keyboard.html#pads">鼓垫</a>。</td></tr>
         </tbody>
@@ -168,7 +168,7 @@
       <li><strong>移动播放头</strong>：点击或拖动顶部小节标尺；按 <kbd>Return</kbd> 回到乐曲开头。</li>
       <li><strong>试听鼓件</strong>：点击左侧鼓件名称；或点击底部对应的鼓垫（鼓垫的键盘与鼠标操作见 <a href="keyboard.html#pads">鼓垫</a>）。</li>
       <li><strong>滚动</strong>：拖动横向滚动条查看后面的小节，拖动纵向滚动条查看下面几行鼓件（#13 吊镲之后需向下滚动）。</li>
-      <li><strong>不支持时间轴缩放</strong>：步进鼓机的格子固定为每小节 16 格，点击标题栏缩放按钮或 <kbd>⌘=</kbd> / <kbd>⌘-</kbd> 时状态栏会提示「步进鼓机不支持缩放时间轴（The step sequencer does not support timeline zooming）」。</li>
+      <li><strong>不支持时间轴缩放</strong>：步进鼓机的格子数跟随拍号（每小节「分子 × 16 / 分母」格，每格 1/16），点击标题栏缩放按钮或 <kbd>⌘=</kbd> / <kbd>⌘-</kbd> 时状态栏会提示「步进鼓机不支持缩放时间轴（The step sequencer does not support timeline zooming）」。</li>
     </ul>
 
     <h2 id="time-signature">7. 拍号与小节数的影响</h2>
@@ -189,7 +189,7 @@
         <thead><tr><th>方面</th><th>步进鼓机（鼓组轨）</th><th>钢琴卷帘（旋律轨）</th></tr></thead>
         <tbody>
           <tr><td>行</td><td>固定 24 种鼓件</td><td>MIDI 音高 C-1 ～ G8</td></tr>
-          <tr><td>列</td><td>每小节 16 格，固定 1/16</td><td>按帧缩放，吸附可选 1/16、1/8、1/4</td></tr>
+          <tr><td>列</td><td>每小节「分子 × 16 / 分母」格，每格 1/16</td><td>按帧缩放，吸附可选 1/16、1/8、1/4</td></tr>
           <tr><td>鼓点长度 / 力度</td><td>固定 1/16 长度、力度 110</td><td>可拖动调整长度与力度（1–127）</td></tr>
           <tr><td>复制方式</td><td>右键小节 → 复制到其他小节</td><td>选中音符后 ⌘C / ⌘V 或 ⌘D</td></tr>
           <tr><td>缩放时间轴</td><td>不支持</td><td>支持</td></tr>
@@ -219,7 +219,7 @@
       <a class="prev" href="piano-roll.html"><span class="lbl">← 上一章</span><span class="ttl">钢琴卷帘（旋律轨）</span></a>
       <a class="next" href="keyboard.html"><span class="lbl">下一章 →</span><span class="ttl">虚拟键盘、鼓垫与电脑键盘</span></a>
     </nav>
-<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.6 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.7 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

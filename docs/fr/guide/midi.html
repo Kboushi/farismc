@@ -51,7 +51,7 @@
       <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
-      <a href="new-features.html">Nouveautés v1.0–v1.3.6</a>
+      <a href="new-features.html">Nouveautés v1.0–v1.3.7</a>
     </nav>
   </aside>
   <main class="content">
@@ -100,7 +100,7 @@
         <tbody>
           <tr><td>Format de fichier</td><td>SMF Type 1 (format multipiste), résolution 480 PPQ, chaque événement exprime son intervalle de temps par une valeur de longueur variable (VLQ).</td></tr>
           <tr><td>Carte de tempo</td><td>Écrit un méta-événement Set Tempo pour chaque nœud de la <a href="arrange.html#tempo">carte de tempo</a> (microsecondes par temps = 60 000 000 ÷ BPM) : le tempo de base en mesure 1 plus chaque changement de tempo ajouté dans Arrange → Tempo &amp; meter map…, chacun à sa propre position en ticks.</td></tr>
-          <tr><td>Carte de signature rythmique</td><td>Écrit un méta-événement Time Signature pour chaque nœud de la carte de signature rythmique : la signature de base en mesure 1 plus chaque changement ultérieur, placé à la mesure où il commence (FarisMC prend en charge 4/4, 3/4, 2/4, 5/4 et 6/4).</td></tr>
+<tr><td>Carte de signature rythmique</td><td>Écrit un méta-événement Time Signature pour chaque nœud de la carte de signature rythmique : la signature de base en mesure 1 plus chaque changement ultérieur, placé à la mesure où il commence (FarisMC exporte 4/4, 3/4, 2/4, 5/4, 6/4, 6/8, 7/8, 9/8, 12/8, 2/2 et toute signature personnalisée avec numérateur 1–32 et dénominateur 1 / 2 / 4 / 8 / 16).</td></tr>
           <tr><td>Marqueurs de section</td><td>Chaque <a href="arrange.html#sections">marqueur de section</a> est écrit dans la piste de tempo comme méta-événement Marker à la mesure où il commence, en utilisant son nom affiché (par ex. « Verse 1 », « Chorus », ou l'étiquette par défaut de son type). Les symboles d'accords du Chord Editor ne sont pas écrits.</td></tr>
           <tr><td>Pistes</td><td>Chaque piste du projet (piste mélodique, batterie et audio) génère un bloc de piste MIDI, dans l'ordre de la liste des pistes. Les bus et les pistes de retour (Return) servent au mixage et ne sont pas exportés. Les pistes audio sont conservées comme des emplacements : leur bloc ne contient que le nom de la piste et un Program Change par défaut, sans notes.</td></tr>
           <tr><td>Nom de piste</td><td>Le nom de la piste est écrit dans un méta-événement Track Name (UTF-8, 127 octets maximum), par exemple <code>Vocal</code>, <code>Drums · Rap Beat</code>.</td></tr>
@@ -162,7 +162,7 @@
           <tr><td>Plage mélodique</td><td>La hauteur des notes mélodiques doit se situer entre <strong>C1 et C7 (numéros MIDI 24 à 96)</strong> ; les notes hors de cette plage sont ignorées et comptées dans les notes ignorées.</td></tr>
           <tr><td>Vélocité</td><td>La vélocité d'origine est conservée (1–127) et peut être modifiée ensuite dans la barre de vélocité du piano roll (voir <a href="piano-roll.html">Piano roll</a>).</td></tr>
           <tr><td>Durée et position</td><td>Les ticks sont convertis en « temps » selon la résolution (PPQ) du fichier ; la durée d'une note est au minimum de 0,05 temps.</td></tr>
-          <tr><td>Tempo et mesure</td><td>Reprend le premier Set Tempo et la mesure prise en charge du fichier (parmi 4/4, 3/4, 2/4, 5/4, 6/4 ; sinon 4/4). Seule la première valeur de tempo est utilisée : les changements de tempo ultérieurs du fichier ne sont pas importés. Actif uniquement lors du remplacement complet d'un projet vierge.</td></tr>
+<tr><td>Tempo et mesure</td><td>Reprend le premier Set Tempo et la première signature valide du fichier (4/4, 3/4, 2/4, 5/4, 6/4, 6/8, 7/8, 9/8, 12/8 ou 2/2, ou toute signature personnalisée avec numérateur 1–32 et dénominateur 1 / 2 / 4 / 8 / 16 ; sinon 4/4). La durée de la mesure est calculée par numérateur × 4 / dénominateur. Seule la première valeur de tempo est utilisée : les changements de tempo ultérieurs du fichier ne sont pas importés. Actif uniquement lors du remplacement complet d'un projet vierge.</td></tr>
           <tr><td>Nombre de mesures</td><td>Lors du remplacement complet, calculé par « position de fin de la dernière note ÷ temps par mesure » arrondi à l'entier supérieur, limité à 1–256 mesures ; lors d'un ajout, le nombre de mesures du projet actuel est seulement étendu (256 mesures au maximum).</td></tr>
           <tr><td>Réglages de piste conservés tels quels</td><td>Les nouvelles pistes importées utilisent les paramètres de mixage par défaut (volume 80 % pour les pistes mélodiques, 90 % pour les pistes batterie, panoramique centré, sans effet, sans égalisation, sans automatisation) ; aucune information de volume / panoramique / effet du fichier MIDI n'est reprise.</td></tr>
         </tbody>
@@ -249,7 +249,7 @@
       <a class="prev" href="automation.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Courbes d'automatisation</span></a>
       <a class="next" href="export.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Export audio, stems &amp; mastering</span></a>
     </nav>
-<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.6 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.7 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

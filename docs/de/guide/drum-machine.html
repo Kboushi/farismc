@@ -51,13 +51,13 @@
       <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
-      <a href="new-features.html">Neuerungen in v1.0–v1.3.6</a>
+      <a href="new-features.html">Neuerungen in v1.0–v1.3.7</a>
     </nav>
   </aside>
   <main class="content">
 <p class="crumb"><a href="../index.html">Dokumentation</a> / Step-Sequenzer (Drum-Spuren)</p>
     <h1>Step-Sequenzer (Drum-Spuren)</h1>
-    <p class="lead">Der Step-Sequenzer (Step Sequencer) dient zum Programmieren der Rhythmen von Drum-Spuren: Die vertikale Achse zeigt 24 Schlagzeugteile, die horizontale pro Takt 16 Sechzehntel-Schrittfelder. Sie klicken nur in die Felder, um Drum-Hits zu setzen oder zu entfernen, können mit Gedrückt-Halten und Ziehen fortlaufend „malen“ und per Rechtsklick den Rhythmus eines ganzen Takts mit einem Klick auf andere Takte übertragen.</p>
+    <p class="lead">Der Step-Sequenzer (Step Sequencer) dient zum Programmieren der Rhythmen von Drum-Spuren: Die vertikale Achse zeigt 24 Schlagzeugteile, die horizontale pro Takt die Schrittfelder (in 4/4 16 Sechzehntel-Schrittfelder; in anderen Taktarten Zähler × 16 / Nenner Felder). Sie klicken nur in die Felder, um Drum-Hits zu setzen oder zu entfernen, können mit Gedrückt-Halten und Ziehen fortlaufend „malen“ und per Rechtsklick den Rhythmus eines ganzen Takts mit einem Klick auf andere Takte übertragen.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -85,7 +85,7 @@
           <tr><td>Lineal</td><td>Bar 17, Bar 18 …</td><td>Das Lineal oben kennzeichnet die Positionen nach Takten. Durch Klicken oder Ziehen auf dem Lineal bewegen Sie den Abspielkopf.</td></tr>
           <tr><td>Ecken-Etikett</td><td>Drum \ Bar</td><td>Zeigt an, dass die Zeilen Schlagzeugteile und die Spalten Takte sind.</td></tr>
           <tr><td>Spalte der Schlagzeugnamen</td><td>Kick, Snare, Closed Hat …</td><td>Jede Zeile steht für ein Schlagzeugteil, rechts daneben #1–#24 als Zeilennummer. Ein Klick auf den Namen spielt das Teil an (Anschlagstärke 110).</td></tr>
-          <tr><td>Schrittfelder</td><td>—</td><td>16 Felder pro Takt (je 1/16-Note). Aufleuchtende farbige Felder zeigen einen Drum-Hit an dieser Position; verschiedene Schlagzeugteile haben unterschiedliche Farben.</td></tr>
+          <tr><td>Schrittfelder</td><td>—</td><td>Jeder Takt hat Zähler × 16 / Nenner Felder (16 in 4/4, 12 in 3/4 und 6/8, 14 in 7/8; jedes Feld ist eine 1/16-Note). Beleuchtete farbige Felder markieren Drum-Hits; verschiedene Schlagzeugteile haben verschiedene Farben.</td></tr>
           <tr><td>Snap-Auswahlfeld</td><td>Snap 1/16</td><td>Wird mit dem Klavierrollen-Editor geteilt, die Felder des Step-Sequenzers sind jedoch fest auf 1/16 eingestellt und werden von dieser Option nicht beeinflusst.</td></tr>
           <tr><td>Drum-Pads unten</td><td>Drum Pads</td><td>24 Drum-Pads, die eins zu eins den Schlagzeugteilen entsprechen und per Computertastatur oder Maus ausgelöst werden; Details unter <a href="keyboard.html#pads">Drum-Pads</a>.</td></tr>
         </tbody>
@@ -168,7 +168,7 @@
       <li><strong>Abspielkopf bewegen</strong>: Klicken oder ziehen Sie auf das Takt-Lineal oben; mit <kbd>Return</kbd> springen Sie an den Stückanfang.</li>
       <li><strong>Schlagzeugteile anhören</strong>: Klicken Sie auf den Namen links oder auf das entsprechende Drum-Pad unten (Tastatur- und Mausbedienung der Pads siehe <a href="keyboard.html#pads">Drum-Pads</a>).</li>
       <li><strong>Scrollen</strong>: Ziehen Sie die horizontale Bildlaufleiste, um spätere Takte zu sehen, und die vertikale, um die unteren Schlagzeugzeilen zu sehen (ab #13 Crash müssen Sie nach unten scrollen).</li>
-      <li><strong>Kein Zeitleisten-Zoom</strong>: Die Felder des Step-Sequenzers sind fest auf 16 Felder pro Takt eingestellt. Klicken Sie auf die Zoom-Schaltflächen der Kopfzeile oder drücken Sie <kbd>⌘=</kbd> / <kbd>⌘-</kbd>, meldet die Statusleiste „The step sequencer does not support timeline zooming“ (Der Step-Sequenzer unterstützt kein Zoomen der Zeitachse).</li>
+      <li><strong>Kein Zeitleisten-Zoom</strong>: Die Schrittfelder des Step-Sequenzers folgen der Taktart (Zähler × 16 / Nenner Felder pro Takt, je 1/16). Klicken Sie auf die Zoom-Schaltflächen der Kopfzeile oder drücken Sie <kbd>⌘=</kbd> / <kbd>⌘-</kbd>, meldet die Statusleiste „The step sequencer does not support timeline zooming“.</li>
     </ul>
 
     <h2 id="time-signature">7. Auswirkungen von Taktart und Taktanzahl</h2>
@@ -189,7 +189,7 @@
         <thead><tr><th>Aspekt</th><th>Step-Sequenzer (Drum-Spuren)</th><th>Klavierrollen-Editor (Melodiespuren)</th></tr></thead>
         <tbody>
           <tr><td>Zeilen</td><td>Fest 24 Schlagzeugteile</td><td>MIDI-Tonhöhen C-1 – G8</td></tr>
-          <tr><td>Spalten</td><td>16 Felder pro Takt, fest 1/16</td><td>Skaliert mit der Zoomstufe, Snap wählbar 1/16, 1/8, 1/4</td></tr>
+          <tr><td>Spalten</td><td>Zähler × 16 / Nenner Felder pro Takt, je 1/16</td><td>Skaliert mit der Zoomstufe, Snap wählbar 1/16, 1/8, 1/4</td></tr>
           <tr><td>Hit-Länge / Anschlagstärke</td><td>Feste Länge 1/16, Anschlagstärke 110</td><td>Länge und Anschlagstärke (1–127) per Ziehen anpassbar</td></tr>
           <tr><td>Kopierweise</td><td>Rechtsklick auf Takt → in andere Takte kopieren</td><td>Noten auswählen und ⌘C / ⌘V oder ⌘D</td></tr>
           <tr><td>Zeitleisten-Zoom</td><td>Nicht unterstützt</td><td>Unterstützt</td></tr>
@@ -219,7 +219,7 @@
       <a class="prev" href="piano-roll.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Klavierrollen-Editor (Melodiespuren)</span></a>
       <a class="next" href="keyboard.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Virtuelles Klavier, Drum-Pads &amp; Computertastatur</span></a>
     </nav>
-<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.6 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.7 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

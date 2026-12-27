@@ -51,7 +51,7 @@
       <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
-      <a href="new-features.html">新功能指南（v1.0–v1.3.6）</a>
+      <a href="new-features.html">新功能指南（v1.0–v1.3.7）</a>
     </nav>
   </aside>
   <main class="content">
@@ -252,7 +252,7 @@
         <thead><tr><th>对话框区域</th><th>详细信息</th></tr></thead>
         <tbody>
           <tr><td>速度映射（40–240 BPM，最多 8 个节点，位置精确到拍）</td><td>含 <strong>Start position</strong>、<strong>BPM</strong> 和 <strong>Transition to next</strong> 三列的表格。<strong>Start position</strong> 由小节框与拍框组成（精确到 0.01 拍、步进 0.25 拍，上限随小节拍数变化），可让节点从小节内任意拍位开始；第一行固定在第 1 小节第 0 拍，设定基础速度（与工具栏 BPM 框的值相同）。<strong>Add tempo node</strong> 新建一行：默认位于最后一个节点后一小节（限制在乐曲内），沿用最后一个节点的 BPM——随后编辑其起始位置和 BPM。<strong>Remove tempo node</strong> 删除高亮行；第 1 小节行不可删除。</td></tr>
-          <tr><td>拍号映射（按小节，最多 8 个变化节点）</td><td>含 <strong>Start bar</strong> 和 <strong>Time Signature</strong> 两列的表格。可选拍号为 4/4、3/4、2/4、5/4 和 6/4。第 1 小节行固定为工程的基础拍号；<strong>Add meter node</strong> / <strong>Remove meter node</strong> 的用法与速度按钮相同。</td></tr>
+          <tr><td>拍号映射（按小节，最多 8 个变化节点）</td><td>含 <strong>Start bar</strong> 和 <strong>Time Signature</strong> 两列的表格。拍号框可编辑：既可选择预设（4/4、3/4、2/4、5/4、6/4、6/8、7/8、9/8、12/8、2/2），也可输入任意有效拍号（分子 1–32，分母 1 / 2 / 4 / 8 / 16，例如 7/8 或 5/16）。第 1 小节行固定为工程的基础拍号；<strong>Add meter node</strong> / <strong>Remove meter node</strong> 的用法与速度按钮相同。每小节长度为「分子 × 4 / 分母」个四分音符拍（6/8 = 3、7/8 = 3.5、2/2 = 4）；网格、标尺刻度、节拍器重音、录音预备拍与位置显示都按分母拍（4 / 分母 个四分音符）计算。分子 ≥ 6 且可被 3 整除的 x/8、x/16 复拍子（6/8、9/8、12/8）每三个分母拍加重音；3/4、5/4、7/8、2/2 等其他拍号只在每小节开头加重音。</td></tr>
           <tr><td>提示行</td><td><em>Time conversion is piecewise-integrated from beats to seconds; tempo nodes can sit on any beat inside a bar, and all tracks, WAV export and MIDI export use this tempo and meter map.</em></td></tr>
           <tr><td>确定 / 取消（OK / Cancel）</td><td>确定（OK）把映射应用到歌曲并关闭对话框；取消（Cancel）放弃修改。</td></tr>
         </tbody>
@@ -262,8 +262,8 @@
     <ul class="checks">
       <li><strong>播放与播放头</strong>逐拍跟随速度变化：同样的 60 BPM 段落比 120 BPM 段落持续更久。</li>
       <li><strong>基于时间的换算</strong>——秒数显示、循环计时、音频导出长度、MIDI 导出计时、音频片段长度与拉伸——跨速度节点按分段积分从拍换算到秒，因此速度变化会改变其后小节持续的时间。</li>
-      <li><strong>拍号变化</strong>从该小节起改变每小节包含的拍数；每个编辑器中的标尺、小节编号和小节长度运算都遵循该映射。</li>
-      <li>工具栏 <strong>BPM</strong> 框编辑第 1 小节的速度节点；工具栏拍号框编辑乐曲起点的有效拍号。对于没有额外节点的歌曲，它们保持原有行为。</li>
+      <li><strong>拍号变化</strong>从该小节起按分子与分母改变每小节包含的四分音符拍数；每个编辑器中的标尺刻度、小节编号、网格线、小节长度运算和编辑操作都遵循该映射。</li>
+      <li>工具栏 <strong>BPM</strong> 框编辑第 1 小节的速度节点；工具栏拍号选择器编辑乐曲起点的有效拍号——可选择预设，也可选 <strong>自定义…</strong> 设置分子（1–32）与分母（1 / 2 / 4 / 8 / 16）。两者都立即生效并可撤销。</li>
       <li>以单一速度保存的工程行为与以前完全相同——映射只是第 1 小节的一个节点。如果应用时对话框中有两个节点位于同一起始位置，后者生效；超出乐曲末尾的位置会被钳制到乐曲内。</li>
       <li>和弦标记、片段、段落以及速度 / 拍号映射都保存在工程文件中；MIDI 导出和音频导出同样遵循速度和拍号变化（见 <a href="export.html">导出音频、分轨与母带</a>）。</li>
     </ul>
@@ -296,7 +296,7 @@
       <a class="prev" href="performance.html"><span class="lbl">← 上一章</span><span class="ttl">表情、节奏工具与和弦</span></a>
       <a class="next" href="transport.html"><span class="lbl">下一章 →</span><span class="ttl">播放、循环与节拍器</span></a>
     </nav>
-<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.6 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.7 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

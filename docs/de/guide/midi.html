@@ -51,7 +51,7 @@
       <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
-      <a href="new-features.html">Neuerungen in v1.0–v1.3.6</a>
+      <a href="new-features.html">Neuerungen in v1.0–v1.3.7</a>
     </nav>
   </aside>
   <main class="content">
@@ -100,7 +100,7 @@
         <tbody>
           <tr><td>Dateiformat</td><td>SMF Type 1 (Mehrspurformat), Auflösung 480 PPQ; jedes Event nutzt eine variable Längenangabe (VLQ) für das Zeitintervall.</td></tr>
           <tr><td>Tempo-Map</td><td>Schreibt für jeden Knoten der <a href="arrange.html#tempo">Tempo-Map</a> ein Set-Tempo-Meta-Event (Mikrosekunden pro Schlag = 60.000.000 ÷ BPM): das Grundtempo in Takt 1 sowie jede in Arrange → Tempo &amp; meter map… hinzugefügte Tempoänderung, jeweils an ihrer eigenen Tick-Position.</td></tr>
-          <tr><td>Taktart-Map</td><td>Schreibt für jeden Knoten der Taktart-Map ein Time-Signature-Meta-Event: die Grundtaktart in Takt 1 sowie jeden späteren Wechsel, platziert in dem Takt, in dem er beginnt (FarisMC unterstützt 4/4, 3/4, 2/4, 5/4, 6/4).</td></tr>
+<tr><td>Taktart-Map</td><td>Schreibt für jeden Knoten der Taktart-Map ein Time-Signature-Meta-Event: die Grundtaktart in Takt 1 sowie jeden späteren Wechsel, platziert in dem Takt, in dem er beginnt (FarisMC exportiert 4/4, 3/4, 2/4, 5/4, 6/4, 6/8, 7/8, 9/8, 12/8, 2/2 und jede benutzerdefinierte Taktart mit Zähler 1–32 und Nenner 1 / 2 / 4 / 8 / 16).</td></tr>
           <tr><td>Abschnittsmarkierungen</td><td>Jede <a href="arrange.html#sections">Abschnittsmarkierung</a> wird als Marker-Meta-Event in dem Takt, in dem sie beginnt, in die Tempospur geschrieben, und zwar mit ihrem Anzeigenamen (z. B. „Verse 1“, „Chorus“ oder der Standardbezeichnung ihrer Art). Akkordsymbole aus dem Akkorde-Editor werden nicht geschrieben.</td></tr>
           <tr><td>Spur</td><td>Jede Spur des Projekts (Melodie-, Drum- und Audiospuren) erzeugt in der Reihenfolge der Spurenliste einen MIDI-Spurblock. Busse und Returns dienen nur dem Mixing und werden nicht exportiert. Audiospuren bleiben als Platzhalter erhalten: Ihr Block enthält nur Spurname und ein Standard-Program-Change, aber keine Noten.</td></tr>
           <tr><td>Spurname</td><td>Der Spurname wird als Track-Name-Meta-Event geschrieben (UTF-8, höchstens 127 Bytes), zum Beispiel <code>Vocal</code> oder <code>Drums · Rap Beat</code>.</td></tr>
@@ -162,7 +162,7 @@
           <tr><td>Tonumfang der Melodien</td><td>Melodienoten müssen im Bereich <strong>C1–C7 (MIDI-Nummern 24–96)</strong> liegen; Noten außerhalb dieses Bereichs werden ignoriert und mitgezählt.</td></tr>
           <tr><td>Anschlagstärke</td><td>Die ursprüngliche Anschlagstärke (1–127) bleibt erhalten und kann im Velocity-Bereich des Klavierrollen-Editors weiter bearbeitet werden (siehe <a href="piano-roll.html">Klavierrollen-Editor</a>).</td></tr>
           <tr><td>Länge und Position</td><td>Ticks werden anhand der Auflösung der Datei (PPQ) in „Schläge“ umgerechnet; Noten sind mindestens 0,05 Schläge lang.</td></tr>
-          <tr><td>Tempo und Taktart</td><td>Übernommen werden das erste Set Tempo und die erste unterstützte Taktart (eine von 4/4, 3/4, 2/4, 5/4, 6/4, sonst 4/4). Es gilt nur der erste Tempowert; spätere Tempowechsel in der Datei werden nicht importiert. Wirksam wird dies nur beim vollständigen Ersatz eines leeren Projekts.</td></tr>
+<tr><td>Tempo und Taktart</td><td>Übernommen werden das erste Set Tempo und die erste gültige Taktart (4/4, 3/4, 2/4, 5/4, 6/4, 6/8, 7/8, 9/8, 12/8 oder 2/2 bzw. jede benutzerdefinierte Taktart mit Zähler 1–32 und Nenner 1 / 2 / 4 / 8 / 16; sonst 4/4). Die Taktlänge wird aus Zähler × 4 / Nenner berechnet. Es gilt nur der erste Tempowert; spätere Tempowechsel in der Datei werden nicht importiert. Wirksam wird dies nur beim vollständigen Ersatz eines leeren Projekts.</td></tr>
           <tr><td>Taktanzahl</td><td>Beim vollständigen Ersatz wird „Endposition der letzten Note ÷ Schläge pro Takt“ aufgerundet und auf 1–256 Takte begrenzt; beim Anhängen wird die Taktanzahl des aktuellen Projekts nur erweitert (höchstens 256 Takte).</td></tr>
           <tr><td>Unverändert übernommene Spureinstellungen</td><td>Neu importierte Spuren nutzen die Standard-Mixparameter (Melodiespur Lautstärke 80 %, Drum-Spur 90 %, Panorama mittig, keine Effekte, kein EQ, keine Automation) und übernehmen keinerlei Lautstärke-, Panorama- oder Effektinformationen aus der MIDI-Datei.</td></tr>
         </tbody>
@@ -249,7 +249,7 @@
       <a class="prev" href="automation.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Automationskurven</span></a>
       <a class="next" href="export.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Audioexport, Stems &amp; Mastering</span></a>
     </nav>
-<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.6 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.7 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

@@ -51,7 +51,7 @@
       <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
-      <a href="new-features.html">What's New in v1.0–v1.3.6</a>
+      <a href="new-features.html">What's New in v1.0–v1.3.7</a>
     </nav>
   </aside>
   <main class="content">
@@ -252,7 +252,7 @@
         <thead><tr><th>Part of the dialog</th><th>Details</th></tr></thead>
         <tbody>
           <tr><td>Tempo map (40–240 BPM, up to 8 nodes, beat-accurate positions)</td><td>Table with <strong>Start position</strong>, <strong>BPM</strong> and <strong>Transition to next</strong> columns. <strong>Start position</strong> pairs a bar box with a beat box (0.01-beat precision, 0.25-beat step, clamped to the bar's length), so a node can start on any beat within the bar; the first row is fixed at bar 1, beat 0 and sets the base tempo (the same value as the toolbar's BPM box). <strong>Add tempo node</strong> creates a new row: by default one bar after the last node (clamped inside the song), with the last node's BPM — then edit its start position and BPM. <strong>Remove tempo node</strong> deletes the highlighted row; the bar-1 row cannot be removed.</td></tr>
-          <tr><td>Time-signature map (by bar, up to 8 change nodes)</td><td>Table with <strong>Start bar</strong> and <strong>Time Signature</strong> columns. Available signatures are 4/4, 3/4, 2/4, 5/4 and 6/4. The bar-1 row is fixed to the project's base signature; <strong>Add meter node</strong> / <strong>Remove meter node</strong> work like the tempo buttons.</td></tr>
+          <tr><td>Time-signature map (by bar, up to 8 change nodes)</td><td>Table with <strong>Start bar</strong> and <strong>Time Signature</strong> columns. The combo box is editable: choose a preset (4/4, 3/4, 2/4, 5/4, 6/4, 6/8, 7/8, 9/8, 12/8, 2/2) or type any valid signature with numerator 1–32 and denominator 1, 2, 4, 8 or 16 (for example 7/8 or 5/16). The bar-1 row is fixed to the project's base signature; <strong>Add meter node</strong> / <strong>Remove meter node</strong> work like the tempo buttons. A bar lasts numerator × 4 / denominator quarter-note beats (6/8 = 3, 7/8 = 3.5, 2/2 = 4); grids, ruler ticks, metronome accents, recording count-in and the position display all use the denominator beat (4 / denominator quarter notes). In compound x/8 and x/16 meters with numerator ≥ 6 and divisible by 3 (6/8, 9/8, 12/8), the metronome accents every three denominator beats; other signatures such as 3/4, 5/4, 7/8 and 2/2 accent only the bar start.</td></tr>
           <tr><td>Hint line</td><td><em>Time conversion is piecewise-integrated from beats to seconds; tempo nodes can sit on any beat inside a bar, and all tracks, WAV export and MIDI export use this tempo and meter map.</em></td></tr>
           <tr><td>OK / Cancel</td><td>OK applies the map to the song and closes the dialog; Cancel discards the edits.</td></tr>
         </tbody>
@@ -262,8 +262,8 @@
     <ul class="checks">
       <li><strong>Playback and the playhead</strong> follow the tempo changes beat by beat: the same bar takes longer during a 60 BPM section than during a 120 BPM section.</li>
       <li><strong>Time-based conversions</strong> — seconds display, loop timing, audio export length, MIDI export timing, audio clip lengths and stretch — are integrated piecewise from beats to seconds across the tempo nodes, so a tempo change alters how long the bars after it last.</li>
-      <li><strong>Time-signature changes</strong> change how many beats each bar contains from that bar on; the ruler, bar numbering and bar-length arithmetic in every editor follow the map.</li>
-      <li>The toolbar <strong>BPM</strong> box edits the bar-1 tempo node; the toolbar time-signature box edits the effective signature at the start of the song. Both keep their existing behaviour for songs without extra nodes.</li>
+      <li><strong>Time-signature changes</strong> change how many quarter-note beats each bar contains from that bar on according to its numerator and denominator; ruler ticks, bar numbering, grid lines, bar-length arithmetic and editing in every editor follow the map.</li>
+      <li>The toolbar <strong>BPM</strong> box edits the bar-1 tempo node; the toolbar time-signature selector edits the effective signature at the start of the song — pick a preset or choose <strong>Custom…</strong> to set a numerator (1–32) and denominator (1 / 2 / 4 / 8 / 16). Both apply immediately and are undoable.</li>
       <li>Projects saved with a single tempo behave exactly as before — the map is simply one node at bar 1. If two nodes in the dialog end up on the same start position when applied, the last one wins; positions beyond the end of the song are clamped to the song.</li>
       <li>Chord markers, clips, sections and the tempo/meter maps are all stored in the project file; tempo and meter changes are also honoured by MIDI export and audio export (see <a href="export.html">Export Audio, Stems &amp; Mastering</a>).</li>
     </ul>
@@ -296,7 +296,7 @@
       <a class="prev" href="performance.html"><span class="lbl">← Previous</span><span class="ttl">Expression, Rhythm Tools &amp; Chords</span></a>
       <a class="next" href="transport.html"><span class="lbl">Next →</span><span class="ttl">Playback, Loop &amp; Metronome</span></a>
     </nav>
-<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.6 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.7 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

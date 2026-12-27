@@ -51,7 +51,7 @@
       <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
-      <a href="new-features.html">Nouveautés v1.0–v1.3.6</a>
+      <a href="new-features.html">Nouveautés v1.0–v1.3.7</a>
     </nav>
   </aside>
   <main class="content">
@@ -86,9 +86,9 @@
           <tr><td>Retour au début (Go to Start)</td><td>— (uniquement dans le menu Play)</td><td><kbd>Return</kbd></td><td>Ramène la tête de lecture au début du morceau ; si la lecture est en cours, elle reprend depuis le début.</td></tr>
           <tr><td>Boucle (Loop)</td><td>icône de boucle en flèches (cochable)</td><td><kbd>L</kbd></td><td>Lit en boucle à l'intérieur de la plage de boucle ; la plage se modifie dans les réglages (« Settings »). Lorsque la boucle est active, la boîte de dialogue Export Audio propose aussi la plage de boucle comme plage d'export.</td></tr>
           <tr><td>Tempo (BPM)</td><td>champ numérique</td><td>—</td><td>Définit le tempo de base en battements par minute (40–240). Lorsqu'une carte de tempo est utilisée, ce champ modifie le tempo de son premier nœud (mesure 1).</td></tr>
-          <tr><td>Signature rythmique (Time Signature)</td><td>liste déroulante 4/4, 3/4</td><td>—</td><td>Définit le nombre de temps par mesure. Lorsqu'une carte de signature rythmique est utilisée, ce champ modifie la signature du premier nœud (mesure 1).</td></tr>
+          <tr><td>Signature rythmique (Time Signature)</td><td>liste déroulante de préréglages : 4/4, 3/4, 2/4, 5/4, 6/4, 6/8, 7/8, 9/8, 12/8, 2/2, plus <strong>Personnalisé…</strong> (numérateur 1–32, dénominateur 1 / 2 / 4 / 8 / 16)</td><td>—</td><td>Définit la signature de base (mesure 1). Lorsqu'une carte de signature rythmique est utilisée, ce champ modifie la signature du premier nœud (mesure 1).</td></tr>
           <tr><td>Métronome (Metronome)</td><td>icône de métronome (cochable)</td><td><kbd>M</kbd></td><td>Émet un « clic » régulier pendant la lecture ; il n'est jamais enregistré dans le fichier exporté.</td></tr>
-          <tr><td>Position (Position)</td><td>texte Position 1:1:1</td><td>—</td><td>Affiche en temps réel la position de la tête de lecture : mesure : temps : double-croche.</td></tr>
+          <tr><td>Position (Position)</td><td>texte Position 1:1:1</td><td>—</td><td>Affiche en temps réel la position de la tête de lecture : mesure : temps : sous-division.</td></tr>
           <tr><td>Volume général (Master)</td><td>curseur Master</td><td>—</td><td>Contrôle le volume de sortie global (0–100 %), synchronisé avec le fader master du mixeur.</td></tr>
         </tbody>
       </table>
@@ -131,19 +131,28 @@
 
     <h2 id="ts">5. Signature rythmique (Time Signature)</h2>
     <ol class="steps">
-      <li>Cliquez sur la liste déroulante de signature de la barre d'outils (infobulle « Time Signature », soit Signature rythmique) et choisissez entre <strong>4/4</strong> et <strong>3/4</strong>.</li>
+      <li>Cliquez sur la liste déroulante de signature de la barre d'outils (infobulle « Time Signature », soit Signature rythmique) et choisissez un préréglage (<strong>4/4</strong>, <strong>3/4</strong>, <strong>2/4</strong>, <strong>5/4</strong>, <strong>6/4</strong>, <strong>6/8</strong>, <strong>7/8</strong>, <strong>9/8</strong>, <strong>12/8</strong> ou <strong>2/2</strong>), ou choisissez <strong>Personnalisé…</strong> pour définir un numérateur (1–32) et un dénominateur (1 / 2 / 4 / 8 / 16).</li>
       <li>Le changement prend effet immédiatement ; <kbd>⌘Z</kbd> permet de l'annuler.</li>
-      <li>Cette liste déroulante définit la <strong>signature de base (mesure 1)</strong>. Les changements de signature aux mesures suivantes s'ajoutent dans Arrange → Tempo &amp; meter map… et s'affichent au même endroit sur la règle (<a href="arrange.html#tempo">Carte de tempo et de signature rythmique</a>).</li>
+      <li>Cette liste déroulante définit la <strong>signature de base (mesure 1)</strong>. Les changements de signature aux mesures suivantes s'ajoutent dans Arrange → Tempo &amp; meter map… (son champ de signature est aussi modifiable) et s'affichent au même endroit sur la règle (<a href="arrange.html#tempo">Carte de tempo et de signature rythmique</a>).</li>
     </ol>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Signature</th><th>Temps par mesure</th><th>Doubles-croches par mesure</th><th>Cases par mesure dans le séquenceur pas-à-pas</th></tr></thead>
         <tbody>
-          <tr><td>4/4</td><td>4 temps</td><td>16</td><td>16 cases</td></tr>
-          <tr><td>3/4</td><td>3 temps</td><td>12</td><td>12 cases</td></tr>
-        </tbody>
+<tr><td>4/4</td><td>4 temps de noire</td><td>16</td><td>16 cases</td></tr>
+<tr><td>3/4</td><td>3 temps de noire</td><td>12</td><td>12 cases</td></tr>
+<tr><td>2/4</td><td>2 temps de noire</td><td>8</td><td>8 cases</td></tr>
+<tr><td>5/4</td><td>5 temps de noire</td><td>20</td><td>20 cases</td></tr>
+<tr><td>6/4</td><td>6 temps de noire</td><td>24</td><td>24 cases</td></tr>
+<tr><td>6/8</td><td>6 temps de croche</td><td>12</td><td>12 cases</td></tr>
+<tr><td>7/8</td><td>7 temps de croche</td><td>14</td><td>14 cases</td></tr>
+<tr><td>9/8</td><td>9 temps de croche</td><td>18</td><td>18 cases</td></tr>
+<tr><td>12/8</td><td>12 temps de croche</td><td>24</td><td>24 cases</td></tr>
+<tr><td>2/2</td><td>2 temps de blanche</td><td>16</td><td>16 cases</td></tr>
+</tbody>
       </table>
     </div>
+    <p>Les signatures personnalisées acceptent un numérateur de 1 à 32 et un dénominateur de 1, 2, 4, 8 ou 16. Une mesure dure numérateur × 4 / dénominateur temps de noire et contient donc numérateur × 16 / dénominateur doubles-croches ; par exemple 7/16 dure 1,75 temps de noire (7 pas) et 2/2 dure 4 temps de noire (16 pas).</p>
     <div class="warn">
       <span class="tag">Attention</span>Changer de signature modifie la longueur totale du morceau. Les notes et les frappes de batterie qui dépassent la nouvelle longueur <strong>sont tronquées</strong>, et la plage de boucle est elle aussi ramenée dans les limites valides ; l'affichage de la position est converti selon la nouvelle signature. Mieux vaut décider de la signature avant de commencer à composer.
     </div>
@@ -187,10 +196,10 @@
       <span class="tag">Remarque</span>Le métronome ne sonne que pendant la lecture (y compris pendant la lecture qui accompagne l'enregistrement) et <strong>n'est pas écrit dans les fichiers audio exportés</strong> (WAV, MP3 ou stems) ; son état est enregistré dans le projet. L'infobulle est « Metronome (M): audible during playback only, not included in exports » (Métronome (M) : audible uniquement pendant la lecture, non inclus dans les exports).
     </div>
 
-    <h2 id="position">8. Affichage de la position (Bar : Beat : Sixteenth)</h2>
+    <h2 id="position">8. Affichage de position (Mesure : Temps : Sous-division)</h2>
     <ul class="checks">
-      <li>Dans la barre d'outils, « Position 1:1:1 » affiche en temps réel la position de la tête de lecture, au format <strong>mesure : temps : double-croche</strong> (infobulle « Bar : Beat : Sixteenth », soit Mesure : temps : double-croche).</li>
-      <li>Les trois nombres commencent à <strong>1</strong> : <code>1:1:1</code> correspond à la mesure 1, temps 1, première double-croche ; en 4/4 il y a 16 doubles-croches par mesure, donc après <code>1:4:4</code> vient <code>2:1:1</code> ; en 3/4 il y a 12 doubles-croches par mesure, donc après <code>1:3:4</code> vient <code>2:1:1</code>.</li>
+      <li>L'indicateur « Position 1:1:1 » de la barre d'outils affiche la position de la tête de lecture en temps réel au format <strong>mesure : temps : sous-division</strong> (infobulle « Mesure : Temps : Sous-division »).</li>
+      <li>Les trois nombres commencent à <strong>1</strong>. Le nombre du milieu compte les temps de la note correspondant au dénominateur de la signature actuelle, et le dernier compte quatre sous-divisions par temps : en 4/4 et 3/4 le temps est une noire et chaque sous-division une double-croche (<code>1:4:4</code> est suivi de <code>2:1:1</code> ; en 3/4 <code>1:3:4</code> est suivi de <code>2:1:1</code>) ; en 6/8 le temps est une croche, donc une mesure compte 6 temps avec 4 sous-divisions de triples-croches chacun ; en 2/2 le temps est une blanche, donc une mesure compte 2 temps avec 4 sous-divisions de croches chacun. Les signatures personnalisées suivent la même règle.</li>
       <li>L'affichage de la position se met à jour à la pause, lorsque vous faites glisser la règle ou pendant la lecture ; les messages d'état d'opérations comme le collage de notes affichent eux aussi la position dans ce même format.</li>
     </ul>
 
@@ -237,7 +246,7 @@
           <tr><td>Le champ BPM n'affiche pas la valeur de ma carte de tempo</td><td>Le champ BPM affiche toujours le tempo du premier nœud (mesure 1). Les changements de tempo suivants sont listés dans Arrange → Tempo &amp; meter map… et affichés sur la règle de la ligne de temps (voir <a href="arrange.html#tempo">Carte de tempo et de signature rythmique</a>).</td></tr>
           <tr><td>J'ai changé le BPM mais la vitesse n'a pas changé</td><td>Le champ BPM ne s'applique qu'après avoir appuyé sur Entrée ou perdu le focus ; vérifiez aussi que la tête de lecture ne se trouve pas en dehors de la plage de boucle.</td></tr>
           <tr><td>En passant en 3/4, les notes suivantes ont disparu</td><td>Le changement de signature raccourcit le morceau et les notes qui dépassent la nouvelle longueur sont tronquées. Appuyez sur <kbd>⌘Z</kbd> pour annuler le changement de signature.</td></tr>
-          <tr><td>L'affichage de position ne correspond pas à ce que j'attendais</td><td>Le format est « mesure : temps : double-croche », les trois nombres commencent à 1 et dépendent de la signature actuelle (16 pas par mesure en 4/4, 12 pas par mesure en 3/4).</td></tr>
+          <tr><td>L'affichage de position ne correspond pas à ce que j'attendais</td><td>Le format est « mesure : temps : sous-division » avec quatre sous-divisions par temps ; l'unité de temps suit le dénominateur de la signature (noires en 4/4 et 3/4, croches en 6/8 et 7/8, blanches en 2/2), donc 4/4 compte 16 doubles-croches par mesure, 3/4 en compte 12 et 7/8 affiche 7 temps de croche par mesure.</td></tr>
           <tr><td>Le fichier exporté est plus faible après avoir bougé le curseur Master</td><td>Le volume général s'applique au résultat exporté. Remettez-le à 100 % ou relancez l'export. Si vous avez utilisé File → Mastering… avec une cible de loudness, vérifiez l'analyse pré-export dans la boîte de dialogue Export Audio (<a href="export.html#analysis">Analyse pré-export</a>).</td></tr>
         </tbody>
       </table>
@@ -247,7 +256,7 @@
       <a class="prev" href="arrange.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Arrangement, clips, marqueurs &amp; carte de tempo</span></a>
       <a class="next" href="instruments.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Instruments, effets &amp; extensions</span></a>
     </nav>
-<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.6 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.7 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

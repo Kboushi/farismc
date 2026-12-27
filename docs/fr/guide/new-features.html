@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nouveautés v1.0–v1.3.6 · Guide FarisMC</title>
+<title>Nouveautés v1.0–v1.3.7 · Guide FarisMC</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -51,13 +51,13 @@
       <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
-      <a class="active" href="new-features.html">Nouveautés v1.0–v1.3.6</a>
+      <a class="active" href="new-features.html">Nouveautés v1.0–v1.3.7</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">Documentation</a> / Nouveautés v1.0–v1.3.6</p>
-    <h1>Nouveautés v1.0–v1.3.6</h1>
-    <p class="lead">Ce chapitre rassemble toutes les fonctions ajoutées à FarisMC depuis la v0.9.0 — de l'hôte de plugins, la bibliothèque d'assets et les outils de synchronisation de la v1.0 aux packs d'extension déclaratifs (v1.1), puis à l'analyse audio, au nettoyage du bruit d'enregistrement, au chant naturel par phrase et au lasso de la grille de batterie en v1.2–v1.2.3, puis au panneau d'enregistrement minimaliste, à la guitare acoustique, aux macros de timbre et à l'édition de forme d'onde des extraits en v1.2.4 — avec les chemins de menus exacts et des instructions pas à pas. La dernière section présente la mise à niveau pro : rampes de tempo visuelles, automatisation douce, compensation de latence des plugins, dither TPDF, correspondance avec une référence de mastering et sons intégrés plus riches. Une deuxième vague de la mise à niveau pro ajoute le montage de prises multiples, les courbes d’automatisation Bézier, l’écoute à faible latence avec tampons au choix et l’export WAV / stems suréchantillonné. La v1.3.2 permet aussi aux nœuds de changement de tempo de commencer sur n'importe quel temps d'une mesure (mesure + temps, précision 0,01 temps). v1.3.3 ajoute l'export FLAC, AIFF et OGG, un débit MP3 / OGG au choix et une boîte de progression d'export annulable. La v1.3.4 réorganise le panneau d'enregistrement en onglets Simple / Pro avec boutons rotatifs et affine la dérive de hauteur de Natural. La v1.3.5 ajoute un bouton rapide <strong>＋ Ajouter une mesure</strong> avec une boîte pour la position et le nombre, porte la limite à 256 mesures, adapte les libellés de la grille de batterie à chaque langue et rend les états M / S actifs évidents.</p>
+<p class="crumb"><a href="../index.html">Documentation</a> / Nouveautés v1.0–v1.3.7</p>
+    <h1>Nouveautés v1.0–v1.3.7</h1>
+    <p class="lead">Ce chapitre rassemble toutes les fonctions ajoutées à FarisMC depuis la v0.9.0 — de l'hôte de plugins, la bibliothèque d'assets et les outils de synchronisation de la v1.0 aux packs d'extension déclaratifs (v1.1), puis à l'analyse audio, au nettoyage du bruit d'enregistrement, au chant naturel par phrase et au lasso de la grille de batterie en v1.2–v1.2.3, puis au panneau d'enregistrement minimaliste, à la guitare acoustique, aux macros de timbre et à l'édition de forme d'onde des extraits en v1.2.4 — avec les chemins de menus exacts et des instructions pas à pas. La dernière section présente la mise à niveau pro : rampes de tempo visuelles, automatisation douce, compensation de latence des plugins, dither TPDF, correspondance avec une référence de mastering et sons intégrés plus riches. Une deuxième vague de la mise à niveau pro ajoute le montage de prises multiples, les courbes d’automatisation Bézier, l’écoute à faible latence avec tampons au choix et l’export WAV / stems suréchantillonné. La v1.3.2 permet aussi aux nœuds de changement de tempo de commencer sur n'importe quel temps d'une mesure (mesure + temps, précision 0,01 temps). v1.3.3 ajoute l'export FLAC, AIFF et OGG, un débit MP3 / OGG au choix et une boîte de progression d'export annulable. La v1.3.4 réorganise le panneau d'enregistrement en onglets Simple / Pro avec boutons rotatifs et affine la dérive de hauteur de Natural. La v1.3.5 ajoute un bouton rapide <strong>＋ Ajouter une mesure</strong> avec une boîte pour la position et le nombre, porte la limite à 256 mesures, adapte les libellés de la grille de batterie à chaque langue et rend les états M / S actifs évidents. La v1.3.6 affine les flux de mesures et de grille de batterie, et la v1.3.7 libère les signatures rythmiques avec 6/8, 7/8, 9/8, 12/8, 2/2 et les mesures personnalisées.</p>
     
 <h2 id="plugins">1. Hôte de plugins : Audio Units &amp; VST3 (v1.0)</h2>
 <p>FarisMC héberge les <strong>Audio Units</strong> macOS (instruments et effets natifs) et les plugins <strong>VST3</strong> (analysés et chargés via le paquet <code>pedalboard</code> intégré). Les plugins tournent dans un sous-processus isolé : un plugin qui plante, manque ou est désactivé est simplement contourné et signalé dans la barre d'état — le projet reste éditable, lisible et enregistrable.</p>
@@ -228,14 +228,21 @@
 <li><strong>États M / S lisibles :</strong> un bouton <strong>M</strong> (mute) activé est rouge plein et un bouton <strong>S</strong> (solo) activé est doré plein dans la liste des pistes comme dans le mixeur ; les boutons inactifs restent discrets avec un simple contour. Le contraste fonctionne en thèmes clair et sombre.</li>
 <li><strong>Supprimer mesures et sections facilement :</strong> avec une plage sélectionnée, appuyez sur <kbd>Delete</kbd> / <kbd>Backspace</kbd>, faites un clic droit sur la règle ou choisissez Arrange → Delete selected bars. <kbd>Échap</kbd> ou un nouveau clic sur une mesure déjà sélectionnée efface la plage, et les marqueurs de section se suppriment via <strong>Delete section</strong> dans le dialogue de modification, le menu contextuel de la règle ou la fenêtre Markers. Lors de l'insertion ou de la suppression de mesures, marqueurs de section, marqueurs d'accord et plage de boucle se décalent ensemble ; Annuler restaure tout.</li>
 </ul>
-<h2 id="faq"><h2 id="v136-polish">16. v1.3.6 : boîte d'ajout de mesures plus souple, sélection de mesures annulable et sélection de grille de batterie plus lisible</h2>
+<h2 id="v136-polish">16. v1.3.6 : boîte d'ajout de mesures plus souple, sélection de mesures annulable et sélection de grille de batterie plus lisible</h2>
 <p>v1.3.6 affine les flux de mesures et de grille de batterie introduits en v1.3.5.</p>
 <ul class="checks">
 <li><strong>Ajouter des mesures avant ou après n'importe laquelle :</strong> le bouton mis en avant <strong>＋ Ajouter une mesure</strong> de la barre d'outils de la vue Arrangement ouvre désormais toujours une boîte de dialogue. Choisissez la mesure de référence, puis <strong>Avant cette mesure</strong> ou <strong>Après cette mesure</strong> et le nombre de mesures vides à ajouter (avec aperçu en direct) ; l'ajout à la fin reste à un clic. Le libellé dépendant de la sélection a disparu, les mesures insérées ne restent plus sélectionnées, et l'insertion reste une seule étape d'annulation sur toutes les pistes.</li>
 <li><strong>Effacer facilement une sélection de mesures :</strong> cliquez de nouveau sur une mesure déjà sélectionnée de la règle pour annuler la sélection, ou appuyez sur <kbd>Échap</kbd>. La sélection par glisser et toutes les commandes de structure fonctionnent comme avant.</li>
 <li><strong>Sélection Maj dans la grille de batterie bien visible :</strong> les frappes sélectionnées adoptent un fond d'accent plein avec une coche (bleu en thème clair, bleu pervenche en thème sombre), et le rectangle en pointillés de Maj+glisser est plus marqué : les frappes sélectionnées sautent aux yeux dans les deux thèmes.</li>
 </ul>
-<h2 id="faq">17. FAQ</h2></h2>
+<h2 id="v137-signatures">17. v1.3.7 : des signatures rythmiques plus libres — 6/8, 7/8, 9/8, 12/8, 2/2 et mesures personnalisées</h2>
+<p>La v1.3.7 supprime l'ancienne limite de cinq signatures : choisissez parmi davantage de préréglages ou saisissez directement la signature dont vous avez besoin.</p>
+<ul class="checks">
+<li><strong>Plus de préréglages et des signatures personnalisées :</strong> le sélecteur de signature rythmique de la barre d'outils propose désormais 4/4, 3/4, 2/4, 5/4, 6/4, 6/8, 7/8, 9/8, 12/8 et 2/2, ainsi que <strong>Personnalisé…</strong> avec un champ numérateur (1–32) et une liste de dénominateurs (1 / 2 / 4 / 8 / 16). La liste de la carte de tempo et de signature est également modifiable : choisissez un préréglage ou tapez directement une signature comme 7/8. Les changements s'appliquent immédiatement et sont annulables.</li>
+<li><strong>Mesures et éditeurs selon le dénominateur :</strong> une mesure dure numérateur × 4 / dénominateur temps de noire (6/8 = 3, 7/8 = 3,5, 2/2 = 4) ; piano roll, grille de batterie, règle d'arrangement, courbe de tempo, grille d'automatisation, opérations de structure, import / export MIDI et fichiers de projet suivent tous la signature active, y compris plusieurs signatures dans un même morceau.</li>
+<li><strong>Métronome, décompte et affichage de position :</strong> un clic tombe sur chaque temps du dénominateur ; dans les mesures composées x/8 et x/16 dont le numérateur est ≥ 6 et divisible par 3 (6/8, 9/8, 12/8), le métronome accentue tous les trois temps du dénominateur, tandis que 7/8, 2/2 et les autres signatures n'accentuent que le début de la mesure. Le décompte d'enregistrement utilise les mêmes clics, et l'affichage de position compte les temps du dénominateur avec quatre sous-divisions par temps (temps de noire en 4/4 et 3/4, temps de croche en 6/8 et 7/8, temps de blanche en 2/2).</li>
+</ul>
+<h2 id="faq">18. FAQ</h2>
 <div class="table-wrap">
 <table><thead><tr><th>Question</th><th>Réponse</th></tr></thead><tbody><tr><td>Le Gestionnaire de plugins ne trouve aucun plugin</td><td>Vérifiez que les plugins AU / VST3 sont installés dans les dossiers standard système ou utilisateur, puis cliquez Relancer l'analyse. Les entrées désactivées se réactivent dans la même liste.</td></tr><tr><td>Mon appareil ne voit pas FarisMC Out</td><td>Activez d'abord <strong>MIDI → Port de sortie MIDI virtuel (FarisMC Out)</strong> ; le port n'existe que tant que FarisMC tourne.</td></tr><tr><td>Je partage un pack mais le destinataire n'a pas Python</td><td>C'est justement le but des packs déclaratifs : <code>pack.json</code> v2 avec <code>samples</code> ou <code>onnx-tts</code> ne nécessite pas Python. Les packs Python hérités s'installent toujours, avec un avertissement.</td></tr><tr><td>L'analyse audio prend longtemps</td><td>Elle s'exécute en arrière-plan et la fenêtre reste réactive. Commencez par une séparation 2 stems ou un seul onglet de transcription ; les résultats appliqués avant un changement d'option ne sont pas effacés.</td></tr><tr><td>Le nettoyage rend ma voix étouffée</td><td>Baissez le niveau de réduction ou essayez le préréglage Instrument ; relancez Optimisation auto après un changement d'option et contrôlez avec ▶ Bruit retiré.</td></tr><tr><td>Maj+glisser dans la grille de batterie ne fait rien</td><td>Maintenez Maj avant d'appuyer sur le bouton de la souris sur une zone vide ou une cellule. Le glisser simple peint toujours les frappes, comme avant.</td></tr></tbody></table>
 </div>
@@ -244,7 +251,7 @@
       <a class="prev" href="appearance.html"><span class="lbl">← Précédent</span><span class="ttl">Apparence, langue &amp; raccourcis</span></a>
       <a class="next" href="../index.html"><span class="lbl">Retour à l'accueil →</span><span class="ttl">Documentation</span></a>
     </nav>
-<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.6 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.7 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

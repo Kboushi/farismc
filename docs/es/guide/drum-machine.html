@@ -51,13 +51,13 @@
       <a href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
-      <a href="new-features.html">Novedades v1.0–v1.3.6</a>
+      <a href="new-features.html">Novedades v1.0–v1.3.7</a>
     </nav>
   </aside>
   <main class="content">
 <p class="crumb"><a href="../index.html">Documentación</a> / Secuenciador por pasos (pistas de batería)</p>
     <h1>Secuenciador por pasos (pistas de batería)</h1>
-    <p class="lead">El secuenciador por pasos (Step Sequencer) sirve para escribir el ritmo de las pistas de batería: el eje vertical son las 24 piezas de batería y el horizontal, las 16 celdas de paso de semicorchea que tiene cada compás. Basta con hacer clic en una celda para marcar o quitar un golpe; si mantienes pulsado y arrastras, puedes pintar varios seguidos, y con el clic derecho también puedes copiar el ritmo de todo un compás a otros compases.</p>
+    <p class="lead">El secuenciador por pasos (Step Sequencer) sirve para escribir el ritmo de las pistas de batería: el eje vertical son las 24 piezas de batería y el horizontal, las celdas de paso de cada compás (16 celdas de semicorchea en 4/4; numerador × 16 / denominador celdas en otros compases). Basta con hacer clic en una celda para marcar o quitar un golpe; si mantienes pulsado y arrastras, puedes pintar varios seguidos, y con el clic derecho también puedes copiar el ritmo de todo un compás a otros compases.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -85,7 +85,7 @@
           <tr><td>Regla</td><td>Bar 17, Bar 18…</td><td>La regla superior señala la posición por compases. Haz clic o arrastra sobre la regla para mover el cursor de reproducción.</td></tr>
           <tr><td>Etiqueta de la esquina</td><td>Drum \ Bar</td><td>Indica que las filas son piezas de batería y las columnas, compases.</td></tr>
           <tr><td>Columna de nombres de piezas</td><td>Kick, Snare, Closed Hat…</td><td>Cada fila es una pieza de batería; a su derecha, #1–#24 son los números de fila. Haz clic en el nombre para escuchar esa pieza (velocidad 110).</td></tr>
-          <tr><td>Celda de paso</td><td>—</td><td>Cada compás tiene 16 celdas (una semicorchea por celda). Las celdas iluminadas de color indican que hay un golpe en esa posición; cada pieza tiene su propio color.</td></tr>
+          <tr><td>Celda de paso</td><td>—</td><td>Cada compás tiene numerador × 16 / denominador celdas (16 en 4/4, 12 en 3/4 y 6/8, 14 en 7/8; una semicorchea por celda). Las celdas iluminadas de color indican que hay un golpe en esa posición; cada pieza tiene su propio color.</td></tr>
           <tr><td>Desplegable de ajuste</td><td>Snap 1/16</td><td>Es compartido con el piano roll, pero las celdas del secuenciador por pasos son siempre de 1/16 y no se ven afectadas por esta opción.</td></tr>
           <tr><td>Pads de batería inferiores</td><td>Drum Pads</td><td>24 pads, uno por pieza, que se pueden tocar con el teclado del ordenador o con el ratón; consulta <a href="keyboard.html#pads">Pads de batería</a>.</td></tr>
         </tbody>
@@ -168,7 +168,7 @@
       <li><strong>Mover el cursor de reproducción</strong>: haz clic o arrastra en la regla de compases superior; pulsa <kbd>Return</kbd> para volver al principio de la pieza.</li>
       <li><strong>Escuchar una pieza</strong>: haz clic en su nombre a la izquierda, o en el pad correspondiente de abajo (para las operaciones de teclado y ratón con los pads, consulta <a href="keyboard.html#pads">Pads de batería</a>).</li>
       <li><strong>Desplazamiento</strong>: arrastra la barra de desplazamiento horizontal para ver los compases siguientes y la vertical para ver las filas inferiores de piezas (después de #13, Crash, hay que bajar).</li>
-      <li><strong>No se admite zoom de la línea de tiempo</strong>: las celdas del secuenciador por pasos son siempre 16 por compás; si haces clic en los botones de zoom de la barra de título o pulsas <kbd>⌘=</kbd> / <kbd>⌘-</kbd>, la barra de estado muestra «The step sequencer does not support timeline zooming» (el secuenciador por pasos no admite zoom de la línea de tiempo).</li>
+      <li><strong>No se admite zoom de la línea de tiempo</strong>: las celdas del secuenciador por pasos siguen el compás (numerador × 16 / denominador celdas por compás, 1/16 cada una); si haces clic en los botones de zoom de la barra de título o pulsas <kbd>⌘=</kbd> / <kbd>⌘-</kbd>, la barra de estado muestra «The step sequencer does not support timeline zooming».</li>
     </ul>
 
     <h2 id="time-signature">7. Efecto del compás y del número de compases</h2>
@@ -189,7 +189,7 @@
         <thead><tr><th>Aspecto</th><th>Secuenciador por pasos (pistas de batería)</th><th>Piano roll (pistas melódicas)</th></tr></thead>
         <tbody>
           <tr><td>Filas</td><td>24 piezas de batería fijas</td><td>Alturas MIDI de C-1 a G8</td></tr>
-          <tr><td>Columnas</td><td>16 celdas por compás, siempre 1/16</td><td>Escalable; el ajuste puede ser 1/16, 1/8 o 1/4</td></tr>
+          <tr><td>Columnas</td><td>Numerador × 16 / denominador celdas por compás, 1/16 cada una</td><td>Escalable; el ajuste puede ser 1/16, 1/8 o 1/4</td></tr>
           <tr><td>Longitud / velocidad del golpe</td><td>Longitud fija de 1/16 y velocidad 110</td><td>Longitud y velocidad (1–127) ajustables arrastrando</td></tr>
           <tr><td>Forma de copiar</td><td>Clic derecho en el compás → copiar a otros compases</td><td>Seleccionar notas y usar ⌘C / ⌘V o ⌘D</td></tr>
           <tr><td>Zoom de la línea de tiempo</td><td>No</td><td>Sí</td></tr>
@@ -219,7 +219,7 @@
       <a class="prev" href="piano-roll.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Piano roll (pistas melódicas)</span></a>
       <a class="next" href="keyboard.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Piano virtual, pads de batería y teclado del ordenador</span></a>
     </nav>
-<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.6 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.7 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

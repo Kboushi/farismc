@@ -51,13 +51,13 @@
       <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
-      <a href="new-features.html">Nouveautés v1.0–v1.3.6</a>
+      <a href="new-features.html">Nouveautés v1.0–v1.3.7</a>
     </nav>
   </aside>
   <main class="content">
 <p class="crumb"><a href="../index.html">Documentation</a> / Séquenceur pas-à-pas (pistes batterie)</p>
     <h1>Séquenceur pas-à-pas (pistes batterie)</h1>
-    <p class="lead">Le séquenceur pas-à-pas (Step Sequencer) sert à écrire les rythmes des pistes batterie : l'axe vertical présente 24 éléments de batterie, l'axe horizontal 16 pas de doubles croches par mesure. Il suffit de cliquer sur une case pour ajouter ou retirer un coup, de maintenir le bouton enfoncé pour « peindre » plusieurs coups à la suite, et un clic droit permet de copier en un instant le rythme d'une mesure entière vers d'autres mesures.</p>
+    <p class="lead">Le séquenceur pas-à-pas (Step Sequencer) sert à écrire les rythmes des pistes batterie : l'axe vertical présente 24 éléments de batterie, l'axe horizontal les cases de pas de chaque mesure (16 pas de doubles croches en 4/4 ; numérateur × 16 / dénominateur cases pour les autres signatures). Il suffit de cliquer sur une case pour ajouter ou retirer un coup, de maintenir le bouton enfoncé pour « peindre » plusieurs coups à la suite, et un clic droit permet de copier en un instant le rythme d'une mesure entière vers d'autres mesures.</p>
 
     <div class="meta-note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -85,7 +85,7 @@
           <tr><td>Règle</td><td>Bar 17, Bar 18…</td><td>La règle en haut repère les mesures. Cliquer sur la règle ou la faire glisser déplace la tête de lecture.</td></tr>
           <tr><td>Étiquette d'angle</td><td>Drum \ Bar</td><td>Rappelle que les lignes sont les éléments de batterie et les colonnes les mesures.</td></tr>
           <tr><td>Colonne des éléments</td><td>Kick, Snare, Closed Hat…</td><td>Une ligne par élément de batterie, avec le numéro de ligne #1–#24 à droite. Cliquez sur un nom pour écouter l'élément (vélocité 110).</td></tr>
-          <tr><td>Cases de pas</td><td>—</td><td>16 cases par mesure (une case = une double croche). Une case colorée allumée indique qu'un coup est placé à cet endroit ; chaque élément a sa propre couleur.</td></tr>
+          <tr><td>Cases de pas</td><td>—</td><td>Chaque mesure compte numérateur × 16 / dénominateur cases (16 en 4/4, 12 en 3/4 et 6/8, 14 en 7/8 ; une case = une double croche). Une case colorée allumée indique qu'un coup est placé à cet endroit ; chaque élément a sa propre couleur.</td></tr>
           <tr><td>Liste déroulante Snap</td><td>Snap 1/16</td><td>Partagée avec le piano roll, mais les cases du séquenceur pas-à-pas sont fixes (1/16) et ne dépendent pas de ce réglage.</td></tr>
           <tr><td>Pads de batterie en bas</td><td>Drum Pads</td><td>24 pads correspondant chacun à un élément, déclenchables au clavier de l'ordinateur ou à la souris ; voir <a href="keyboard.html#pads">Pads de batterie</a>.</td></tr>
         </tbody>
@@ -168,7 +168,7 @@
       <li><strong>Déplacer la tête de lecture</strong> : cliquez ou faites glisser sur la règle des mesures en haut ; appuyez sur <kbd>Return</kbd> pour revenir au début du morceau.</li>
       <li><strong>Écouter un élément</strong> : cliquez sur le nom de l'élément à gauche, ou sur le pad correspondant en bas (voir <a href="keyboard.html#pads">Pads de batterie</a> pour l'utilisation des pads au clavier et à la souris).</li>
       <li><strong>Défilement</strong> : faites glisser la barre de défilement horizontale pour voir les mesures suivantes, la barre verticale pour voir les lignes suivantes (après le #13 Crash, il faut descendre).</li>
-      <li><strong>Le zoom de la ligne de temps n'est pas pris en charge</strong> : les cases du séquenceur pas-à-pas sont fixes (16 par mesure) ; si vous cliquez sur les boutons de zoom de la barre de titre ou appuyez sur <kbd>⌘=</kbd> / <kbd>⌘-</kbd>, la barre d'état affiche « The step sequencer does not support timeline zooming » (le séquenceur pas-à-pas ne permet pas de zoomer la ligne de temps).</li>
+      <li><strong>Le zoom de la ligne de temps n'est pas pris en charge</strong> : les cases du séquenceur pas-à-pas suivent la signature rythmique (numérateur × 16 / dénominateur cases par mesure, 1/16 chacune) ; si vous cliquez sur les boutons de zoom de la barre de titre ou appuyez sur <kbd>⌘=</kbd> / <kbd>⌘-</kbd>, la barre d'état affiche « The step sequencer does not support timeline zooming ».</li>
     </ul>
 
     <h2 id="time-signature">7. Incidence de la signature rythmique et du nombre de mesures</h2>
@@ -189,7 +189,7 @@
         <thead><tr><th>Aspect</th><th>Séquenceur pas-à-pas (piste batterie)</th><th>Piano roll (piste mélodique)</th></tr></thead>
         <tbody>
           <tr><td>Lignes</td><td>24 éléments de batterie fixes</td><td>Hauteurs MIDI de C-1 à G8</td></tr>
-          <tr><td>Colonnes</td><td>16 cases par mesure, 1/16 fixe</td><td>Zoom libre, magnétisme au choix : 1/16, 1/8, 1/4</td></tr>
+          <tr><td>Colonnes</td><td>Numérateur × 16 / dénominateur cases par mesure, 1/16 chacune</td><td>Zoom libre, magnétisme au choix : 1/16, 1/8, 1/4</td></tr>
           <tr><td>Longueur / vélocité des coups</td><td>Longueur 1/16 fixe, vélocité 110</td><td>Longueur et vélocité réglables à la souris (1–127)</td></tr>
           <tr><td>Méthode de copie</td><td>Clic droit sur une mesure → copier vers d'autres mesures</td><td>Sélectionner des notes puis ⌘C / ⌘V ou ⌘D</td></tr>
           <tr><td>Zoom de la ligne de temps</td><td>Non pris en charge</td><td>Pris en charge</td></tr>
@@ -219,7 +219,7 @@
       <a class="prev" href="piano-roll.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Piano roll (pistes mélodiques)</span></a>
       <a class="next" href="keyboard.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Piano virtuel, pads de batterie &amp; clavier d'ordinateur</span></a>
     </nav>
-<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.6 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.7 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

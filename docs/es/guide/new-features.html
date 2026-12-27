@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Novedades v1.0–v1.3.6 · Guía de FarisMC</title>
+<title>Novedades v1.0–v1.3.7 · Guía de FarisMC</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -51,13 +51,13 @@
       <a href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
-      <a class="active" href="new-features.html">Novedades v1.0–v1.3.6</a>
+      <a class="active" href="new-features.html">Novedades v1.0–v1.3.7</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">Documentación</a> / Novedades v1.0–v1.3.6</p>
-    <h1>Novedades v1.0–v1.3.6</h1>
-    <p class="lead">Este capítulo reúne todas las funciones añadidas a FarisMC desde la v0.9.0 — desde el anfitrión de plugins, la biblioteca de recursos y las herramientas de sincronización de la v1.0, pasando por los paquetes de extensión declarativos (v1.1), hasta el análisis de audio, la limpieza de ruido de grabación, el canto natural por frases y la selección por marco de la rejilla de batería en v1.2–v1.2.3, y al panel de grabación minimalista, la guitarra acústica, las macros de timbre y la edición de forma de onda de clips en v1.2.4 — con las rutas de menú exactas e instrucciones paso a paso. La última sección resume la mejora profesional: rampas de tempo visuales, automatización suave, compensación de latencia de plugins, dither TPDF, ajuste a referencia de mastering y sonidos integrados más ricos. Una segunda ola de la mejora profesional añade comping de tomas múltiples, curvas de automatización Bézier, monitorización de baja latencia con búferes seleccionables y exportación WAV / pistas con sobremuestreo. La v1.3.2 también permite que los nodos de cambio de tempo empiecen en cualquier tiempo dentro de un compás (compás + tiempo, precisión de 0,01 tiempo). v1.3.3 añade exportación FLAC, AIFF y OGG, tasa de bits MP3 / OGG seleccionable y un cuadro de progreso de exportación cancelable. La v1.3.4 reorganiza el panel de grabación en pestañas Básico / Profesional con mandos giratorios y afina la desviación de tono de Natural. La v1.3.5 añade un botón rápido <strong>＋ Añadir compás</strong> con un diálogo de posición y cantidad, eleva el límite a 256 compases, adapta las etiquetas de la rejilla de batería a cada idioma y hace inconfundibles los estados activos de M / S.</p>
+<p class="crumb"><a href="../index.html">Documentación</a> / Novedades v1.0–v1.3.7</p>
+    <h1>Novedades v1.0–v1.3.7</h1>
+    <p class="lead">Este capítulo reúne todas las funciones añadidas a FarisMC desde la v0.9.0 — desde el anfitrión de plugins, la biblioteca de recursos y las herramientas de sincronización de la v1.0, pasando por los paquetes de extensión declarativos (v1.1), hasta el análisis de audio, la limpieza de ruido de grabación, el canto natural por frases y la selección por marco de la rejilla de batería en v1.2–v1.2.3, y al panel de grabación minimalista, la guitarra acústica, las macros de timbre y la edición de forma de onda de clips en v1.2.4 — con las rutas de menú exactas e instrucciones paso a paso. La última sección resume la mejora profesional: rampas de tempo visuales, automatización suave, compensación de latencia de plugins, dither TPDF, ajuste a referencia de mastering y sonidos integrados más ricos. Una segunda ola de la mejora profesional añade comping de tomas múltiples, curvas de automatización Bézier, monitorización de baja latencia con búferes seleccionables y exportación WAV / pistas con sobremuestreo. La v1.3.2 también permite que los nodos de cambio de tempo empiecen en cualquier tiempo dentro de un compás (compás + tiempo, precisión de 0,01 tiempo). v1.3.3 añade exportación FLAC, AIFF y OGG, tasa de bits MP3 / OGG seleccionable y un cuadro de progreso de exportación cancelable. La v1.3.4 reorganiza el panel de grabación en pestañas Básico / Profesional con mandos giratorios y afina la desviación de tono de Natural. La v1.3.5 añade un botón rápido <strong>＋ Añadir compás</strong> con un diálogo de posición y cantidad, eleva el límite a 256 compases, adapta las etiquetas de la rejilla de batería a cada idioma y hace inconfundibles los estados activos de M / S. La v1.3.6 pule los flujos de compases y de la rejilla de batería, y la v1.3.7 libera los compases con 6/8, 7/8, 9/8, 12/8, 2/2 y compases personalizados.</p>
     
 <h2 id="plugins">1. Anfitrión de plugins: Audio Units y VST3 (v1.0)</h2>
 <p>FarisMC aloja <strong>Audio Units</strong> de macOS (instrumentos y efectos nativos) y plugins <strong>VST3</strong> (escaneados y cargados mediante el paquete <code>pedalboard</code> integrado). Los plugins se ejecutan en un subproceso aislado: si uno se cuelga, falta o está desactivado simplemente se omite y se avisa en la barra de estado — el proyecto sigue editándose, reproduciéndose y guardándose.</p>
@@ -228,14 +228,21 @@
 <li><strong>Estados M / S claros:</strong> el botón <strong>M</strong> (silencio) activado es rojo sólido y el botón <strong>S</strong> (solo) activado es dorado sólido tanto en la lista de pistas como en el mezclador; los inactivos conservan un contorno discreto. El contraste funciona en temas claro y oscuro.</li>
 <li><strong>Eliminar compases y secciones fácilmente:</strong> con un rango seleccionado pulsa <kbd>Delete</kbd> / <kbd>Backspace</kbd>, haz clic derecho en la regla o elige Arrange → Delete selected bars. <kbd>Esc</kbd> o volver a hacer clic en un compás ya seleccionado borra el rango, y los marcadores de sección se eliminan con <strong>Delete section</strong> en el diálogo de edición, el menú contextual de la regla o la ventana Markers. Al insertar o eliminar compases, marcadores de sección, marcas de acorde y rango de bucle se desplazan juntos; Deshacer restaura todo.</li>
 </ul>
-<h2 id="faq"><h2 id="v136-polish">16. v1.3.6: diálogo de añadir compases más flexible, selección de compases anulable y selección más clara en la rejilla de batería</h2>
+<h2 id="v136-polish">16. v1.3.6: diálogo de añadir compases más flexible, selección de compases anulable y selección más clara en la rejilla de batería</h2>
 <p>v1.3.6 pule los flujos de compases y de la rejilla de batería presentados en v1.3.5.</p>
 <ul class="checks">
 <li><strong>Añadir compases antes o después de cualquier compás:</strong> el botón destacado <strong>＋ Añadir compás</strong> de la barra de herramientas de la vista Arreglo abre ahora siempre un diálogo. Elige el compás de referencia, <strong>Antes de este compás</strong> o <strong>Después de este compás</strong> y cuántos compases vacíos añadir (con vista previa en vivo); añadir al final sigue a un clic. La etiqueta dependiente de la selección ya no existe, los compases insertados no quedan seleccionados y la inserción sigue siendo un único paso de deshacer en todas las pistas.</li>
 <li><strong>Borrar fácilmente una selección de compases:</strong> vuelve a hacer clic en un compás ya seleccionado de la regla para deseleccionarlo, o pulsa <kbd>Esc</kbd>. La selección arrastrando y todos los comandos de estructura funcionan igual que antes.</li>
 <li><strong>Selección con Mayús mucho más visible en la rejilla de batería:</strong> los golpes seleccionados usan ahora un relleno de acento con marca de verificación (azul en tema claro, azul lavanda en oscuro), y el recuadro discontinuo de Mayús+arrastrar es más marcado, de modo que la selección se distingue en ambos temas.</li>
 </ul>
-<h2 id="faq">17. Preguntas frecuentes</h2></h2>
+<h2 id="v137-signatures">17. v1.3.7: compases más libres — 6/8, 7/8, 9/8, 12/8, 2/2 y compases personalizados</h2>
+<p>La v1.3.7 elimina el antiguo límite de cinco compases: elige entre más ajustes predefinidos o escribe directamente el compás que necesites.</p>
+<ul class="checks">
+<li><strong>Más ajustes y compases personalizados:</strong> el selector de compás de la barra de herramientas ofrece ahora 4/4, 3/4, 2/4, 5/4, 6/4, 6/8, 7/8, 9/8, 12/8 y 2/2, además de <strong>Personalizado…</strong> con un cuadro de numerador (1–32) y una lista de denominador (1 / 2 / 4 / 8 / 16). El campo de compás del mapa de tempo y compás también es editable: elige un ajuste o escribe directamente un compás como 7/8. Los cambios se aplican al instante y se pueden deshacer.</li>
+<li><strong>Compases y editores según el denominador:</strong> un compás dura numerador × 4 / denominador tiempos de negra (6/8 = 3, 7/8 = 3,5, 2/2 = 4); el piano roll, la rejilla de batería, la regla de arreglo, la curva de tempo, la rejilla de automatización, las operaciones de estructura, la importación / exportación MIDI y los archivos de proyecto siguen todos el compás activo, incluso con varios compases mezclados en una misma canción.</li>
+<li><strong>Metrónomo, cuenta atrás e indicación de posición:</strong> suena un clic en cada tiempo del denominador; en los compases compuestos x/8 y x/16 con numerador ≥ 6 y divisible entre 3 (6/8, 9/8, 12/8) se acentúa cada tres tiempos del denominador, mientras que 7/8, 2/2 y los demás compases solo acentúan el inicio del compás. La cuenta atrás de grabación usa los mismos clics, y la indicación de posición cuenta tiempos del denominador con cuatro subdivisiones por tiempo (tiempos de negra en 4/4 y 3/4, tiempos de corchea en 6/8 y 7/8, tiempos de blanca en 2/2).</li>
+</ul>
+<h2 id="faq">18. Preguntas frecuentes</h2>
 <div class="table-wrap">
 <table><thead><tr><th>Pregunta</th><th>Respuesta</th></tr></thead><tbody><tr><td>El Gestor de plugins no encuentra plugins</td><td>Comprueba que los plugins AU / VST3 estén instalados en las carpetas estándar de sistema o usuario y pulsa Volver a escanear. Las entradas desactivadas se reactivan en la misma lista.</td></tr><tr><td>Mi dispositivo no ve FarisMC Out</td><td>Activa primero <strong>MIDI → Puerto de salida MIDI virtual (FarisMC Out)</strong>; el puerto solo existe mientras FarisMC está en marcha.</td></tr><tr><td>Comparto un paquete pero el destinatario no tiene Python</td><td>Ese es precisamente el objetivo de los paquetes declarativos: <code>pack.json</code> v2 con <code>samples</code> u <code>onnx-tts</code> no necesita Python. Los paquetes Python heredados también se instalan, con un aviso.</td></tr><tr><td>El análisis de audio tarda mucho</td><td>Se ejecuta en segundo plano y la ventana sigue respondiendo. Empieza con una separación de 2 stems o una sola pestaña de transcripción; los resultados aplicados antes de cambiar opciones no se descartan.</td></tr><tr><td>La limpieza de ruido apaga mi voz</td><td>Baja la cantidad de reducción o prueba el preset Instrumento; vuelve a pulsar Optimizar automáticamente tras cambiar opciones y comprueba con ▶ Ruido eliminado.</td></tr><tr><td>Mayús+arrastrar en la rejilla de batería no hace nada</td><td>Mantén Mayús antes de pulsar el botón del ratón sobre una zona vacía o una celda. El arrastre normal sigue pintando golpes, como antes.</td></tr></tbody></table>
 </div>
@@ -244,7 +251,7 @@
       <a class="prev" href="appearance.html"><span class="lbl">← Anterior</span><span class="ttl">Apariencia, idioma y atajos</span></a>
       <a class="next" href="../index.html"><span class="lbl">Volver al inicio →</span><span class="ttl">Documentación</span></a>
     </nav>
-<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.6 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.7 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

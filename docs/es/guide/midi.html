@@ -51,7 +51,7 @@
       <a href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
-      <a href="new-features.html">Novedades v1.0–v1.3.6</a>
+      <a href="new-features.html">Novedades v1.0–v1.3.7</a>
     </nav>
   </aside>
   <main class="content">
@@ -100,7 +100,7 @@
         <tbody>
           <tr><td>Formato de archivo</td><td>SMF Type 1 (formato multipista), resolución de 480 PPQ; cada evento usa valores de longitud variable (VLQ) para expresar el intervalo de tiempo.</td></tr>
           <tr><td>Mapa de tempo</td><td>Escribe un metaevento Set Tempo por cada nodo del <a href="arrange.html#tempo">mapa de tempo</a> (microsegundos por tiempo = 60,000,000 ÷ BPM): el tempo base del compás 1 más cada cambio de tempo añadido en Arrange → Tempo &amp; meter map…, cada uno en su propia posición en ticks.</td></tr>
-          <tr><td>Mapa de compás</td><td>Escribe un metaevento Time Signature por cada nodo del mapa de compás: el compás base del compás 1 más cada cambio posterior, colocado en el compás en que empieza (FarisMC admite 4/4, 3/4, 2/4, 5/4 y 6/4).</td></tr>
+<tr><td>Mapa de compás</td><td>Escribe un metaevento Time Signature por cada nodo del mapa de compás: el compás base del compás 1 más cada cambio posterior, colocado en el compás en que empieza (FarisMC exporta 4/4, 3/4, 2/4, 5/4, 6/4, 6/8, 7/8, 9/8, 12/8, 2/2 y cualquier compás personalizado con numerador 1–32 y denominador 1 / 2 / 4 / 8 / 16).</td></tr>
           <tr><td>Marcadores de sección</td><td>Cada <a href="arrange.html#sections">marcador de sección</a> se escribe en la pista de tempo como metaevento Marker en el compás en que empieza, con su nombre visible (por ejemplo, «Verse 1», «Chorus» o la etiqueta predeterminada de su tipo). Los símbolos de acorde del editor de acordes no se escriben.</td></tr>
           <tr><td>Pistas</td><td>Cada pista del proyecto (melódica, de batería o de audio) genera su propio bloque de pista MIDI, en el orden de la lista de pistas. El bus (Bus) y la pista de retorno (Return) son para la mezcla y no se exportan. Las pistas de audio se conservan como huecos: su bloque solo contiene el nombre de la pista y un Program Change predeterminado, sin notas.</td></tr>
           <tr><td>Nombre de la pista</td><td>El nombre de la pista se escribe en un metaevento Track Name (UTF-8, hasta 127 bytes), por ejemplo <code>Vocal</code> o <code>Drums · Rap Beat</code>.</td></tr>
@@ -162,7 +162,7 @@
           <tr><td>Rango de las notas melódicas</td><td>La altura de las notas melódicas debe estar entre <strong>C1 y C7 (números MIDI 24–96)</strong>; las notas fuera de rango se ignoran y se suman al número de ignoradas.</td></tr>
           <tr><td>Velocidad</td><td>Se conserva la velocidad original (1–127); puedes seguir modificándola en el carril de velocidad del piano roll (consulta <a href="piano-roll.html">piano roll</a>).</td></tr>
           <tr><td>Duración y posición</td><td>Los ticks se convierten a «tiempos» según la resolución del archivo (PPQ); la duración mínima de una nota es de 0.05 tiempos.</td></tr>
-          <tr><td>Tempo y compás</td><td>Se toman el primer Set Tempo y el primer compás admitido del archivo (uno de 4/4, 3/4, 2/4, 5/4 o 6/4; si no, 4/4). Solo se usa el primer valor de tempo; los cambios de tempo posteriores del archivo no se importan. Solo se aplican cuando se reemplaza por completo un proyecto en blanco.</td></tr>
+<tr><td>Tempo y compás</td><td>Se toman el primer Set Tempo y el primer compás válido del archivo (4/4, 3/4, 2/4, 5/4, 6/4, 6/8, 7/8, 9/8, 12/8 o 2/2, o cualquier compás personalizado con numerador 1–32 y denominador 1 / 2 / 4 / 8 / 16; si no, 4/4). La duración del compás se calcula como numerador × 4 / denominador. Solo se usa el primer valor de tempo; los cambios de tempo posteriores del archivo no se importan. Solo se aplican cuando se reemplaza por completo un proyecto en blanco.</td></tr>
           <tr><td>Número de compases</td><td>Al reemplazar por completo, se redondea hacia arriba «final de la última nota ÷ tiempos por compás», limitado a 1–256 compases; al añadir, solo se amplía el número de compases del proyecto actual (máximo 256 compases).</td></tr>
           <tr><td>Ajustes de pista que se conservan</td><td>Las pistas nuevas importadas usan los parámetros de mezcla predeterminados (volumen de pista melódica al 80 %, volumen de pista de batería al 90 %, panorama centrado, sin efectos, sin ecualización y sin automatización) y no heredan ninguna información de volumen, panorama o efectos del archivo MIDI.</td></tr>
         </tbody>
@@ -249,7 +249,7 @@
       <a class="prev" href="automation.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Curvas de automatización</span></a>
       <a class="next" href="export.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Exportación de audio, stems y masterización</span></a>
     </nav>
-<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.6 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.7 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

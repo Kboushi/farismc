@@ -51,7 +51,7 @@
       <a href="export.html">Audioexport, Stems &amp; Mastering</a>
       <p class="group">Einstellungen &amp; Referenz</p>
       <a href="appearance.html">Darstellung, Sprache &amp; Tastenkürzel</a>
-      <a href="new-features.html">Neuerungen in v1.0–v1.3.6</a>
+      <a href="new-features.html">Neuerungen in v1.0–v1.3.7</a>
     </nav>
   </aside>
   <main class="content">
@@ -86,9 +86,9 @@
           <tr><td>Go to Start (zum Anfang springen)</td><td>— (nur im Menü „Play“)</td><td><kbd>Return</kbd></td><td>Setzt den Abspielkopf an den Anfang des Songs zurück; läuft die Wiedergabe gerade, wird ab dem Anfang weitergespielt.</td></tr>
           <tr><td>Loop (Schleife)</td><td>Schleifenpfeil (ankreuzbar)</td><td><kbd>L</kbd></td><td>Spielt den Loop-Bereich wiederholt ab; den Bereich ändern Sie in den Einstellungen („Settings“). Ist der Loop eingeschaltet, bietet der Dialog „Export Audio“ den Loop-Bereich zusätzlich als Exportbereich an.</td></tr>
           <tr><td>Tempo (BPM)</td><td>Zahlenfeld</td><td>—</td><td>Legt das Grundtempo in Schlägen pro Minute fest (40–240). Ist eine Tempo-Map aktiv, bearbeitet dieses Feld das Tempo ihres ersten Knotens (Takt 1).</td></tr>
-          <tr><td>Time Signature (Taktart)</td><td>Dropdown-Feld 4/4, 3/4</td><td>—</td><td>Legt die Anzahl der Schläge pro Takt fest. Ist eine Taktart-Map aktiv, bearbeitet dieses Feld die Taktart des ersten Knotens (Takt 1).</td></tr>
+          <tr><td>Time Signature (Taktart)</td><td>Dropdown-Voreinstellungen: 4/4, 3/4, 2/4, 5/4, 6/4, 6/8, 7/8, 9/8, 12/8, 2/2, sowie <strong>Benutzerdefiniert…</strong> (Zähler 1–32, Nenner 1 / 2 / 4 / 8 / 16)</td><td>—</td><td>Legt die Grundtaktart (Takt 1) fest. Ist eine Taktart-Map aktiv, bearbeitet dieses Feld die Taktart des ersten Knotens (Takt 1).</td></tr>
           <tr><td>Metronome (Metronom)</td><td>Metronom-Symbol (ankreuzbar)</td><td><kbd>M</kbd></td><td>Erzeugt während der Wiedergabe ein regelmäßiges Klicken; wird nicht in exportierte Dateien geschrieben.</td></tr>
-          <tr><td>Position</td><td>Text „Position 1:1:1“</td><td>—</td><td>Zeigt die Position des Abspielkopfs in Echtzeit an: Takt : Schlag : Sechzehntel.</td></tr>
+          <tr><td>Position</td><td>Text „Position 1:1:1“</td><td>—</td><td>Zeigt die Position des Abspielkopfs in Echtzeit an: Takt : Schlag : Unterteilung.</td></tr>
           <tr><td>Master (Gesamtlautstärke)</td><td>Master-Regler</td><td>—</td><td>Steuert die Gesamtlautstärke der Ausgabe (0–100 %) und ist mit dem Master-Fader im Mixer synchronisiert.</td></tr>
         </tbody>
       </table>
@@ -131,19 +131,28 @@
 
     <h2 id="ts">5. Taktart (Time Signature)</h2>
     <ol class="steps">
-      <li>Klicken Sie in der Symbolleiste auf das Taktart-Dropdown-Feld (Tooltip „Time Signature“, Taktart) und wählen Sie zwischen <strong>4/4</strong> und <strong>3/4</strong>.</li>
+      <li>Klicken Sie in der Symbolleiste auf das Taktart-Dropdown-Feld (Tooltip „Time Signature“, Taktart) und wählen Sie eine Voreinstellung (<strong>4/4</strong>, <strong>3/4</strong>, <strong>2/4</strong>, <strong>5/4</strong>, <strong>6/4</strong>, <strong>6/8</strong>, <strong>7/8</strong>, <strong>9/8</strong>, <strong>12/8</strong> oder <strong>2/2</strong>) oder <strong>Benutzerdefiniert…</strong> und legen Sie Zähler (1–32) und Nenner (1 / 2 / 4 / 8 / 16) fest.</li>
       <li>Die Änderung wirkt sofort und lässt sich mit <kbd>⌘Z</kbd> rückgängig machen.</li>
-      <li>Dieses Dropdown legt die <strong>Grundtaktart (Takt 1)</strong> fest. Taktartwechsel in späteren Takten fügen Sie in Arrange → Tempo &amp; meter map… hinzu; sie erscheinen an derselben Stelle auf dem Lineal (<a href="arrange.html#tempo">Tempo- &amp; Taktart-Map</a>).</li>
+      <li>Dieses Dropdown legt die <strong>Grundtaktart (Takt 1)</strong> fest. Taktartwechsel in späteren Takten fügen Sie in Arrange → Tempo &amp; meter map… hinzu (auch dort ist das Taktart-Feld editierbar); sie erscheinen an derselben Stelle auf dem Lineal (<a href="arrange.html#tempo">Tempo- &amp; Taktart-Map</a>).</li>
     </ol>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Taktart</th><th>Schläge pro Takt</th><th>Sechzehntel-Schritte pro Takt</th><th>Zellen pro Takt im Step-Sequenzer</th></tr></thead>
         <tbody>
-          <tr><td>4/4</td><td>4 Schläge</td><td>16</td><td>16 Zellen</td></tr>
-          <tr><td>3/4</td><td>3 Schläge</td><td>12</td><td>12 Zellen</td></tr>
-        </tbody>
+<tr><td>4/4</td><td>4 Viertelschläge</td><td>16</td><td>16 Zellen</td></tr>
+<tr><td>3/4</td><td>3 Viertelschläge</td><td>12</td><td>12 Zellen</td></tr>
+<tr><td>2/4</td><td>2 Viertelschläge</td><td>8</td><td>8 Zellen</td></tr>
+<tr><td>5/4</td><td>5 Viertelschläge</td><td>20</td><td>20 Zellen</td></tr>
+<tr><td>6/4</td><td>6 Viertelschläge</td><td>24</td><td>24 Zellen</td></tr>
+<tr><td>6/8</td><td>6 Achtelschläge</td><td>12</td><td>12 Zellen</td></tr>
+<tr><td>7/8</td><td>7 Achtelschläge</td><td>14</td><td>14 Zellen</td></tr>
+<tr><td>9/8</td><td>9 Achtelschläge</td><td>18</td><td>18 Zellen</td></tr>
+<tr><td>12/8</td><td>12 Achtelschläge</td><td>24</td><td>24 Zellen</td></tr>
+<tr><td>2/2</td><td>2 Halbschläge</td><td>16</td><td>16 Zellen</td></tr>
+</tbody>
       </table>
     </div>
+    <p>Benutzerdefinierte Taktarten erlauben einen Zähler von 1 bis 32 und einen Nenner von 1, 2, 4, 8 oder 16. Ein Takt dauert Zähler × 4 / Nenner Viertelschläge und enthält daher Zähler × 16 / Nenner Sechzehntel-Schritte; zum Beispiel dauert 7/16 1,75 Viertelschläge (7 Schritte) und 2/2 4 Viertelschläge (16 Schritte).</p>
     <div class="warn">
       <span class="tag">Achtung</span>Ein Wechsel der Taktart ändert die Gesamtlänge des Songs. Noten und Drum-Schläge, die über die neue Länge hinausragen, <strong>werden abgeschnitten</strong>; auch der Loop-Bereich wird in den gültigen Bereich zurückgezogen, und die Positionsanzeige rechnet gemäß der neuen Taktart um. Legen Sie die Taktart daher am besten fest, bevor Sie mit dem Komponieren beginnen.
     </div>
@@ -187,10 +196,10 @@
       <span class="tag">Hinweis</span>Das Metronom klingt nur während der Wiedergabe (einschließlich der Wiedergabe bei der Aufnahme) und <strong>wird nicht in exportierte Audiodateien geschrieben</strong> (WAV, MP3 oder Stems); sein Ein/Aus-Zustand wird im Projekt gespeichert. Der Tooltip lautet „Metronome (M): audible during playback only, not included in exports“ (Metronom (M): nur während der Wiedergabe hörbar, nicht in Exporten enthalten).
     </div>
 
-    <h2 id="position">8. Positionsanzeige (Takt : Schlag : Sechzehntel)</h2>
+    <h2 id="position">8. Positionsanzeige (Takt : Schlag : Unterteilung)</h2>
     <ul class="checks">
-      <li>Die Anzeige „Position 1:1:1“ in der Symbolleiste zeigt in Echtzeit die Position des Abspielkopfs im Format <strong>Takt : Schlag : Sechzehntel</strong> (Tooltip „Bar : Beat : Sixteenth“).</li>
-      <li>Alle drei Zahlen zählen ab <strong>1</strong>: <code>1:1:1</code> ist der 1. Takt, der 1. Schlag, das 1. Sechzehntel; bei 4/4 hat ein Takt 16 Sechzehntel, daher folgt auf <code>1:4:4</code> direkt <code>2:1:1</code>; bei 3/4 hat ein Takt 12 Sechzehntel, daher folgt auf <code>1:3:4</code> direkt <code>2:1:1</code>.</li>
+      <li>Die „Position 1:1:1“-Anzeige in der Symbolleiste zeigt die Abspielkopf-Position in Echtzeit im Format <strong>Takt : Schlag : Unterteilung</strong> (Tooltip „Takt : Schlag : Unterteilung“).</li>
+      <li>Alle drei Zahlen zählen ab <strong>1</strong>. Die mittlere Zahl zählt die Schläge der Nenner-Note der aktuellen Taktart, die letzte Zahl zählt vier Unterteilungen pro Schlag: In 4/4 und 3/4 ist der Schlag eine Viertelnote und jede Unterteilung eine Sechzehntel (<code>1:4:4</code> folgt <code>2:1:1</code>; in 3/4 folgt auf <code>1:3:4</code> <code>2:1:1</code>); in 6/8 ist der Schlag eine Achtelnote, sodass ein Takt 6 Schläge mit je 4 Zweiunddreißigstel-Unterteilungen hat; in 2/2 ist der Schlag eine Halbnote, sodass ein Takt 2 Schläge mit je 4 Achtel-Unterteilungen hat. Benutzerdefinierte Taktarten folgen derselben Regel.</li>
       <li>Beim Pausieren, beim Ziehen im Lineal und während der Wiedergabe aktualisiert sich die Positionsanzeige; auch Statusmeldungen bei Aktionen wie dem Einfügen von Noten zeigen Positionen in diesem Format.</li>
     </ul>
 
@@ -237,7 +246,7 @@
           <tr><td>Das BPM-Feld zeigt nicht meinen Wert aus der Tempo-Map</td><td>Das BPM-Feld zeigt stets das Tempo des ersten Knotens (Takt 1). Spätere Tempoänderungen sind unter Arrange → Tempo &amp; meter map… aufgeführt und auf dem Zeitlineal sichtbar (siehe <a href="arrange.html#tempo">Tempo- &amp; Taktart-Map</a>).</td></tr>
           <tr><td>BPM geändert, aber das Tempo bleibt gleich</td><td>Das BPM-Feld übernimmt den Wert erst nach Drücken der Eingabetaste (Return) oder wenn es den Fokus verliert; prüfen Sie außerdem, ob der Abspielkopf nicht außerhalb des Loop-Bereichs steht.</td></tr>
           <tr><td>Nach dem Wechsel auf 3/4 sind die späteren Noten verschwunden</td><td>Der Taktartwechsel verkürzt den Song; Noten, die über die neue Länge hinausgehen, werden abgeschnitten. Mit <kbd>⌘Z</kbd> machen Sie die Taktartänderung rückgängig.</td></tr>
-          <tr><td>Die Positionsanzeige stimmt nicht mit meiner Erwartung überein</td><td>Das Format ist „Takt : Schlag : Sechzehntel“; alle drei Zahlen zählen ab 1, und es hängt von der aktuellen Taktart ab (bei 4/4 16 Schritte pro Takt, bei 3/4 12 Schritte pro Takt).</td></tr>
+          <tr><td>Die Positionsanzeige stimmt nicht mit meiner Erwartung überein</td><td>Das Format ist „Takt : Schlag : Unterteilung“ mit vier Unterteilungen pro Schlag; die Schlageinheit folgt dem Nenner der Taktart (Viertelnoten in 4/4 und 3/4, Achtelnoten in 6/8 und 7/8, Halbnoten in 2/2). Daher hat 4/4 16 Sechzehntel-Schritte pro Takt, 3/4 hat 12, und 7/8 zeigt 7 Achtelschläge pro Takt.</td></tr>
           <tr><td>Nach dem Ziehen des Master-Reglers ist die Exportdatei leiser</td><td>Die Gesamtlautstärke wirkt auf das Export-Ergebnis. Stellen Sie sie wieder auf 100 % oder exportieren Sie erneut. Wenn Sie File → Mastering… mit einem Lautheitsziel verwendet haben, prüfen Sie die Analyse vor dem Export im Dialog „Export Audio“ (<a href="export.html#analysis">Analyse vor dem Export</a>).</td></tr>
         </tbody>
       </table>
@@ -247,7 +256,7 @@
       <a class="prev" href="arrange.html"><span class="lbl">← Vorheriges Kapitel</span><span class="ttl">Arrangement, Clips, Markierungen &amp; Tempo Map</span></a>
       <a class="next" href="instruments.html"><span class="lbl">Nächstes Kapitel →</span><span class="ttl">Klänge, Effekte &amp; Erweiterungen</span></a>
     </nav>
-<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.6 · Screenshots in englischer Oberfläche</div>
+<div class="site-foot">FarisMC Benutzerhandbuch · Gültig für FarisMC v1.3.7 · Screenshots in englischer Oberfläche</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

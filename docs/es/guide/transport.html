@@ -51,7 +51,7 @@
       <a href="export.html">Exportación de audio, stems y masterización</a>
       <p class="group">Ajustes y referencia</p>
       <a href="appearance.html">Apariencia, idioma y atajos</a>
-      <a href="new-features.html">Novedades v1.0–v1.3.6</a>
+      <a href="new-features.html">Novedades v1.0–v1.3.7</a>
     </nav>
   </aside>
   <main class="content">
@@ -86,9 +86,9 @@
           <tr><td>Volver al inicio (Go to Start)</td><td>— (solo en el menú «Play»)</td><td><kbd>Return</kbd></td><td>Devuelve el cursor de reproducción al inicio de la pieza; si está sonando, sigue reproduciendo desde el principio.</td></tr>
           <tr><td>Bucle (Loop)</td><td>Flechas de bucle (se puede marcar)</td><td><kbd>L</kbd></td><td>Reproduce una y otra vez dentro de la región de bucle; la región se modifica en «Settings» (ajustes). Cuando el bucle está activado, el diálogo Export Audio también ofrece la región de bucle como rango de exportación.</td></tr>
           <tr><td>Tempo (BPM)</td><td>Campo numérico</td><td>—</td><td>Fija el tempo base en pulsos por minuto (40–240). Cuando hay un mapa de tempo en uso, este campo edita el tempo de su primer nodo (compás 1).</td></tr>
-          <tr><td>Compás (Time Signature)</td><td>Desplegable 4/4, 3/4</td><td>—</td><td>Fija cuántos tiempos tiene cada compás. Cuando hay un mapa de compás en uso, este campo edita el compás del primer nodo (compás 1).</td></tr>
+          <tr><td>Compás (Time Signature)</td><td>Desplegable de ajustes: 4/4, 3/4, 2/4, 5/4, 6/4, 6/8, 7/8, 9/8, 12/8, 2/2, además de <strong>Personalizado…</strong> (numerador 1–32, denominador 1 / 2 / 4 / 8 / 16)</td><td>—</td><td>Fija el compás base (compás 1). Cuando hay un mapa de compás en uso, este campo edita el compás del primer nodo (compás 1).</td></tr>
           <tr><td>Metrónomo (Metronome)</td><td>Icono de metrónomo (se puede marcar)</td><td><kbd>M</kbd></td><td>Emite un «tic» regular durante la reproducción; no se graba en el archivo exportado.</td></tr>
-          <tr><td>Posición (Position)</td><td>Texto Position 1:1:1</td><td>—</td><td>Muestra en tiempo real la posición del cursor de reproducción: compás : tiempo : semicorchea.</td></tr>
+          <tr><td>Posición (Position)</td><td>Texto Position 1:1:1</td><td>—</td><td>Muestra en tiempo real la posición del cursor de reproducción: compás : tiempo : subdivisión.</td></tr>
           <tr><td>Volumen general (Master)</td><td>Deslizador Master</td><td>—</td><td>Controla el volumen general de salida (0–100 %), sincronizado con el fader de volumen general del mezclador.</td></tr>
         </tbody>
       </table>
@@ -131,19 +131,28 @@
 
     <h2 id="ts">5. Compás (Time Signature)</h2>
     <ol class="steps">
-      <li>Haz clic en el desplegable de compás de la barra de herramientas (consejo emergente «Time Signature», compás) y elige entre <strong>4/4</strong> y <strong>3/4</strong>.</li>
+      <li>Haz clic en el desplegable de compás de la barra de herramientas (consejo emergente «Time Signature», compás) y elige un ajuste predefinido (<strong>4/4</strong>, <strong>3/4</strong>, <strong>2/4</strong>, <strong>5/4</strong>, <strong>6/4</strong>, <strong>6/8</strong>, <strong>7/8</strong>, <strong>9/8</strong>, <strong>12/8</strong> o <strong>2/2</strong>), o elige <strong>Personalizado…</strong> y fija un numerador (1–32) y un denominador (1 / 2 / 4 / 8 / 16).</li>
       <li>El cambio surte efecto de inmediato y se puede deshacer con <kbd>⌘Z</kbd>.</li>
-      <li>Este desplegable fija el <strong>compás base (compás 1)</strong>. Los cambios de compás en compases posteriores se añaden en Arrange → Tempo &amp; meter map… y aparecen en el mismo sitio de la regla (<a href="arrange.html#tempo">Mapa de tempo y compás</a>).</li>
+      <li>Este desplegable fija el <strong>compás base (compás 1)</strong>. Los cambios de compás en compases posteriores se añaden en Arrange → Tempo &amp; meter map… (su campo de compás también es editable) y aparecen en el mismo sitio de la regla (<a href="arrange.html#tempo">Mapa de tempo y compás</a>).</li>
     </ol>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Compás</th><th>Tiempos por compás</th><th>Pasos de semicorchea por compás</th><th>Celdas por compás en el secuenciador por pasos</th></tr></thead>
         <tbody>
-          <tr><td>4/4</td><td>4 tiempos</td><td>16</td><td>16 celdas</td></tr>
-          <tr><td>3/4</td><td>3 tiempos</td><td>12</td><td>12 celdas</td></tr>
-        </tbody>
+<tr><td>4/4</td><td>4 tiempos de negra</td><td>16</td><td>16 celdas</td></tr>
+<tr><td>3/4</td><td>3 tiempos de negra</td><td>12</td><td>12 celdas</td></tr>
+<tr><td>2/4</td><td>2 tiempos de negra</td><td>8</td><td>8 celdas</td></tr>
+<tr><td>5/4</td><td>5 tiempos de negra</td><td>20</td><td>20 celdas</td></tr>
+<tr><td>6/4</td><td>6 tiempos de negra</td><td>24</td><td>24 celdas</td></tr>
+<tr><td>6/8</td><td>6 tiempos de corchea</td><td>12</td><td>12 celdas</td></tr>
+<tr><td>7/8</td><td>7 tiempos de corchea</td><td>14</td><td>14 celdas</td></tr>
+<tr><td>9/8</td><td>9 tiempos de corchea</td><td>18</td><td>18 celdas</td></tr>
+<tr><td>12/8</td><td>12 tiempos de corchea</td><td>24</td><td>24 celdas</td></tr>
+<tr><td>2/2</td><td>2 tiempos de blanca</td><td>16</td><td>16 celdas</td></tr>
+</tbody>
       </table>
     </div>
+    <p>Los compases personalizados aceptan un numerador de 1 a 32 y un denominador de 1, 2, 4, 8 o 16. Un compás dura numerador × 4 / denominador tiempos de negra y contiene, por tanto, numerador × 16 / denominador semicorcheas; por ejemplo, 7/16 dura 1,75 tiempos de negra (7 pasos) y 2/2 dura 4 tiempos de negra (16 pasos).</p>
     <div class="warn">
       <span class="tag">Atención</span>Cambiar el compás modifica la longitud total de la pieza. Las notas y los golpes de batería que quedan fuera de la nueva longitud <strong>se recortan</strong>, la región de bucle también se ajusta al rango válido y la indicación de posición se recalcula según el nuevo compás. Conviene decidir el compás antes de empezar a componer.
     </div>
@@ -187,10 +196,10 @@
       <span class="tag">Nota</span>El metrónomo solo suena durante la reproducción (incluida la reproducción mientras grabas) y <strong>no se escribe en los archivos de audio exportados</strong> (WAV, MP3 o stems); su estado se guarda en el proyecto. El consejo emergente es «Metronome (M): audible during playback only, not included in exports» (metrónomo con M: solo se oye durante la reproducción, no se incluye en los archivos exportados).
     </div>
 
-    <h2 id="position">8. Indicación de posición (Bar : Beat : Sixteenth)</h2>
+    <h2 id="position">8. Indicación de posición (Compás : Tiempo : Subdivisión)</h2>
     <ul class="checks">
-      <li>El «Position 1:1:1» (posición 1:1:1) de la barra de herramientas muestra en tiempo real dónde está el cursor de reproducción, con el formato <strong>compás : tiempo : semicorchea</strong> (consejo emergente «Bar : Beat : Sixteenth»).</li>
-      <li>Los tres números empiezan a contar en <strong>1</strong>: <code>1:1:1</code> es la primera semicorchea del primer tiempo del compás 1; en 4/4 cada compás tiene 16 semicorcheas, así que después de <code>1:4:4</code> viene <code>2:1:1</code>; en 3/4 cada compás tiene 12 semicorcheas, así que después de <code>1:3:4</code> viene <code>2:1:1</code>.</li>
+      <li>El indicador «Posición 1:1:1» de la barra de herramientas muestra la posición del cabezal en tiempo real con el formato <strong>compás : tiempo : subdivisión</strong> (consejo emergente «Compás : Tiempo : Subdivisión»).</li>
+      <li>Los tres números empiezan a contar en <strong>1</strong>. El número central cuenta tiempos de la nota del denominador del compás actual, y el último cuenta cuatro subdivisiones por tiempo: en 4/4 y 3/4 el tiempo es una negra y cada subdivisión una semicorchea (<code>1:4:4</code> va seguido de <code>2:1:1</code>; en 3/4, <code>1:3:4</code> va seguido de <code>2:1:1</code>); en 6/8 el tiempo es una corchea, así que un compás tiene 6 tiempos con 4 subdivisiones de fusa cada uno; en 2/2 el tiempo es una blanca, así que un compás tiene 2 tiempos con 4 subdivisiones de corchea cada uno. Los compases personalizados siguen la misma regla.</li>
       <li>La indicación de posición se actualiza al pausar, al arrastrar la regla o durante la reproducción; los avisos de estado de operaciones como pegar notas también muestran la posición con este mismo formato.</li>
     </ul>
 
@@ -237,7 +246,7 @@
           <tr><td>El cuadro BPM no muestra el valor de mi mapa de tempo</td><td>El cuadro BPM muestra siempre el tempo del primer nodo (compás 1). Los cambios de tempo posteriores se enumeran en Arrange → Tempo &amp; meter map… y se muestran en la regla de la línea de tiempo (consulta <a href="arrange.html#tempo">Mapa de tempo y compás</a>).</td></tr>
           <tr><td>Cambié el BPM pero la velocidad no cambia</td><td>El campo BPM solo se aplica al pulsar Return o al perder el foco; además, comprueba que el cursor de reproducción no está fuera de la región de bucle.</td></tr>
           <tr><td>Al pasar a 3/4 desaparecen notas del final</td><td>Al cambiar el compás la pieza se acorta y las notas que quedan fuera de la nueva longitud se recortan. Puedes deshacer el cambio de compás con <kbd>⌘Z</kbd>.</td></tr>
-          <tr><td>La indicación de posición no es lo que esperaba</td><td>El formato de posición es «compás : tiempo : semicorchea»; los tres números empiezan a contar en 1 y dependen del compás actual (en 4/4 hay 16 pasos por compás y en 3/4, 12 pasos).</td></tr>
+          <tr><td>La indicación de posición no es lo que esperaba</td><td>El formato es «compás : tiempo : subdivisión» con cuatro subdivisiones por tiempo; la unidad de tiempo sigue el denominador del compás (negras en 4/4 y 3/4, corcheas en 6/8 y 7/8, blancas en 2/2), así que 4/4 tiene 16 semicorcheas por compás, 3/4 tiene 12 y 7/8 muestra 7 tiempos de corchea por compás.</td></tr>
           <tr><td>Después de mover el deslizador Master, el archivo exportado suena más bajo</td><td>El volumen general actúa sobre el resultado de la exportación. Vuelve a ponerlo al 100 % o exporta de nuevo. Si usaste File → Mastering… con un objetivo de sonoridad, comprueba el análisis previo a la exportación en el diálogo Export Audio (<a href="export.html#analysis">Análisis previo a la exportación</a>).</td></tr>
         </tbody>
       </table>
@@ -247,7 +256,7 @@
       <a class="prev" href="arrange.html"><span class="lbl">← Capítulo anterior</span><span class="ttl">Arreglo, clips, marcadores y mapa de tempo</span></a>
       <a class="next" href="instruments.html"><span class="lbl">Siguiente capítulo →</span><span class="ttl">Instrumentos, efectos y extensiones</span></a>
     </nav>
-<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.6 · Capturas con la interfaz en inglés</div>
+<div class="site-foot">Guía de FarisMC · Válido para FarisMC v1.3.7 · Capturas con la interfaz en inglés</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

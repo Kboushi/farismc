@@ -51,7 +51,7 @@
       <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
-      <a href="new-features.html">新功能指南（v1.0–v1.3.6）</a>
+      <a href="new-features.html">新功能指南（v1.0–v1.3.7）</a>
     </nav>
   </aside>
   <main class="content">
@@ -100,7 +100,7 @@
         <tbody>
           <tr><td>文件格式</td><td>SMF Type 1（多轨格式），分辨率 480 PPQ，每个事件用可变长度数值（VLQ）表示时间间隔。</td></tr>
           <tr><td>速度映射</td><td>为<a href="arrange.html#tempo">速度映射</a>的每个节点写入一条 Set Tempo 元事件（每拍微秒数 = 60,000,000 ÷ BPM）：第 1 小节的基础速度，加上在「编排 → 速度与拍号映射…」中添加的每处速度变化，各自位于对应的 tick 位置。</td></tr>
-          <tr><td>拍号映射</td><td>为拍号映射的每个节点写入一条 Time Signature 元事件：第 1 小节的基础拍号加上之后每处变化，放在其起始小节（FarisMC 支持 4/4、3/4、2/4、5/4、6/4）。</td></tr>
+<tr><td>拍号映射</td><td>为拍号映射的每个节点写入一条 Time Signature 元事件：第 1 小节的基础拍号加上之后每处变化，放在其起始小节（FarisMC 可导出 4/4、3/4、2/4、5/4、6/4、6/8、7/8、9/8、12/8、2/2 以及分子 1–32、分母 1 / 2 / 4 / 8 / 16 的任意自定义拍号）。</td></tr>
           <tr><td>段落标记</td><td>每个<a href="arrange.html#sections">段落标记</a>都作为 Marker 元事件写入速度轨的起始小节处，使用其显示名称（如「Verse 1」「Chorus」或该类型的默认标签）。和弦编辑器中的和弦符号不会写入。</td></tr>
           <tr><td>轨道</td><td>工程的每条轨道（旋律轨、鼓组轨与音频轨）按轨道列表顺序各生成一个 MIDI 轨道块。总线（Bus）和返回轨（Return）是混音用的，不会导出。音频轨保留为占位：其轨道块只有轨道名和一条默认 Program Change，没有音符。</td></tr>
           <tr><td>轨道名</td><td>轨道名称写入 Track Name 元事件（UTF-8，最多 127 字节），例如 <code>Vocal</code>、<code>Drums · Rap Beat</code>。</td></tr>
@@ -162,7 +162,7 @@
           <tr><td>旋律音域</td><td>旋律音符的音高必须在 <strong>C1–C7（MIDI 编号 24–96）</strong> 之间，超出范围的音符被忽略并计入忽略数量。</td></tr>
           <tr><td>力度</td><td>保留原始力度（1–127），可在钢琴卷帘的力度条中继续修改（见 <a href="piano-roll.html">钢琴卷帘</a>）。</td></tr>
           <tr><td>时长与位置</td><td>按文件的分辨率（PPQ）把 tick 换算成「拍」，音符长度至少 0.05 拍。</td></tr>
-          <tr><td>速度与拍号</td><td>取文件中第一个 Set Tempo 和受支持的拍号（4/4、3/4、2/4、5/4、6/4 之一，否则按 4/4）。只采用第一个速度值，文件中后续的速度变化不会导入。仅在整体替换空白工程时生效。</td></tr>
+<tr><td>速度与拍号</td><td>取文件中第一个 Set Tempo 和第一个有效的拍号（4/4、3/4、2/4、5/4、6/4、6/8、7/8、9/8、12/8、2/2 之一，或分子 1–32、分母 1 / 2 / 4 / 8 / 16 的任意自定义拍号，否则按 4/4）。小节长度按「分子 × 4 / 分母」计算。只采用第一个速度值，文件中后续的速度变化不会导入。仅在整体替换空白工程时生效。</td></tr>
           <tr><td>小节数</td><td>整体替换时按「最后一个音符结束位置 ÷ 每小节拍数」向上取整，限制在 1–256 小节；追加时只会扩展当前工程的小节数（最多 256 小节）。</td></tr>
           <tr><td>原样保留的轨道设置</td><td>新导入的轨道使用默认混音参数（旋律轨音量 80%、鼓组轨音量 90%，声像居中，无效果、无均衡、无自动化），不会携带任何 MIDI 文件里的音量 / 声像 / 效果信息。</td></tr>
         </tbody>
@@ -249,7 +249,7 @@
       <a class="prev" href="automation.html"><span class="lbl">← 上一章</span><span class="ttl">自动化曲线</span></a>
       <a class="next" href="export.html"><span class="lbl">下一章 →</span><span class="ttl">导出音频、分轨与母带</span></a>
     </nav>
-<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.6 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.7 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

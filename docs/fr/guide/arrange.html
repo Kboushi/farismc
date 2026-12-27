@@ -51,7 +51,7 @@
       <a href="export.html">Export audio, stems &amp; mastering</a>
       <p class="group">Paramètres &amp; référence</p>
       <a href="appearance.html">Apparence, langue &amp; raccourcis</a>
-      <a href="new-features.html">Nouveautés v1.0–v1.3.6</a>
+      <a href="new-features.html">Nouveautés v1.0–v1.3.7</a>
     </nav>
   </aside>
   <main class="content">
@@ -252,7 +252,7 @@
         <thead><tr><th>Partie de la boîte de dialogue</th><th>Détails</th></tr></thead>
         <tbody>
           <tr><td>Carte de tempo (40–240 BPM, jusqu'à 8 nœuds, positions précises au temps près)</td><td>Tableau avec les colonnes <strong>Start position</strong>, <strong>BPM</strong> et <strong>Transition to next</strong>. <strong>Start position</strong> associe une case mesure et une case temps (précision 0,01 temps, pas de 0,25 temps, plafonné à la longueur de la mesure), si bien qu'un nœud peut commencer sur n'importe quel temps de la mesure ; la première ligne est fixée à la mesure 1, temps 0 et définit le tempo de base (la même valeur que le champ BPM de la barre d'outils). <strong>Add tempo node</strong> crée une nouvelle ligne : par défaut une mesure après le dernier nœud (ramenée dans le morceau), avec le BPM du dernier nœud — modifiez ensuite sa position de départ et son BPM. <strong>Remove tempo node</strong> supprime la ligne en surbrillance ; la ligne de la mesure 1 ne peut pas être supprimée.</td></tr>
-          <tr><td>Carte de signature rythmique (par mesure, jusqu'à 8 nœuds de changement)</td><td>Tableau avec les colonnes <strong>Start bar</strong> et <strong>Time Signature</strong>. Les signatures disponibles sont 4/4, 3/4, 2/4, 5/4 et 6/4. La ligne de la mesure 1 est fixée à la signature de base du projet ; <strong>Add meter node</strong> / <strong>Remove meter node</strong> fonctionnent comme les boutons de tempo.</td></tr>
+          <tr><td>Carte de signature rythmique (par mesure, jusqu'à 8 nœuds de changement)</td><td>Tableau avec les colonnes <strong>Start bar</strong> et <strong>Time Signature</strong>. La liste déroulante est modifiable : choisissez un préréglage (4/4, 3/4, 2/4, 5/4, 6/4, 6/8, 7/8, 9/8, 12/8, 2/2) ou tapez une signature valide (numérateur 1–32, dénominateur 1 / 2 / 4 / 8 / 16, par exemple 7/8 ou 5/16). La ligne de la mesure 1 est fixée à la signature de base du projet ; <strong>Add meter node</strong> / <strong>Remove meter node</strong> fonctionnent comme les boutons de tempo. Une mesure dure numérateur × 4 / dénominateur temps de noire (6/8 = 3, 7/8 = 3,5, 2/2 = 4) ; grilles, graduations de la règle, accents du métronome, décompte d'enregistrement et affichage de position utilisent tous le temps du dénominateur (4 / dénominateur temps de noire). Dans les mesures composées x/8 et x/16 dont le numérateur est ≥ 6 et divisible par 3 (6/8, 9/8, 12/8), le métronome accentue tous les trois temps du dénominateur ; les autres signatures comme 3/4, 5/4, 7/8 et 2/2 n'accentuent que le début de la mesure.</td></tr>
           <tr><td>Ligne d'aide</td><td><em>Time conversion is piecewise-integrated from beats to seconds; tempo nodes can sit on any beat inside a bar, and all tracks, WAV export and MIDI export use this tempo and meter map.</em> (la conversion du temps est intégrée par morceaux des temps vers les secondes ; toutes les pistes, l'export WAV et l'export MIDI utilisent cette carte de tempo et de mesure).</td></tr>
           <tr><td>OK / Cancel</td><td>OK applique la carte au morceau et ferme la boîte ; Cancel abandonne les modifications.</td></tr>
         </tbody>
@@ -262,8 +262,8 @@
     <ul class="checks">
       <li><strong>La lecture et la tête de lecture</strong> suivent les changements de tempo temps par temps : une même mesure dure plus longtemps dans une section à 60 BPM que dans une section à 120 BPM.</li>
       <li><strong>Les conversions basées sur le temps</strong> — affichage en secondes, cadence de la boucle, durée de l'export audio, chronologie de l'export MIDI, durées des extraits audio et étirement — sont intégrées par morceaux des temps vers les secondes à travers les nœuds de tempo, si bien qu'un changement de tempo modifie la durée des mesures qui le suivent.</li>
-      <li><strong>Les changements de signature rythmique</strong> modifient le nombre de temps que contient chaque mesure à partir de cette mesure ; la règle, la numérotation des mesures et les calculs de durée de mesure de chaque éditeur suivent la carte.</li>
-      <li>Le champ <strong>BPM</strong> de la barre d'outils modifie le nœud de tempo de la mesure 1 ; le champ de signature rythmique de la barre d'outils modifie la signature effective au début du morceau. Tous deux conservent leur comportement habituel pour les morceaux sans nœuds supplémentaires.</li>
+      <li><strong>Les changements de signature rythmique</strong> modifient à partir de cette mesure le nombre de temps de noire qu'elle contient selon son numérateur et son dénominateur ; graduations de la règle, numérotation des mesures, lignes de grille, calculs de durée de mesure et édition dans chaque éditeur suivent la carte.</li>
+      <li>Le champ <strong>BPM</strong> de la barre d'outils modifie le nœud de tempo de la mesure 1 ; le sélecteur de signature rythmique de la barre d'outils modifie la signature effective au début du morceau — choisissez un préréglage ou <strong>Personnalisé…</strong> pour définir un numérateur (1–32) et un dénominateur (1 / 2 / 4 / 8 / 16). Les deux s'appliquent immédiatement et sont annulables.</li>
       <li>Les projets enregistrés avec un seul tempo se comportent exactement comme avant — la carte se réduit à un nœud à la mesure 1. Si deux nœuds de la boîte se retrouvent sur la même position de départ à l'application, le dernier l'emporte ; les positions au-delà de la fin du morceau sont ramenées à la fin du morceau.</li>
       <li>Les marqueurs d'accords, les extraits, les sections et les cartes de tempo / mesure sont tous stockés dans le fichier de projet ; les changements de tempo et de mesure sont aussi pris en compte par l'export MIDI et l'export audio (voir <a href="export.html">Export audio, stems &amp; mastering</a>).</li>
     </ul>
@@ -296,7 +296,7 @@
       <a class="prev" href="performance.html"><span class="lbl">← Chapitre précédent</span><span class="ttl">Expression, outils rythmiques &amp; accords</span></a>
       <a class="next" href="transport.html"><span class="lbl">Chapitre suivant →</span><span class="ttl">Lecture, boucle &amp; métronome</span></a>
     </nav>
-<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.6 · Captures d'écran en interface anglaise</div>
+<div class="site-foot">Guide FarisMC · Valable pour FarisMC v1.3.7 · Captures d'écran en interface anglaise</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

@@ -51,7 +51,7 @@
       <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
-      <a href="new-features.html">What's New in v1.0–v1.3.6</a>
+      <a href="new-features.html">What's New in v1.0–v1.3.7</a>
     </nav>
   </aside>
   <main class="content">
@@ -100,7 +100,7 @@
         <tbody>
           <tr><td>File format</td><td>SMF Type 1 (multi-track format), 480 PPQ resolution; each event encodes its time delta as a variable-length quantity (VLQ).</td></tr>
           <tr><td>Tempo map</td><td>Writes one Set Tempo meta event for every node of the <a href="arrange.html#tempo">tempo map</a> (microseconds per beat = 60,000,000 ÷ BPM): the base tempo at bar 1 plus every tempo change added in Arrange → Tempo &amp; meter map…, each at its own position in ticks.</td></tr>
-          <tr><td>Time-signature map</td><td>Writes one Time Signature meta event for every node of the time-signature map: the base time signature at bar 1 plus every later change, placed at the bar where it starts (FarisMC supports 4/4, 3/4, 2/4, 5/4, 6/4).</td></tr>
+<tr><td>Time-signature map</td><td>Writes one Time Signature meta event for every node of the time-signature map: the base time signature at bar 1 plus every later change, placed at the bar where it starts (FarisMC exports 4/4, 3/4, 2/4, 5/4, 6/4, 6/8, 7/8, 9/8, 12/8, 2/2 and any custom signature with numerator 1–32 and denominator 1, 2, 4, 8 or 16).</td></tr>
           <tr><td>Section markers</td><td>Every <a href="arrange.html#sections">section marker</a> is written to the tempo track as a Marker meta event at the bar where it starts, using its display name (e.g. “Verse 1”, “Chorus”, or the default label of its kind). Chord symbols from the Chord Editor are not written.</td></tr>
           <tr><td>Tracks</td><td>Every project track (melody, drum and audio tracks) generates one MIDI track chunk, in track-list order. Buses (Bus) and return tracks (Return) are for mixing and are not exported. Audio tracks are kept as slots: their chunk holds only the track name and a default Program Change, with no notes.</td></tr>
           <tr><td>Track names</td><td>The track name is written as a Track Name meta event (UTF-8, up to 127 bytes), for example <code>Vocal</code>, <code>Drums · Rap Beat</code>.</td></tr>
@@ -162,7 +162,7 @@
           <tr><td>Melody range</td><td>Melody note pitches must be within <strong>C1–C7 (MIDI note numbers 24–96)</strong>; notes outside this range are ignored and counted as ignored.</td></tr>
           <tr><td>Velocity</td><td>The original velocity (1–127) is kept and can be edited further in the velocity lane of the piano roll (see <a href="piano-roll.html">Piano Roll (Melody Tracks)</a>).</td></tr>
           <tr><td>Duration and position</td><td>Ticks are converted to beats using the file's resolution (PPQ); note length is at least 0.05 beats.</td></tr>
-          <tr><td>Tempo and time signature</td><td>Uses the first Set Tempo and the first supported time signature in the file (one of 4/4, 3/4, 2/4, 5/4, 6/4; otherwise 4/4). Only the first tempo value is taken; later tempo changes in the file are not imported. This applies only when replacing an empty project as a whole.</td></tr>
+<tr><td>Tempo and time signature</td><td>Uses the first Set Tempo and the first valid time signature in the file (presets 4/4, 3/4, 2/4, 5/4, 6/4, 6/8, 7/8, 9/8, 12/8 or 2/2, or any custom signature with numerator 1–32 and denominator 1, 2, 4, 8 or 16; otherwise 4/4). Bar length is calculated from numerator × 4 / denominator. Only the first tempo value is taken; later tempo changes in the file are not imported. This applies only when replacing an empty project as a whole.</td></tr>
           <tr><td>Bar count</td><td>On full replacement, the bar count is the end position of the last note ÷ beats per bar, rounded up and clamped to 1–256 bars; when appending, the current project's bar count is only expanded (up to 256 bars).</td></tr>
           <tr><td>Track settings kept as-is</td><td>Newly imported tracks use default mix settings (melody track volume 80%, drum track volume 90%, pan centered, no effects, no EQ, no automation) and carry no volume / pan / effect information from the MIDI file.</td></tr>
         </tbody>
@@ -249,7 +249,7 @@
       <a class="prev" href="automation.html"><span class="lbl">← Previous</span><span class="ttl">Automation Curves</span></a>
       <a class="next" href="export.html"><span class="lbl">Next →</span><span class="ttl">Export Audio, Stems &amp; Mastering</span></a>
     </nav>
-<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.6 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.7 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>
