@@ -778,13 +778,13 @@ class MainWindow(QMainWindow):
 
         self.act_undo = QAction(t("撤销"), self)
         self.act_undo.setShortcut(QKeySequence.StandardKey.Undo)
-        self.act_undo.setToolTip(t("撤销") + " (⌘Z)")
+        self.act_undo.setToolTip(t("回退：撤销上一步（⌘Z）"))
         self.act_undo.triggered.connect(self.undo)
         tb.addAction(self.act_undo)
 
         self.act_redo = QAction(t("重做"), self)
         self.act_redo.setShortcut(QKeySequence.StandardKey.Redo)
-        self.act_redo.setToolTip(t("重做") + " (⇧⌘Z)")
+        self.act_redo.setToolTip(t("前进：恢复已撤销的操作（⇧⌘Z）"))
         self.act_redo.triggered.connect(self.redo)
         tb.addAction(self.act_redo)
         tb.addSeparator()
@@ -1705,9 +1705,9 @@ class MainWindow(QMainWindow):
 
         self.menu_edit.setTitle(t("编辑"))
         self.act_undo.setText(t("撤销"))
-        self.act_undo.setToolTip(t("撤销") + " (⌘Z)")
+        self.act_undo.setToolTip(t("回退：撤销上一步（⌘Z）"))
         self.act_redo.setText(t("重做"))
-        self.act_redo.setToolTip(t("重做") + " (⇧⌘Z)")
+        self.act_redo.setToolTip(t("前进：恢复已撤销的操作（⇧⌘Z）"))
         self.act_delete_note.setText(t("删除选中音符"))
         self.act_delete_note.setToolTip(t("在钢琴卷帘中删除当前选中的音符（Delete / Backspace）"))
         self.act_select_all.setText(t("全选音符"))

@@ -4277,6 +4277,22 @@ _STRINGS: dict[str, tuple[str, ...]] = {
         'Insérer des mesures vides avant la sélection (toutes les pistes liées, annulable)',
         'Insertar compases vacíos antes de la selección (todas las pistas vinculadas, se puede deshacer)',
     ),
+    "回退：撤销上一步（⌘Z）": (
+        '回退：撤销上一步（⌘Z）',
+        'Undo: revert the last action (⌘Z)',
+        'تراجع: عكس آخر إجراء (⌘Z)',
+        'Rückgängig: letzte Aktion zurücknehmen (⌘Z)',
+        'Annuler : revenir sur la dernière action (⌘Z)',
+        'Deshacer: revertir la última acción (⌘Z)',
+    ),
+    "前进：恢复已撤销的操作（⇧⌘Z）": (
+        '前进：恢复已撤销的操作（⇧⌘Z）',
+        'Redo: restore the last undone action (⇧⌘Z)',
+        'إعادة: استعادة آخر إجراء تم التراجع عنه (⇧⌘Z)',
+        'Wiederholen: zuletzt rückgängig gemachte Aktion wiederherstellen (⇧⌘Z)',
+        'Rétablir : restaurer la dernière action annulée (⇧⌘Z)',
+        'Rehacer: restaurar la última acción deshecha (⇧⌘Z)',
+    ),
     "删除段落": (
         '删除段落',
         'Delete section',
