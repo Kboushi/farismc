@@ -51,7 +51,7 @@
       <a href="export.html">Export Audio, Stems &amp; Mastering</a>
       <p class="group">Settings &amp; Reference</p>
       <a href="appearance.html">Appearance, Language &amp; Shortcuts</a>
-      <a href="new-features.html">What's New in v1.0–v1.3.3</a>
+      <a href="new-features.html">What's New in v1.0–v1.3.4</a>
     </nav>
   </aside>
   <main class="content">
@@ -109,7 +109,7 @@
 
     <h2 id="record">4. Recording Audio</h2>
     <p>Choose <strong>Tracks → Record Audio…</strong> or click the microphone button on the main toolbar to open the “Record Audio” panel. Recording pauses playback if the transport is running. You can record the microphone straight into the project while listening to the rest of the song as a reference.</p>
-    <p>The recording panel stays minimal: one record card with the target line (track · from start to end), a large <strong>Start Recording</strong> button (becomes <strong>Stop Recording</strong>), a live waveform scrolling the last 12 seconds, the input level bar and an elapsed / target clock. Secondary options — <strong>Count-in</strong> (Off / 1 bar / 2 bars, default 1 bar), <strong>Stop automatically at end of project</strong>, input device, monitoring, reference playback (plays the project in sync while recording) and <strong>Clean up noise after recording (optional)</strong> — are folded under <strong>More options</strong> and stay out of the way. No need to select an audio track first: the toolbar microphone button records to the current audio track or creates one automatically. After a take, noise cleanup is applied automatically with the vocal preset and the compare view and audition controls appear. With Count-in, playback starts on the exact beat the clicks end and the mic stream is already capturing, so the take lines up with the bar. For input monitoring wear headphones — speakers cause feedback howl; if the input overloads, lower the mic level or step back — over-peaks are soft-limited automatically.</p>
+    <p>The recording panel stays minimal: one record card with the target line (track · from start to end), a large <strong>Start Recording</strong> button (becomes <strong>Stop Recording</strong>), a live waveform scrolling the last 12 seconds, the input level bar and an elapsed / target clock. The panel is organized into two tabs: <strong>Basic</strong> keeps the input device, <strong>Count-in</strong> (Off / 1 bar / 2 bars, default 1 bar), <strong>Stop automatically at end of project</strong>, monitoring, reference playback (plays the project in sync while recording), the <strong>Clean up noise after recording (optional)</strong> toggle and the common noise controls; <strong>Pro</strong> holds every fine noise-reduction control plus residual audition. No need to select an audio track first: the toolbar microphone button records to the current audio track or creates one automatically. After a take, noise cleanup is applied automatically with the vocal preset and the compare view and audition controls appear. With Count-in, playback starts on the exact beat the clicks end and the mic stream is already capturing, so the take lines up with the bar. For input monitoring wear headphones — speakers cause feedback howl; if the input overloads, lower the mic level or step back — over-peaks are soft-limited automatically.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Control (English UI)</th><th>Explanation</th></tr></thead>
@@ -125,7 +125,7 @@
       </table>
     </div>
     <h3 id="record-noise">Noise processing (recording device)</h3>
-    <p>The “Noise Processing (Recording Device)” section is built for two kinds of users: a simple view for everyday recordings and an optional <strong>Pro mode</strong> for detailed repair. By default the take is cleaned up automatically as soon as you click <strong>Stop Recording</strong>; live input monitoring is intentionally left raw so it stays low-latency. Changing a preset or any parameter after recording reprocesses the take immediately — no need to record again. If the window is short, the settings area scrolls while the action buttons stay pinned at the bottom.</p>
+    <p>The “Noise Processing (Recording Device)” section is organized into two tabs: <strong>Basic</strong> for everyday recordings and <strong>Pro</strong> for detailed repair, which also shows the residual audition. By default the take is cleaned up automatically as soon as you click <strong>Stop Recording</strong>; live input monitoring is intentionally left raw so it stays low-latency. Changing a preset or any parameter after recording reprocesses the take immediately — no need to record again. Every noise parameter is a rotary knob paired with an editable value box: drag vertically (hold <kbd>Shift</kbd> for fine steps), scroll the wheel (<kbd>Ctrl</kbd> for larger steps), use the arrow keys, or type a value directly; double-click a knob to reset it to its default. Preset, cleanup toggle, reduction amount and analysis results stay in sync between the two tabs, and switching to <strong>Pro</strong> turns noise cleanup on automatically if it was off. If the window is short, the settings area scrolls while the action buttons stay pinned at the bottom.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Scene preset</th><th>Best for</th><th>Default parameters</th></tr></thead>
@@ -139,7 +139,7 @@
         </tbody>
       </table>
     </div>
-    <h4>Simple view (always visible)</h4>
+    <h4>Basic tab (common controls)</h4>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Control</th><th>Explanation</th></tr></thead>
@@ -154,7 +154,7 @@
         </tbody>
       </table>
     </div>
-    <h4>Pro mode (expand “Pro mode” to show fine controls and residual audition)</h4>
+    <h4>Pro tab (fine controls and residual audition)</h4>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Pro control</th><th>Range / options</th><th>Explanation</th></tr></thead>
@@ -178,7 +178,7 @@
         <tbody>
           <tr><td>Waveform comparison</td><td>Two stacked lanes on a shared scale: <strong>Original</strong> (gray) and <strong>Denoised</strong> (accent color), so you can visually compare loudness and noise reduction at a glance.</td></tr>
           <tr><td>▶ Original / ▶ Denoised</td><td>Plays the raw take or the currently processed result through the app’s audio engine (resampled to 44.1 kHz when needed).</td></tr>
-          <tr><td>▶ Removed noise (Pro mode only)</td><td>Auditions the residual (<em>raw − processed</em>), so professionals can hear exactly what processing removed. Residual is available only in Pro mode.</td></tr>
+          <tr><td>▶ Removed noise (Pro tab only)</td><td>Auditions the residual (<em>raw − processed</em>), so you can hear exactly what processing removed. The button is shown only while the Pro tab is open.</td></tr>
           <tr><td>■ Stop</td><td>Stops audition immediately. Changing a parameter or accepting/rejecting the dialog also stops playback first.</td></tr>
         </tbody>
       </table>
@@ -188,9 +188,9 @@
     </div>
     <ol class="steps">
       <li>Select the audio track you want to record into (or any other track — recording then adds a new audio track automatically, named “Audio <em>N</em>”).</li>
-      <li>Open <strong>Tracks → Record Audio…</strong>, choose the input device, channels and sample rate, and optionally tick Monitoring (use headphones) or Reference playback. Pick a noise-processing preset (the default is Vocals), adjust Noise reduction if needed, and optionally click Capture Room Noise first.</li>
+      <li>Open <strong>Tracks → Record Audio…</strong>, choose the input device, channels and sample rate, and optionally tick Monitoring (use headphones) or Reference playback. Pick a noise-processing preset (the default is Vocals), adjust the noise controls if needed, and optionally click Capture Room Noise first.</li>
       <li>Click <strong>Start Recording</strong>. The first time, macOS asks for microphone permission — click “Allow”. If you denied it earlier, open System Settings → Privacy &amp; Security → Microphone, enable FarisMC there, and record again.</li>
-      <li>Play or sing; stop with <strong>Stop Recording</strong>. The take is processed automatically and shown in the compare view with the noise floor before and after. Now you can click <strong>One-click Optimize</strong>, switch presets, expand <strong>Pro mode</strong> for fine controls, audition Original / Denoised / Removed noise, or record again before accepting.</li>
+      <li>Play or sing; stop with <strong>Stop Recording</strong>. The take is processed automatically and shown in the compare view with the noise floor before and after. Now you can click <strong>One-click Optimize</strong>, switch presets, open the <strong>Pro</strong> tab for fine controls, audition Original / Denoised / Removed noise, or record again before accepting.</li>
       <li>Click <strong>Use Recording</strong>. The processed take is saved as 24-bit WAV, added as an audio clip at the playhead position on the audio track (the project grows automatically if needed) and given a unique name such as “Recording 1”. Status bar: “Added recording “<em>name</em>” to the audio track (<em>dur</em> s, undoable)”.</li>
     </ol>
     <div class="note">
@@ -299,7 +299,7 @@
       <a class="prev" href="recording.html"><span class="lbl">← Previous</span><span class="ttl">Recording &amp; Quantize</span></a>
       <a class="next" href="lyrics.html"><span class="lbl">Next →</span><span class="ttl">Vocals &amp; Lyrics</span></a>
     </nav>
-<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.3 · Screenshots use the English UI</div>
+<div class="site-foot">FarisMC User Guide · Applies to FarisMC v1.3.4 · Screenshots use the English UI</div>
   </main>
 </div>
 <script src="../assets/docs.js"></script>

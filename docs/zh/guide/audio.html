@@ -51,7 +51,7 @@
       <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
-      <a href="new-features.html">新功能指南（v1.0–v1.3.3）</a>
+      <a href="new-features.html">新功能指南（v1.0–v1.3.4）</a>
     </nav>
   </aside>
   <main class="content">
@@ -109,7 +109,7 @@
 
     <h2 id="record">4. 录制音频</h2>
     <p>选择 <strong>轨道（Tracks）→ 录制音频…（Record Audio…）</strong>，或直接点击主工具栏上的麦克风按钮打开「Record Audio」面板。如果走带正在播放，开始录音会先暂停播放。你可以一边听着歌曲的其余部分作为参考，一边把麦克风声音直接录进工程。</p>
-    <p>录音面板保持简洁：主体只有一张录音卡片——<strong>录制目标</strong>（轨道 · 起点 → 终点）、大号<strong>开始录音</strong>按钮（录音中变为<strong>停止录音</strong>）、实时滚动最近 12 秒的波形、输入电平表和「已录时长 / 目标时长」计时。次要选项都收在<strong>更多选项</strong>里：<strong>预备拍</strong>（关闭 / 1 小节 / 2 小节，默认 1 小节）、<strong>录到工程末尾自动停止</strong>、输入设备、监听、参考播放（录音时同步播放工程）以及<strong>录音后降噪处理（可选）</strong>。无需先选中音频轨：直接点主工具栏的麦克风按钮即可录音，录音会进入当前音频轨或自动新建音频轨。录完后自动按人声预设降噪，并显示原声 / 降噪后的对比与试听。 使用预备拍时，工程播放会在咔哒声结束的同一拍精准进入，麦克风也会提前开始采集，录音与节拍对齐。输入监听请戴耳机，用扬声器会啸叫（炸麦）；如果输入过载，请降低麦克风音量或离远一点，超过上限的峰值会自动软限幅保护。</p>
+    <p>录音面板保持简洁：主体只有一张录音卡片——<strong>录制目标</strong>（轨道 · 起点 → 终点）、大号<strong>开始录音</strong>按钮（录音中变为<strong>停止录音</strong>）、实时滚动最近 12 秒的波形、输入电平表和「已录时长 / 目标时长」计时。面板分为两个分页：<strong>普通</strong>页保留输入设备、<strong>预备拍</strong>（关闭 / 1 小节 / 2 小节，默认 1 小节）、<strong>录到工程末尾自动停止</strong>、监听、参考播放（录音时同步播放工程）、<strong>录音后降噪处理（可选）</strong>开关与常用降噪参数；<strong>专业</strong>页提供全部精细降噪参数与残差试听。无需先选中音频轨：直接点主工具栏的麦克风按钮即可录音，录音会进入当前音频轨或自动新建音频轨。录完后自动按人声预设降噪，并显示原声 / 降噪后的对比与试听。 使用预备拍时，工程播放会在咔哒声结束的同一拍精准进入，麦克风也会提前开始采集，录音与节拍对齐。输入监听请戴耳机，用扬声器会啸叫（炸麦）；如果输入过载，请降低麦克风音量或离远一点，超过上限的峰值会自动软限幅保护。</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>控件（英文界面）</th><th>说明</th></tr></thead>
@@ -125,7 +125,7 @@
       </table>
     </div>
     <h3 id="record-noise">噪音处理（录音设备）</h3>
-    <p>面板中的「噪音处理（录音设备）」兼顾两类用户：默认是给普通用户的简洁界面，展开<strong>专业模式</strong>后则提供精细修复参数。默认情况下，点击 <strong>Stop Recording</strong> 的瞬间就会自动处理这次录音；实时输入监听保持原始信号，以维持低延迟。录完后随时切换预设或微调参数都会立即重新处理，不需要重录。窗口高度不够时参数区域可以滚动，底部操作按钮始终固定可见。</p>
+    <p>面板中的「噪音处理（录音设备）」分为两个分页：<strong>普通</strong>页面向日常录音，<strong>专业</strong>页提供全部精细修复参数与残差试听。默认情况下，点击 <strong>Stop Recording</strong> 的瞬间就会自动处理这次录音；实时输入监听保持原始信号，以维持低延迟。录完后随时切换预设或微调参数都会立即重新处理，不需要重录。所有降噪参数都是旋钮 + 可编辑数值框：上下拖动旋钮调节（按住 <kbd>Shift</kbd> 精细调节），滚轮微调（按住 <kbd>Ctrl</kbd> 步进更大），也可用方向键或直接输入数值；双击旋钮恢复默认值。预设、降噪开关、降噪强度与分析结果会在两个分页之间同步，切换到<strong>专业</strong>页时如果降噪尚未开启会自动开启。窗口高度不够时参数区域可以滚动，底部操作按钮始终固定可见。</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>场景预设</th><th>适用场景</th><th>默认参数</th></tr></thead>
@@ -139,7 +139,7 @@
         </tbody>
       </table>
     </div>
-    <h4>简洁模式（始终显示）</h4>
+    <h4>普通页（常用参数）</h4>
     <div class="table-wrap">
       <table>
         <thead><tr><th>控件</th><th>说明</th></tr></thead>
@@ -154,7 +154,7 @@
         </tbody>
       </table>
     </div>
-    <h4>专业模式（勾选「专业模式」展开精细参数与残差试听）</h4>
+    <h4>专业页（全部精细参数与残差试听）</h4>
     <div class="table-wrap">
       <table>
         <thead><tr><th>专业控件</th><th>范围 / 选项</th><th>说明</th></tr></thead>
@@ -178,7 +178,7 @@
         <tbody>
           <tr><td>波形对比</td><td>两条共用刻度的波形：<strong>原始</strong>（灰色）与<strong>降噪后</strong>（强调色），一眼看出响度与降噪幅度的变化。</td></tr>
           <tr><td>▶ 原声 / ▶ 降噪后</td><td>通过应用的音频引擎试听原始录音或当前处理结果（必要时自动重采样到 44.1 kHz）。</td></tr>
-          <tr><td>▶ 去除的噪音（仅专业模式）</td><td>试听残差（<em>原声 − 降噪后</em>），方便专业用户确认处理究竟去掉了什么。只有展开专业模式后才显示。</td></tr>
+          <tr><td>▶ 去除的噪音（仅专业页）</td><td>试听残差（<em>原声 − 降噪后</em>），确认处理究竟去掉了什么。只有切换到专业页后才显示。</td></tr>
           <tr><td>■ 停止</td><td>立即停止试听。调整参数、点击采用或取消时也会先停止播放。</td></tr>
         </tbody>
       </table>
@@ -188,9 +188,9 @@
     </div>
     <ol class="steps">
       <li>选中要录进去的音频轨（或选中任意其他轨道——录音时会自动新建一条名为「Audio <em>N</em>」的音频轨）。</li>
-      <li>打开 <strong>轨道（Tracks）→ 录制音频…（Record Audio…）</strong>，选择输入设备、声道数与采样率，并可按需勾选监听（请使用耳机）或参考播放。选择噪音处理场景预设（默认「人声」），按需调整降噪强度；也可以先点「采集环境底噪」。</li>
+      <li>打开 <strong>轨道（Tracks）→ 录制音频…（Record Audio…）</strong>，选择输入设备、声道数与采样率，并可按需勾选监听（请使用耳机）或参考播放。选择噪音处理场景预设（默认「人声」），按需用旋钮调整降噪强度；也可以先点「采集环境底噪」。</li>
       <li>点击 <strong>Start Recording</strong>。首次使用时 macOS 会请求麦克风权限——点击「Allow」。如果之前拒绝过，请打开「系统设置 → 隐私与安全性 → 麦克风」，为 FarisMC 开启权限后再录。</li>
-      <li>弹奏或演唱，然后用 <strong>Stop Recording</strong> 停止。录音会自动处理，并在对比波形中显示处理前后的底噪。此时可以点<strong>一键优化</strong>、切换预设、展开<strong>专业模式</strong>微调参数、试听原声 / 降噪后 / 去除的噪音，或者重新录制。</li>
+      <li>弹奏或演唱，然后用 <strong>Stop Recording</strong> 停止。录音会自动处理，并在对比波形中显示处理前后的底噪。此时可以点<strong>一键优化</strong>、切换预设、打开<strong>专业</strong>页微调参数、试听原声 / 降噪后 / 去除的噪音，或者重新录制。</li>
       <li>点击 <strong>Use Recording</strong>。处理后的录音会以 24 位 WAV 保存，作为音频片段添加到音频轨的播放头位置（必要时工程会自动加长），并获得像「Recording 1」这样的唯一名称。状态栏提示「Added recording “<em>name</em>” to the audio track (<em>dur</em> s, undoable)」。</li>
     </ol>
     <div class="note">
@@ -299,7 +299,7 @@
       <a class="prev" href="recording.html"><span class="lbl">← 上一章</span><span class="ttl">录音与量化</span></a>
       <a class="next" href="lyrics.html"><span class="lbl">下一章 →</span><span class="ttl">人声与歌词编排</span></a>
     </nav>
-<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.3 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.4 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>

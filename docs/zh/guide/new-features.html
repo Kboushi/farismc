@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>新功能指南（v1.0–v1.3.3） · FarisMC 操作文档</title>
+<title>新功能指南（v1.0–v1.3.4） · FarisMC 操作文档</title>
 <link rel="stylesheet" href="../../assets/style.css">
 </head>
 <body>
@@ -51,13 +51,13 @@
       <a href="export.html">导出音频、分轨与母带</a>
       <p class="group">设置与参考</p>
       <a href="appearance.html">外观、语言与快捷键</a>
-      <a class="active" href="new-features.html">新功能指南（v1.0–v1.3.3）</a>
+      <a class="active" href="new-features.html">新功能指南（v1.0–v1.3.4）</a>
     </nav>
   </aside>
   <main class="content">
-<p class="crumb"><a href="../index.html">文档首页</a> / 新功能指南（v1.0–v1.3.3）</p>
-    <h1>新功能指南（v1.0–v1.3.3）</h1>
-    <p class="lead">本章汇总 FarisMC 自 v0.9.0 以来的全部新增功能——从 v1.0 的插件宿主、素材库与同步工具，到 v1.1 的声明式扩展包，再到 v1.2–v1.3.0 的音频分析、录音噪音处理、乐句级自然歌声与步进鼓机框选，以及 v1.2.4 的极简录音面板、木吉他、音色宏与音频波形编辑——给出准确的菜单路径与分步操作，并链接到对应的详细章节。最后一节汇总最新的专业升级：图形化速度渐变、自动化缓入缓出、插件延迟补偿、TPDF 抖动、母带参考匹配与更厚实的内置音色。第二轮专业升级还带来多 Take 录制与 Take 拼接、贝塞尔自动化曲线、可选缓冲的低延迟监听，以及过采样的 WAV / 分轨导出。 v1.3.2 还让速度变化节点可以落在小节内任意拍位（小节 + 拍，精确到 0.01 拍）。 v1.3.3 还加入 FLAC、AIFF、OGG 导出、可选 MP3 / OGG 码率以及可取消的导出进度对话框。</p>
+<p class="crumb"><a href="../index.html">文档首页</a> / 新功能指南（v1.0–v1.3.4）</p>
+    <h1>新功能指南（v1.0–v1.3.4）</h1>
+    <p class="lead">本章汇总 FarisMC 自 v0.9.0 以来的全部新增功能——从 v1.0 的插件宿主、素材库与同步工具，到 v1.1 的声明式扩展包，再到 v1.2–v1.3.0 的音频分析、录音噪音处理、乐句级自然歌声与步进鼓机框选，以及 v1.2.4 的极简录音面板、木吉他、音色宏与音频波形编辑——给出准确的菜单路径与分步操作，并链接到对应的详细章节。最后一节汇总最新的专业升级：图形化速度渐变、自动化缓入缓出、插件延迟补偿、TPDF 抖动、母带参考匹配与更厚实的内置音色。第二轮专业升级还带来多 Take 录制与 Take 拼接、贝塞尔自动化曲线、可选缓冲的低延迟监听，以及过采样的 WAV / 分轨导出。 v1.3.2 还让速度变化节点可以落在小节内任意拍位（小节 + 拍，精确到 0.01 拍）。 v1.3.3 还加入 FLAC、AIFF、OGG 导出、可选 MP3 / OGG 码率以及可取消的导出进度对话框。v1.3.4 将录音面板整理为「普通 / 专业」分页与旋钮控制，并收敛了 Natural 的逐音失谐。</p>
     
 <h2 id="plugins">1. 插件宿主：AU 与 VST3（v1.0）</h2>
 <p>FarisMC 支持 macOS 原生 <strong>Audio Unit</strong>（系统自带的乐器与效果）与 <strong>VST3</strong> 插件（通过内置 <code>pedalboard</code> 扫描与加载）。插件运行在隔离的工作子进程中：某个插件崩溃、缺失或被停用时只会旁通该插件并在状态栏提示，工程仍可继续编辑、播放与保存。</p>
@@ -89,16 +89,16 @@
 </div><ol class="steps"><li>选择源音频：工程中的音频片段，或点「浏览…」选择音频文件。后台分析时会显示进度状态。</li><li>在<strong>音频分离</strong>中选择 2 轨或 4 轨，勾选「添加到工程为新音频轨」和 / 或「同时导出 WAV 到文件夹」，然后应用。</li><li>在<strong>自动扒谱</strong>中选择「旋律 → 旋律轨」或「鼓点 → 鼓轨」，调整灵敏度 / 量化 / 音域后点「应用为轨道」。</li><li>在<strong>歌词识别</strong>中运行检测、检查音节，然后「应用为人声轨」「写入所选旋律轨」或「导出 LRC…」。</li><li>更改选项或开始新的分析时，过期的后台结果会被丢弃，旧分析不会覆盖新结果。</li></ol>
     
 <h2 id="noise">6. 录音噪音处理（v1.2）</h2>
-<p>「录制音频…」对话框内置<strong>噪音处理（录音设备）</strong>区域。默认情况下点击 <strong>Stop Recording</strong> 的瞬间就会按场景预设自动处理这次录音；实时输入监听保持原始信号以维持低延迟；处理后的录音保存为 24-bit WAV。（完整参考见 <a href="audio.html#record-noise">音频轨与录音</a>。）</p>
+<p>「录制音频…」对话框内置<strong>噪音处理（录音设备）</strong>区域。默认情况下点击 <strong>Stop Recording</strong> 的瞬间就会按场景预设自动处理这次录音；实时输入监听保持原始信号以维持低延迟；处理后的录音保存为 24-bit WAV。自 v1.3.4 起，常用控件位于<strong>普通</strong>页，全部精细参数位于<strong>专业</strong>页，所有降噪参数均使用旋钮并配有可编辑数值框。（完整参考见 <a href="audio.html#record-noise">音频轨与录音</a>。）</p>
 <div class="table-wrap">
 <table><thead><tr><th>场景预设</th><th>适用场景</th><th>默认参数</th></tr></thead><tbody><tr><td>关闭（原始录音）</td><td>保留未经处理的原声</td><td>全部旁路</td></tr><tr><td>人声</td><td>唱歌、主唱、配音</td><td>高通 80 Hz · 哼声 自动 · 降噪 12 dB · 噪声门 +6 dB</td></tr><tr><td>语音</td><td>旁白、播客、访谈</td><td>高通 100 Hz · 哼声 自动 · 降噪 18 dB · 噪声门 +5 dB</td></tr><tr><td>乐器</td><td>吉他、钢琴、原声乐器（保留尾音）</td><td>高通 60 Hz · 哼声 自动 · 降噪 8 dB · 噪声门 关闭</td></tr><tr><td>环境</td><td>环境声、自然声、实地录音</td><td>高通 40 Hz · 哼声 自动 · 降噪 6 dB · 噪声门 关闭</td></tr><tr><td>强力</td><td>嘈杂房间、风扇噪声很大</td><td>高通 120 Hz · 哼声 自动 · 降噪 24 dB · 噪声门 +6 dB</td></tr></tbody></table>
 </div><div class="table-wrap">
-<table><thead><tr><th>简洁模式控件</th><th>范围 / 说明</th></tr></thead><tbody><tr><td>降噪强度</td><td>0–36 dB——数值越大去除的稳定嘶声越多，过大则声音发闷或出现水声。</td></tr><tr><td><strong>一键优化</strong></td><td>测量底噪（dBFS）、动态范围与 50/60 Hz 哼声，自动套用合适参数并立即重新处理。</td></tr><tr><td>噪声门（高于底噪）</td><td>高于估计底噪 0–24 dB（0 = 关闭），压低句子间隙里的底噪。</td></tr><tr><td>高通滤波</td><td>0–300 Hz（0 = 关闭），切除空调、桌面震动与喷麦低频。</td></tr><tr><td>电源哼声消除</td><td>不启用 / 自动 / 50 Hz / 60 Hz，窄带陷波去除电源哼声及其谐波。</td></tr><tr><td><strong>采集环境底噪</strong></td><td>保持安静约 1.5 秒，采集房间 / 设备底噪谱以获得更精准的降噪；不采集时从最安静的片段自动估计。</td></tr></tbody></table>
+<table><thead><tr><th>普通页控件</th><th>范围 / 说明</th></tr></thead><tbody><tr><td>降噪强度</td><td>0–36 dB——数值越大去除的稳定嘶声越多，过大则声音发闷或出现水声。</td></tr><tr><td><strong>一键优化</strong></td><td>测量底噪（dBFS）、动态范围与 50/60 Hz 哼声，自动套用合适参数并立即重新处理。</td></tr><tr><td>噪声门（高于底噪）</td><td>高于估计底噪 0–24 dB（0 = 关闭），压低句子间隙里的底噪。</td></tr><tr><td>高通滤波</td><td>0–300 Hz（0 = 关闭），切除空调、桌面震动与喷麦低频。</td></tr><tr><td>电源哼声消除</td><td>不启用 / 自动 / 50 Hz / 60 Hz，窄带陷波去除电源哼声及其谐波。</td></tr><tr><td><strong>采集环境底噪</strong></td><td>保持安静约 1.5 秒，采集房间 / 设备底噪谱以获得更精准的降噪；不采集时从最安静的片段自动估计。</td></tr></tbody></table>
 </div><div class="table-wrap">
-<table><thead><tr><th>专业模式控件</th><th>范围 / 选项</th></tr></thead><tbody><tr><td>干湿混合</td><td>0–100%，混合原始与处理后信号。</td></tr><tr><td>自适应底噪</td><td>0–100%，以 0.2 秒为单位跟踪变化的底噪。</td></tr><tr><td>谱分析窗（FFT）</td><td>1024 / 2048 / 4096——瞬态更清晰、均衡、或频率分辨更细。</td></tr><tr><td>立体声联动</td><td>开 / 关——联动增益保持声像稳定；关闭可降噪更多。</td></tr><tr><td>高通阶数</td><td>2 / 4 / 6 阶——零相位 Butterworth，斜率 12 / 24 / 36 dB/oct。</td></tr><tr><td>哼声谐波次数</td><td>1–8——陷波基频以及最多 7 个谐波。</td></tr><tr><td>噪声门参数</td><td>门限高于底噪 0–24 dB · 比例 1.2–10 · 启动 0.5–50 ms · 保持 0–300 ms · 释放 20–1000 ms · 范围 10–90 dB。</td></tr><tr><td>去咔哒</td><td>0–100%，用插值替换不超过 4 ms 的尖峰。</td></tr><tr><td>去齿音</td><td>0–12 dB，压低 4.5–10 kHz 附近的齿音。</td></tr></tbody></table>
+<table><thead><tr><th>专业页控件</th><th>范围 / 选项</th></tr></thead><tbody><tr><td>干湿混合</td><td>0–100%，混合原始与处理后信号。</td></tr><tr><td>自适应底噪</td><td>0–100%，以 0.2 秒为单位跟踪变化的底噪。</td></tr><tr><td>谱分析窗（FFT）</td><td>1024 / 2048 / 4096——瞬态更清晰、均衡、或频率分辨更细。</td></tr><tr><td>立体声联动</td><td>开 / 关——联动增益保持声像稳定；关闭可降噪更多。</td></tr><tr><td>高通阶数</td><td>2 / 4 / 6 阶——零相位 Butterworth，斜率 12 / 24 / 36 dB/oct。</td></tr><tr><td>哼声谐波次数</td><td>1–8——陷波基频以及最多 7 个谐波。</td></tr><tr><td>噪声门参数</td><td>门限高于底噪 0–24 dB · 比例 1.2–10 · 启动 0.5–50 ms · 保持 0–300 ms · 释放 20–1000 ms · 范围 10–90 dB。</td></tr><tr><td>去咔哒</td><td>0–100%，用插值替换不超过 4 ms 的尖峰。</td></tr><tr><td>去齿音</td><td>0–12 dB，压低 4.5–10 kHz 附近的齿音。</td></tr></tbody></table>
 </div><div class="table-wrap">
-<table><thead><tr><th>对比视图</th><th>作用</th></tr></thead><tbody><tr><td>波形对比</td><td>共享刻度的<strong>原始</strong>（灰色）与<strong>降噪后</strong>（强调色）波形。</td></tr><tr><td>▶ 原声 / ▶ 降噪后</td><td>通过应用的音频引擎试听任一信号。</td></tr><tr><td>▶ 去除的噪音（仅专业模式）</td><td>试听残差（原声 − 降噪后），确认处理究竟去掉了什么。</td></tr></tbody></table>
-</div><ol class="steps"><li>选中目标音频轨（或任意轨道——录音时会自动新建「Audio N」音频轨），然后打开 <strong>轨道 → 录制音频…</strong>。</li><li>选择输入设备、声道与采样率；选择场景预设（默认「人声」）并调整降噪强度；可按需点<strong>采集环境底噪</strong>。</li><li>点击 <strong>Start Recording</strong> 开始演唱或演奏，再点 <strong>Stop Recording</strong>，录音会自动处理。</li><li>在对比视图中切换预设、点<strong>一键优化</strong>、展开<strong>专业模式</strong>，并试听原始 / 降噪后 / 去除的噪音，直到满意。</li><li>点击 <strong>Use Recording</strong>，处理后的 24-bit WAV 片段会添加到音频轨。</li></ol>
+<table><thead><tr><th>对比视图</th><th>作用</th></tr></thead><tbody><tr><td>波形对比</td><td>共享刻度的<strong>原始</strong>（灰色）与<strong>降噪后</strong>（强调色）波形。</td></tr><tr><td>▶ 原声 / ▶ 降噪后</td><td>通过应用的音频引擎试听任一信号。</td></tr><tr><td>▶ 去除的噪音（仅专业页）</td><td>试听残差（原声 − 降噪后），确认处理究竟去掉了什么。</td></tr></tbody></table>
+</div><ol class="steps"><li>选中目标音频轨（或任意轨道——录音时会自动新建「Audio N」音频轨），然后打开 <strong>轨道 → 录制音频…</strong>。</li><li>选择输入设备、声道与采样率；选择场景预设（默认「人声」）并调整降噪强度；可按需点<strong>采集环境底噪</strong>。</li><li>点击 <strong>Start Recording</strong> 开始演唱或演奏，再点 <strong>Stop Recording</strong>，录音会自动处理。</li><li>在对比视图中切换预设、点<strong>一键优化</strong>、切换到<strong>专业页</strong>，并试听原始 / 降噪后 / 去除的噪音，直到满意。</li><li>点击 <strong>Use Recording</strong>，处理后的 24-bit WAV 片段会添加到音频轨。</li></ol>
     
 <h2 id="singing">7. 自然歌声合成（v1.2）</h2>
 <p>神经人声（Kokoro ONNX）与真人语音（macOS 系统语音 + WORLD）扩展现在按<strong>整句乐句</strong>合成，不再逐音拼接，连续歌词的旋律听起来更像歌手在一句里自然换气。</p>
@@ -116,7 +116,7 @@
 <h3>极简录音面板</h3>
 <ul class="checks">
 <li>工具栏的<strong>录制音频…</strong>打开紧凑的录音面板：显示录音目标轨道与范围、开始 / 停止按钮、最近 12 秒实时波形、输入电平表与计时。</li>
-<li><strong>更多选项</strong>中包含预备拍（关 / 1 小节 / 2 小节，默认 1 小节）、<strong>录到工程末尾自动停止</strong>、输入设备 / 声道 / 采样率、监听、参考播放，以及可选的<strong>录音后降噪处理</strong>（默认使用人声预设）。</li>
+<li><strong>更多选项</strong>（自 v1.3.4 起改为<strong>普通</strong> / <strong>专业</strong>分页，见第 14 节）中包含预备拍（关 / 1 小节 / 2 小节，默认 1 小节）、<strong>录到工程末尾自动停止</strong>、输入设备 / 声道 / 采样率、监听、参考播放，以及可选的<strong>录音后降噪处理</strong>（默认使用人声预设）。</li>
 <li>录音前会先完成参考播放或预备拍，让录音准时开始；输入过载时显示警告，录音还会经过软限幅保护，避免硬削波失真。</li>
 </ul>
 <h3>木吉他</h3>
@@ -192,7 +192,7 @@
 <h3>自然变化 Natural 宏</h3>
 <ul class="checks">
 <li>选中旋律轨，在检查器 <strong>Instrument Parameters</strong> 组最下方找到<strong>自然变化 Natural</strong>；范围 0–100 %，默认 0 %（完全中性，与旧版本渲染结果一致）。</li>
-<li>渲染时按每个音符的起点、音高与力度确定性地生成变化：几音分的微失谐、约 ±1–3 dB 的音量起伏、明暗倾斜、余音衰减长短，拨弦 / 击弦类音色还会带一点起音噪声。同一音符每次渲染结果一致，不同音符（及重复音）各有各的味道。</li>
+<li>渲染时按每个音符的起点、音高与力度确定性地生成变化：最多 ±3 音分的微失谐（自 v1.3.4 起）、约 ±1–3 dB 的音量起伏、明暗倾斜、余音衰减长短，拨弦 / 击弦类音色还会带一点起音噪声。同一音符每次渲染结果一致，不同音符（及重复音）各有各的味道。</li>
 <li>大约 40–70 % 接近真人演奏的手感，越高色彩变化越明显。数值随轨道保存在工程中；<strong>Reset Synth Parameters</strong> 会把它和其他宏一起恢复默认。</li>
 </ul>
 <h2 id="tempo-beats">12. v1.3.2：速度变化节点可设在全曲任意拍位</h2>
@@ -210,16 +210,24 @@
 <li><strong>进度与取消：</strong>每次音频导出与分轨导出都会弹出模态进度框，显示百分比进度条、当前阶段（渲染轨道、混合总线与返回效果、应用母带处理、重采样、检查真峰值、写入或编码）以及<strong>取消</strong>按钮（也可按 <kbd>Esc</kbd>）。取消会立即停止后台渲染并清理临时文件，不会破坏已存在的目标文件；写入仍是原子替换，失败或取消都不会留下半截文件。</li>
 <li><strong>分轨与范围不变：</strong>分轨仍输出 WAV（使用所选的位深与采样率），同样支持进度与取消；导出范围、导出前峰值 / 响度分析与母带链的行为与之前一致。</li>
 </ul>
-<h2 id="faq">14. 常见问题</h2>
+<h2 id="record-tabs-knobs">14. v1.3.4：录音「普通 / 专业」分页与旋钮控制</h2>
+<p>v1.3.4 把<strong>录制音频…</strong>对话框整理为两个清晰的分页，把降噪滑块换成旋钮，并收敛了「自然变化 Natural」的逐音失谐幅度。</p>
+<ul class="checks">
+<li><strong>普通 / 专业分页：</strong>原来的<strong>更多选项</strong>折叠区与<strong>专业模式</strong>勾选框已移除。普通页保留输入设备、预备拍、监听、参考播放、录音后降噪开关与常用降噪参数；专业页提供全部精细降噪参数和残差试听。切换到专业页时，如果降噪尚未开启会自动开启。</li>
+<li><strong>旋钮 + 可编辑数值：</strong>14 个降噪参数全部改为紧凑的旋钮，并与可直接输入的数字框配对。上下拖动旋钮调节（按住 <kbd>Shift</kbd> 精细调节），滚轮微调（按住 <kbd>Ctrl</kbd> 步进更大），也可用方向键或直接输入；双击旋钮恢复默认值。对话框更紧凑，小屏幕也能完整显示。</li>
+<li><strong>两个分页状态同步：</strong>场景预设、降噪开关、降噪强度与分析结果在普通 / 专业页之间实时同步，切换分页不会丢失调整；▶ 去除的噪音只在专业页显示。</li>
+<li><strong>更细微的 Natural 失谐：</strong>「自然变化 Natural」宏的逐音失谐上限由 ±9 音分收敛到 ±3 音分，钢琴与吉他的逐音变化更自然稳定，同时保留音量、明暗与余音长度的细微差异。</li>
+</ul>
+<h2 id="faq">15. 常见问题</h2>
 <div class="table-wrap">
-<table><thead><tr><th>问题</th><th>解答</th></tr></thead><tbody><tr><td>插件管理找不到插件</td><td>确认 AU / VST3 插件已安装在系统或用户的默认插件目录，然后点「重新扫描」。被停用的条目可在同一列表中重新启用。</td></tr><tr><td>其他软件看不到 FarisMC Out</td><td>先启用 <strong>MIDI → 虚拟 MIDI 输出端口（FarisMC Out）</strong>；该端口只在 FarisMC 运行时存在。</td></tr><tr><td>我分享了扩展包，但对方没有 Python</td><td>这正是声明式扩展包的意义：<code>pack.json</code> v2 搭配 <code>samples</code> 或 <code>onnx-tts</code> 不需要 Python。旧版 Python 扩展包仍可安装，但会给出提示。</td></tr><tr><td>音频分析耗时较长</td><td>它在后台线程计算，窗口保持可响应。可以先只做 2 轨分离或单个标签页的扒谱；更改选项前已应用的结果不会被丢弃。</td></tr><tr><td>降噪后声音发闷</td><td>降低降噪强度或改用「乐器」预设；改动选项后可再点「一键优化」，并用「▶ 去除的噪音」检查残差。</td></tr><tr><td>鼓机里 Shift+拖动没反应</td><td>请先按住 Shift 再在空白区域或格子上按下鼠标。普通拖动仍然是连续涂抹鼓点，与以前一致。</td></tr></tbody></table>
+<table><thead><tr><th>问题</th><th>解答</th></tr></thead><tbody><tr><td>插件管理找不到插件</td><td>确认 AU / VST3 插件已安装在系统或用户的默认插件目录，然后点「重新扫描」。被停用的条目可在同一列表中重新启用。</td></tr><tr><td>其他软件看不到 FarisMC Out</td><td>先启用 <strong>MIDI → 虚拟 MIDI 输出端口（FarisMC Out）</strong>；该端口只在 FarisMC 运行时存在。</td></tr><tr><td>我分享了扩展包，但对方没有 Python</td><td>这正是声明式扩展包的意义：<code>pack.json</code> v2 搭配 <code>samples</code> 或 <code>onnx-tts</code> 不需要 Python。旧版 Python 扩展包仍可安装，但会给出提示。</td></tr><tr><td>音频分析耗时较长</td><td>它在后台线程计算，窗口保持可响应。可以先只做 2 轨分离或单个标签页的扒谱；更改选项前已应用的结果不会被丢弃。</td></tr><tr><td>降噪后声音发闷</td><td>降低降噪强度或改用「乐器」预设；改动选项后可再点「一键优化」，并在「专业」页用「▶ 去除的噪音」检查残差。</td></tr><tr><td>鼓机里 Shift+拖动没反应</td><td>请先按住 Shift 再在空白区域或格子上按下鼠标。普通拖动仍然是连续涂抹鼓点，与以前一致。</td></tr></tbody></table>
 </div>
 
 <nav class="pager">
       <a class="prev" href="appearance.html"><span class="lbl">← 上一章</span><span class="ttl">外观、语言与快捷键</span></a>
       <a class="next" href="../index.html"><span class="lbl">回到首页 →</span><span class="ttl">文档首页</span></a>
     </nav>
-<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.3 · 截图使用英文界面</div>
+<div class="site-foot">FarisMC 操作文档 · 适用于 FarisMC v1.3.4 · 截图使用英文界面</div>
   </main>
 </div>
 <script src="../../assets/docs.js"></script>
